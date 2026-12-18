@@ -27,6 +27,10 @@ The driver checks source hashes, rebuilds 153 local modules in a temporary direc
 
 The witness proof uses a discrete disclosure schedule. The continuous entropy proof, asymptotic limits, interpretations of the computational models, and literature comparisons require separate mathematical review.
 
+## Optional finite tests
+
+Run `python -B checks/sanity.py` without Lean or Mathlib. This additional script maximizes the certificate mass sum in Lemma 5 on every nonempty three-bit support for four product measures and five exponents. It also checks selected integer inequalities in Section 6 for scales up to one million. These tests can expose numerical errors and do not prove the general inequalities. The script was added separately from the archived Lean supplement.
+
 ## Archived checks
 
 The [core manifest](lean/verified/rebuild.json) and [transcript](lean/verified/targets.log) cover 150 modules and 14 declarations. The [extension manifest](lean/verified/review.json) and [transcript](lean/verified/review.log) cover three further modules and seven declarations. The historical `paper_sha256` field refers to an earlier draft. The source hashes are byte-sensitive, so Git preserves the original line endings under `lean/`.
