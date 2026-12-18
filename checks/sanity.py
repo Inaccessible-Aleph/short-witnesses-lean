@@ -1,4 +1,4 @@
-"""Small finite stress tests for Lemma 5 and the scale selection in Section 6.4.
+"""Finite stress tests for Lemma 5 and the scale choices in Sections 5 and 6.
 
 Run with Python 3.10+. These tests are separate from the Lean proofs.
 The entropy test uses high-precision decimal arithmetic, not interval bounds.
@@ -80,6 +80,32 @@ def scale_test():
     print(f"Integer scale test passed for {checked} values of L.")
 
 
+def alternative_scales():
+    """Test the sampling-free and dense choices, including the precision boundary."""
+    checked = 0
+    for L in range(1024, 1_000_001):
+        j = L.bit_length() - 1
+        simple = (L - 3) // 10
+        dense = (L - 6) // 12
+        base = 96 + j
+        # The no-table proof takes k = base + z, z = ceil(log2 B).
+        # Its tail is worst at B = 2**z. Divide out that factor before testing.
+        # The largest admissible z for k <= 2*simple is 2*simple - base.
+        z_max = 2*simple - base
+        if not (
+            5 <= 2**(L - 10*simple)
+            and 20 <= 2**(L - 12*dense)
+            and z_max >= 0
+            and 96 <= base <= 2*dense
+            and max(simple, dense) <= 2**(base - 28)
+            and 2**75 * simple <= 2**(base - 20)
+        ):
+            raise ArithmeticError((L, j, simple, dense, base))
+        checked += 1
+    print(f"Alternative scale checks passed for {checked} values of L.")
+
+
 if __name__ == "__main__":
     certificate_test()
     scale_test()
+    alternative_scales()

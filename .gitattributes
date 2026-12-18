@@ -1,5 +1,10 @@
 # The manifests hash the actual bytes, including line endings.
 lean/** -text
+checks/** -text
+*.tex -text
+*.pdf binary
+REVISION.md text eol=lf
+SHA256SUMS text eol=lf
 README.md text eol=lf
 .gitattributes text eol=lf
 .gitignore text eol=lf
