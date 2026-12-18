@@ -1,0 +1,92 @@
+Branching.Program.Family.Canonical.edge_bound {N t : ℕ} {Q : Type} {b : Bool} (hN : 5 ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q)
+  (ex : Branching.Program.Family.Correct G (Branching.Program.Family.Canonical.quartic N) b)
+  (br : Branching.Program.Family.Witnesses G (Branching.Program.Family.Canonical.quartic N) b t)
+  (es : List (Branching.Program.Information.Edge (Fin N) Q)) (cov : Branching.Program.Family.Covers G es) :
+  2 ^ (N / Branching.Program.Information.shortConstant t) ≤ es.length + 1
+'Branching.Program.Family.Canonical.edge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Canonical.target_B (C : ℕ) :
+  ∃ N₀,
+    ∀ N ≥ N₀,
+      ∀ {Q : Type} {b : Bool} (G : Branching.Program.Witness.Graph (Fin N) Q),
+        Branching.Program.Family.Correct G (Branching.Program.Family.Canonical.quartic N) b →
+          Branching.Program.Information.SemanticTwo G →
+            ∀ (es : List (Branching.Program.Information.Edge (Fin N) Q)),
+              Branching.Program.Family.Covers G es → N ^ C < es.length
+'Branching.Program.Family.Canonical.target_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Canonical.target_B_short (C t : ℕ) :
+  ∃ N₀,
+    ∀ N ≥ N₀,
+      ∀ {Q : Type} {b : Bool} (G : Branching.Program.Witness.Graph (Fin N) Q),
+        Branching.Program.Family.Correct G (Branching.Program.Family.Canonical.quartic N) b →
+          Branching.Program.Family.Witnesses G (Branching.Program.Family.Canonical.quartic N) b t →
+            ∀ (es : List (Branching.Program.Information.Edge (Fin N) Q)),
+              Branching.Program.Family.Covers G es → N ^ C < es.length
+'Branching.Program.Family.Canonical.target_B_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Canonical.existential_read {N t : ℕ} {Q : Type} {b : Bool} (hN : 5 ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q)
+  (ex : Branching.Program.Family.Correct G (Branching.Program.Family.Canonical.quartic N) b)
+  (br : Branching.Program.Family.HasReadWitness G (Branching.Program.Family.Canonical.quartic N) b t)
+  (es : List (Branching.Program.Information.Edge (Fin N) Q)) (cov : Branching.Program.Family.Covers G es) :
+  2 ^ (N / Branching.Program.Information.shortConstant t) ≤ es.length + 1
+'Branching.Program.Family.Canonical.existential_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Canonical.formula {N : ℕ} (h : 5 ≤ N) :
+  Branching.Program.Family.Canonical.quartic N = (Branching.Program.Family.Canonical.table N).bit
+'Branching.Program.Family.Canonical.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Canonical.query_bound {N C D T : ℕ} {Q : Type} (hN : 5 ≤ N) (c : 1 ≤ C) (hd : 1 ≤ D)
+  (h : Branching.Program.Family.afterTime C D 0 ≤ N) (A : Branching.Program.Machine (Fin N) Q) (qs : List Q)
+  (all : ∀ (q : Q), q ∈ qs) (size : qs.length ≤ N ^ C)
+  (sol : Branching.Program.Family.Computes A (Branching.Program.Family.Canonical.quartic N) T) :
+  (3 * D - 1) * N * N.log2 < 50 * D * T
+'Branching.Program.Family.Canonical.query_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Uniform.full_scale :
+  Branching.Program.Family.Uniform.Result Branching.Program.Family.Uniform.fixedProgram ∧
+    ∀ (N : ℕ),
+      Branching.Program.Quartic.Precision
+          (Branching.Program.Family.Uniform.output Branching.Program.Family.Uniform.fixedProgram N) ∧
+        Branching.Program.Quartic.Sharp
+            (Branching.Program.Family.Uniform.output Branching.Program.Family.Uniform.fixedProgram N) ∧
+          Branching.Program.Quartic.Direct
+            (Branching.Program.Family.Uniform.output Branching.Program.Family.Uniform.fixedProgram N)
+'Branching.Program.Family.Uniform.full_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Uniform.direct_precision (N : ℕ) :
+  Branching.Program.Quartic.Direct
+    (Branching.Program.Family.Uniform.output Branching.Program.Family.Uniform.fixedProgram N)
+'Branching.Program.Family.Uniform.direct_precision' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Family.Uniform.output_eq :
+  Branching.Program.Family.Uniform.output Branching.Program.Family.Uniform.fixedProgram =
+    Branching.Program.Family.Canonical.quartic
+'Branching.Program.Family.Uniform.output_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Quartic.Direct.observe {N S T B : ℕ} {Q : Type} {f : Branching.Program.Family.Boolean N}
+  (tr : Branching.Program.Quartic.Direct f) (hn : 0 < N) (hb : 0 < B) (h : Branching.Program.Quartic.Thin.early N S B T)
+  (A : Branching.Program.Machine (Fin N) Q) (qs : List Q) (all : ∀ (q : Q), q ∈ qs) (size : qs.length ≤ 2 ^ S) :
+  Branching.Program.Readout.stateBias A f T qs ≤ 10 * Branching.Program.Dyadic.tiny B
+'Branching.Program.Quartic.Direct.observe' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Quartic.Direct.fast {N S T B : ℕ} {Q : Type} {f : Branching.Program.Family.Boolean N}
+  (tr : Branching.Program.Quartic.Direct f) (hn : 0 < N) (hb : 0 < B) (h : Branching.Program.Quartic.Thin.early N S B T)
+  (A : Branching.Program.Machine (Fin N) Q) (qs : List Q) (all : ∀ (q : Q), q ∈ qs) (size : qs.length ≤ 2 ^ S)
+  (truth :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)), A.ask (A.run x T A.entry) = none → A.report (A.run x T A.entry) = f x) :
+  Branching.Program.Readout.fast A T ≤ 10 * Branching.Program.Dyadic.tiny B
+'Branching.Program.Quartic.Direct.fast' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Quartic.Direct.random {N S T B : ℕ} {Q : Type} {f : Branching.Program.Family.Boolean N} {I : Type}
+  (tr : Branching.Program.Quartic.Direct f) (hn : 0 < N) (hb : 0 < B) (h : Branching.Program.Quartic.Thin.early N S B T)
+  (A : I → Branching.Program.Machine (Fin N) Q) (μ : Branching.Mass I) (av : Branching.IsAverage μ) (qs : List Q)
+  (all : ∀ (q : Q), q ∈ qs) (size : qs.length ≤ 2 ^ S) :
+  -(10 * Branching.Program.Dyadic.tiny B) ≤ (2 * μ.eval fun i => Branching.Program.Family.successRate (A i) f T) - 1 ∧
+    (2 * μ.eval fun i => Branching.Program.Family.successRate (A i) f T) - 1 ≤ 10 * Branching.Program.Dyadic.tiny B
+'Branching.Program.Quartic.Direct.random' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Quartic.Direct.bounded {N S T B : ℕ} {Q : Type} {f : Branching.Program.Family.Boolean N}
+  (tr : Branching.Program.Quartic.Direct f) (hn : 0 < N) (hb : 0 < B) (h : Branching.Program.Quartic.Thin.early N S B T)
+  (A : Branching.Program.Machine (Fin N) Q) (qs : List Q) (all : ∀ (q : Q), q ∈ qs) (size : qs.length ≤ 2 ^ S)
+  (g : Q → ℚ) (unit : ∀ (q : Q), -1 ≤ g q ∧ g q ≤ 1) :
+  -(10 * Branching.Program.Dyadic.tiny B) ≤ Branching.Program.Readout.watch A f T g ∧
+    Branching.Program.Readout.watch A f T g ≤ 10 * Branching.Program.Dyadic.tiny B
+'Branching.Program.Quartic.Direct.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Quartic.Direct.lower {N S T B : ℕ} {Q : Type} {f : Branching.Program.Family.Boolean N}
+  (tr : Branching.Program.Quartic.Direct f) (hn : 0 < N) (hb : 0 < B) (A : Branching.Program.Machine (Fin N) Q)
+  (qs : List Q) (all : ∀ (q : Q), q ∈ qs) (size : qs.length ≤ 2 ^ S)
+  (adv : 10 * Branching.Program.Dyadic.tiny B < Branching.Program.Readout.stateBias A f T qs) :
+  have L := Branching.Program.Quartic.logRatio N (S + B);
+  3 * N * L < 50 * T + 3 * N * (512 + 7 * L.log2)
+'Branching.Program.Quartic.Direct.lower' depends on axioms: [propext, Classical.choice, Quot.sound]

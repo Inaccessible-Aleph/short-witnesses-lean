@@ -1,0 +1,60 @@
+import FirstPolynomial
+
+/-! The single Boolean function used in the 8-page proof, defined without
+choosing a basis or a field enumeration. For N < 5 the function is zero. -/
+namespace Branching.Program.Family.Canonical
+
+noncomputable section
+variable {N : ℕ}
+
+local instance irr (N : ℕ) : Fact (Irreducible (modulus N)) := ⟨(modulus_spec N).2.2⟩
+
+abbrev K (N : ℕ) := AdjoinRoot (modulus N)
+
+local instance charTwo (N : ℕ) : CharP (K N) 2 :=
+  CharP.of_ringHom_of_ne_zero (algebraMap (ZMod 2) (K N)) 2 (by decide)
+
+def powers (N : ℕ) : PowerBasis (ZMod 2) (K N) :=
+  AdjoinRoot.powerBasis (modulus_spec N).1.ne_zero
+
+theorem powers_dim (N : ℕ) : (powers N).dim = degree N :=
+  (AdjoinRoot.powerBasis_dim (modulus_spec N).1.ne_zero).trans (modulus_spec N).2.1
+
+def ordered (N : ℕ) : Module.Basis (Fin (degree N)) (ZMod 2) (K N) :=
+  (powers N).basis.reindex (finCongr (powers_dim N))
+
+theorem ordered_eq (N : ℕ) (j : Fin (degree N)) :
+    ordered N j = AdjoinRoot.root (modulus N) ^ j.val := by
+  rw [ordered,Module.Basis.reindex_apply,PowerBasis.basis_eq_pow]
+  rfl
+
+theorem order_field (N : ℕ) : Nat.card (K N) = 2^degree N := by
+  have h : Nat.card (ZMod 2) = 2 := by rw [Nat.card_eq_fintype_card,ZMod.card]
+  rw [Nat.card_congr (ordered N).equivFun.toEquiv,Nat.card_fun,h,Nat.card_fin]
+
+def table (N : ℕ) : Chart N (K N) := binaryChart N (ordered N)
+
+theorem points (N : ℕ) (i : Fin N) :
+    (table N).point i = ∑ j : Fin (degree N),
+      (if i.val.testBit j.val then (1 : ZMod 2) else 0) •
+        (AdjoinRoot.root (modulus N) ^ j.val) := by
+  change (ordered N).equivFun.symm (digits (degree N) i) = _
+  rw [Module.Basis.equivFun_symm_apply]
+  simp only [ordered_eq,digits]
+
+def quartic (N : ℕ) : Boolean N := if 5 ≤ N then (table N).bit else fun _ ↦ false
+
+theorem small (h : N < 5) : quartic N = (fun _ ↦ false) :=
+  by simp [quartic,Nat.not_le.mpr h]
+
+theorem formula (h : 5 ≤ N) : quartic N = (table N).bit := by simp [quartic,h]
+
+/-- A simultaneous statement with no field or layout assumptions. -/
+theorem bounds (N : ℕ) (h : 5 ≤ N) : Bounds (quartic N) := by
+  let : Finite (K N) :=
+    Finite.of_injective (ordered N).equivFun (ordered N).equivFun.injective
+  rw [formula h]
+  exact field_bounds h _ (order_field N)
+
+end
+end Branching.Program.Family.Canonical

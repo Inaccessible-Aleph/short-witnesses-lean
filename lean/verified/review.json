@@ -1,0 +1,21 @@
+{
+  "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "mathlib_head": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "source_rebuild": "5a6e9975d134262830355423382602617becd88196cf9bba29d74dc8e64b0e4f",
+  "module_sha256": {
+    "VertexGrowth": "b85a22d764dc6b62d76c69b8b4f9228485181cbfe1781d924c473111aa72cee7",
+    "RareErrors": "a936fed373f84256989c890f295f33c0718e1fc1b7b9cf934c41863e5ab22b6c",
+    "PublicClaims": "c655fd7ee8eed21c89f59b37f782222e5a1b8ada0ca9af5dc55cc9c1ab50f9f1"
+  },
+  "targets": [
+    "Branching.Program.Review.vertex_growth",
+    "Branching.Program.Review.one_short",
+    "Branching.Program.Review.consistent_length",
+    "Branching.Program.Review.weak_once",
+    "Branching.Program.Review.finite_bias",
+    "Branching.Program.Review.few_errors",
+    "Branching.Program.Review.exponential_error"
+  ],
+  "axioms_checked": true,
+  "seconds": 120.9
+}

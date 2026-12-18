@@ -1,0 +1,69 @@
+Branching.Program.Review.vertex_growth {N c V : ℕ} (pos : 0 < c) (large : 4 * c * (8 * c + 4) ≤ N)
+  (edges : 2 ^ (N / c) ≤ V * ((N * 2 + 1) * V) + 1) : 2 ^ (N / (4 * c)) ≤ V
+'Branching.Program.Review.vertex_growth' depends on axioms: [propext, Quot.sound]
+Branching.Program.Review.one_short {N t : ℕ} {Q : Type} [Fintype Q] {b : Bool} (hN : 5 ≤ N)
+  (large :
+    4 * Branching.Program.Information.shortConstant t * (8 * Branching.Program.Information.shortConstant t + 4) ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q)
+  (exact_on :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)), G.Accepts x ↔ Branching.Program.Family.Canonical.quartic N x = b)
+  (one :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)),
+      Branching.Program.Family.Canonical.quartic N x = b →
+        ∃ v, G.Walk G.source v G.sink ∧ Branching.Program.Witness.Fits x v ∧ List.length v ≤ t * N) :
+  2 ^ (N / (4 * Branching.Program.Information.shortConstant t)) ≤ Fintype.card Q
+'Branching.Program.Review.one_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Review.consistent_length {N : ℕ} {Q : Type} [Fintype Q] {b : Bool} (hN : 5 ≤ N)
+  (large :
+    4 * Branching.Program.Information.shortConstant 1 * (8 * Branching.Program.Information.shortConstant 1 + 4) ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q)
+  (exact_on :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)), G.Accepts x ↔ Branching.Program.Family.Canonical.quartic N x = b)
+  (limit :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)) (v : Branching.Program.Witness.Word (Fin N)),
+      G.Walk G.source v G.sink → Branching.Program.Witness.Fits x v → List.length v ≤ N) :
+  2 ^ (N / (4 * Branching.Program.Information.shortConstant 1)) ≤ Fintype.card Q
+'Branching.Program.Review.consistent_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Review.weak_once {N : ℕ} {Q : Type} [Fintype Q] {b : Bool} (hN : 5 ≤ N)
+  (large :
+    4 * Branching.Program.Information.shortConstant 1 * (8 * Branching.Program.Information.shortConstant 1 + 4) ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q)
+  (exact_on :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)), G.Accepts x ↔ Branching.Program.Family.Canonical.quartic N x = b)
+  (once :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)) (v : Branching.Program.Witness.Word (Fin N)),
+      G.Walk G.source v G.sink → Branching.Program.Witness.Fits x v → (List.map Prod.fst v).Nodup) :
+  2 ^ (N / (4 * Branching.Program.Information.shortConstant 1)) ≤ Fintype.card Q
+'Branching.Program.Review.weak_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Review.finite_bias {N S B T : ℕ} {Q : Type} [Fintype Q] (hn : 0 < N) (hb : 0 < B)
+  (A : Branching.Program.Machine (Fin N) Q) (size : Fintype.card Q ≤ 2 ^ S)
+  (adv :
+    10 * (2 ^ B)⁻¹ <
+      Branching.Program.Readout.stateBias A (Branching.Program.Family.Canonical.quartic N) T Finset.univ.toList) :
+  have L := (N / (S + B)).log2;
+  3 * N * L < 50 * T + 3 * N * (512 + 7 * L.log2)
+'Branching.Program.Review.finite_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Review.few_errors {N A p S d t : ℕ} {Q : Type} [Fintype Q] (hn : 5 ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q) (value : Bool) (size : Fintype.card Q ≤ 2 ^ S)
+  (r : Branching.Program.Information.ratio t ≤ A) (slots : p = Branching.Program.Information.slotCount A)
+  (large : Branching.Program.Information.reserve p * Branching.Program.Information.reserve p ≤ N / 5)
+  (good : (2 ^ d)⁻¹ ≤ Branching.Program.Review.probability (G.Short (t * N)))
+  (err :
+    (Branching.Program.Review.probability fun x =>
+        G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ value) ≤
+      (2 ^
+          (7 * (2 ^ Branching.Program.Information.height p * (N / 5 / Branching.Program.Information.reserve p)) +
+            2))⁻¹) :
+  N / 5 / Branching.Program.Information.reserve p < 16 * (d + S * p + 1) + 16
+'Branching.Program.Review.few_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Review.exponential_error {N A p S d t : ℕ} {Q : Type} [Fintype Q] (hn : 5 ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q) (value : Bool) (size : Fintype.card Q ≤ 2 ^ S)
+  (r : Branching.Program.Information.ratio t ≤ A) (slots : p = Branching.Program.Information.slotCount A)
+  (large : Branching.Program.Information.reserve p * Branching.Program.Information.reserve p ≤ N / 5)
+  (good : (2 ^ d)⁻¹ ≤ Branching.Program.Review.probability (G.Short (t * N)))
+  (err :
+    (Branching.Program.Review.probability fun x =>
+        G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ value) ≤
+      (2 ^ (N / A))⁻¹) :
+  N < 80 * (p + 1) * Branching.Program.Information.reserve p * (d + S + 2)
+'Branching.Program.Review.exponential_error' depends on axioms: [propext, Classical.choice, Quot.sound]
