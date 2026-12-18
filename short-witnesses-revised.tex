@@ -1561,27 +1561,28 @@ File & Declaration & Conclusion\\
 \end{tabular*}
 \end{table}
 
-The supplement contains 150 core modules and the three files in
-Table~\ref{leanmap}. From the supplement root, run the following command
-with the paths to the Lean binaries and the built Lake packages.
+We used OpenAI Codex to develop the 150 core Lean modules, the three
+extensions in Table~\ref{leanmap}, the type checks and the verification
+driver. With Git, Python 3.10 or later and Lean 4.34.1 installed,
+run the following command from the supplement root.
 \begin{quote}
-\small\ttfamily python lean/verify.py --bin LEAN\_BIN --packages LAKE\_PACKAGES
+\small\verb|python -B -X utf8 lean/verify.py --fetch|
 \end{quote}
-The default run checks the source digests and rebuilds the local modules
-in a fresh directory, using the installed standard library and Mathlib.
-The pinned Mathlib commit is
+Lake fetches the required imports and their dependencies using the
+supplied manifest, which pins Mathlib to
 \texttt{\small d13f23b723b8a846827a245b89c10fc7d3f11612}.
-Lean checks the declarations and \code{Check.lean} prints their types
-and axiom dependencies. The driver verifies the source digests and
-checks the reported dependencies of 14 core and seven additional results
-against \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The driver checks the source digests and rebuilds all 153 proof modules
+in a fresh directory. For 14 core and seven additional results,
+\code{Check.lean} prints the types and axiom dependencies. The driver
+allows only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 Five explicit type checks in \code{Check.lean} require the rare-error
 bound~\eqref{finiteerror}, the one-witness and two consistent-path
 bounds, and the integer inequality of Theorem~\ref{thma}. They use the
 same model definitions as the proofs. Identifying these definitions
 with the mathematical models is the correspondence explained above.
-The direct proof without a visit table, the dense-table comparison and
-the continuous entropy argument are separate mathematical derivations.
+Codex also helped derive the bounds with no table and with a dense
+table and write numerical tests of their parameter choices. Both
+derivations and the continuous entropy argument lie outside Lean.
 
 \section{Scope and further questions}\label{scope}
 \sectionmark{Further questions}
@@ -1675,17 +1676,21 @@ Markov's inequality.
 Since the high threshold is at most \(\mu_D/4\), this also bounds
 the probability of failing its test for this block.
 
-\section*{AI methodology and disclosure}
+\section*{AI Disclosure}
 \markboth{Auxiliary estimates}{}
-OpenAI Codex assisted in drafting and revising the English text, comparing
-the literature, and developing and checking proof details in
-Sections~\ref{function}--\ref{entropy}. Its contributions included the
-derivation without a visit table, the dense-table comparison and
-the comparison with Rossman's inequality. It also assisted with the
-Lean corollaries in Table~\ref{leanmap}, the explicit type checks,
-the verification driver and
-the separate finite tests. Section~\ref{formal} specifies the scope
-of the formal checks.
+\noindent\textbf{AI methodology.}
+We used OpenAI Codex during the initial research, in preparing the
+matrix precursor~\cite{local} and in drafting and revising the entire
+English manuscript. Codex helped develop and review the proofs in
+Sections~\ref{function}--\ref{entropy} and Appendix~\ref{auxiliary},
+including the derivation without a visit table and the dense-table
+comparison. We used Undermind to identify candidate papers and trace
+citations, and Codex to compare our results with the bounds of
+BSSV and Rossman in Sections~\ref{intro} and~\ref{entropy}.
+Section~\ref{formal} describes the role
+of Codex in the Lean development and verification code and specifies
+which claims Lean checks. The authors are responsible for the accuracy
+and originality of the work and for all references.
 
 \clearpage
 \begin{thebibliography}{99}

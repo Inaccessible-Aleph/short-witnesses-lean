@@ -28,17 +28,33 @@ The distributed PDF includes the front page and the references. Its checksum ide
 
 ## Reproduce the Lean checks
 
-Use Python 3.10 or later, Lean 4.34.1 and the [pinned Mathlib revision](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612) with its matching, built dependencies. The compiler and third-party packages are external prerequisites. From the repository root run
+Install Git, Python 3.10 or later and [elan](https://github.com/leanprover/elan) with `lean` and `lake` on your PATH. The [toolchain file](lean/lean-toolchain) selects Lean 4.34.1. From the repository root, run
+
+```text
+python -B -X utf8 lean/verify.py --fetch
+```
+
+Use `python3` if that is the name of your Python executable. The first run needs network access. The driver runs Lake in [lean/](lean/) and requests the six Mathlib imports used by the proofs, together with their transitive dependencies. The [Lake project](lean/lakefile.toml) pins [Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612). The [lockfile](lean/lake-manifest.json) also fixes all eight upstream packages. Keep the lockfile in place. No `lake update` is needed.
+
+To prepare the dependencies separately, run `lake exe cache get` **inside [lean/](lean/)**. This fetches the full Mathlib cache for the same revision and uses more disk space. After either setup, run `python -B -X utf8 lean/verify.py` from the repository root to repeat the checks without requesting downloads.
+
+On Windows, use a short checkout path on a local drive that records file ownership. If Git reports “dubious ownership” on an external drive, move the checkout to a directory owned by your account and retry.
+
+### Reuse a prebuilt environment
+
+If you already have the matching compiler and dependencies, you can supply either or both paths directly.
 
 ```text
 python -B -X utf8 lean/verify.py --bin LEAN_BIN --packages LAKE_PACKAGES --jobs 3
 ```
 
-- Replace `LEAN_BIN` with the directory containing the matching Lean executable.
-- Replace `LAKE_PACKAGES` with a built `.lake/packages` directory containing `mathlib/.lake/build/lib/lean` and the other dependency directories. Verify the Mathlib revision independently if the checkout lacks Git metadata.
+- Replace `LEAN_BIN` with the directory containing the matching Lean executable. The default uses PATH.
+- Replace `LAKE_PACKAGES` with a built `.lake/packages` directory containing `mathlib/.lake/build/lib/lean` and the other dependencies. The default is `lean/.lake/packages`. The driver compares available Git revisions with the lockfile. Verify any packages without Git metadata independently.
 - Use `--jobs 1` for a lower-memory run. Omit `--core-cache` for a clean local build. That flag trusts existing core objects.
 
-The default driver verifies the source digests in both manifests, rebuilds all 153 local proof modules in a temporary directory and runs [Check.lean](lean/Check.lean). It rejects Lean errors and warnings and checks that the 21 listed declarations use only the allowed axioms `propext`, `Classical.choice` and `Quot.sound`. On success it refreshes [check.log](lean/check.log) with their printed types and dependencies.
+### What the driver checks
+
+By default the driver verifies the source digests in both archived build records, rebuilds all 153 local proof modules in a temporary directory and runs [Check.lean](lean/Check.lean). It rejects Lean errors and warnings and checks that the 21 listed declarations use only the allowed axioms `propext`, `Classical.choice` and `Quot.sound`. On success it refreshes [check.log](lean/check.log) with their printed types and dependencies.
 
 Five further applications in [Check.lean](lean/Check.lean) check explicit finite target types. They share the definitions of the function and computational models with the proof modules. Section 9 explains how those definitions correspond to the paper. Check the manuscript separately for real-parameter limits, the continuous entropy argument, the simplified and dense variants, and literature comparisons.
 

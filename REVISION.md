@@ -22,6 +22,14 @@ The present proofs use the quartic after two sparse changes, an entropy argument
 
 ## Verification boundary
 
+The current supplement adds a Lake project for the 153 proof modules and `Check.lean`. The first research workspace had a different target list and an empty dependency manifest. The distributed lockfile follows the Mathlib checkout used for the recorded build, including all eight transitive dependency revisions. The proof sources and the earlier verification transcripts are unchanged.
+
 The [clean build progress log](checks/rebuild.log) records a fresh build of the 153 local proof modules with three workers and no core cache. The 21 printed declarations passed the axiom checks. The five explicit applications in Check.lean elaborated in the same run. The compiler and Mathlib dependencies were prebuilt. The [finite test script](checks/sanity.py) passed on 5,100 certificate cases, 999,426 integer precision cases and 998,977 alternative scales.
 
 The discrete witness argument and finite state inequality have Lean proofs. The continuous proof of the ordered-label lemma, the derivation without a visit table, the dense-table variant and the asymptotic comparisons are mathematical arguments in the paper. The five type checks elaborate applications of existing finite theorems. They are not five additional lower bounds.
+
+## AI disclosure
+
+Section 9 describes how OpenAI Codex contributed to the formalization and finite tests. The closing disclosure covers the earlier research, the matrix precursor, the proofs and the English text. It distinguishes the use of Undermind for literature discovery and citation tracing from the comparisons made with Codex.
+
+The submission follows the placement specified in the [STOC 2027 call](https://acm-stoc.org/stoc2027/stoc2027-cfp.html) and the [FOCS 2026 call](https://focs.computer.org/2026/call-for-papers-2/). FOCS requests a separate disclosure during anonymous review and omits acknowledgments. For an IEEE publication version, include the disclosure in the acknowledgments under the [IEEE Author Center policy](https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/).
