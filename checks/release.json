@@ -1,5 +1,5 @@
 {
-  "base_commit": "e6314fbb2eb8280f98d8bb749b79f4957e0354ba",
+  "base_commit": "05466954444dac65988d92be99ee1bb161646527",
   "toolchain": "leanprover/lean4:v4.34.1",
   "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
   "python": "3.12.10",
@@ -15,63 +15,105 @@
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
   "lockfile_sha256": "8bfe4b8ff3c94da068ff6cae80ac74d3a8ad77254049d2c1805209471f824436",
-  "project_sha256": "e2a137ca4945791a3150ff44a9dfd6ed4aeb6cb60b05344ad8fb9185e2bac1ed",
+  "project_sha256": "7932e8949c6f766838b37fc89b8ef88c516875b9b0481f9026e1dc63a18668fa",
   "driver_sha256": "17ce5c416d18ffaa719eed2bc97330010c9f84fb5c1d163c4c0712e386671680",
   "manifests": {
     "rebuild.json": "5a6e9975d134262830355423382602617becd88196cf9bba29d74dc8e64b0e4f",
     "review.json": "aff0856d47862b82b353fcefa2760cc3932be4b1a090b186d6b1dcc5daab02ab",
-    "paper.json": "b30b8a282099c955cbc0d464845c96aafa4f839aebd2836dbdb8c3df1dc1d4a2"
+    "paper.json": "f972fa191cefcf7d65daee489f7506669290f4dca8a53d394dc50191a861065f"
   },
-  "fetch_build": {
-    "command": "python -B -X utf8 lean/verify.py --fetch",
-    "start": "2026-12-19T15:45:44.7922654+08:00",
-    "finish": "2026-12-19T16:14:04.0987790+08:00",
-    "seconds": 1699.307,
-    "jobs": 3,
-    "initial_project_objects": 0,
-    "core_cache": false,
-    "local_proof_modules": 168,
-    "pass_line": "PASS: 153 base modules, 15 extension modules, 21 statements, 5 explicit applications, 27 extension checks.",
-    "exit": 0,
-    "scope": "Intermediate source tree with the first 15 new modules. The .lake directory was initially absent. The upstream cache and toolchain were populated by the independent run and subsequent upstream fetches."
+  "source_changes": {
+    "unchanged_base_modules": 153,
+    "unchanged_previous_extensions": 20,
+    "added": [
+      "PaperBuckets",
+      "PaperDistance",
+      "PaperInvisible",
+      "PaperLayerScale",
+      "PaperLemmaFour"
+    ],
+    "unchanged_check_source": true,
+    "unchanged_finite_transcript": true,
+    "unchanged_prior_extension_transcript_prefix": true
+  },
+  "environment": {
+    "fresh_git_checkout": true,
+    "new_elan_home": true,
+    "new_mathlib_cache": true,
+    "upstream_files_decompressed": 2816,
+    "scope": "A fresh checkout provided the baseline and the nine pinned upstream packages. The compiler and upstream binaries were fetched into isolated directories for this run. The main verifier used a separate source-only copy of the release."
   },
   "release_build": {
     "command": "python -B -X utf8 lean/verify.py --packages LAKE_PACKAGES --jobs 6",
-    "start": "2026-12-19T15:56:19.5082463+08:00",
-    "finish": "2026-12-19T16:14:38.1704201+08:00",
-    "seconds": 1098.662,
+    "start": "2026-12-19T16:42:59.0741223+08:00",
+    "finish": "2026-12-19T17:00:04.2647378+08:00",
+    "seconds": 1025.191,
     "jobs": 6,
     "initial_project_objects": 0,
     "core_cache": false,
-    "local_proof_modules": 173,
-    "pass_line": "PASS: 153 base modules, 20 extension modules, 21 statements, 5 explicit applications, 37 extension checks.",
+    "local_proof_modules": 178,
+    "pass_line": "PASS: 153 base modules, 25 extension modules, 21 statements, 5 explicit applications, 43 extension checks.",
     "exit": 0,
-    "scope": "All 173 local proof modules in a new source-only directory. LAKE_PACKAGES denotes only the nine upstream packages prepared by fetch_build. No project objects or inherited Lean paths.",
-    "progress_sha256": "c49b6fdc717d13e5bf91b00066983c683db5e32835cd2e2501a28a0e874792f0",
+    "scope": "LAKE_PACKAGES contains only the upstream dependencies. The project build started with no Lean objects or inherited Lean paths. Every module appears once in the progress log.",
+    "progress_sha256": "2e36c0335eaf529bd79377b3b0e96e4c5f473ee4a2e489e7d19a45dbd9c5dc3c",
     "printed_types_sha256": {
       "check.log": "7ec061851b7434e547859571564b42ea849d096e65a17e2b7b48a901c8c98433",
-      "paper-check.log": "34fedd993756cdbcc3d5b7c906352babda66800393512b85312e8ecb25e05494"
+      "paper-check.log": "85731dd130a863733aebc35dc0a237ee1fbe1294dcd629afb846b167de8ab066"
     },
     "approved_axioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
+    ],
+    "statements": 21,
+    "explicit_applications": 5,
+    "extension_checks": 43,
+    "new_targets": [
+      "Branching.Program.Information.Invisible.trim",
+      "Branching.Program.Information.Invisible.distance",
+      "Branching.Program.Information.Invisible.uniform_formula",
+      "Branching.Program.Information.Invisible.finite",
+      "Branching.Program.Information.Invisible.scales",
+      "Branching.Program.Information.Invisible.lemma4"
     ]
   },
-  "unchanged_base_modules": 153,
-  "unchanged_explicit_types_and_proof_terms": 5,
-  "negative_checks": [
-    "truncated application file",
-    "modified extension check file",
-    "modified extension module",
-    "modified original module",
-    "unregistered module"
+  "negative_checks_rejected": [
+    "altered PaperLemmaFour.lean",
+    "altered PaperCheck.lean",
+    "altered ShortSchedule.lean",
+    "unregistered module",
+    "altered Check.lean"
   ],
+  "sampling": {
+    "source_sha256": "512c3160cbaba5b6f37e2604ebf0a501ca6c1d71bc29a4bb3914e8de925a5f39",
+    "log_sha256": "98a11baad13027b28c5d8f23d4ffd8dae24699d0588b9effbfe108c52bbcdc01",
+    "commands": [
+      "lake build +PaperLemmaFour",
+      "lake env lean ../checks/Sampling.lean"
+    ],
+    "working_directory": "lean",
+    "initial_project_objects": 0,
+    "scope": "Separate Lake build of the dependency closure of PaperLemmaFour, without objects from the verifier or development work.",
+    "reports": [
+      "Independent.sampling",
+      "Independent.many_changes"
+    ],
+    "exit": 0
+  },
   "separate_analysis": {
     "source_sha256": "af0e1a4ab7d48e8e950adba2dda670ceac8d55a836c05372007cc0bee84973a5",
     "log_sha256": "905393a4c7938b38c38d0426f7ae592216821a14a2f10bed12ce74a078e79d76",
     "command": "lake env lean ../checks/Disclosure.lean",
     "working_directory": "lean",
+    "reports": 12,
+    "exit": 0
+  },
+  "sanity": {
+    "command": "python -B checks/sanity.py",
+    "certificate_cases": 5100,
+    "transitions": 100460,
+    "precision_choices": 999426,
+    "alternative_scales": 998977,
     "exit": 0
   }
 }

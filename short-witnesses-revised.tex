@@ -605,7 +605,7 @@ The two choices are independent and uniform.
 \end{lemma}
 
 The set \(B_0\) is fixed before sampling either \(x\) or \(C\).
-Section~\ref{entropy} proves the lemma.
+See Sections~\ref{entropy} and~\ref{discrete} for two proofs.
 
 \subsection{Fixing endpoints and retaining an existential test}
 
@@ -1434,7 +1434,7 @@ including both scale requirements on \(j\).
 
 The Lean development proves Theorems~\ref{thmb} and~\ref{thma} for
 the same family. The witness proof uses a discrete schedule of disclosures.
-It bypasses the continuous clock argument of Section~\ref{entropy}.
+Section~\ref{discrete} extends that method to all of Lemma~\ref{pair}.
 We distinguish the finite bounds from the steps that pass to real parameters.
 All identifiers below are relative to \code{Branching.Program}.
 
@@ -1571,8 +1571,8 @@ With Git, Python 3.10 or later and elan installed, run
 \end{quote}
 The build uses Lean 4.34.1 and Mathlib
 \texttt{\small d13f23b723b8a846827a245b89c10fc7d3f11612}.
-It rebuilds \(153+20\) modules and audits 21 declarations, five explicit
-applications and 37 further results. Only \code{propext},
+It rebuilds \(153+25\) modules and audits 21 declarations, five explicit
+applications and 43 further results. Only \code{propext},
 \code{Classical.choice} and \code{Quot.sound} are allowed.
 
 \pp{Scope of the checks}
@@ -1581,16 +1581,83 @@ Propositions~\ref{without} and~\ref{scale}, the signed estimate behind
 Proposition~\ref{normalize}, and Lemma~\ref{cert} on the support.
 The weighted cost has uniform error at most
 \(16(1-\alpha)/\ln 2\) for \(1/2\le\alpha<1\).
-Lean checks the mask derivative, grid recurrence and, given their
-probability bounds, the entropy step and distance extraction.
-The full proof of Lemma~\ref{pair} remains to be formalized.
+Lean proves Lemma~\ref{pair} in full by the discrete argument below.
+The separate check \code{Independent.many\_changes} in \code{checks/Sampling.lean}
+states it using finite sums over subsets of prescribed size.
+For the clock proof, only selected steps are formalized.
 The tail proof uses rational moments. See \code{FORMALIZATION.md} for details.
-OpenAI Codex helped write the Lean proofs, tests and driver.
+OpenAI Codex helped develop the discrete proof and write and check
+the Lean code, tests and driver.
 \ifShowRepository
 \par\noindent Restricted repository at
 \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{\texttt{\small github.com/Inaccessible-Aleph/short-witnesses-lean}}.
 \fi
 
+\subsection{A discrete proof of Lemma~\ref{pair} from the total budget}\label{discrete}
+
+The key to \code{Information.Invisible.lemma4} is to group the labels
+\emph{before} selecting a layer. A few groups can be expensive at
+each input. We make their identities common to many inputs at a cost
+of only a constant number of bits of deficit.
+
+\pp{Fixing the expensive groups}
+Take integers \(K=\ce{K_0}\) and \(r>0\) with \(1/r\le\delta\).
+Set \(A=2r(8192K+1)\), \(q=1024A^2\,2^{4096A^2}\),
+and \(b=q/A\). For large \(N\), \(p\ge q\). Partition the \(p\) labels
+by index modulo \(q\), giving at most \(2p/q\) labels per group.
+Flag a group at \(x\) if its total certificate length exceeds
+\(m=\fl{u/(8192b)}\), counting even literals outside \(U\).
+The flag set \(F(x)\) satisfies
+\[
+ |F(x)|(m+1)\le Ku,\qquad |F(x)|\le8192Kb .
+\]
+There is an \(L\subseteq\Omega\) of size at least \(2^{-q}|\Omega|\)
+with a common flag set \(F\). On \(L\) use a constant label for each
+flagged group and the ordered tuple for every other group. Its union
+certificate uses at most \(m\) coordinates of \(U\). For \emph{any}
+choice of at most \(b\) blue groups, omit the original indices in
+those groups and in \(F\). This gives
+\(|B_0|\le (2p/q)(8192K+1)b=p/r\le\delta p\).
+
+\pp{Finding a layer}
+Put \(S=2^{q+8}(q+8)\), \(M=2^{H(q)}\), and
+\[
+ h=16(\Delta+1)+16q+16+S+\sqrt N,\qquad \ell=\ce{\sqrt{Nh}} .
+\]
+Since \(h=o(N)\), eventually \(\ell\ge h\) and \(M\ell\le N/2\le u\).
+Thus \(16(\ce{\Delta}+q)+16\le\ell\), the deficit of \(L\) is at most
+\(\ce{\Delta}+q\), and \(8192bm\le u\). These are the size, density
+and cost conditions for the discrete schedule. With \(q\) groups,
+\code{short\_interval} and \code{short\_layer} give \(b\) blue slots,
+red slots covering the rest, and a layer \(\ell<t\le M\ell\).
+For independent uniform \(x\in L\) and \(W\in\binom Ut\), let
+\(Y\) be the class of \(x\) in \(L\) obtained by fixing all red
+tuples and the bits outside \(W\). Write \(v(Y)\) for the rational approximation
+to \(\log |Y|\) in \code{RationalLog.lean}, at the precision chosen
+for \(q\). The schedule gives \(\E v(Y)\ge t/(4\cdot 2^q)\).
+Let \(Z\) count members
+of \(Y\) at distance at least \(2a\) from \(x\), where
+\(a=\fl{t/S}\ge 1\). The Hamming ball estimate in
+\code{log\_separated} gives \(v(Y)\le 6(q+8)a+1+Z\). Since \(4\cdot 2^q(6(q+8)a+2)\le t\),
+we have \(\E Z\ge1\), and \(2a\ge t/S\).
+
+\pp{Returning to the original law}
+Let \(\rho_s\) be the probability that a uniform independent \(s\)-set
+of flips in \(U\) takes a uniform \(x\in L\) into \(L\) with all red
+tuples unchanged. Each pair counted by \(Z\) has a unique difference set, and
+a fixed \(s\)-set lies in \(W\) with probability \(\binom ts/\binom us\).
+Thus
+\[
+ 1\le\sum_{t/S\le s\le t}\binom ts\rho_s
+   \le 2^{2t}\max_{t/S\le s\le t}\rho_s .
+\]
+Choose a maximizing \(j\). Every such success preserves the labels
+outside \(B_0\). Restoring the uniform input on \(\Omega\) gives
+\(\pi_j(B_0)\ge 2^{-q-2t}\ge 2^{-3Sj}\), since \(q\le t\le Sj\).
+Both \(B_0\) and \(j\) precede sampling. Finally \(j/N\le M\ell/N\to0\) and
+\((\Delta+\sqrt N)/j\le Sh/\ell\to0\), as required.
+
+\clearpage
 \section{Scope and further questions}\label{scope}
 \sectionmark{Further questions}
 
@@ -1689,7 +1756,7 @@ the probability of failing its test for this block.
 We used OpenAI Codex during the initial research, in preparing the
 matrix precursor~\cite{local} and in drafting and revising the entire
 English manuscript. Codex helped develop and review the proofs in
-Sections~\ref{function}--\ref{entropy} and Appendix~\ref{auxiliary},
+Sections~\ref{function}--\ref{formal} and Appendix~\ref{auxiliary},
 including the derivation without a visit table and the dense-table
 comparison. We used Undermind to identify candidate papers and trace
 citations, and Codex to compare our results with the bounds of

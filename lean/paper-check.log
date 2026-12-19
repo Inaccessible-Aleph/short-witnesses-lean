@@ -265,3 +265,93 @@ Branching.Program.Paper.Clock.propagate {y C : ℝ} {f : ℕ → ℝ} {m : ℕ} 
   (step : ∀ i < m, 7 / 8 * f i - C * Real.exp (-2 * (y + ↑i)) - Real.exp (-(y + ↑i)) / 8 ≤ f (i + 1)) :
   Real.exp (-(y + ↑m)) ≤ f m
 'Branching.Program.Paper.Clock.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Information.Invisible.trim {p q b D u K : ℕ} {α : Type} (Ω : Finset α) (ne : Ω.Nonempty)
+  (cost : α → Fin p → ℕ) (budget : ∀ x ∈ Ω, ∑ i, cost x i ≤ K * u) (pos : 0 < q) (large : q ≤ p) (bp : 0 < b)
+  (room : 2 * D * (8192 * K + 1) * b ≤ q) :
+  ∃ L block,
+    L.Sublist Ω.toList ∧
+      Ω.card ≤ 2 ^ q * L.length ∧
+        (∀ (a : Fin q), ∀ x ∈ L, ∑ i ∈ block a, cost x i ≤ u / (8192 * b)) ∧
+          ∀ (blue : Finset (Fin q)), blue.card ≤ b → ∃ B, D * B.card ≤ p ∧ ∀ i ∉ B, ∃ a ∉ blue, i ∈ block a
+'Branching.Program.Information.Invisible.trim' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Information.Invisible.distance {K I : Type} {j p k : ℕ} {us : List K}
+  {ls : List (Branching.TraceBias.Bits K)} (T : I → Branching.Program.Information.Test K) (rs : List I) (hk : 0 < k)
+  (nd : ls.Nodup) (nu : us.Nodup) (nj : j ≤ us.length) (a : Branching.Program.Information.spacing (p + 7) ≤ j)
+  (high :
+    ↑j * Branching.Program.Information.card ls ≤
+      4 * Branching.Program.Dyadic.big p * Branching.Program.Information.H T rs us ls k j) :
+  ∃ s,
+    0 < s ∧
+      s ≤ j ∧
+        j ≤ Branching.Program.Information.spacing (p + 7) * s ∧
+          Branching.Program.Information.card ls ≤
+            Branching.Program.Dyadic.big (2 * j) *
+              Branching.Program.Information.Invisible.successes us ls
+                (Branching.Program.Information.Invisible.preserved T rs ls) s
+'Branching.Program.Information.Invisible.distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Information.Invisible.uniform_formula {n p : ℕ}
+  (Ω : Finset (Branching.Program.Information.Invisible.Word n)) (U : Finset (Fin n))
+  (f : Branching.Program.Information.Invisible.Labels n p) (B : Finset (Fin p)) {s : ℕ} (h : s ≤ U.card) :
+  Branching.Program.Information.Invisible.probability Ω U f B s =
+    ((Branching.Mass.count Ω.toList).eval fun x =>
+        (Branching.Program.Sample.ways U.card s)⁻¹ *
+          (Branching.Mass.count
+                (Branching.Program.Sample.choices (Branching.Program.Information.Invisible.coords U) s)).eval
+            fun C =>
+            Branching.Program.Witness.Graph.ind
+              (Branching.Program.Information.Invisible.unchanged Ω f B x
+                (Branching.Program.Information.Invisible.changeBits x C))) /
+      ↑Ω.card
+'Branching.Program.Information.Invisible.uniform_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Information.Invisible.finite {n p q b K D d l : ℕ}
+  (Ω : Finset (Branching.Program.Information.Invisible.Word n)) (U : Finset (Fin n))
+  (f : Branching.Program.Information.Invisible.Labels n p)
+  (c : Branching.Program.Information.Invisible.Certificates n p) (ne : Ω.Nonempty)
+  (ord : Branching.Program.Information.Invisible.Ordered Ω f c)
+  (budget : ∀ x ∈ Ω, Branching.Program.Information.Invisible.totalLength f c x ≤ K * U.card)
+  (plan : Branching.Program.Information.Schedule q b) (bp : 0 < b) (large : q ≤ p)
+  (room : 2 * D * (8192 * K + 1) * b ≤ q) (dense : 2 ^ n ≤ 2 ^ d * Ω.card) (lo : 16 * (d + q) + 16 ≤ l)
+  (sep : Branching.Program.Information.spacing (q + 7) ≤ l)
+  (hi : 2 ^ Branching.Program.Information.height q * l ≤ U.card) :
+  ∃ B s,
+    D * B.card ≤ p ∧
+      0 < s ∧
+        l ≤ Branching.Program.Information.spacing (q + 7) * s ∧
+          s ≤ 2 ^ Branching.Program.Information.height q * l ∧
+            s ≤ U.card ∧
+              Branching.Program.Dyadic.tiny (3 * Branching.Program.Information.spacing (q + 7) * s) ≤
+                Branching.Program.Information.Invisible.probability Ω U f B s
+'Branching.Program.Information.Invisible.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Information.Invisible.scales (d : ℕ → ℝ) (a M : ℕ) (dn : ∀ᶠ (n : ℕ) in Filter.atTop, 0 ≤ d n)
+  (small : Filter.Tendsto (fun n => d n / ↑n) Filter.atTop (nhds 0)) :
+  ∃ l,
+    (∀ᶠ (n : ℕ) in Filter.atTop, 16 * ⌈d n⌉₊ + a ≤ l n ∧ 2 * M * l n ≤ n) ∧
+      ∀ (s : ℕ → ℕ) (C : ℕ),
+        (∀ᶠ (n : ℕ) in Filter.atTop, 0 < s n ∧ l n ≤ C * s n ∧ s n ≤ M * l n) →
+          Filter.Tendsto (fun n => ↑(s n) / ↑n) Filter.atTop (nhds 0) ∧
+            Filter.Tendsto (fun n => (d n + √↑n) / ↑(s n)) Filter.atTop (nhds 0)
+'Branching.Program.Information.Invisible.scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Information.Invisible.lemma4 (K₀ δ : ℝ) (pos : 0 < δ) :
+  ∃ C,
+    0 < C ∧
+      ∀ (p : ℕ → ℕ) (Ω : (n : ℕ) → Finset (Branching.Program.Information.Invisible.Word n))
+        (U : (n : ℕ) → Finset (Fin n)) (f : (n : ℕ) → Branching.Program.Information.Invisible.Labels n (p n))
+        (c : (n : ℕ) → Branching.Program.Information.Invisible.Certificates n (p n)),
+        Filter.Tendsto p Filter.atTop Filter.atTop →
+          Filter.Tendsto (fun n => (↑n - Real.logb 2 ↑(Ω n).card) / ↑n) Filter.atTop (nhds 0) →
+            (∀ᶠ (n : ℕ) in Filter.atTop,
+                (Ω n).Nonempty ∧
+                  n ≤ 2 * (U n).card ∧
+                    Branching.Program.Information.Invisible.Ordered (Ω n) (f n) (c n) ∧
+                      ∀ x ∈ Ω n,
+                        ↑(Branching.Program.Information.Invisible.totalLength (f n) (c n) x) ≤ K₀ * ↑(U n).card) →
+              ∃ B j,
+                Filter.Tendsto (fun n => ↑(j n) / ↑n) Filter.atTop (nhds 0) ∧
+                  Filter.Tendsto (fun n => (↑n - Real.logb 2 ↑(Ω n).card + √↑n) / ↑(j n)) Filter.atTop (nhds 0) ∧
+                    ∀ᶠ (n : ℕ) in Filter.atTop,
+                      ↑(B n).card ≤ δ * ↑(p n) ∧
+                        0 < j n ∧
+                          j n ≤ (U n).card ∧
+                            (2 ^ (C * j n))⁻¹ ≤
+                              Branching.Program.Information.Invisible.probability (Ω n) (U n) (f n) (B n) (j n)
+'Branching.Program.Information.Invisible.lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]

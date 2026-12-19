@@ -1,13 +1,18 @@
 import PaperAlternatives
+import PaperBuckets
 import PaperClock
 import PaperCorners
 import PaperCube
 import PaperDegree
+import PaperDistance
 import PaperEntropy
 import PaperGrid
 import PaperGrowth
 import PaperHistory
+import PaperInvisible
 import PaperKraft
+import PaperLayerScale
+import PaperLemmaFour
 import PaperLimits
 import PaperPower
 import PaperPrediction
@@ -131,3 +136,21 @@ import PaperWitnesses
 
 #check Branching.Program.Paper.Clock.propagate
 #print axioms Branching.Program.Paper.Clock.propagate
+
+#check Branching.Program.Information.Invisible.trim
+#print axioms Branching.Program.Information.Invisible.trim
+
+#check Branching.Program.Information.Invisible.distance
+#print axioms Branching.Program.Information.Invisible.distance
+
+#check Branching.Program.Information.Invisible.uniform_formula
+#print axioms Branching.Program.Information.Invisible.uniform_formula
+
+#check Branching.Program.Information.Invisible.finite
+#print axioms Branching.Program.Information.Invisible.finite
+
+#check Branching.Program.Information.Invisible.scales
+#print axioms Branching.Program.Information.Invisible.scales
+
+#check Branching.Program.Information.Invisible.lemma4
+#print axioms Branching.Program.Information.Invisible.lemma4

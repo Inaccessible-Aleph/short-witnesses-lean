@@ -1,15 +1,20 @@
 {
   "module_sha256": {
     "PaperAlternatives": "377035c48b3a17b5458b5e95e1afed3b4910c01020f912e8295353821ac0cedb",
+    "PaperBuckets": "b7b42bc6378a568acaad719eacc70ccd47eeeeeaab1e7cef343742ebb998a12a",
     "PaperClock": "3fb2b6ad3bbfeb2e32d53396cf7547d255935a70f33d1aa8c7599066c6a710d1",
     "PaperCorners": "ed60c04273ac931dd8028ea2445851cd49184f39c00c2bd0bb00265f8627fb33",
     "PaperCube": "5ba56d3532f9bdebc6ad077f26bbfe96bc325e315b1e1bcca39c393ec223c00f",
     "PaperDegree": "12b2b38677c1f9e289397b5707c31b799ee8360d18744a317e57904abd6040d0",
+    "PaperDistance": "f29f701319718378527aec84ea30c6e31d476057020c64523ea8aa87284cf43a",
     "PaperEntropy": "037b610f8aeadbdf928fd2447ac960762ff56378ff8aba655be3768f47f6af1e",
     "PaperGrid": "0c679282b4cbce73ae3f2887586ed17732aa62a10de9643ce8b75e45c8690dc9",
     "PaperGrowth": "d041681e5e1bbd27a8c2be6e1b2c803283babf5521a2d2eb91bb8bb5aa65b17a",
     "PaperHistory": "b48b21594f9801d1c83b769572d8a99ddbbb25713dd2d091879c510c7eb8634e",
+    "PaperInvisible": "1dbfca183e8a9400792fc128c80b8707206284c72ebde0a15e1cac0c4e59ea72",
     "PaperKraft": "1494de01d4bce944740cbfc197b72fffd908ad2a5ed1d0eda1f63832308e957c",
+    "PaperLayerScale": "a51b1f40516ba74d206dbf54b97df4fe82c6cbff5e182106205111003e0dc306",
+    "PaperLemmaFour": "38c72308e1f7c917ec3e274344438d5408f5c69463a4ae1f6477f984c217b6c0",
     "PaperLimits": "5bf85ded1e1c8523dde96723b08e5297309ff7f136caa088d722b4f65a3df6c2",
     "PaperPower": "2a51e319a33ce7c8b80235b23c0a89a6c064175ed676c1540f3fd7a1b760a442",
     "PaperPrediction": "e9859ddb897837eceb41decc600c3f39752765b76ebdad38532f0f70146e3575",
@@ -23,7 +28,7 @@
   },
   "checks": {
     "Check": "fc57181deefb87a2f03d45b337cbb11cfffe616dc8764f363b30c5885566d1c2",
-    "PaperCheck": "57a597086ac0e5f75c7e0fce3366f6e9bec790a7e2021335b11f0f336e281fcd"
+    "PaperCheck": "a3c680248cf92b646a75593509e77f4b8aff3da978f9c714a82eab8bff8bde23"
   },
   "targets": [
     "Branching.Program.Paper.cube_all",
@@ -62,6 +67,12 @@
     "Branching.Program.Paper.History.entropy_derivative",
     "Branching.Program.Paper.Clock.time_lower",
     "Branching.Program.Paper.Clock.stop",
-    "Branching.Program.Paper.Clock.propagate"
+    "Branching.Program.Paper.Clock.propagate",
+    "Branching.Program.Information.Invisible.trim",
+    "Branching.Program.Information.Invisible.distance",
+    "Branching.Program.Information.Invisible.uniform_formula",
+    "Branching.Program.Information.Invisible.finite",
+    "Branching.Program.Information.Invisible.scales",
+    "Branching.Program.Information.Invisible.lemma4"
   ]
 }

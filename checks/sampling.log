@@ -1,0 +1,45 @@
+Independent.sampling {n p : ℕ} (Ω : Finset (Word n)) (U : Finset (Fin n)) (f : Labels n p) (B : Finset (Fin p)) (s : ℕ)
+  (hs : s ≤ U.card) :
+  probability Ω U f B s =
+    (∑ x ∈ Ω,
+        (↑(U.card.choose s))⁻¹ *
+          ∑ T ∈ Finset.powersetCard s U,
+            if
+                have y := fun i => if i ∈ T then !x i else x i;
+                y ∈ Ω ∧ ∀ i ∉ B, f i y = f i x then
+              1
+            else 0) /
+      ↑Ω.card
+'Independent.sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+Independent.many_changes (K₀ δ : ℝ) (_min : 1 ≤ K₀) (pos : 0 < δ) (_max : δ < 1) :
+  ∃ C,
+    0 < C ∧
+      ∀ (p : ℕ → ℕ) (Ω : (n : ℕ) → Finset (Fin n → Bool)) (U : (n : ℕ) → Finset (Fin n))
+        (f : (n : ℕ) → Fin (p n) → (Fin n → Bool) → ℕ) (c : (n : ℕ) → Fin (p n) → ℕ → Fin n → Option Bool),
+        Filter.Tendsto p Filter.atTop Filter.atTop →
+          Filter.Tendsto (fun n => (↑n - Real.logb 2 ↑(Ω n).card) / ↑n) Filter.atTop (nhds 0) →
+            (∀ᶠ (n : ℕ) in Filter.atTop,
+                (Ω n).Nonempty ∧
+                  n ≤ 2 * (U n).card ∧
+                    (∀ (i : Fin (p n)), ∀ x ∈ Ω n, ∀ (v : Fin n) (e : Bool), c n i (f n i x) v = some e → x v = e) ∧
+                      (∀ (i : Fin (p n)),
+                          ∀ x ∈ Ω n, ∀ y ∈ Ω n, f n i x < f n i y → ∃ v e, c n i (f n i x) v = some e ∧ y v ≠ e) ∧
+                        ∀ x ∈ Ω n, ↑(∑ i, {v | (c n i (f n i x) v).isSome = true}.card) ≤ K₀ * ↑(U n).card) →
+              ∃ B j,
+                Filter.Tendsto (fun n => ↑(j n) / ↑n) Filter.atTop (nhds 0) ∧
+                  Filter.Tendsto (fun n => (↑n - Real.logb 2 ↑(Ω n).card + √↑n) / ↑(j n)) Filter.atTop (nhds 0) ∧
+                    ∀ᶠ (n : ℕ) in Filter.atTop,
+                      ↑(B n).card ≤ δ * ↑(p n) ∧
+                        0 < j n ∧
+                          j n ≤ (U n).card ∧
+                            (2 ^ (C * j n))⁻¹ ≤
+                              (∑ x ∈ Ω n,
+                                  (↑((U n).card.choose (j n)))⁻¹ *
+                                    ∑ T ∈ Finset.powersetCard (j n) (U n),
+                                      if
+                                          have y := fun i => if i ∈ T then !x i else x i;
+                                          y ∈ Ω n ∧ ∀ i ∉ B n, f n i y = f n i x then
+                                        1
+                                      else 0) /
+                                ↑(Ω n).card
+'Independent.many_changes' depends on axioms: [propext, Classical.choice, Quot.sound]

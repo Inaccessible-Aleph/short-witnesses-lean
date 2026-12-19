@@ -6,6 +6,7 @@
 - Section 2 identifies the two proof mechanisms and compares the loss in the rectangle guarantee of [BSSV, Theorem 5.3](https://homes.cs.washington.edu/~beame/papers/randomts.pdf#page=23) with the signed sum over records. The functions in Table 1 differ.
 - Section 5 obtains the leading coefficient 3/50 without sampled addresses when log log(20/δ) is lower order than log Rδ. Section 6 obtains 1/20 with a dense table throughout the stated precision range and 3/50 with a sparse table. All three use the fixed-record estimate proved in Section 7.
 - Section 8 compares the uniform reference distribution with [Rossman's Equation (5)](https://drops.dagstuhl.de/storage/00lipics/lipics-vol185-itcs2021/LIPIcs.ITCS.2021.70/LIPIcs.ITCS.2021.70.pdf#page=9). It specifies how literal costs are used after conditioning on previous disclosures.
+- Section 9.5 gives a second proof of Lemma 4. Grouping and fixing a common set of expensive groups derives bounded joint tests from the original total cost. A single Hamming difference suffices for the general statement. The proof returns to the uniform law on the full domain and derives both limits.
 - Section 9 names the real-parameter theorems and records the scope of the Lean checks. The repository link in the paper is enabled by default for the nonanonymous version. The author and affiliation fields remain empty.
 
 ## Boundary with the matrix precursor
@@ -26,7 +27,7 @@ The [independent run](checks/independent.json) used a fresh clone of [e6314fb](h
 
 The old driver checked 21 axiom reports but did not detect a deleted anonymous example. The five examples now have names and explicit target types. The driver checks their source digest, exact report order and axiom sets. The original 153 modules and both archival manifests retain their original bytes. A second check file audits the new proofs.
 
-The [release verification](checks/release.json) used a separate empty build directory. It shared the pinned upstream dependencies downloaded in this reproduction. No project objects were supplied. The [coverage map](FORMALIZATION.md) distinguishes full statements, alternate arguments and remaining work. The three finite stress tests in [sanity.py](checks/sanity.py) also passed for 5,100 certificate cases, 999,426 precision choices and 998,977 alternative scales.
+The [release verification](checks/release.json) started from a fresh checkout of [0546695](https://github.com/Inaccessible-Aleph/short-witnesses-lean/commit/05466954444dac65988d92be99ee1bb161646527) and fresh downloads of the toolchain and upstream dependencies. The main run built 178 proof modules from source in an empty directory. All 173 previous proof modules are unchanged. Five new modules prove the general Lemma 4 and six additional statements enter the audit. A separate Lake build checks the [finite-sum formulation](checks/Sampling.lean) against Mathlib subsets. Its [two reports](checks/sampling.log) are additional to the 69 in the main run and the 12 [clock estimates](checks/disclosure.log). The [coverage map](FORMALIZATION.md) distinguishes full statements, alternate arguments and remaining work. The three finite stress tests in [sanity.py](checks/sanity.py) also passed for 5,100 certificate cases, 999,426 precision choices and 998,977 alternative scales.
 
 ## AI disclosure
 
