@@ -1,6 +1,6 @@
 """Rebuild the paper proofs. Check finite interfaces, explicit applications and extensions."""
 from pathlib import Path
-import argparse, concurrent.futures as pool, hashlib, json, os, re, subprocess, tempfile
+import contextlib, argparse, concurrent.futures as pool, hashlib, json, os, re, subprocess, sys, tempfile
 
 root = Path(__file__).resolve().parent
 archive = root/'verified'
@@ -11,7 +11,11 @@ source.add_argument('--packages', type=Path, help='prebuilt packages (default: l
 source.add_argument('--fetch', action='store_true', help='use Lake to fetch the pinned Mathlib imports first')
 cli.add_argument('--jobs', type=int, default=3)
 cli.add_argument('--core-cache', type=Path, help='optional trusted directory of previously built core modules')
+cli.add_argument('--full', action='store_true', help='check all supplementary sources and reference logs')
+cli.add_argument('--build-dir', type=Path, help='retain fresh objects for inspection in a new directory')
 args = cli.parse_args()
+if args.build_dir and args.core_cache: cli.error('--build-dir requires a fresh project build')
+if args.full and args.core_cache: cli.error('--full requires a fresh project build')
 if args.jobs < 1: cli.error('jobs must be positive')
 def executable(name):
     if args.bin is None: return name
@@ -69,6 +73,23 @@ for m in modules:
             if imp in modules: deps[m].add(imp)
             elif imp.startswith('Mathlib.'): imports.add(imp)
             elif imp!='Std': raise ValueError('Unexpected import: '+imp)
+checks = root.parent/'checks'
+companions = {'Complexity': 1, 'Disclosure': 12, 'Events': 3, 'Sampling': 2, 'Dependencies': 0,
+              'RefereeBlock': 1, 'RefereeClaims': 2, 'RefereeClock': 1, 'RefereeOrdinary': 1,
+              'RefereeTransition': 1, 'RefereeDependencies': 0}
+if args.full:
+    if {p.stem for p in checks.glob('*.lean')} != set(companions):
+        raise ValueError('Supplementary check list does not match checks/')
+    if len(extra) != 174:
+        raise ValueError('Unexpected paper target count')
+    for name in companions:
+        code = (checks/(name+'.lean')).read_text(encoding='utf-8-sig')
+        for imp in re.findall(r'(?m)^import\s+([\w.]+)',code):
+            if imp.startswith('Mathlib.'):
+                imports.add(imp)
+            elif imp != 'Std' and imp not in modules:
+                raise ValueError('Unexpected check import: '+imp)
+    print('Full audit. Initial project objects: 0. Compiler jobs:',args.jobs,flush=True)
 if args.fetch:
     subprocess.run([executable('lake'),'exe','cache','get',*sorted(imports)],
                    cwd=root,env=env,check=True)
@@ -95,9 +116,17 @@ def run(*cmd):
     p = subprocess.run([lean,'-j','2','-M','4800',*cmd],cwd=root,env=env,encoding='utf8',
                        stdout=subprocess.PIPE,stderr=subprocess.STDOUT,errors='replace')
     if p.returncode or re.search(r'\b(?:error|warning|sorryAx)\b',p.stdout):
-        raise RuntimeError(p.stdout)
+        raise RuntimeError(f'Lean {cmd} exited with status {p.returncode} (0x{p.returncode & 0xffffffff:08x})\n{p.stdout}')
     return p.stdout
-with tempfile.TemporaryDirectory(prefix='bp-lean-') as tmp:
+def fresh_build():
+    if args.build_dir is None:
+        return tempfile.TemporaryDirectory(prefix='bp-lean-')
+    dest = args.build_dir.resolve()
+    if dest.exists():
+        cli.error('--build-dir must name a new directory')
+    dest.mkdir()
+    return contextlib.nullcontext(dest)
+with fresh_build() as tmp:
     out = Path(tmp)
     path = [out]
     done = set()
@@ -138,8 +167,41 @@ with tempfile.TemporaryDirectory(prefix='bp-lean-') as tmp:
 
     finite = audit('Check',goals)
     supplement = audit('PaperCheck',extra)
-    # Write both transcripts only after both sets of checks pass.
-    (root/'check.log').write_text(finite,encoding='utf8',newline='\n')
-    (root/'paper-check.log').write_text(supplement,encoding='utf8',newline='\n')
+    def compare(log, actual):
+        if actual.strip() != log.read_text(encoding='utf8').strip():
+            raise RuntimeError('Transcript mismatch: '+log.name)
+
+    def check_companion(name):
+        log = checks/((name if name.startswith('Referee') else name.lower())+'.log')
+        expected = re.findall(r"(?m)^'([^']+)' (?:does not depend on any axioms|depends on axioms:)",
+                              log.read_text(encoding='utf8'))
+        if len(expected) != companions[name] or len(set(expected)) != len(expected):
+            raise ValueError('Unexpected reference report count: '+name)
+        report = audit('../checks/'+name,expected)
+        # This comparison also pins the selected proof-body references for both traversals.
+        compare(log,report)
+        return len(expected)
+
+    if args.full:
+        compare(root/'check.log',finite)
+        compare(root/'paper-check.log',supplement)
+        print('Matched both main type and axiom transcripts.',flush=True)
+        # Limit simultaneous import closures. The broadest proof traversal runs alone.
+        traversal = 'RefereeDependencies'
+        with pool.ThreadPoolExecutor(max_workers=min(2, args.jobs)) as workers:
+            tests = {name: workers.submit(check_companion,name) for name in companions if name != traversal}
+            for name,task in tests.items():
+                print(f'{name} matched ({task.result()} axiom reports).',flush=True)
+        print(f'{traversal} matched ({check_companion(traversal)} axiom reports).',flush=True)
+        routes = subprocess.check_output(
+            [sys.executable,'-B','-X','utf8',str(checks/'routes.py'),'--lean',str(lean)],
+            cwd=root,env=env,encoding='utf8')
+        compare(checks/'routes.log',routes)
+        print(routes.strip(),flush=True)
+        print('PASS: 200 main + 19 supplementary + 6 referee axiom reports = 225. '
+              'All 14 transcripts matched.',flush=True)
+    else:
+        (root/'check.log').write_text(finite,encoding='utf8',newline='\n')
+        (root/'paper-check.log').write_text(supplement,encoding='utf8',newline='\n')
     print(f'PASS: {len(base)} base modules, {len(modules-base)} extension modules, '
           f'21 statements, 5 explicit applications, {len(extra)} extension checks.',flush=True)

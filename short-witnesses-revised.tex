@@ -24,9 +24,9 @@
 % For multiple authors, separate lines with \\ and give an affiliation on each line.
 \newcommand{\PaperAuthors}{}
 \newcommand{\PaperAffiliations}{}
-% Set \ShowRepositoryfalse before preparing a double-anonymous submission.
+% Defining \AnonymousReview suppresses the repository link in the PDF.
 \newif\ifShowRepository
-\ShowRepositorytrue
+\ifdefined\AnonymousReview\ShowRepositoryfalse\else\ShowRepositorytrue\fi
 \newcommand{\PaperDate}{December 2026}
 \setlength{\emergencystretch}{1.6em}
 \setlength{\textfloatsep}{13pt plus 3pt minus 3pt}
@@ -40,11 +40,11 @@
 \raggedbottom
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\sffamily\color{ink}Short witnesses and state prediction}
-\fancyhead[R]{\small\sffamily\color{ink}\nouppercase{\leftmark}}
+\fancyhead[L]{\sffamily\color{ink}Short witnesses and state prediction}
+\fancyhead[R]{\sffamily\color{ink}\nouppercase{\leftmark}}
 \renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
 \renewcommand{\headrulewidth}{.3pt}
-\fancyfoot[C]{\small\thepage}
+\fancyfoot[C]{\thepage}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
@@ -74,23 +74,26 @@
     \vspace{.35em}{\PaperAffiliations\par}
   \fi
   \vspace{1em}
-  {\sffamily\small Revised full version \quad\textperiodcentered\quad \PaperDate\par}
+  {\sffamily Revised full version \quad\textperiodcentered\quad \PaperDate\par}
 \end{center}
 \vspace{.2em}
 \begin{center}\textbf{Abstract}\end{center}
 \vspace{-.35em}
 \noindent
-We give two lower bounds for adaptive branching programs on the same
-explicit Boolean family, of degree four for all sufficiently large \(N\).
-The family is computable in polynomial time. Each query reads one bit.
+Consider two ways to relax exact, time-bounded computation by adaptive
+Boolean branching programs. In a nondeterministic computation we can require just one short
+witness per positive input. In a deterministic computation we can ask
+only for a slight advantage in predicting the answer. We prove lower
+bounds in both settings for one polynomial-time computable family of
+degree four for all sufficiently large \(N\).
 
-For every fixed \(K\ge1\), a nondeterministic program computing the function
-exactly needs \(2^{\Omega_K(N)}\) vertices if each positive input has
-\emph{one} accepting path with at most \(KN\) tests. All other paths
-are unrestricted. This answers Jukna's questions about weakly read-once
-programs and programs with all consistent paths of length at most \(N\).
-We also bound the number of inputs with short witnesses in the presence
-of exponentially rare false positives.
+For every fixed \(K\ge1\), exact computation requires \(2^{\Omega_K(N)}\)
+vertices if each positive input has an accepting path with at most \(KN\)
+bit tests. All other paths are unrestricted. This covers the ordinary
+strong read-once model discussed by Jukna and Razborov and answers
+Jukna's Research Problems 16.12 and 17.5. The bound also tolerates
+exponentially rare false positives when many positive inputs have short
+witnesses.
 
 For programs with at most \(2^S\) states, predicting the output from
 the state with advantage \(\delta=2\Pr[\mathrm{correct}]-1>0\) on
@@ -104,12 +107,12 @@ This includes randomized mixtures subject to common resource bounds.
 In particular, polynomial size and fixed advantage require
 \(\Omega(N\log N)\) queries.
 
-Two sparse changes of input expose a bilinear form of high rank.
-For witnesses, we show that many nearby inputs preserve the first
-matching paths in most segments. For prediction, a proof using only
-boundary states and six counts gives the leading coefficient at fixed
-advantage. A common sample of addresses extends it to the full precision
-range. Lean verifies both main bounds and their asymptotic forms.
+Two sparse input changes expose a bilinear form of high rank.
+An entropy argument controls how witnesses switch between paths.
+For prediction, a signed sum over boundary states and six counts
+suffices at fixed advantage. A single sample shared by all segment
+colorings retains the coefficient at small advantage. Lean verifies
+both main bounds and their asymptotic forms.
 
 \vfill
 \noindent{\large\sffamily\bfseries\color{ink}Guide to the proofs}\par
@@ -134,28 +137,27 @@ What does Lean verify? & \hyperref[formal]{Finite statements and reproduction} &
 
 \section{Introduction}\label{intro}
 
-How many states does a nondeterministic program need if each positive
-input is guaranteed at least one short accepting path? How much time
-does a small deterministic program need to do even slightly better than
-chance? We answer both questions on one explicit family \(F_N\), fixed
-independently of all resource parameters.
+Can a nondeterministic program save space if only one accepting path per
+positive input must be short? Can a randomized program save time by
+settling for a small bias on average? We give lower bounds for both
+relaxations on one family \(F_N\), independent of all resource parameters.
 
-Both proofs fix the states at the boundaries of short segments.
-A deterministic segment can be replayed. For a nondeterministic segment
-we must control how the choice of a path changes with the input.
-Programs may be nonuniform. Each test reads one original bit, and
-repetitions count separately. Logarithms are binary unless denoted by \(\ln\).
+Split a computation into segments and record the states at their
+boundaries. A single bit flip can change which path connects two
+states. Discarding atypical executions can reverse a small bias.
+Section~\ref{function} addresses both obstacles by taking the same two
+differences of \(F_N\). Programs may be nonuniform. Each test reads
+one input bit, including repetitions. Logarithms are binary unless
+denoted by \(\ln\).
 
 \subsection{One short accepting path}
 
-A nondeterministic branching program is a directed acyclic graph with a
-source and an accepting sink. An edge is silent or carries a literal
+A nondeterministic branching program is a directed acyclic graph with
+a source and an accepting sink. Edges are silent or carry literals
 \(x_i=e\), \(e\in\{0,1\}\). A path is \emph{consistent} if some input
-satisfies all its literals. The program accepts \(x\) if such a path
-from the source to the sink agrees with \(x\). Write \(V\) for the total
-number of vertices. In a vertex-query program we may move the test at a
-vertex to its outgoing edges without increasing the vertex count.
-Silent edges permit arbitrary nondeterministic choices.
+satisfies all its literals. The program accepts \(x\) if a source-to-sink
+path agrees with \(x\). Let \(V\) count all vertices. Silent edges
+permit arbitrary guesses.
 
 \begin{theorem}[Short witnesses]\label{thmb}
 Fix \(K\ge1\), \(0<\eta\le1\) and \(b\in\{0,1\}\).
@@ -175,29 +177,39 @@ only long witnesses. For large \(N\), each fiber has density at least
 accepted fiber as \(L_+\). Its deficit \(N-\log|L_+|\) is at most four,
 so even one short witness per accepted input forces exponential size.
 
-\begin{corollary}[Jukna's Research Problems 16.12 and 17.5]\label{jukna}
-For either output value of \(F_N\), exact Boolean nondeterministic programs
-require \(2^{\Omega(N)}\) vertices under either of the following conditions.
+\begin{corollary}[Consistent paths and ordinary strong read-once]\label{jukna}
+Exact recognition of either fiber of \(F_N\) requires \(2^{\Omega(N)}\)
+vertices under any of the following conditions.
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item Each consistent source-to-sink path tests every bit at most once
-\textup{(weakly or semantically read-once)}.
-\item Every consistent source-to-sink path uses at most \(N\) tests.
+\item Every consistent source-to-sink path reads each bit at most once.
+\item Every consistent source-to-sink path makes at most \(N\) tests.
+\item Each accepted input has an accepting path reading each bit at most once.
 \end{enumerate}
-More generally, it suffices that every accepted input have some witness
-on which each bit occurs at most \(k\) times, for any fixed \(k\ge1\).
+In \textup{(iii)} any fixed read bound \(k\ge1\) suffices, with the
+constant in the exponent depending on \(k\).
 \end{corollary}
 \begin{proof}
-On a consistent path, (i) implies (ii) by counting indices. Condition
-(ii) gives the required witness with \(K=1\). The last assertion follows
-by summing occurrence counts and taking \(K=k\). There are zero erroneous
-acceptances, so Theorem~\ref{thmb} applies with \(\eta=1\).
+For (i) count distinct indices to obtain (ii). Each accepted input
+then has a witness of length at most \(N\). Condition (iii) gives
+the same existential bound directly. With quota \(k\), summing the
+\(N\) occurrence counts on \emph{one and the same path} gives \(kN\).
+Apply Theorem~\ref{thmb} with zero errors and \(\eta=1\).
 \end{proof}
 
-For (i) see Jukna~\cite[Research Problem 16.12]{jukbook} and the author's
-note~\cite{juknote} specifying the binary alphabet and vertex count.
-For (ii) see Research Problem 17.5 in the online manuscript~\cite[p.~477]{jukweb}.
-Counting silent edges towards length in (ii) also suffices. Inconsistent
-paths are unrestricted in both questions.
+\pp{Two nested questions}
+Part (i) answers Jukna's Research Problem 16.12 on weakly read-once
+programs~\cite[p.~464]{jukbook} over bits, measuring size in
+vertices~\cite{juknote}. Part (ii) answers Research Problem 17.5 of
+the online manuscript~\cite[p.~477]{jukweb}, even if silent edges
+count towards length. Both allow arbitrary inconsistent paths.
+
+Condition (iii) is the ordinary strong \(1\)-n.b.p.\ discussed by
+Jukna and Razborov~\cite[\S4, p.~14 of the report]{jr}. Replace a
+guess by silent branches, put a test on its outgoing edges and join
+every accepting sink to a fresh sink by a silent edge. Deleting that
+last edge recovers an accepting run with the very same tests on the
+same input. This costs at most one new vertex. The distinction from
+the game in their Definition~3.4 is essential (\S\ref{prior}).
 
 \pp{Size conventions}
 A pruned graph has at most one more vertex than edges. Merging duplicate
@@ -272,31 +284,41 @@ alone requires a separate argument.
 
 \subsection{Earlier bounds and the source of the improvement}\label{prior}
 
-\pp{Nondeterministic programs}
-Borodin, Razborov and Smolensky~\cite{brs} bound syntactic read-\(k\)
-programs, where even inconsistent paths obey the read limit. A prefix
-therefore constrains the variables available to every continuation.
-That inference fails for semantic read restrictions.
+\pp{Ordinary paths and over-quota reads}
+In our model even an over-quota read returns the actual bit. By contrast,
+in the game of Jukna and Razborov~\cite[\S3.2, Definition~3.4]{jr}
+a corrupter chooses the answers to over-quota reads. A positive input
+requires a winning strategy against opposition. On a negative input
+even cooperation cannot produce acceptance. Thus two consecutive tests
+requiring \(x_i=0\) and \(x_i=1\) can be traversed with cooperation
+at quota one on \(x_i=0\). They never form an ordinary witness.
+We make no claim for that game or its variant with a relaxed rejection
+rule in their \S4. The distinction matters even for exact perfect
+matching. Compare the polynomial upper bound for \(1\)-RS programs
+in~\cite[Proposition~6]{juk95}, restricting consistent paths from the
+source, with the game lower bound in~\cite[Theorem~3.9]{jr}.
 
-Jukna~\cite[Theorem~1 and Lemma~1]{jukcode} already chooses a short
-accepting computation separately for each positive input and groups
-paths by segment endpoints. His linear-code problem uses \(n\) word
-symbols and \(n^2\) matrix entries over a field of order
-\(q\ge2^{3k+10}\), with a budget of \(kn\) tests. Cook, Edmonds,
-Medabalimi and Pitassi~\cite{cemp} prove a semantic read-once bound
-for three symbols and explain why a bottleneck layer can fail over two.
-Encoding one ternary symbol by two bits leaves a reverse simulator
-with a problem when the two reads are far apart. It may need to store
-the symbol or read it twice. Edmonds, Medabalimi and Pitassi
-\cite[pp.~15:4, 15:17]{emp} distinguish hardness for any explicit Boolean
-function from hardness for their particular composition problem.
-Corollary~\ref{jukna} addresses the former.
+Borodin, Razborov and Smolensky~\cite{brs} require even inconsistent
+paths to obey the read bound. A prefix then constrains every continuation.
+Other restrictions include a common sequence containing the vertex-variable
+reads of every accepting path as a subsequence, with edge variables
+handled separately~\cite{razgon} and linear queries outside the span of all
+queries leading to a node~\cite{gpt,lizhong}. None of these restrictions
+is needed in Corollary~\ref{jukna}.
 
-The term \emph{weakly read-once} also occurs in work on linear branching
-programs~\cite[Definition~4.1]{lizhong}. There the next linear query must
-lie outside the span of the queries on all paths to the current node.
-Corollary~\ref{jukna} allows nondeterministic choices and restricts only
-consistent paths.
+\pp{Choosing a witness}
+Jukna~\cite[Theorem~1 and Lemma~1]{jukcode} already selects a computation
+per positive input and groups paths by segment endpoints. His linear-code
+problem has \(n\) word coordinates and \(n^2\) input matrix entries over
+a field of order \(q\ge2^{3k+10}\). Only tests of the word count towards
+\(kn\) on the chosen path. Matrix entries can be queried without limit.
+Here all queries cost one bit test. Cook, Edmonds, Medabalimi and
+Pitassi~\cite{cemp} prove a semantic read-once bound over three symbols.
+A binary encoding may separate two reads of the same symbol by many
+steps, forcing a reverse simulation to remember it or read it again.
+We answer the question for an explicit Boolean function, leaving the
+specific composition problem of Edmonds, Medabalimi and Pitassi
+\cite[pp.~15:4, 15:17]{emp} open.
 
 \pp{Adaptive prediction}
 Ajtai~\cite{ajtai} proved exponential size lower bounds for linear-time
@@ -309,45 +331,49 @@ Hankel bits. Our function has fixed coefficients.
 \begin{table}[ht]
 \centering
 \caption{Adaptive bit queries, \(R=N/S\to\infty\), \(S\ge1\).
-The error guarantees in the first two rows hold on each input.
-The last two rows use fixed positive advantage on uniform inputs.}
+The first two guarantees hold on every input, with \(T\ge n\) in row one.
+The last two concern fixed positive advantage on uniform inputs for
+different functions with fixed coefficients.}
 \label{baselines}
-\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
 \toprule
 Result & \(N\) & Guarantee & Lower bound on \(T/N\)\\
 \midrule
-BSSV, Thm.~6.6 & \(3n-1\) & Error \(\le c_0n/T\) & \(\Omega(\sqrt{\log R/\log\log R})\)\\[3pt]
+BSSV, Thm.~6.6 & \(3n-1\) & \(T\ge n,\ \mathrm{err}\le c_0 n/T\) & \(\Omega(\sqrt{\log R/\log\log R})\)\\[3pt]
 BSSV, Cor.~6.7 & \(3n-1\) & Fixed error \(<1/2\) & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[3pt]
-Quadratics in~\cite[\S3]{local} & \(N\) & Average advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[3pt]
+Quadratic, App.~\ref{quadratic} & \(N\) & Average advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[3pt]
 This paper, Cor.~\ref{rand} & \(N\) & Average advantage & \(\Omega(\log R)\)\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-BSSV's proof of Theorem~6.6 uses a deterministic approximation with
-small uniform error after fixing the coins. Their Corollary~6.7
-amplifies by majority on repeated runs on the \emph{same} input.
-An average advantage alone permits a set of inputs on which every
-run errs. Their logarithmic bound in Theorem~6.9 uses queries returning
-field elements from a domain of size at least \(n\).
+In BSSV~\cite[\S2]{bssv} a seed selects a program under common size
+and time bounds. Theorem~6.6 assumes small pointwise error, though
+its proof needs only small uniform error after fixing the seed.
+Corollary~6.7 amplifies by repeating on the \emph{same} input.
+A program with average advantage could always err on a fixed set,
+so this amplification alone would fail. Their logarithmic bound
+(Theorem~6.9) uses queries returning field elements from a domain
+of size at least \(n\).
 For oblivious Boolean programs the address at each time is fixed in
 advance and stronger bounds are known~\cite{bm}. Viola's
 Challenge~2.7~\cite{viola} asks to exclude the entire
 \(N\log^{O(1)}N\) range at polynomial width. Our bound leaves, for
 example, \(O(N\log^2 N)\) open.
 
-\pp{What is inherited}
-The precursor~\cite[\S\S2--3]{local} proves the weighted rank bound
-with the constants in Lemma~\ref{rank} and applies BSSV's Theorem~6.3
-to fixed quadratic forms. For a quadratic \(Q\), shifting by a uniform
-\(v\) permits a correction by \(Q(v)\) and a single linear form in the
-input, converting average success into pointwise success before
-amplification. We use the rank bound here. The quartic construction,
-the simultaneous control of witness choices and the signed analysis
-of adaptive trajectories give the two results above. We include the
-entire interpolation proof and use no program lower bound from the
-precursor as a hypothesis.
+\pp{Boundary with the matrix precursor}
+The unpublished draft~\cite[\S\S2--3]{local} supplies the weighted
+rank lemma, including its constants and interpolation proof, and
+the quadratic application of BSSV with random shifts and amplification.
+Appendices~\ref{appRank} and~\ref{quadratic} give the rank proof and
+derive the comparison in row three so that no access to the draft is
+needed. The results here use its rank bound. Our contributions are
+the quartic construction, the control of many ordered path choices,
+and the signed analysis of adaptive trajectories. Boundary states and
+six counts suffice at fixed advantage. Reusing sampled addresses across
+colorings extends the same leading coefficient to small advantages.
+Neither main theorem uses the quadratic tradeoff.
 
 \section{How the two proofs use the same quartic}\label{function}
 \sectionmark{The function and the two proofs}
@@ -381,7 +407,8 @@ A small computation can be divided into segments with a short list of boundary
 states. Fixing that list lets us check some segments in isolation. Call those
 segments red and the others blue. We will find two independent sparse changes
 \(A,B\subset U\) for which red checks can be reused, leaving a blue test
-on \(x+A+B\). Schematically, the signed quantity of interest has the form
+on \(x+A+B\). Here \(+\) on sets means symmetric difference. Up to
+weights, we have to control a signed average
 \[
  \E_{x,A,B}\,r_x(A)r_x(B)\,g(x+A+B)\chi(x+A+B).
 \]
@@ -389,44 +416,63 @@ The red factors may depend on all input bits. Two Cauchy--Schwarz steps
 remove them at the price of taking four copies of the blue factor, on the
 four inputs obtained by choosing one change from each of two pairs.
 
-The same operation on the sign takes two differences in \(U\).
-For a cubic in a linear form these differences are constant in that form.
-The remaining factors \(x_iL_Z(z_i;x)\) in \eqref{formula} then give a
-bilinear form in \(Y,Z\). A typical pair of differences leaves many rows
-with nonzero coefficients. Those coefficients depend on all four changes,
-so the rank bound must hold for arbitrary row weights. This explains
-both the degree four and the division into three blocks.
+What survives in the sign? Write \(C=A+A'\), \(E=B+B'\) for the two
+differences. In characteristic two,
+\[
+ h^3+(h+u)^3+(h+v)^3+(h+u+v)^3=uv(u+v).
+\]
+In row \(i\), \(u\) and \(v\) are the contributions of \(C,E\) to
+\(L_U(z_i;x)\). They do not depend on \(x\). The factor
+\(x_iL_Z(z_i;x)\) now gives a bilinear form in \(Y,Z\).
+Small nonempty \(C,E,C+E\) give three nonzero rational functions
+with few zeros. The remaining row weights depend on all four changes.
+This is why rank must hold uniformly over the weights and why the
+construction has degree four.
 
 \subsection{What survives a change of input}
 
 \pp{Many witnesses}
 Fixing the endpoints of \(p\) segments costs at most \(pS\) bits.
-Even after fixing them, the same input may satisfy many paths between
-two successive endpoints. Order each list and label an input by the
-first path it satisfies. A label supplies a certificate consisting of
-the literals on that path. The difficulty is that changing an untested
-bit can make an \emph{earlier} path eligible.
+Between each pair of endpoints order the short paths and label an
+input by the first one it satisfies. Its literals certify that path,
+but an untested bit can make an earlier path eligible. For instance,
+put \(x_j=0\) before the empty path. Whether the first match avoids
+\(j\) depends on \(x_j\), although an avoiding match always exists.
 
-Lemma~\ref{pair} gives a way around this problem. Suppose \(p\to\infty\),
-the endpoint class has deficit \(o(N)\), and the selected certificates
-use \(O(N)\) literals in total on each input. For some \(j\) much larger
-than the deficit and \(\sqrt N\), yet \(o(N)\), a uniform \(j\)-bit
-change in \(U\) preserves membership and the labels of all but a
-prescribed small fraction of the lists with probability \(2^{-O(j)}\)
-or more. The exceptional lists are fixed \emph{before} drawing the input.
-For the other lists a common certificate misses every changed bit.
-On exceptional lists we ask only for the existence of a path avoiding
-designated free coordinates. The answer then depends only on the other bits.
+The proof uses both notions. On red segments we keep the same match
+at two inputs, so its literals miss every changed bit. On blue segments
+we ask only whether \emph{some} match avoids a specified set of free
+coordinates. The answer ignores those coordinates. The hard part is
+choosing the few blue segments before seeing either input.
 
-Why should any entropy remain after disclosing nearly all the labels?
-We first retain a small random set of coordinates. Varying the retention
-probability lets us find a single scale where the conditional bits have
-little total correlation at every stage of disclosure. We can then charge
-each new label to the literals of its actual certificate. A bit used in
-many certificates is likely to have been disclosed already. A bit used
-in few is unlikely to be disclosed in the next short interval.
-Section~\ref{entropy} makes this argument quantitative and relates
-the single-label estimate to Rossman's useful-index bound~\cite{ross}.
+Here is the quantitative idea of Lemma~\ref{pair}. In an endpoint class
+of deficit \(\Delta=o(N)\), let \(X\) be uniform and let \(u=|U|\).
+Retain each bit of \(U\) with probability \(t\). Disclose the mask,
+all other bits and the labels whose independent rate-one clocks ring
+by time \(s\). Call this information \(Z_s\). Then
+\[
+ f_s=\frac{H(X\mid Z_s)}{ut}\in[0,1],\qquad
+ \frac{d f_s}{d\ln t}
+ =\frac{\sum_{v\in U}H(X_v\mid Z_s)-H(X\mid Z_s)}{ut}
+ =g_s\ge0 .
+\]
+On a fixed grid of times, the integral of \(\sum_s g_s\) in \(\ln t\)
+is at most the grid size. An interval of diverging logarithmic length
+therefore gives one \(t\) with every \(g_s=o(1)\),
+\(\Delta+\sqrt N=o(ut)\) and \(ut=o(N)\).
+
+This makes the product of the current marginals a useful reference law
+at every step. Given \(X\), a bit in \(d\) certificates escapes their
+clocks until \(s\) with probability \(e^{-sd}\). For \(d\le r\) the
+chance of a new hit in a time step \(h\) is at most \(hr\).
+Section~\ref{entropy} combines this split with a weighted extension of
+Rossman's useful-index argument~\cite{ross}. For \(p\to\infty\) and a linear total
+certificate budget, \(\Omega(ut)\) bits of entropy remain after most
+labels are disclosed. Truncate distances at \(2ut\) and maximize the
+\emph{whole} distance sum over omitted lists. This fixes one omitted
+set and one \(j=\Theta(ut)\) before drawing \(X\) and a uniform
+\(j\)-set in \(U\). With probability at least \(2^{-O(j)}\) the flip
+stays in the class and preserves every non-omitted label.
 
 \pp{One trajectory}
 In a deterministic program we color the segments independently.
@@ -441,13 +487,19 @@ for any sign readout \(\rho\),
  \E_X[\rho(Y_T)\chi(X)\ind_{\mathcal V}]
    =\sum_f \rho_f\,\E_X[g_f(X)h_f(X)\chi(X)] .
 \]
-Every term uses the original input law. On the red side we can flip bits
-in the missed set with a probability correction that is invariant under
-the flip. Two Cauchy--Schwarz steps remove all red checks. The four
-remaining blue runs, including their answers, cut the cube into
-subcubes. Their common missed coordinates are free. A second random
-choice of coordinates makes parts with too few free bits contribute
-little, and rank controls the others.
+Every term uses the original uniform input law. Correct for the probability
+of missing \(A\cup B\) in red. Even if some flips cancel, the red runs
+agree up to the first hit of the union, where both weights vanish.
+Two Cauchy--Schwarz steps remove red. For fixed \(x\) and auxiliary
+sets \(J\) in \(Y,Z\), the mean over the four changes is a mean of
+squares. Individual products may be negative.
+
+Now fix the changes and \(x_U\). The four blue trajectories, including
+the answers, partition the remaining cube into subcubes independently
+of \(J\). Average over \(J\) to suppress parts with too few missed
+coordinates. On every other part use rank on its own free coordinates.
+These bounds are weighted by the volumes of the parts, so the number
+of trajectories never enters.
 
 \subsection{The logarithm and the precision parameter}
 
@@ -472,13 +524,18 @@ a record of order \(b=\fl{n/2^{8\ell}}\) bits. For fixed advantage, the
 controls \(\Pr[\mathcal V^c\mid X=x]\) for every \(x\).
 Section~\ref{query} proves this bound without any table of sampled visits.
 
-For accuracy \(2^{-B}\), the same tail estimate costs an additional
-order \(\log B\) in the time parameter. This is a leading-order loss
-when \(B=N^\theta\) and \(S=N^{o(1)}\) for fixed \(0<\theta<1\).
-Section~\ref{sampleproof} instead samples addresses once for all
-colorings of the same execution. Let \(E\) be the event that
-the table certifies enough sampled misses. For each input and sample set
-\(\omega=\ind_E/\max\{1/2,\Pr_{\rm color}(E)\}\). We obtain
+For accuracy \(2^{-B}\), concentration alone costs an extra order
+\(\log B\) in the time parameter, a leading loss when \(B=N^\theta\)
+and \(S=N^{o(1)}\). A high average retention rate would also be
+insufficient. Of 17 equally likely signs take nine positive and eight
+negative. Retain each positive with probability \(13/16\) and every
+negative with probability one. The signed mean changes from \(1/17\)
+to \(-11/(16\cdot17)\) when discarded signs contribute zero.
+
+Section~\ref{sampleproof} samples addresses once for all colorings of
+a given execution. Let \(E\) certify enough sampled misses. For each
+\emph{fixed input and sample} put
+\(\omega=\ind_E/\max\{1/2,\Pr_{\rm color}(E)\}\). Then
 \[
   0\le 1-\E_{\rm color,sample}[\omega\ind_{\mathcal V}\mid X=x]
         \le 8\cdot 2^{-B} \qquad\text{for every }x.
@@ -610,7 +667,10 @@ See Sections~\ref{entropy} and~\ref{discrete} for two proofs.
 \subsection{Fixing endpoints and retaining an existential test}
 
 \begin{proof}[Proof of Theorem~\ref{thmb}]
-Suppose to the contrary that along a sequence \(S+d=o(N)\), where \(d=N-\log |L_+|\).
+Otherwise along a subsequence \(S+d=o(N)\), where \(d=N-\log |L_+|\).
+Lemma~\ref{pair} applies along subsequences. Equivalently, fill any
+missing lengths with the full cube, \(U=[N]\) and \(N\) constant labels
+with empty certificates.
 Take \(p=\fl{\sqrt{N/(S+d+1)}}\). For each \(x\in L_+\) choose one
 short accepting path and cut it into \(p\) segments, each with at most
 \(a=\ce{KN/p}\) tests. Empty segments are allowed. Assign untested
@@ -643,11 +703,10 @@ and define \(R_x(B)\) in the same way. Let \(G_J(y)\) indicate that
 every blue list has \emph{some} path matching \(y\) and missing all of \(J\).
 It depends only on \(y\) outside \(J\).
 
-This last assertion uses the existential quantifier. For example,
-take a list with the test \(x_j=0\) followed by an empty path and
-put \(J=\{j\}\). The first match avoids \(J\) exactly when \(x_j=1\).
-An avoiding match exists for both values. Using the first match in the
-blue test would lose the free coordinate needed for cancellation.
+Indeed, discarding all paths that touch \(J\) leaves a list of conjunctions
+on the complementary coordinates. Imposing avoidance on the first
+matching path of the original list would invalidate this argument,
+as the two-path example in Section~\ref{function} shows.
 
 For uniform \(x\) on the whole cube and \(y=x+A+B\), let
 \(\Lambda=\E R_x(A)R_x(B)G_J(y)\).
@@ -1159,7 +1218,13 @@ As \(\alpha\uparrow1\), \(q c_\alpha(q)\to h_2(q)\) uniformly, where
 \(h_2\) denotes binary entropy and the product at zero is defined by continuity. Terms with a zero marginal are omitted in the expectation in~\eqref{cost}.
 \end{lemma}
 \begin{proof}
-Restrict to the support of \(X\), then delete coordinates fixed by \(\nu\). Form a random subcube \(C\)
+Discard zero-mass points and empty classes. At each coordinate fixed
+by \(\nu\), domination fixes the same bit throughout the support.
+Projection to the remaining bits is injective there and preserves the
+reference mass of each support point. Hence label entropy and relative
+entropy are unchanged. Deleting the fixed literals preserves the order
+condition and costs \(c_\alpha(1)=0\) per literal. This gives precisely
+the positive-marginal setting of the formal proof. Form a random subcube \(C\)
 by independently fixing each coordinate to \(e\) with probability \(1-q_{v,1-e}^\alpha\)
 for each of the two symbols. Leave it free with probability
 \(q_{v,0}^{\alpha}+q_{v,1}^{\alpha}-1\), which is nonnegative.
@@ -1432,11 +1497,12 @@ including both scale requirements on \(j\).
 \section{Finite statements and formal verification}\label{formal}
 \sectionmark{Formal verification}
 
-The Lean development proves Theorems~\ref{thmb} and~\ref{thma} for
-the same family. The witness proof uses a discrete schedule of disclosures.
-Section~\ref{discrete} extends that method to all of Lemma~\ref{pair}.
-We distinguish the finite bounds from the steps that pass to real parameters.
-All identifiers below are relative to \code{Branching.Program}.
+Lean proves Theorems~\ref{thmb} and~\ref{thma} for one canonical family.
+The finite witness bound uses a discrete schedule. The general form
+of Lemma~\ref{pair} has two separate proofs, one for each schedule.
+The three arguments need not have the same dependency graph.
+Identifiers below are relative to \code{Branching.Program} unless
+qualified otherwise.
 
 \subsection{The common function and the models}
 
@@ -1495,9 +1561,19 @@ Indeed \(r=\fl{N/(4c)}\ge8c+4\) gives
 \(2N+1\le r^2\le 2^r\) and \(\fl{N/c}\ge4r\).
 If \(V<2^r\), then \((2N+1)V^2+1\le2^{3r}+1<2^{4r}\).
 Taking \(t=1\), \code{Review.weak\_once} and
-\code{Review.consistent\_length} give \eqref{vertex} under the two
-respective hypotheses of Corollary~\ref{jukna}. The former requires
-distinct tested indices only in words compatible with an input.
+\code{Review.consistent\_length} give \eqref{vertex} for (i) and (ii)
+of Corollary~\ref{jukna}. Only words compatible with an input must
+satisfy the respective universal condition.
+
+For (iii), \code{RefereeJR.ordinaryStrong} starts with a finite vertex
+type \(Q\), two-way guesses, tests, and accepting and rejecting halts.
+The translation to \(\mathrm{Option}\ Q\) preserves the ordered index
+list in both directions. For every input, existence of a finite accepting run
+is equivalent to \(F_N(x)=b\). The quota applies to one such run per
+accepted input. With \(t=1\) the right side of \eqref{vertex} is at most
+\(|Q|+1\). For the literal-edge version with general \(k\),
+\code{Paper.Referee.readKVertices} gives \eqref{vertex} with \(t=k\)
+by counting indices on the chosen witness.
 
 \subsection{Allowing erroneous acceptances}
 
@@ -1544,6 +1620,10 @@ of Theorem~\ref{thma}. Under its contrapositive time condition,
 observations and rational averaging. The declaration
 \code{Paper.prediction\_limit} proves Corollary~\ref{rand} for real
 readouts and an independent seed on a probability space.
+For each state, \code{Paper.Referee.jointCounts} identifies \(2^N\)
+times its signed probability difference with the difference of the two
+joint counts. No division by the probability of reaching a state is
+needed.
 
 \begin{table}[ht]
 \centering
@@ -1567,32 +1647,39 @@ File & Declaration & Conclusion\\
 
 With Git, Python 3.10 or later and elan installed, run
 \begin{quote}
-\small\verb|python -B -X utf8 lean/verify.py --fetch|
+\verb|python -B -X utf8 lean/verify.py --fetch --full|
 \end{quote}
 The build uses Lean 4.34.1 and Mathlib
-\texttt{\small d13f23b723b8a846827a245b89c10fc7d3f11612}.
-It rebuilds \(153+76\) modules and audits 21 declarations, five explicit
-applications and 174 further results. Only \code{propext},
-\code{Classical.choice} and \code{Quot.sound} are allowed.
+\texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}.
+The full run rebuilds \(153+76\) project modules from source. It
+checks 200 main axiom reports (21 declarations, five explicit
+applications and 174 further checks), 19 supplementary reports and
+six new ones. These 225 reports include repeated applications.
+Only \code{propext}, \code{Classical.choice} and \code{Quot.sound}
+are allowed. The run also compares selected proof dependencies
+with their archived lists.
 
 \pp{Scope of the checks}
 Lean checks Propositions~\ref{oneRecord}--\ref{scale}, the degree and fiber
 bounds, and Lemma~\ref{cert} on the support. The weighted cost has
 uniform error at most \(16(1-\alpha)/\ln 2\) for \(1/2\le\alpha<1\).
 Sections~\ref{discrete} and~\ref{clockcheck} prove Lemma~\ref{pair} twice,
-with the same finite-sum statement as
-\code{Independent.many\_changes} in \code{checks/Sampling.lean}.
-Section~\ref{checks-extra} describes the local tests and the proof of
-Appendix~\ref{appTail}. See \code{FORMALIZATION.md} for the full map.
-OpenAI Codex helped develop the proofs, formalize the arguments
-and write and check the tests and driver.
+with the same finite-sum conclusion. The separate clock application
+in \code{RefereeClock.lean} spells out the total budget without an
+individual cap. The test in \code{RefereeBlock.lean} gives both signs
+of the bias bound on a free square. Section~\ref{checks-extra}
+describes the local tests and Appendix~\ref{appTail}.
+See \code{FORMALIZATION.md} for the full map. The literature
+comparison in Appendix~\ref{quadratic} is independent of these checks.
 \ifShowRepository
 \par\noindent Restricted repository at
-\href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{\texttt{\small github.com/Inaccessible-Aleph/short-witnesses-lean}}.
+\href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{\texttt{github.com/Inaccessible-Aleph/short-witnesses-lean}}.
 \fi
 
-\subsection{A discrete proof of Lemma~\ref{pair} from the total budget}\label{discrete}
+\subsection{The discrete proof of Lemma~\ref{pair} in Lean}\label{discrete}
 
+This outline uses the schedule and separation lemmas named below.
+Section~\ref{clocks} gives a self-contained proof by clocks.
 The key to \code{Information.Invisible.lemma4} is to group the labels
 \emph{before} selecting a layer. A few groups can be expensive at
 each input. We make their identities common to many inputs at a cost
@@ -1655,7 +1742,6 @@ outside \(B_0\). Restoring the uniform input on \(\Omega\) gives
 Both \(B_0\) and \(j\) precede sampling. Finally \(j/N\le M\ell/N\to0\) and
 \((\Delta+\sqrt N)/j\le Sh/\ell\to0\), as required.
 
-\clearpage
 \subsection{Checking the clock proof of Lemma~\ref{pair}}\label{clockcheck}
 
 The theorem \code{Paper.ClockProof.clock\_lemma4} starts with the
@@ -1725,7 +1811,6 @@ when \(\rho n_0\ge4\). Hence a single distance in the required
 interval works with exponent constant \(\ce{A/\ln 2}\). In particular \(j/N\le 2e^b\) and
 \((\Delta+\sqrt N)/j\le (4A/\rho)e^b\), which both tend to zero.
 
-\clearpage
 \subsection{Local tests, concentration and the cost model}\label{checks-extra}
 
 \pp{What a local test may inspect}
@@ -1790,7 +1875,6 @@ copying, where \(C\le H\) is the register cap. Word operations incur
 additional scan costs. Section~\ref{tmcheck} gives a separate argument
 that counts individual machine transitions.
 
-\clearpage
 \subsection{From the fixed program to a Turing machine}\label{tmcheck}
 
 \pp{Two time measures}
@@ -1816,6 +1900,12 @@ tapes and the transition table depend only on the source program.
 The proof of \code{Head.simulate} works for every continuation and
 charges a step for every guard, including the final failed test.
 Here and below \code{Head} abbreviates \code{Paper.Head}.
+The finite control includes a three-valued output flag
+(\(\mathrm{Option}\ \mathrm{Bool}\)) in addition to the program label.
+As checked by \code{Head.localTransition}, each step factors through
+the control, the scanned input symbol and one selected marker.
+With an empty instruction list the reporting step selects tape one,
+reads its marker and leaves every head fixed. It costs one transition.
 
 \pp{Compiling an instruction}
 Each expression reserves a fresh result head and restores every other
@@ -1842,12 +1932,15 @@ that the machine halts with \(F_N(x)\) within \((N+2)^d\) transitions,
 including the final output test.
 
 \pp{Counting the field operations}
+The field and coordinate chart are now given. This count concerns
+direct evaluation of \eqref{formula} after setup. It is separate from
+the bound on bit operations above.
 Write \(n=\fl{N/5}\). For \(N\ge5\) each row visits \(N-n\) poles,
 with one addition, one inversion and one accumulation per pole.
 The disjoint blocks ensure that every denominator is nonzero.
 Cubing, multiplying and adding the row cost four operations.
 The trace takes \(m\) additions and \(m\) squarings,
-reusing each successive Frobenius power. Since \(5n\le N\),
+including the last squaring whose result is discarded. Since \(5n\le N\),
 \(3(N-n)+4\le 4N\) and \(m\le N\), the exact count in
 \code{Paper.DirectCost.exact\_cost} satisfies
 \[
@@ -1856,7 +1949,6 @@ reusing each successive Frobenius power. Since \(5n\le N\),
 For \(N<5\) the count is zero. Bit selection and the final equality
 test cost no field operations.
 
-\clearpage
 \section{Scope and further questions}\label{scope}
 \sectionmark{Further questions}
 
@@ -1880,16 +1972,17 @@ second effect for a growing linear multiplier and prove an
 The two proofs also share a limitation. For a quadratic function,
 taking the two differences in \(U\) would leave a constant in \(Y,Z\).
 The rank argument in Section~\ref{corners} would then provide no
-cancellation. It remains to understand what can replace that argument
-for lower-degree functions.
+cancellation. Can one explicit function of degree at most three satisfy
+both lower bounds of this paper simultaneously?
 
 \appendix
-\section{Two auxiliary estimates}\label{auxiliary}
+\section{Auxiliary estimates and the quadratic comparison}\label{auxiliary}
 \sectionmark{Auxiliary estimates}
 \subsection{Interpolation for the weighted trace matrix}\label{appRank}
 \begin{proof}[Proof of Lemma~\ref{rank}]
 Extension of scalars to \(\F_q\) preserves rank, as witnessed by nonzero minors. Let \(d=2^l\) be the largest power of two strictly below
-\(w\), and let \(e=q/d\). Entrywise multiplication by
+\(w\), and let \(e=q/d\). Since \(d\ge w/2\ge4\sqrt q\),
+we have \(e\le d/16\). Entrywise multiplication by
 \((a+b)^{d+1}=(a^d+b^d)(a+b)\) increases rank by a factor of at most four,
 by expanding into four separable terms. The product is
 \[
@@ -1897,8 +1990,10 @@ by expanding into four separable terms. The product is
   +\sum_{l\le j<m} c_a^{2^j}(a^d+b^d)^{e+1-2^{j-l}}.
 \]
 For the latter terms we added \(q-1\) to the exponent of \(a+b\).
-All terms in this second sum together have rank at most \(e+1\) by degree in \(b^d\).
-The first sum has degree at most \(d<w\) in \(b\), so evaluation preserves
+Treat the second sum as a polynomial in \(b^d\) of degree at most \(e\),
+hence of evaluation rank at most \(e+1\). We bound the first sum
+separately, without matching coefficient columns between the two sums.
+Its degree in \(b\) is at most \(d<w\), so evaluation preserves
 the rank of its coefficient matrix. At exponents \(0\le i<d\) congruent
 to \(2,3\bmod 4\), only \(j=1\) contributes. The \(j=0\) term is a multiple
 of \(a^d+b^d\), and the terms for \(j\ge2\) are \(a+b\) times fourth powers.
@@ -1910,7 +2005,6 @@ using \(d\ge w/2\) and \(e\le d/16\). Indeed \(2w\le q\) and
 \(w\ge8\sqrt q\) force \(q\ge256\) and \(d\ge64\).
 \end{proof}
 
-\clearpage
 \subsection{Concentration under a random coloring}\label{appTail}
 Fix the input and the block \(D\) in Section~\ref{sampling}. The
 segment visits are fixed before the colors are drawn.
@@ -1935,7 +2029,8 @@ Furthermore,
 \]
 Let \(I_i\) be the survival indicators. Each color affects
 at most \(M\) of them. For nonnegative \(g_i\) depending only on the colors
-for \(I_i\), iterated H\"older gives
+for \(I_i\), the equal-exponent case of Finner's generalized
+H\"older inequality~\cite{finner} gives
 \(\E\prod_i g_i\le\prod_i(\E g_i^M)^{1/M}\).
 Integrate one color at a time, padding with ones to \(M\) factors.
 The \(M\)-th power in the next integration removes the preceding root.
@@ -1949,27 +2044,92 @@ Markov's inequality.
 Since the high threshold is at most \(\mu_D/4\), this also bounds
 the probability of failing its test for this block.
 
-\section*{AI Disclosure}
-\markboth{Auxiliary estimates}{}
-\noindent\textbf{AI methodology.}
-We used OpenAI Codex during the initial research, in preparing the
-matrix precursor~\cite{local} and in drafting and revising the entire
-English manuscript. Codex helped develop and review the proofs in
-Sections~\ref{function}--\ref{formal} and Appendix~\ref{auxiliary},
-including the derivation without a visit table, the dense-table
-comparison and both proofs of Lemma~\ref{pair}.
-We used Undermind to identify candidate papers and trace
-citations, and Codex to compare our results with the bounds of
-BSSV and Rossman in Sections~\ref{intro} and~\ref{entropy}.
-Section~\ref{formal} describes the role
-of Codex in writing and checking the Lean proofs and code and specifies
-which claims Lean checks. The authors are responsible for the accuracy
-and originality of the work and for all references.
+\subsection{What the earlier quadratic bound gives}\label{quadratic}
+
+We derive row three of Table~\ref{baselines} for the member \(f=1,g=0\)
+of the precursor~\cite[\S3]{local}. This comparison uses BSSV's
+Theorem~6.3 as an external theorem. Neither the larger space of
+quadratics there nor its dimension is needed.
+
+\pp{Fixed coefficients}
+Here only, let \(m\) be the least prime at least \(\max(5,\ce{\log N})\).
+The prime number theorem gives \(q=2^m=N^{1+o(1)}\). Use the first
+\(N\) distinct field points \(z_i\) in binary order in a fixed polynomial
+basis. For
+\[
+ Q(x)=\sum_{i<j}x_i x_j\Tr(1/(z_i+z_j))=x^\top M x,\qquad P=M+M^\top
+\]
+with \(M\) strictly upper triangular, every submatrix of \(P\) on
+disjoint index sets of equal size \(s\ge8\sqrt q\) has binary rank at
+least \(s/32\) by Lemma~\ref{rank}. This uses only the first kernel
+of the precursor on disjoint sets and with unit weights.
+
+\pp{Small uniform error}
+Put \(R=N/S\to\infty\), \(S\ge1\), and choose
+\[
+ k=\fl{c\sqrt{\log R/\log\log R}},\qquad
+ \theta=2^{-40}k^{-8},\qquad r=\ce{\theta^{-5k^2}} .
+\]
+For small enough fixed \(c>0\), eventually \(k\ge8\) and
+\(\theta^{-7k^2}\le R^{1/2}\), since
+\(7k^2(40+8\log k)=(28c^2+o(1))\log R\). Thus \(r\le N\).
+Suppose a deterministic program of size at most \(2^S\) and length
+at most \((k-2)N\) errs on at most a \(1/(80k)\) fraction of inputs.
+By~\cite[Theorem~6.3]{bssv}, some disjoint \(s\)-by-\(s\) submatrix
+of \(P\), with \(s\ge\theta^{2k^2}N/2\), has rank at most
+\(2Sr+2\sqrt\theta\,s+10\). But
+\[
+ s\ge NR^{-1/7}/2\ge N^{6/7}/2\ge8\sqrt q,\qquad
+ \frac{2Sr}{s}\le \frac{8\theta^{-7k^2}}R\le 8R^{-1/2}.
+\]
+The upper bound divided by \(s\) tends to zero, a contradiction.
+
+\pp{Fixed average advantage}
+Suppose a program has advantage \(\delta>0\) on uniform inputs,
+averaging also over any independent seed. Evaluate it on \(x+v\)
+for uniform \(v\) and correct by \(Q(v)+x^\top Pv\). Since the latter
+linear term costs one parity pass, each trial costs at most \(T+N\)
+queries and succeeds with probability at least \((1+\delta)/2\)
+on \emph{each} input. Take a majority of \(h=O_\delta(\log\log R)\)
+independent trials, choosing \(h\) odd and large enough for error at
+most \(1/\log R\) by the binomial tail bound. Fix all shifts and seeds
+to attain this error on average.
+
+We may assume \(T\le N\log N\). Unrolling time, copying the trials
+for the possible partial vote counts and implementing the parity passes
+multiply size by at most a polynomial in \(N\). Take \(S'=S+O(\log N)\)
+with \(S'\ge S\). For \(R'=N/S'\), \(\log R'\sim\log R\), by considering
+\(S\ge\log^2N\) and \(S<\log^2N\) separately. The corresponding \(k'\)
+satisfies \(1/\log R\le1/(80k')\) eventually. Hence
+\(h(T+N)>(k'-2)N\), giving
+\[
+ T/N=\Omega_\delta\!\left(\frac{\sqrt{\log R}}{(\log\log R)^{3/2}}\right).
+\]
+The precursor's excess success probability is \(\delta/2\) in our
+notation. The parity correction uses the quadratic identity. We do
+not assume it for the quartic.
 
 \clearpage
+\section*{AI Disclosure}
+\markboth{AI disclosure}{}
+\noindent\textbf{AI methodology.}
+OpenAI Codex contributed to the initial research, the matrix precursor,
+the derivation and review of the mathematical arguments, and the
+drafting and revision of the English manuscript. This included the
+proof without a visit table, both proofs of Lemma~\ref{pair}, the
+quadratic comparison and the analysis of machine costs. We used
+Undermind for literature discovery and citation tracing, and Codex
+to compare the historical models, Jukna's code tradeoff, the BSSV
+bounds and Rossman's estimate. Codex also helped develop the Lean proofs from the
+initial modules through the supplementary checks, the verification
+driver, and the numerical tests. Section~\ref{formal} describes the
+scope of the machine checks. The authors are responsible for the
+mathematics, originality, software and references.
+
 \begin{thebibliography}{99}
 \markboth{References}{}
-\setlength{\itemsep}{4pt plus 1pt minus 1pt}
+\interlinepenalty=10000
+\setlength{\itemsep}{5pt plus 1pt minus 1pt}
 \bibitem{ajtai}
 Mikl\'os Ajtai.
 \src{https://doi.org/10.4086/toc.2005.v001a008}{A non-linear time lower bound for Boolean branching programs}.
@@ -2002,10 +2162,25 @@ Jeff Edmonds, Venkatesh Medabalimi and Toniann Pitassi.
 \src{https://doi.org/10.4230/LIPIcs.CCC.2018.15}{Hardness of function composition for semantic read once branching programs}.
 Computational Complexity Conference (CCC), LIPIcs 102, article 15, 2018.
 
+\bibitem{finner}
+Helmut Finner.
+\src{https://doi.org/10.1214/aop/1176989534}{A generalization of H\"older's inequality and some probability inequalities}.
+Annals of Probability 20(4), 1893--1901, 1992.
+
 \bibitem{glss}
 Dmytro Gavinsky, Shachar Lovett, Michael Saks and Srikanth Srinivasan.
 \src{https://arxiv.org/abs/1205.1478}{A tail bound for read-\(k\) families of functions}.
 arXiv:1205.1478, 2012.
+
+\bibitem{gpt}
+Svyatoslav Gryaznov, Pavel Pudl\'ak and Navid Talebanfard.
+\src{https://doi.org/10.4230/LIPIcs.CCC.2022.4}{Linear branching programs and directional affine extractors}.
+Computational Complexity Conference (CCC), LIPIcs 234, article 4, 2022.
+
+\bibitem{juk95}
+Stasys Jukna.
+\src{https://www.numdam.org/article/ITA_1995__29_1_75_0.pdf}{A note on read-\(k\) times branching programs}.
+RAIRO Informatique Th\'eorique et Applications 29(1), 75--83, 1995.
 
 \bibitem{jukcode}
 Stasys Jukna.
@@ -2029,6 +2204,15 @@ Stasys Jukna.
 \src{https://web.vu.lt/mif/s.jukna/boolean/1NBPa.html}{Exponential lower bound for semantic read-once branching programs}.
 Online note accompanying Research Problem 16.12.
 
+\bibitem{jr}
+Stasys Jukna and Alexander A.\ Razborov.
+\src{https://doi.org/10.1016/S0166-218X(98)00042-0}{Neither reading few bits twice nor reading illegally helps much}.
+Discrete Applied Mathematics 85(3), 223--238, 1998.
+Section, theorem and page references here follow the
+\href{https://eccc.weizmann.ac.il/report/1996/037/}{ECCC report TR96-037, 1996},
+especially \href{https://eccc.weizmann.ac.il/report/1996/037/download/\#page=10}{Definition~3.4}
+and \href{https://eccc.weizmann.ac.il/report/1996/037/download/\#page=14}{the ordinary model on p.~14}.
+
 \bibitem{lizhong}
 Xin Li and Yan Zhong.
 \src{https://arxiv.org/abs/2610.02407}{Non-malleable affine extractors with small error and complexity lower bounds}.
@@ -2038,6 +2222,11 @@ arXiv:2610.02407, 2026.
 Shachar Lovett, Kewen Wu and Jiapeng Zhang.
 \src{https://arxiv.org/abs/1909.10658}{Decision list compression by mild random restrictions}.
 ACM Symposium on Theory of Computing (STOC), 247--254, 2020.
+
+\bibitem{razgon}
+Igor Razgon.
+\src{https://arxiv.org/abs/1510.05486}{Two types of branching programs with bounded repetition that cannot efficiently compute monotone 3-CNFs}.
+arXiv:1510.05486, 2015.
 
 \bibitem{ross}
 Benjamin Rossman.
@@ -2056,8 +2245,8 @@ arXiv:2612.18599v2, 2026.
 
 \bibitem{local}
 \emph{Explicit Binary Matrices with Robust Submatrix Rank and Applications to Boolean Branching Programs}.
-Unpublished precursor, revised technical draft, December 2026,
-Sections~2--3. Source SHA-256 prefix \texttt{6893bad014a0bc16}.
-Lemma~\ref{rank} includes the full argument used here.
+Unpublished technical draft, December 2026, Sections~2--3.
+The arguments used here are given in Appendices~\ref{appRank}
+and~\ref{quadratic}.
 \end{thebibliography}
 \end{document}

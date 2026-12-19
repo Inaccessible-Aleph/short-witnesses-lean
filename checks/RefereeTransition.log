@@ -1,0 +1,4 @@
+Branching.Program.Paper.Head.localTransition {p : Code} (w : Input) (q : PC p) (a : Heads p) (b : Option Bool) :
+  have r := controller q (decide (a (inspectTape q) ≠ 0)) (w.cell (a (first p)));
+  transition w ((q, a), b) = ((r.1.1, shift a (inspectTape q) r.1.2), r.2)
+'Branching.Program.Paper.Head.localTransition' depends on axioms: [propext, Classical.choice, Quot.sound]

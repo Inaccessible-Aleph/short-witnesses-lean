@@ -9,6 +9,7 @@ root = Path(__file__).resolve().parents[1]
 lean = root / 'lean'
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument('--sources-only', action='store_true', help='omit the final Lake type check')
+cli.add_argument('--lean', help='use this Lean executable on the caller-provided LEAN_PATH')
 args = cli.parse_args()
 
 
@@ -107,7 +108,8 @@ run_cmd do
     unless seen.contains n do throwError "Unreached proof {{n}}"
   IO.println s!"Proof bodies reach all {{required.size}} required declarations."
 """
-proc = subprocess.run(['lake', 'env', 'lean', '--stdin'], input=source, cwd=lean,
+command = [args.lean, '-j', '2', '-M', '4800'] if args.lean else ['lake', 'env', 'lean']
+proc = subprocess.run([*command, '--stdin'], input=source, cwd=lean,
                       encoding='utf8', stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 print(proc.stdout.strip())
 require(proc.returncode == 0, 'Lean rejected the application')

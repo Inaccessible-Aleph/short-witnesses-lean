@@ -1,0 +1,15 @@
+Branching.Program.Paper.Referee.readKVertices {N k : ℕ} {Q : Type} [Fintype Q] {b : Bool} (hN : 5 ≤ N)
+  (large : 4 * shortConstant k * (8 * shortConstant k + 4) ≤ N) (G : Graph (Fin N) Q)
+  (correct : ∀ (x : Bits (Fin N)), G.Accepts x ↔ quartic N x = b)
+  (hit :
+    ∀ (x : Bits (Fin N)),
+      G.Accepts x →
+        ∃ v,
+          G.Walk G.source v G.sink ∧ Fits x v ∧ ∀ (i : Fin N), (List.filter (fun z => decide (z.1 = i)) v).length ≤ k) :
+  2 ^ (N / (4 * shortConstant k)) ≤ Fintype.card Q
+'Branching.Program.Paper.Referee.readKVertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Referee.jointCounts {N : ℕ} {Q : Type} (D : Machine (Fin N) Q) (f : Boolean N) (T : ℕ) (q : Q) :
+  2 ^ N * Readout.advantage D f T q =
+    ↑(events fun x => q = D.run x T D.entry ∧ f x = false).card -
+      ↑(events fun x => q = D.run x T D.entry ∧ f x = true).card
+'Branching.Program.Paper.Referee.jointCounts' depends on axioms: [propext, Classical.choice, Quot.sound]

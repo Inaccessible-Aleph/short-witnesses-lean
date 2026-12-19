@@ -4,9 +4,9 @@
 
 The paper gives lower bounds for short accepting paths and for prediction from the state of an adaptive Boolean branching program. Both proofs use the same explicit Boolean quartic.
 
-[Source repository](https://github.com/Inaccessible-Aleph/short-witnesses-lean) · [Independent build record](checks/independent.json) · [Original transcript](checks/independent-types.log) · [Extended build](checks/release.json)
+[Source repository](https://github.com/Inaccessible-Aleph/short-witnesses-lean) · [Full run](checks/release.json) · [Build output](checks/release.log) · [Additional model checks](FORMALIZATION.md#model-and-statement-checks)
 
-The repository is private. The distributed source archive can be checked without access to GitHub except for the public toolchain and dependency downloads. The paper links to this repository by default. Before double-anonymous review, change `\ShowRepositorytrue` to `\ShowRepositoryfalse` and review the supplementary files separately for identifying links.
+The source repository is private. A recipient of the complete archive can run the checks using the public toolchain and dependency downloads. The regular PDF includes a repository link. Defining `\AnonymousReview` before loading the TeX suppresses that link in the PDF only. For double-anonymous review use a separately screened source package and omit identifying metadata and historical records.
 
 ## Reading guide
 
@@ -21,6 +21,8 @@ The repository is private. The distributed source archive can be checked without
 | Why is conditioning on a successful record unnecessary? | Sections 5.2, 7 and 9.7, [the two tests](checks/Events.lean) |
 | Where is the read-bounded Hölder inequality used? | Appendix A.2, [product laws and the coloring tail](FORMALIZATION.md#the-product-inequality-and-the-coloring-tail) |
 | What does the polynomial running time count? | Section 9.8 and [the computation model](FORMALIZATION.md#turing-machine-and-field-operation-counts) |
+| Which results are inherited from the matrix draft? | Section 1.3 and Appendices A.1 and A.3 |
+| Which quantifiers are checked for the ordinary strong model? | Corollary 1(iii), Section 9.2 and [the simulation](checks/RefereeOrdinary.lean) |
 | Which results have Lean proofs? | Section 9 and the verification instructions below |
 
 ## Build the paper
@@ -45,12 +47,12 @@ cd short-witnesses-lean
 Install Git, Python 3.10 or later and [elan](https://github.com/leanprover/elan) with `lean` and `lake` on your PATH. The [toolchain file](lean/lean-toolchain) selects Lean 4.34.1. From the repository root, run
 
 ```text
-python -B -X utf8 lean/verify.py --fetch
+python -B -X utf8 lean/verify.py --fetch --full
 ```
 
 Use `python3` if that is the name of your Python executable. The first run needs network access. The driver runs Lake in [lean/](lean/) and requests all direct Mathlib imports detected in the proof sources, together with their transitive dependencies. The [Lake project](lean/lakefile.toml) pins [Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612). The [lockfile](lean/lake-manifest.json) also fixes all eight upstream packages. Keep the lockfile in place. No `lake update` is needed.
 
-To prepare the dependencies separately, run `lake exe cache get` **inside [lean/](lean/)**. This fetches the full Mathlib cache for the same revision and uses more disk space. After either setup, run `python -B -X utf8 lean/verify.py` from the repository root to repeat the checks without requesting downloads.
+To prepare the dependencies separately, run `lake exe cache get` **inside [lean/](lean/)**. This requests the full Mathlib cache for the same revision and uses more disk space. With upstream packages ready, repeat all checks from the repository root with `python -B -X utf8 lean/verify.py --full`.
 
 The driver builds the project modules from source in an empty temporary directory on every default run. It clears inherited Lean search paths and adds only that directory and the locked upstream libraries. Mathlib's binary cache supplies upstream dependencies. To isolate those as well, point `ELAN_HOME` and `MATHLIB_CACHE_DIR` to new empty directories before the first command. The elan shims must remain on PATH. An installed Lean toolchain in your ordinary elan home is unnecessary.
 
@@ -61,29 +63,34 @@ On Windows, use a short checkout path on a local drive that records file ownersh
 If you already have the matching compiler and dependencies, you can supply either or both paths directly.
 
 ```text
-python -B -X utf8 lean/verify.py --bin LEAN_BIN --packages LAKE_PACKAGES --jobs 3
+python -B -X utf8 lean/verify.py --full --bin LEAN_BIN --packages LAKE_PACKAGES --jobs 4
 ```
 
 - Replace `LEAN_BIN` with the directory containing the matching Lean executable. The default uses PATH.
 - Replace `LAKE_PACKAGES` with a built `.lake/packages` directory containing `mathlib/.lake/build/lib/lean` and the other dependencies. The default is `lean/.lake/packages`. The driver compares available Git revisions with the lockfile. Verify any packages without Git metadata independently.
-- Use `--jobs 1` for a lower-memory run. Omit `--core-cache` for independent reproduction. That optional development flag trusts 150 previously built project modules and skips their recompilation.
+- Use `--jobs 1` for a lower-memory run. Full mode rejects `--core-cache`. That development flag would trust 150 existing project modules.
+- To inspect the compiler products after a run, add `--build-dir bp-inspection`. Its parent directory must exist and the target must be new. The driver refuses an existing target, even if empty. Without this option it removes the temporary objects on exit. This option is incompatible with `--core-cache`.
+- The full audit uses at most two concurrent supplementary Lean processes. It runs the large [proof traversal](checks/RefereeDependencies.lean) by itself. A failing Lean subprocess reports its arguments, exit status and available output.
 
 ### What the driver checks
 
-The driver checks the source digests in all three manifests, the two check files and the exact set of modules. A full run compiles 153 original and 76 additional proof modules. Two more files inspect the resulting declarations.
+The driver checks three source manifests, both main check files and the exact set of 229 project modules. Full mode compiles all 153 base and 76 extension modules from source. It uses the same fresh imports for two main checks, eleven supplementary Lean files and a generated application of the clock proof at the discrete theorem's type. It compares 14 transcripts after normalizing line endings and stripping outer whitespace.
 
 | Entry point | Checks | Transcript |
 | --- | --- | --- |
 | [Check.lean](lean/Check.lean) | 14 original declarations, 7 finite corollaries, 5 named applications at explicit types | [check.log](lean/check.log) |
 | [PaperCheck.lean](lean/PaperCheck.lean) | 174 additional declarations, including the real witness bound, randomized prediction limit and both proofs of Lemma 4 | [paper-check.log](lean/paper-check.log) |
+| [Supplementary checks](FORMALIZATION.md#reading-the-evidence) | 1 complexity, 3 events, 2 sampling, 12 disclosure, 1 cross-application and selected dependencies | [checks/](checks/) |
+| [Six referee files](FORMALIZATION.md#model-and-statement-checks) | 6 axiom reports across five files and one traversal of selected proof references | [Model conversion](checks/RefereeOrdinary.log) · [Dependencies](checks/RefereeDependencies.log) |
 
-The expected last line is
+Full mode should end with both lines
 
 ```text
+PASS: 200 main + 19 supplementary + 6 referee axiom reports = 225. All 14 transcripts matched.
 PASS: 153 base modules, 76 extension modules, 21 statements, 5 explicit applications, 174 extension checks.
 ```
 
-Lean elaborates each application at its stated type. The driver rejects compiler errors or warnings, missing, duplicated or reordered axiom reports, and any axiom outside `propext`, `Classical.choice` and `Quot.sound`. It writes both transcripts only after both audits pass. The five applications reuse the original definitions. They guard the intended signatures and count separately from the 21 declarations.
+These are audit reports. They include applications at explicit types and repeated uses of results. The driver rejects compiler errors and warnings, missing or reordered reports, unexpected dependencies in the compared output, and axioms outside `propext`, `Classical.choice` and `Quot.sound`. Full mode leaves the reference logs untouched. Omitting `--full` runs the two main audits only and refreshes the corresponding logs after both pass.
 
 The [coverage guide](FORMALIZATION.md) gives the exact hypotheses, proof dependencies and scope of each result. Lean proves both main theorems. For Lemma 4, [the exponential clock proof](lean/PaperContinuous.lean) and [the discrete proof](lean/PaperLemmaFour.lean) each start from the total certificate budget for arbitrary ordered labels. See [the clock proof map](FORMALIZATION.md#the-continuous-proof-in-section-8) for the 24 clock checks and their relation to §§8.2 and 9.6.
 
@@ -98,7 +105,11 @@ Entries 68–126 in [PaperCheck](lean/PaperCheck.lean) cover the [general record
 
 ## Independent reproduction
 
-The [baseline report](checks/independent.json) identifies the original Git commit, environment, command, package revisions, modules, five applications and all 21 declarations. Its [type transcript](checks/independent-types.log) is preserved byte for byte. The [release report](checks/release.json) identifies the updated source set by digest and records the later build without project objects. See [the revision notes](REVISION.md) for the difference between the runs.
+The [current release report](checks/release.json) identifies this version by source digests, toolchain and dependency revisions. Its [log](checks/release.log) begins with zero project objects. The pinned upstream libraries were already installed. The [baseline report](checks/independent.json) and [type transcript](checks/independent-types.log) document a different, earlier fresh clone. See [revision notes](REVISION.md) for the distinction.
+
+### Replay individual checks
+
+The full driver has already performed the Lean checks below. These optional commands let you inspect one result at a time through Lake. By default the driver's temporary objects disappear on exit. The individual Lake commands therefore build the needed imports again. For the six additional files see [the exact imports and outputs](FORMALIZATION.md#model-and-statement-checks).
 
 ## Check the machine and the direct evaluator
 
@@ -109,7 +120,7 @@ lake build +PaperHeadTime +PaperFieldCost
 lake env lean ../checks/Complexity.lean
 ```
 
-[Independent.complexity](checks/Complexity.lean) puts both bounds in one statement. A single finite control and a single polynomial work for every input. The final bit equals the canonical quartic, and the field evaluator gives the same bit in at most 2N² field operations with every inversion valid. The check also traverses the two proof bodies for 28 required dependencies. Compare the [transcript](checks/complexity.log) and [formalization guide](FORMALIZATION.md#turing-machine-and-field-operation-counts). The release used the newly compiled imports from the main verifier in isolated directories. The commands here rebuild them through Lake.
+[Independent.complexity](checks/Complexity.lean) puts both bounds in one statement. A single finite control and a single polynomial work for every input. The final bit equals the canonical quartic, and the field evaluator gives the same bit in at most 2N² field operations with every inversion valid. The check also traverses the two proof bodies for 28 required dependencies. Compare the [transcript](checks/complexity.log) and [formalization guide](FORMALIZATION.md#turing-machine-and-field-operation-counts). Full mode uses the imports from the same fresh main build. The commands here rebuild them through Lake.
 
 ## Check the two local events
 
@@ -135,7 +146,7 @@ lake env lean ../checks/Dependencies.lean
 
 The main run proves the general lemma twice. As a further check of its interpretation, [Sampling.lean](checks/Sampling.lean) rewrites the sampling law using Mathlib's `Finset.powersetCard` and `Nat.choose`. Its second theorem displays the original hypotheses and the full conclusion without the project's label, cost or probability definitions in its signature. See the [printed types and axiom reports](checks/sampling.log).
 
-After fetching the dependencies, run these commands from [lean/](lean/). The driver uses a temporary output directory, so Lake builds the dependencies of this theorem again in its own build directory.
+After fetching the dependencies, run these commands from [lean/](lean/). The driver uses its own output directory, so Lake builds the dependencies of this theorem again in its own build directory.
 
 ```text
 lake build +PaperLemmaFour +PaperContinuous
@@ -162,7 +173,14 @@ Compare the twelve axiom reports with [disclosure.log](checks/disclosure.log). T
 
 ## Optional finite tests
 
-Run `python -B checks/sanity.py` with Python 3.10 or later. The [standalone script](checks/sanity.py) tests the certificate mass inequality for every nonempty three-bit support at selected product laws and exponents. It checks the integer choices in the precision proof and the alternative scales with no table or a dense table. These finite stress tests cannot establish the general inequalities.
+From the root, run both scripts with the standard library of Python 3.10 or later.
+
+```text
+python -B -X utf8 checks/sanity.py
+python -B -X utf8 checks/stress.py
+```
+
+[Sanity checks](checks/sanity.py) test certificate mass on all nonempty three-bit supports at selected parameters, integer scales and alternative choices with no table or a dense table. [Stress tests](checks/stress.py) check all 4,064 inputs for 5 ≤ N ≤ 11, 109,504 four-corner cases, 88,050 parameter choices and small examples concerning witnesses, seeds and sign reversal. Compare the [expected output](checks/stress.log). These finite tests supplement the general Lean proofs.
 
 ## Provenance
 

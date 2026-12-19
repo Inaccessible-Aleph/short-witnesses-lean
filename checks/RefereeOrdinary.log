@@ -1,0 +1,6 @@
+Branching.Program.RefereeJR.ordinaryStrong {Q : Type} {N : ℕ} [Fintype Q] (hN : 5 ≤ N)
+  (large : 4 * shortConstant 1 * (8 * shortConstant 1 + 4) ≤ N) (M : Q → Op (Fin N) Q) (s : Q) (b : Bool)
+  (exactOn : ∀ (x : Bits (Fin N)), (∃ is, Run M x s is) ↔ quartic N x = b)
+  (quota : ∀ (x : Bits (Fin N)), (∃ is, Run M x s is) → ∃ is, Run M x s is ∧ is.Nodup) :
+  2 ^ (N / (4 * shortConstant 1)) ≤ Fintype.card Q + 1
+'Branching.Program.RefereeJR.ordinaryStrong' depends on axioms: [propext, Classical.choice, Quot.sound]
