@@ -1,8 +1,12 @@
 # Short Witnesses and State Prediction in Boolean Branching Programs
 
-[Revised full paper (PDF)](output/pdf/short-witnesses-revised.pdf) · [LaTeX source](short-witnesses-revised.tex) · [Revision notes and prior work](REVISION.md) · [Checksums](SHA256SUMS)
+[Revised full paper (PDF)](output/pdf/short-witnesses-revised.pdf) · [LaTeX source](short-witnesses-revised.tex) · [Revision notes and prior work](REVISION.md) · [Lean coverage](FORMALIZATION.md) · [Checksums](SHA256SUMS)
 
 The paper gives lower bounds for short accepting paths and for prediction from the state of an adaptive Boolean branching program. Both proofs use the same explicit Boolean quartic.
+
+[Source repository](https://github.com/Inaccessible-Aleph/short-witnesses-lean) · [Independent build record](checks/independent.json) · [Original transcript](checks/independent-types.log) · [Extended build](checks/release.json)
+
+The repository is private. The distributed source archive can be checked without access to GitHub except for the public toolchain and dependency downloads. The paper links to this repository by default. Before double-anonymous review, change `\ShowRepositorytrue` to `\ShowRepositoryfalse` and review the supplementary files separately for identifying links.
 
 ## Reading guide
 
@@ -28,19 +32,28 @@ The distributed PDF includes the front page and the references. Its checksum ide
 
 ## Reproduce the Lean checks
 
+For an independent run, use a fresh checkout or unpack the source archive into an empty directory. If you have repository access, clone it with
+
+```text
+git clone https://github.com/Inaccessible-Aleph/short-witnesses-lean.git
+cd short-witnesses-lean
+```
+
 Install Git, Python 3.10 or later and [elan](https://github.com/leanprover/elan) with `lean` and `lake` on your PATH. The [toolchain file](lean/lean-toolchain) selects Lean 4.34.1. From the repository root, run
 
 ```text
 python -B -X utf8 lean/verify.py --fetch
 ```
 
-Use `python3` if that is the name of your Python executable. The first run needs network access. The driver runs Lake in [lean/](lean/) and requests the six Mathlib imports used by the proofs, together with their transitive dependencies. The [Lake project](lean/lakefile.toml) pins [Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612). The [lockfile](lean/lake-manifest.json) also fixes all eight upstream packages. Keep the lockfile in place. No `lake update` is needed.
+Use `python3` if that is the name of your Python executable. The first run needs network access. The driver runs Lake in [lean/](lean/) and requests all direct Mathlib imports detected in the proof sources, together with their transitive dependencies. The [Lake project](lean/lakefile.toml) pins [Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612). The [lockfile](lean/lake-manifest.json) also fixes all eight upstream packages. Keep the lockfile in place. No `lake update` is needed.
 
 To prepare the dependencies separately, run `lake exe cache get` **inside [lean/](lean/)**. This fetches the full Mathlib cache for the same revision and uses more disk space. After either setup, run `python -B -X utf8 lean/verify.py` from the repository root to repeat the checks without requesting downloads.
 
+The driver builds the project modules from source in an empty temporary directory on every default run. It clears inherited Lean search paths and adds only that directory and the locked upstream libraries. Mathlib's binary cache supplies upstream dependencies. To isolate those as well, point `ELAN_HOME` and `MATHLIB_CACHE_DIR` to new empty directories before the first command. The elan shims must remain on PATH. An installed Lean toolchain in your ordinary elan home is unnecessary.
+
 On Windows, use a short checkout path on a local drive that records file ownership. If Git reports “dubious ownership” on an external drive, move the checkout to a directory owned by your account and retry.
 
-### Reuse a prebuilt environment
+### Use previously downloaded upstream libraries
 
 If you already have the matching compiler and dependencies, you can supply either or both paths directly.
 
@@ -50,13 +63,26 @@ python -B -X utf8 lean/verify.py --bin LEAN_BIN --packages LAKE_PACKAGES --jobs 
 
 - Replace `LEAN_BIN` with the directory containing the matching Lean executable. The default uses PATH.
 - Replace `LAKE_PACKAGES` with a built `.lake/packages` directory containing `mathlib/.lake/build/lib/lean` and the other dependencies. The default is `lean/.lake/packages`. The driver compares available Git revisions with the lockfile. Verify any packages without Git metadata independently.
-- Use `--jobs 1` for a lower-memory run. Omit `--core-cache` for a clean local build. That flag trusts existing core objects.
+- Use `--jobs 1` for a lower-memory run. Omit `--core-cache` for independent reproduction. That optional development flag trusts 150 previously built project modules and skips their recompilation.
 
 ### What the driver checks
 
-By default the driver verifies the source digests in both archived build records, rebuilds all 153 local proof modules in a temporary directory and runs [Check.lean](lean/Check.lean). It rejects Lean errors and warnings and checks that the 21 listed declarations use only the allowed axioms `propext`, `Classical.choice` and `Quot.sound`. On success it refreshes [check.log](lean/check.log) with their printed types and dependencies.
+The driver checks the source digests in all three manifests, the two check files and the exact set of modules. A full run compiles 153 original and 20 additional proof modules. Two more files inspect the resulting declarations.
 
-Five further applications in [Check.lean](lean/Check.lean) check explicit finite target types. They share the definitions of the function and computational models with the proof modules. Section 9 explains how those definitions correspond to the paper. Check the manuscript separately for real-parameter limits, the continuous entropy argument, the simplified and dense variants, and literature comparisons.
+| Entry point | Checks | Transcript |
+| --- | --- | --- |
+| [Check.lean](lean/Check.lean) | 14 original declarations, 7 finite corollaries, 5 named applications at explicit types | [check.log](lean/check.log) |
+| [PaperCheck.lean](lean/PaperCheck.lean) | 37 additional declarations, including the real witness bound and randomized prediction limit | [paper-check.log](lean/paper-check.log) |
+
+The expected last line is
+
+```text
+PASS: 153 base modules, 20 extension modules, 21 statements, 5 explicit applications, 37 extension checks.
+```
+
+Lean elaborates each application at its stated type. The driver rejects compiler errors or warnings, missing, duplicated or reordered axiom reports, and any axiom outside `propext`, `Classical.choice` and `Quot.sound`. It writes both transcripts only after both audits pass. The five applications reuse the original definitions. They guard the intended signatures and count separately from the 21 declarations.
+
+The [coverage guide](FORMALIZATION.md) gives the exact hypotheses, proof dependencies and remaining gaps. The two main theorems have Lean proofs. The general ordered-label statement in Lemma 4 and the continuous argument used for it in the paper are only partly formalized.
 
 | Source | Role |
 | --- | --- |
@@ -65,10 +91,24 @@ Five further applications in [Check.lean](lean/Check.lean) check explicit finite
 | [PublicClaims](lean/PublicClaims.lean) | One short witness, two consistent-path restrictions and the integer state inequality |
 | [RareErrors](lean/RareErrors.lean) | Finite estimate with rare false positives |
 
+## Independent reproduction
+
+The [baseline report](checks/independent.json) identifies the original Git commit, environment, command, package revisions, modules, five applications and all 21 declarations. Its [type transcript](checks/independent-types.log) is preserved byte for byte. The [release report](checks/release.json) identifies the updated source set by digest and records the later build without project objects. See [the revision notes](REVISION.md) for the difference between the runs.
+
+## Independent entropy estimates
+
+After the main build, run this second command from [lean/](lean/). It checks twelve additional estimates for §8.2 using only the pinned Mathlib dependencies. This file shares no compiled project modules with the main development.
+
+```text
+lake env lean ../checks/Disclosure.lean
+```
+
+Compare the twelve axiom reports with [disclosure.log](checks/disclosure.log). The [coverage guide](FORMALIZATION.md#two-independent-finite-estimates-for-82) explains the hypotheses of the step and distance estimates. These standalone statements are separate from the 37 checks in `PaperCheck.lean`.
+
 ## Optional finite tests
 
 Run `python -B checks/sanity.py` with Python 3.10 or later. The [standalone script](checks/sanity.py) tests the certificate mass inequality for every nonempty three-bit support at selected product laws and exponents. It checks the integer choices in the precision proof and the alternative scales with no table or a dense table. These finite stress tests cannot establish the general inequalities.
 
 ## Provenance
 
-The [core manifest](lean/verified/rebuild.json) and [transcript](lean/verified/targets.log) cover 150 modules and 14 declarations. The [extension manifest](lean/verified/review.json) and [transcript](lean/verified/review.log) cover three further modules and seven declarations. The historical `paper_sha256` identifies an earlier manuscript. [SHA256SUMS](SHA256SUMS) covers the present distribution. Git preserves byte-sensitive source and transcript files.
+The [core manifest](lean/verified/rebuild.json) and [transcript](lean/verified/targets.log) cover 150 modules and 14 declarations. The [extension manifest](lean/verified/review.json) and [transcript](lean/verified/review.log) cover three further modules and seven declarations. The [paper manifest](lean/verified/paper.json) covers the 20 new modules, both check sources and 37 additional declarations. The historical `paper_sha256` identifies an earlier manuscript. [SHA256SUMS](SHA256SUMS) covers the present distribution. Git preserves byte-sensitive source and transcript files.

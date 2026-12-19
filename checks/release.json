@@ -1,0 +1,77 @@
+{
+  "base_commit": "e6314fbb2eb8280f98d8bb749b79f4957e0354ba",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "python": "3.12.10",
+  "dependencies": {
+    "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+    "importGraph": "e928b72544873815af278d38681b31c0293588e3",
+    "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+    "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
+    "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+    "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+    "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
+  },
+  "lockfile_sha256": "8bfe4b8ff3c94da068ff6cae80ac74d3a8ad77254049d2c1805209471f824436",
+  "project_sha256": "e2a137ca4945791a3150ff44a9dfd6ed4aeb6cb60b05344ad8fb9185e2bac1ed",
+  "driver_sha256": "17ce5c416d18ffaa719eed2bc97330010c9f84fb5c1d163c4c0712e386671680",
+  "manifests": {
+    "rebuild.json": "5a6e9975d134262830355423382602617becd88196cf9bba29d74dc8e64b0e4f",
+    "review.json": "aff0856d47862b82b353fcefa2760cc3932be4b1a090b186d6b1dcc5daab02ab",
+    "paper.json": "b30b8a282099c955cbc0d464845c96aafa4f839aebd2836dbdb8c3df1dc1d4a2"
+  },
+  "fetch_build": {
+    "command": "python -B -X utf8 lean/verify.py --fetch",
+    "start": "2026-12-19T15:45:44.7922654+08:00",
+    "finish": "2026-12-19T16:14:04.0987790+08:00",
+    "seconds": 1699.307,
+    "jobs": 3,
+    "initial_project_objects": 0,
+    "core_cache": false,
+    "local_proof_modules": 168,
+    "pass_line": "PASS: 153 base modules, 15 extension modules, 21 statements, 5 explicit applications, 27 extension checks.",
+    "exit": 0,
+    "scope": "Intermediate source tree with the first 15 new modules. The .lake directory was initially absent. The upstream cache and toolchain were populated by the independent run and subsequent upstream fetches."
+  },
+  "release_build": {
+    "command": "python -B -X utf8 lean/verify.py --packages LAKE_PACKAGES --jobs 6",
+    "start": "2026-12-19T15:56:19.5082463+08:00",
+    "finish": "2026-12-19T16:14:38.1704201+08:00",
+    "seconds": 1098.662,
+    "jobs": 6,
+    "initial_project_objects": 0,
+    "core_cache": false,
+    "local_proof_modules": 173,
+    "pass_line": "PASS: 153 base modules, 20 extension modules, 21 statements, 5 explicit applications, 37 extension checks.",
+    "exit": 0,
+    "scope": "All 173 local proof modules in a new source-only directory. LAKE_PACKAGES denotes only the nine upstream packages prepared by fetch_build. No project objects or inherited Lean paths.",
+    "progress_sha256": "c49b6fdc717d13e5bf91b00066983c683db5e32835cd2e2501a28a0e874792f0",
+    "printed_types_sha256": {
+      "check.log": "7ec061851b7434e547859571564b42ea849d096e65a17e2b7b48a901c8c98433",
+      "paper-check.log": "34fedd993756cdbcc3d5b7c906352babda66800393512b85312e8ecb25e05494"
+    },
+    "approved_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unchanged_base_modules": 153,
+  "unchanged_explicit_types_and_proof_terms": 5,
+  "negative_checks": [
+    "truncated application file",
+    "modified extension check file",
+    "modified extension module",
+    "modified original module",
+    "unregistered module"
+  ],
+  "separate_analysis": {
+    "source_sha256": "af0e1a4ab7d48e8e950adba2dda670ceac8d55a836c05372007cc0bee84973a5",
+    "log_sha256": "905393a4c7938b38c38d0426f7ae592216821a14a2f10bed12ce74a078e79d76",
+    "command": "lake env lean ../checks/Disclosure.lean",
+    "working_directory": "lean",
+    "exit": 0
+  }
+}

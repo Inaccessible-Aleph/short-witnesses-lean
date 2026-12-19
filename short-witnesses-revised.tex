@@ -24,6 +24,9 @@
 % For multiple authors, separate lines with \\ and give an affiliation on each line.
 \newcommand{\PaperAuthors}{}
 \newcommand{\PaperAffiliations}{}
+% Set \ShowRepositoryfalse before preparing a double-anonymous submission.
+\newif\ifShowRepository
+\ShowRepositorytrue
 \newcommand{\PaperDate}{December 2026}
 \setlength{\emergencystretch}{1.6em}
 \setlength{\textfloatsep}{13pt plus 3pt minus 3pt}
@@ -106,7 +109,7 @@ For witnesses, we show that many nearby inputs preserve the first
 matching paths in most segments. For prediction, a proof using only
 boundary states and six counts gives the leading coefficient at fixed
 advantage. A common sample of addresses extends it to the full precision
-range. Lean verifies finite bounds for both models.
+range. Lean verifies both main bounds and their asymptotic forms.
 
 \vfill
 \noindent{\large\sffamily\bfseries\color{ink}Guide to the proofs}\par
@@ -1429,11 +1432,10 @@ including both scale requirements on \(j\).
 \section{Finite statements and formal verification}\label{formal}
 \sectionmark{Formal verification}
 
-The companion development uses Lean 4.34.1 and Mathlib. We describe
-the finite statements that connect it to the paper. The formal proof
-for witnesses uses a discrete schedule of disclosures and rational
-estimates. It gives another route to Theorem~\ref{thmb} without
-formalizing the continuous clock proof of Lemma~\ref{pair}.
+The Lean development proves Theorems~\ref{thmb} and~\ref{thma} for
+the same family. The witness proof uses a discrete schedule of disclosures.
+It bypasses the continuous clock argument of Section~\ref{entropy}.
+We distinguish the finite bounds from the steps that pass to real parameters.
 All identifiers below are relative to \code{Branching.Program}.
 
 \subsection{The common function and the models}
@@ -1526,8 +1528,9 @@ Round the space bound up and take \(d=\ce{N-\log|L_+|}\).
 Then \(P_{\rm short}\ge |L_+|/2^N\ge2^{-d}\) and
 \(P_{\rm err}\le2^{-\eta N}\le2^{-\fl{N/h}}\). The factor
 \(80(p+1)R_p\) is constant in \(N\). Removing the additive rounding
-costs proves the claimed asymptotic inequality. The conversion from
-cardinalities and real parameters to the integer hypotheses is made here.
+costs proves the claimed asymptotic inequality. In Lean,
+\code{Paper.short\_witnesses} carries out these conversions and chooses
+the constant and threshold before the input length and the graph.
 
 \subsection{Prediction and reproduction}
 
@@ -1538,8 +1541,9 @@ of Theorem~\ref{thma}. Under its contrapositive time condition,
 \code{Quartic.Direct.observe} controls the state bias,
 \code{Quartic.Direct.fast} bounds correct early stopping, and
 \code{Quartic.Direct.bounded} and \code{Quartic.Direct.random} handle bounded rational
-observations and rational averaging. The extension to real mixtures
-and the limiting coefficient follow in Corollary~\ref{rand}.
+observations and rational averaging. The declaration
+\code{Paper.prediction\_limit} proves Corollary~\ref{rand} for real
+readouts and an independent seed on a probability space.
 
 \begin{table}[ht]
 \centering
@@ -1561,28 +1565,31 @@ File & Declaration & Conclusion\\
 \end{tabular*}
 \end{table}
 
-We used OpenAI Codex to develop the 150 core Lean modules, the three
-extensions in Table~\ref{leanmap}, the type checks and the verification
-driver. With Git, Python 3.10 or later and Lean 4.34.1 installed,
-run the following command from the supplement root.
+With Git, Python 3.10 or later and elan installed, run
 \begin{quote}
 \small\verb|python -B -X utf8 lean/verify.py --fetch|
 \end{quote}
-Lake fetches the required imports and their dependencies using the
-supplied manifest, which pins Mathlib to
+The build uses Lean 4.34.1 and Mathlib
 \texttt{\small d13f23b723b8a846827a245b89c10fc7d3f11612}.
-The driver checks the source digests and rebuilds all 153 proof modules
-in a fresh directory. For 14 core and seven additional results,
-\code{Check.lean} prints the types and axiom dependencies. The driver
-allows only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-Five explicit type checks in \code{Check.lean} require the rare-error
-bound~\eqref{finiteerror}, the one-witness and two consistent-path
-bounds, and the integer inequality of Theorem~\ref{thma}. They use the
-same model definitions as the proofs. Identifying these definitions
-with the mathematical models is the correspondence explained above.
-Codex also helped derive the bounds with no table and with a dense
-table and write numerical tests of their parameter choices. Both
-derivations and the continuous entropy argument lie outside Lean.
+It rebuilds \(153+20\) modules and audits 21 declarations, five explicit
+applications and 37 further results. Only \code{propext},
+\code{Classical.choice} and \code{Quot.sound} are allowed.
+
+\pp{Scope of the checks}
+Lean checks the quartic coefficient, fiber densities, the bounds in
+Propositions~\ref{without} and~\ref{scale}, the signed estimate behind
+Proposition~\ref{normalize}, and Lemma~\ref{cert} on the support.
+The weighted cost has uniform error at most
+\(16(1-\alpha)/\ln 2\) for \(1/2\le\alpha<1\).
+Lean checks the mask derivative, grid recurrence and, given their
+probability bounds, the entropy step and distance extraction.
+The full proof of Lemma~\ref{pair} remains to be formalized.
+The tail proof uses rational moments. See \code{FORMALIZATION.md} for details.
+OpenAI Codex helped write the Lean proofs, tests and driver.
+\ifShowRepository
+\par\noindent Restricted repository at
+\href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{\texttt{\small github.com/Inaccessible-Aleph/short-witnesses-lean}}.
+\fi
 
 \section{Scope and further questions}\label{scope}
 \sectionmark{Further questions}
@@ -1688,7 +1695,7 @@ comparison. We used Undermind to identify candidate papers and trace
 citations, and Codex to compare our results with the bounds of
 BSSV and Rossman in Sections~\ref{intro} and~\ref{entropy}.
 Section~\ref{formal} describes the role
-of Codex in the Lean development and verification code and specifies
+of Codex in writing and checking the Lean proofs and code and specifies
 which claims Lean checks. The authors are responsible for the accuracy
 and originality of the work and for all references.
 

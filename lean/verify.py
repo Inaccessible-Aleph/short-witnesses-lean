@@ -1,4 +1,4 @@
-"""Rebuild the paper's Lean modules and print the types and axioms of 21 results."""
+"""Rebuild the paper proofs. Check finite interfaces, explicit applications and extensions."""
 from pathlib import Path
 import argparse, concurrent.futures as pool, hashlib, json, os, re, subprocess, tempfile
 
@@ -27,6 +27,12 @@ lock = json.loads((root/'lake-manifest.json').read_text(encoding='utf8'))
 pins = {dep['name']: dep['rev'] for dep in lock['packages']}
 if pins.get('mathlib') != records[0]['mathlib_head']:
     raise ValueError('Lake manifest and recorded Mathlib commit disagree')
+paper = json.loads((archive/'paper.json').read_text(encoding='utf8'))
+interfaces = [f'Branching.Program.PaperChecks.{name}' for name in (
+    'oneWitness', 'compatibleReadOnce', 'compatibleLength', 'rareFalsePositives', 'predictionTime')]
+for name in ['Check', 'PaperCheck']:
+    if sha(root/(name+'.lean')) != paper['checks'][name]:
+        raise ValueError('Check source mismatch: '+name)
 modules = set()
 goals = []
 for rec in records:
@@ -34,7 +40,19 @@ for rec in records:
         if sha(root/(name+'.lean')) != digest: raise ValueError('Source mismatch: '+name)
         modules.add(name)
     goals.extend(rec['targets'])
-if len(modules)!=153 or len(set(goals))!=21: raise ValueError('Unexpected manifest')
+if len(modules)!=153 or len(goals)!=21 or len(set(goals))!=21:
+    raise ValueError('Unexpected core manifest')
+base = frozenset(modules)
+for name,digest in paper['module_sha256'].items():
+    if name in base or sha(root/(name+'.lean')) != digest:
+        raise ValueError('Extension source mismatch: '+name)
+    modules.add(name)
+extra = paper['targets']
+if not extra or len(set(extra)) != len(extra):
+    raise ValueError('Missing or duplicate extension targets')
+if {f.stem for f in root.glob('*.lean')} != modules | {'Check','PaperCheck'}:
+    raise ValueError('The manifests do not cover the source tree exactly')
+goals.extend(interfaces)
 env = dict(os.environ)
 for key in ['LEAN_PATH','LEAN_SRC_PATH','LEAN_SYSROOT','LEAN_OPTS']: env.pop(key,None)
 v = subprocess.check_output([lean,'--version'],cwd=root,env=env,encoding='utf8').strip()
@@ -104,12 +122,24 @@ with tempfile.TemporaryDirectory(prefix='bp-lean-') as tmp:
                 m=active.pop(f)
                 f.result()
                 done.add(m)
-                print(f'{len(done)}/153 {m}',flush=True)
-    report = run('Check.lean')
-    for g in goals:
-        if "'"+g+"' does not depend on any axioms" in report: continue
-        m = re.search(re.escape("'"+g+"' depends on axioms:")+r"\s*\[([^\]]*)\]",report)
-        if not m or {x.strip() for x in m.group(1).split(',')}-{'Classical.choice','propext','Quot.sound'}:
-            raise RuntimeError('Check failed: '+g)
-    (root/'check.log').write_text(report,encoding='utf8')
-    print('PASS: 21 statements. See check.log for types and axioms.',flush=True)
+                print(f'{len(done)}/{len(modules)} {m}',flush=True)
+    def audit(name, expected):
+        report = run(name+'.lean')
+        found = re.findall(r"(?m)^'([^']+)' (?:does not depend on any axioms|depends on axioms:)",report)
+        if found != expected:
+            raise RuntimeError(f'{name}: unexpected declarations or order: {found!r}')
+        for g in expected:
+            if "'"+g+"' does not depend on any axioms" in report:
+                continue
+            m = re.search(re.escape("'"+g+"' depends on axioms:")+r"\s*\[([^\]]*)\]",report)
+            if not m or {x.strip() for x in m.group(1).split(',')}-{'Classical.choice','propext','Quot.sound'}:
+                raise RuntimeError('Check failed: '+g)
+        return report
+
+    finite = audit('Check',goals)
+    supplement = audit('PaperCheck',extra)
+    # Write both transcripts only after both sets of checks pass.
+    (root/'check.log').write_text(finite,encoding='utf8',newline='\n')
+    (root/'paper-check.log').write_text(supplement,encoding='utf8',newline='\n')
+    print(f'PASS: {len(base)} base modules, {len(modules-base)} extension modules, '
+          f'21 statements, 5 explicit applications, {len(extra)} extension checks.',flush=True)

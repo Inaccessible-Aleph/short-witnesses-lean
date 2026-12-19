@@ -7,7 +7,7 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
 
-# Each file is a top-level Lean module. Check imports the entire proof collection.
+# Each file is a top-level Lean module. Check and PaperCheck audit the finite and extended proofs.
 [[lean_lib]]
 name = "BranchingProofs"
 roots = [
@@ -46,6 +46,27 @@ roots = [
   "MainResults",
   "MatchingPairs",
   "MissPotential",
+  "PaperAlternatives",
+  "PaperCheck",
+  "PaperClock",
+  "PaperCorners",
+  "PaperCube",
+  "PaperDegree",
+  "PaperEntropy",
+  "PaperGrid",
+  "PaperGrowth",
+  "PaperHistory",
+  "PaperKraft",
+  "PaperLimits",
+  "PaperPower",
+  "PaperPrediction",
+  "PaperRandom",
+  "PaperRounding",
+  "PaperScales",
+  "PaperTables",
+  "PaperTail",
+  "PaperUniform",
+  "PaperWitnesses",
   "PolynomialMachine",
   "ProbeBoost",
   "ProbeChoice",

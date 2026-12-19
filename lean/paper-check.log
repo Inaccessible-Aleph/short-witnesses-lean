@@ -1,0 +1,267 @@
+Branching.Program.Paper.cube_all (N : ℕ) :
+  (Branching.Program.Information.cubeList (List.finRange N)).toFinset = Finset.univ
+'Branching.Program.Paper.cube_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.count_inputs {N : ℕ} (E : Branching.TraceBias.Bits (Fin N) → Prop) :
+  ↑(Branching.Program.Paper.events E).card =
+    2 ^ N * (Branching.TraceBias.Cube.law (List.finRange N)).eval fun x => Branching.Program.Witness.Graph.ind (E x)
+'Branching.Program.Paper.count_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.short_witnesses (K η : ℝ) (pos : 0 < η) :
+  ∃ c,
+    0 < c ∧
+      ∃ N₀,
+        ∀ N ≥ N₀,
+          ∀ (Q : Type) [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (S : ℝ),
+            0 ≤ S →
+              ↑(Fintype.card Q) ≤ 2 ^ S →
+                ↑(Branching.Program.Paper.events fun x =>
+                          G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+                    2 ^ ((1 - η) * ↑N) →
+                  ∀ (L : Finset (Branching.TraceBias.Bits (Fin N))),
+                    L.Nonempty →
+                      (∀ x ∈ L,
+                          Branching.Program.Family.Canonical.quartic N x = b ∧
+                            ∃ w,
+                              G.Walk G.source w G.sink ∧
+                                Branching.Program.Witness.Fits x w ∧ ↑(List.length w) ≤ K * ↑N) →
+                        c * ↑N ≤ S + ↑N - Real.logb 2 ↑L.card
+'Branching.Program.Paper.short_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.real_observer {N : ℕ} {Q : Type} [Fintype Q] (D : Branching.Program.Machine (Fin N) Q)
+  (f : Branching.Program.Family.Boolean N) (T : ℕ) (g : Q → ℝ) (unit : ∀ (q : Q), |g q| ≤ 1) :
+  |Branching.Program.Paper.score D f T g| ≤ ↑(Branching.Program.Readout.stateBias D f T Finset.univ.toList)
+'Branching.Program.Paper.real_observer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.rational_score {N : ℕ} {Q : Type} [Fintype Q] (D : Branching.Program.Machine (Fin N) Q)
+  (f : Branching.Program.Family.Boolean N) (T : ℕ) (g : Q → ℚ) :
+  (Branching.Program.Paper.score D f T fun q => ↑(g q)) = ↑(Branching.Program.Readout.watch D f T g)
+'Branching.Program.Paper.rational_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.mix_bound.{u_1} {N T : ℕ} {I : Type u_1} [MeasurableSpace I] {μ : MeasureTheory.Measure I}
+  [MeasureTheory.IsProbabilityMeasure μ] {Qₛ : I → Type} [(i : I) → Fintype (Qₛ i)]
+  (A : (i : I) → Branching.Program.Machine (Fin N) (Qₛ i)) (f : Branching.Program.Family.Boolean N)
+  (g : (i : I) → Qₛ i → ℝ) (unit : ∀ (i : I) (q : Qₛ i), |g i q| ≤ 1) {c : ℝ}
+  (h : ∀ (i : I), ↑(Branching.Program.Readout.stateBias (A i) f T Finset.univ.toList) ≤ c) :
+  |∫ (i : I), Branching.Program.Paper.score (A i) f T (g i) ∂μ| ≤ c
+'Branching.Program.Paper.mix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.seeded_time.{u_1} {N S T : ℕ} {I : Type u_1} [MeasurableSpace I] {μ : MeasureTheory.Measure I}
+  [MeasureTheory.IsProbabilityMeasure μ] {Q : I → Type} [(i : I) → Fintype (Q i)]
+  (A : (i : I) → Branching.Program.Machine (Fin N) (Q i)) (g : (i : I) → Q i → ℝ)
+  (unit : ∀ (i : I) (q : Q i), |g i q| ≤ 1) (hn : 0 < N) (cap : ∀ (i : I), Fintype.card (Q i) ≤ 2 ^ S) {δ : ℝ}
+  (pos : 0 < δ) (small : δ ≤ 1)
+  (adv :
+    δ ≤ |∫ (i : I), Branching.Program.Paper.score (A i) (Branching.Program.Family.Canonical.quartic N) T (g i) ∂μ|) :
+  3 * N * Branching.Program.Paper.level N S δ < 50 * T + 3 * N * (512 + 7 * (Branching.Program.Paper.level N S δ).log2)
+'Branching.Program.Paper.seeded_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.precision_bounds {δ : ℝ} (pos : 0 < δ) (unit : δ ≤ 1) :
+  0 < Branching.Program.Paper.precision δ ∧
+    10 * (2 ^ Branching.Program.Paper.precision δ)⁻¹ ≤ δ / 2 ∧
+      Real.logb 2 (2 / δ) ≤ ↑(Branching.Program.Paper.precision δ) ∧
+        ↑(Branching.Program.Paper.precision δ) ≤ 6 * Real.logb 2 (2 / δ)
+'Branching.Program.Paper.precision_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.level_bounds {N S : ℕ} {δ : ℝ} (pos : 0 < δ) (unit : δ ≤ 1)
+  (r : 2 ≤ Branching.Program.Paper.ratioReal N S δ) :
+  ↑(Branching.Program.Paper.level N S δ) ≤ Real.logb 2 (Branching.Program.Paper.ratioReal N S δ) ∧
+    Real.logb 2 (Branching.Program.Paper.ratioReal N S δ) ≤ ↑(Branching.Program.Paper.level N S δ) + 4
+'Branching.Program.Paper.level_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.overhead_zero : Filter.Tendsto Branching.Program.Paper.overhead Filter.atTop (nhds 0)
+'Branching.Program.Paper.overhead_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.randomized_prediction.{u_1} {N S T : ℕ} {I : Type u_1} [MeasurableSpace I]
+  {μ : MeasureTheory.Measure I} [MeasureTheory.IsProbabilityMeasure μ] {Q : I → Type} [(i : I) → Fintype (Q i)]
+  (A : (i : I) → Branching.Program.Machine (Fin N) (Q i)) (g : (i : I) → Q i → ℝ)
+  (unit : ∀ (i : I) (q : Q i), |g i q| ≤ 1) (hn : 0 < N) (cap : ∀ (i : I), Fintype.card (Q i) ≤ 2 ^ S) {δ : ℝ}
+  (pos : 0 < δ) (small : δ ≤ 1)
+  (adv : δ ≤ |∫ (i : I), Branching.Program.Paper.score (A i) (Branching.Program.Family.Canonical.quartic N) T (g i) ∂μ|)
+  (r : 2 ≤ Branching.Program.Paper.ratioReal N S δ) :
+  (3 / 50 - Branching.Program.Paper.overhead (Branching.Program.Paper.ratioReal N S δ)) * ↑N *
+      Real.logb 2 (Branching.Program.Paper.ratioReal N S δ) ≤
+    ↑T
+'Branching.Program.Paper.randomized_prediction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.prediction_limit {ε : ℝ} (he : 0 < ε) :
+  ∃ R₀,
+    ∀ {n s t : ℕ} {δ : ℝ} {J : Type} [inst : MeasurableSpace J] {ν : MeasureTheory.Measure J}
+      [MeasureTheory.IsProbabilityMeasure ν] {W : J → Type} [inst_2 : (i : J) → Fintype (W i)]
+      (A : (i : J) → Branching.Program.Machine (Fin n) (W i)) (g : (i : J) → W i → ℝ),
+      (∀ (i : J) (q : W i), |g i q| ≤ 1) →
+        0 < n →
+          (∀ (i : J), Fintype.card (W i) ≤ 2 ^ s) →
+            0 < δ →
+              δ ≤ 1 →
+                δ ≤
+                    |∫ (i : J),
+                        Branching.Program.Paper.score (A i) (Branching.Program.Family.Canonical.quartic n) t (g i) ∂ν| →
+                  R₀ ≤ Branching.Program.Paper.ratioReal n s δ →
+                    (3 / 50 - ε) * ↑n * Real.logb 2 (Branching.Program.Paper.ratioReal n s δ) ≤ ↑t
+'Branching.Program.Paper.prediction_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.fiber_density {N : ℕ} (b : Bool)
+  (h : 2 ^ (10 * 48) * (0 + Branching.Program.Quartic.Thin.surcharge 48 * 4) ≤ N / 5) :
+  2 ^ N / 16 ≤ ↑(Branching.Program.Paper.events fun x => Branching.Program.Family.Canonical.quartic N x = b).card
+'Branching.Program.Paper.fiber_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.four_corners {I J : Type} (s : Finset I) (t : Finset J) (p : I → ℝ) (q : J → ℝ) (φ : I → ℝ)
+  (ψ : J → ℝ) (M : I → J → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i) (hq : ∀ j ∈ t, 0 ≤ q j) :
+  (∑ i ∈ s, p i * φ i * ∑ j ∈ t, q j * ψ j * M i j) ^ 4 ≤
+    (∑ i ∈ s, p i * φ i ^ 2) ^ 2 * (∑ j ∈ t, q j * ψ j ^ 2) ^ 2 *
+      ∑ j ∈ t, ∑ k ∈ t, q j * q k * (∑ i ∈ s, p i * M i j * M i k) ^ 2
+'Branching.Program.Paper.four_corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Quartic.Thin.Menu.normalize {K Q : Type} {P : Branching.Program.Parts K} {S l k n M m : ℕ}
+  (D : Branching.Program.Machine K Q) (ns : List ℕ) [Lean.Grind.Field K] [Lean.Grind.IsCharP K 2] (hy : P.y.length = n)
+  (hz : P.z.length = n) (hu : 3 * n ≤ P.u.length) (H : Branching.Program.Dyadic.Window n l k 4 M) (hk : 96 ≤ k)
+  (ht : 2 * ns.sum + 3 * k * n ≤ 6 * l * n) (hp : ns.length = 2 ^ (2 * l)) (hm : ∀ j ∈ ns, j ≤ M)
+  (period : ∀ (x : K), x ^ 2 ^ m = x) (lo : n ≤ 2 ^ m) (hi : 2 ^ m ≤ 16 * n) (qs : List Q) (hq : ∀ (q : Q), q ∈ qs)
+  (B : ℕ) (size : qs.length ≤ 2 ^ S) (A : Branching.Program.Quartic.Probe.Pool P)
+  (menu : Branching.Program.Quartic.Thin.Menu.Menu K) (a : ℕ)
+  (cap : ∀ (t : List (Branching.Program.Quartic.Probe.Point K)), t.length = 2 ^ (2 * l) * B → (menu t).length ≤ 2 ^ a)
+  (price : S * 2 ^ (2 * l) + a + B ≤ Branching.Program.Dyadic.unitSize n l)
+  (rare : Branching.Program.Quartic.Thin.Menu.tail D ns P A l B menu) :
+  have z := Branching.Program.Finite.bias D P m ns.sum;
+  -(10 * Branching.Program.Dyadic.tiny B) ≤ z ∧ z ≤ 10 * Branching.Program.Dyadic.tiny B
+'Branching.Program.Quartic.Thin.Menu.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.unsampled_bias {N S T k l B d : ℕ} {Q : Type} [Fintype Q] (hk : 96 ≤ k) (hr : k ≤ 2 * l)
+  (hd : 2 ^ 26 * l * d ≤ 2 ^ k) (hb : 0 < B) (cost : 2 ^ (10 * l) * (S + B) ≤ N / 5)
+  (D : Branching.Program.Machine (Fin N) Q) (size : Fintype.card Q ≤ 2 ^ S)
+  (ht : 2 * T + 3 * k * (N / 5) ≤ 6 * l * (N / 5)) :
+  Branching.Program.Readout.stateBias D (Branching.Program.Family.Canonical.quartic N) T Finset.univ.toList ≤
+    Branching.Program.Dyadic.tiny (67 * Branching.Program.Dyadic.unitSize (N / 5) l + B) +
+      3 * Branching.Program.Dyadic.tiny d
+'Branching.Program.Paper.unsampled_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.dense_bias {N S T k l B : ℕ} {Q : Type} [Fintype Q] (hk : 96 ≤ k) (hr : k ≤ 2 * l)
+  (hd : 2 ^ 28 * l ≤ 2 ^ k) (hb : 0 < B) (cost : 2 ^ (12 * l) * (S + 4 * B) ≤ N / 5)
+  (D : Branching.Program.Machine (Fin N) Q) (size : Fintype.card Q ≤ 2 ^ S)
+  (ht : 2 * T + 3 * k * (N / 5) ≤ 6 * l * (N / 5)) :
+  Branching.Program.Readout.stateBias D (Branching.Program.Family.Canonical.quartic N) T Finset.univ.toList ≤
+    10 * Branching.Program.Dyadic.tiny B
+'Branching.Program.Paper.dense_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.sparse_bias {N S T k l B : ℕ} {Q : Type} [Fintype Q] (hk : 96 ≤ k) (hr : k ≤ 2 * l)
+  (hd : 2 ^ 28 * l ≤ 2 ^ k) (hb : 0 < B)
+  (cost : 2 ^ (10 * l) * (S + Branching.Program.Quartic.Thin.surcharge l * B) ≤ N / 5)
+  (D : Branching.Program.Machine (Fin N) Q) (size : Fintype.card Q ≤ 2 ^ S)
+  (ht : 2 * T + 3 * k * (N / 5) ≤ 6 * l * (N / 5)) :
+  Branching.Program.Readout.stateBias D (Branching.Program.Family.Canonical.quartic N) T Finset.univ.toList ≤
+    10 * Branching.Program.Dyadic.tiny B
+'Branching.Program.Paper.sparse_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.unsampled_time {N S B T : ℕ} {Q : Type} [Fintype Q] (hn : 0 < N) (hb : 0 < B)
+  (D : Branching.Program.Machine (Fin N) Q) (size : Fintype.card Q ≤ 2 ^ S)
+  (adv :
+    10 * Branching.Program.Dyadic.tiny B <
+      Branching.Program.Readout.stateBias D (Branching.Program.Family.Canonical.quartic N) T Finset.univ.toList) :
+  have L := (N / (S + B)).log2;
+  3 * N * L < 50 * T + 3 * N * (540 + 5 * L.log2 + 5 * B.log2)
+'Branching.Program.Paper.unsampled_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.dense_time {N S B T : ℕ} {Q : Type} [Fintype Q] (hn : 0 < N) (hb : 0 < B)
+  (D : Branching.Program.Machine (Fin N) Q) (size : Fintype.card Q ≤ 2 ^ S)
+  (adv :
+    10 * Branching.Program.Dyadic.tiny B <
+      Branching.Program.Readout.stateBias D (Branching.Program.Family.Canonical.quartic N) T Finset.univ.toList) :
+  have L := (N / (S + B)).log2;
+  3 * N * L < 60 * T + 3 * N * (640 + 6 * L.log2)
+'Branching.Program.Paper.dense_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Ordered.two_sections {a p q u v : ℝ} (ha : 0 < a) (ha' : a < 1) (hp : 0 < p) (hs : p + q = 1)
+  (hq : 0 < q) (hv : 0 ≤ v) (hvu : v ≤ u) : (p * u + q * v) ^ a ≤ p ^ a * u ^ a + (1 - p ^ a) * v ^ a
+'Branching.Program.Paper.Ordered.two_sections' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Ordered.kraft {K I : Type} [LinearOrder I] {a : ℝ}
+  (q : Branching.Program.Paper.Ordered.Product K) {s : Finset K} {Y : I → Branching.Program.Paper.Ordered.Cell K}
+  {c : I → Branching.Program.Paper.Ordered.Cert K} (ha : 0 < a) (ha' : a < 1) (idx : Finset I)
+  (o : Branching.Program.Paper.Ordered.OrderedOn s Y c) :
+  ∑ i ∈ idx, Branching.Program.Paper.Ordered.term q a s (Y i) (c i) ≤ 1
+'Branching.Program.Paper.Ordered.kraft' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Ordered.certificate_cost {K I : Type} {a : ℝ} [LinearOrder I]
+  (q : Branching.Program.Paper.Ordered.Product K) (ha : 0 < a) (ha' : a < 1) (s : Finset K) (idx : Finset I)
+  (Y : I → Branching.Program.Paper.Ordered.Cell K) (c : I → Branching.Program.Paper.Ordered.Cert K)
+  (ord : Branching.Program.Paper.Ordered.OrderedOn s Y c) (p : (K → Bool) → ℝ) (ne : ∀ i ∈ idx, Finset.Nonempty (Y i))
+  (pos : ∀ i ∈ idx, ∀ x ∈ Y i, 0 < p x) (norm : ∑ i ∈ idx, ∑ x ∈ Y i, p x = 1) :
+  have P := fun i => ∑ x ∈ Y i, p x;
+  -∑ i ∈ idx, P i * Real.logb 2 (P i) ≤
+    a / (1 - a) *
+        ∑ i ∈ idx, ∑ x ∈ Y i, Branching.Program.Paper.Ordered.info (p x) (Branching.Program.Paper.Ordered.atom q s x) +
+      ∑ i ∈ idx, P i * ∑ k ∈ s, Branching.Program.Paper.Ordered.literal a q k (c i k)
+'Branching.Program.Paper.Ordered.certificate_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Ordered.uniform_cost {a : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1) {q : ℝ} (hq : 0 ≤ q) (hq' : q ≤ 1) :
+  |q * Branching.Program.Paper.Ordered.cost a q - Branching.Program.Paper.Ordered.binary q| ≤ 16 / Real.log 2 * (1 - a)
+'Branching.Program.Paper.Ordered.uniform_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Clock.retention_derivative {K : Type} (f : List K → ℝ) (xs : List K) {t : ℝ} (ht : 0 < t) :
+  HasDerivAt (fun z => Branching.Program.Paper.Clock.mean f z xs)
+    (Branching.Program.Paper.Clock.mean (Branching.Program.Paper.Clock.drops f) t xs / t) t
+'Branching.Program.Paper.Clock.retention_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Clock.log_retention {K : Type} (f : List K → ℝ) (xs : List K) {u : ℝ} (hu : 0 < u) (r : ℝ) :
+  HasDerivAt (fun z => Branching.Program.Paper.Clock.mean f (Real.exp z) xs / (u * Real.exp z))
+    ((Branching.Program.Paper.Clock.mean (Branching.Program.Paper.Clock.drops f) (Real.exp r) xs -
+        Branching.Program.Paper.Clock.mean f (Real.exp r) xs) /
+      (u * Real.exp r))
+    r
+'Branching.Program.Paper.Clock.log_retention' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Clock.common_scale {J : Type} (s : Finset J) (f g : J → ℝ → ℝ) {a b : ℝ} (hab : a < b)
+  (der : ∀ i ∈ s, ∀ r ∈ Set.Icc a b, HasDerivAt (f i) (g i r) r) (lo : ∀ i ∈ s, 0 ≤ f i a) (hi : ∀ i ∈ s, f i b ≤ 1)
+  (pos : ∀ i ∈ s, ∀ r ∈ Set.Ioo a b, 0 ≤ g i r) : ∃ r ∈ Set.Ioo a b, ∀ i ∈ s, g i r ≤ ↑s.card / (b - a)
+'Branching.Program.Paper.Clock.common_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.quartic_degree {N : ℕ} (hn : 4096 ≤ N / 5) :
+  (∀ (x : Branching.TraceBias.Bits (Fin N)),
+      Branching.Program.Family.Canonical.quartic N x =
+        Branching.Program.Family.Formula.eval
+          (Branching.Program.Family.Formula.gates (Branching.Program.Family.Canonical.table N)) x) ∧
+    ∃ i ∈ Branching.Program.Family.Formula.left N,
+      ∃ j ∈ Branching.Program.Family.Formula.right N,
+        ∃ a ∈ Branching.Program.Family.Formula.rows N,
+          ∃ b ∈ Branching.Program.Family.Formula.rows N,
+            [i, j, a, b].Nodup ∧
+              (Branching.Program.Family.Formula.coeff (Branching.Program.Family.degree N)
+                    (Branching.Program.Family.Canonical.table N).point (i, j, a, b) ^^
+                  Branching.Program.Family.Formula.coeff (Branching.Program.Family.degree N)
+                    (Branching.Program.Family.Canonical.table N).point (i, j, b, a)) =
+                true
+'Branching.Program.Paper.quartic_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.no_table {N S T k l B : ℕ} {Q : Type} [Fintype Q] (hk : 96 ≤ k) (hr : k ≤ 2 * l)
+  (hd : 2 ^ 28 * l ≤ 2 ^ k) (hb : 0 < B) (cost : 2 ^ (2 * l) * (S + B) ≤ Branching.Program.Dyadic.unitSize (N / 5) l)
+  (D : Branching.Program.Machine (Fin N) Q) (size : Fintype.card Q ≤ 2 ^ S)
+  (ht : 2 * T + 3 * k * (N / 5) ≤ 6 * l * (N / 5)) :
+  ↑(Branching.Program.Readout.stateBias D (Branching.Program.Family.Canonical.quartic N) T Finset.univ.toList) ≤
+    3 * Real.exp (-(1 / 2 - Real.exp (-1)) * (2 ^ (k - 20) / ↑l)) +
+      (2 ^ (67 * Branching.Program.Dyadic.unitSize (N / 5) l + B))⁻¹
+'Branching.Program.Paper.no_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.growth_limit {θ ε : ℝ} (lo : 0 ≤ θ) (hi : θ < 1) (he : 0 < ε) :
+  ∃ a,
+    0 < a ∧
+      ∃ N,
+        ∀ {n s t : ℕ} {δ : ℝ} {J : Type} [inst : MeasurableSpace J] {ν : MeasureTheory.Measure J}
+          [MeasureTheory.IsProbabilityMeasure ν] {W : J → Type} [inst_2 : (i : J) → Fintype (W i)]
+          (A : (i : J) → Branching.Program.Machine (Fin n) (W i)) (g : (i : J) → W i → ℝ),
+          (∀ (i : J) (q : W i), |g i q| ≤ 1) →
+            N ≤ n →
+              (∀ (i : J), Fintype.card (W i) ≤ 2 ^ s) →
+                0 < δ →
+                  δ ≤ 1 →
+                    δ ≤
+                        |∫ (i : J),
+                            Branching.Program.Paper.score (A i) (Branching.Program.Family.Canonical.quartic n) t
+                              (g i) ∂ν| →
+                      ↑s + Real.logb 2 (2 / δ) ≤ ↑n ^ (θ + a) → (3 * (1 - θ) / 50 - ε) * ↑n * Real.logb 2 ↑n ≤ ↑t
+'Branching.Program.Paper.growth_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.logarithmic_space (C D : ℝ) {a : ℝ} (ha : 0 < a) :
+  ∀ᶠ (x : ℝ) in Filter.atTop, C * Real.logb 2 x + D ≤ x ^ a
+'Branching.Program.Paper.logarithmic_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.power_advantage {θ a : ℝ} (ht : 0 ≤ θ) (ha : 0 < a) :
+  ∀ᶠ (x : ℝ) in Filter.atTop, ∀ S ≤ x ^ a, S + Real.logb 2 (2 / 2 ^ (-x ^ θ)) ≤ x ^ (θ + 2 * a)
+'Branching.Program.Paper.power_advantage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.History.chain {K A : Type} (Ω : Finset (Branching.Program.Paper.History.Word K))
+  (z : Branching.Program.Paper.History.Word K → A) (s : List K) (i : K) (hi : i ∉ s) :
+  Branching.Program.Paper.History.information Ω z (i :: s) - Branching.Program.Paper.History.information Ω z s =
+    Branching.Program.Paper.History.marginal Ω z (i :: s) i
+'Branching.Program.Paper.History.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.History.entropy_derivative {K A : Type} (Ω : Finset (Branching.Program.Paper.History.Word K))
+  (z : Branching.Program.Paper.History.Word K → A) (s : List K) (nd : s.Nodup) (pos : 0 < s.length) (r : ℝ) :
+  HasDerivAt
+    (fun t =>
+      Branching.Program.Paper.Clock.mean (Branching.Program.Paper.History.information Ω z) (Real.exp t) s /
+        (↑s.length * Real.exp t))
+    ((Branching.Program.Paper.Clock.mean (fun t => ∑ i ∈ t.toFinset, Branching.Program.Paper.History.marginal Ω z t i)
+          (Real.exp r) s -
+        Branching.Program.Paper.Clock.mean (Branching.Program.Paper.History.information Ω z) (Real.exp r) s) /
+      (↑s.length * Real.exp r))
+    r
+'Branching.Program.Paper.History.entropy_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Clock.time_lower {s y : ℝ} (hs : 0 < s) (hy : 0 < y) (n : ℕ) :
+  s + s / 64 * (Real.log (y + ↑n) - Real.log y) ≤ Branching.Program.Paper.Clock.time s y n
+'Branching.Program.Paper.Clock.time_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Clock.stop {s y : ℝ} (hs : 0 < s) (hy : 0 < y) {δ : ℝ} (hd : 0 < δ) :
+  ∃ n, 2 * Real.exp (-Branching.Program.Paper.Clock.time s y n) ≤ δ
+'Branching.Program.Paper.Clock.stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Clock.propagate {y C : ℝ} {f : ℕ → ℝ} {m : ℕ} (initial : Real.exp (-y) ≤ f 0)
+  (budget : 8 * C ≤ Real.exp y)
+  (step : ∀ i < m, 7 / 8 * f i - C * Real.exp (-2 * (y + ↑i)) - Real.exp (-(y + ↑i)) / 8 ≤ f (i + 1)) :
+  Real.exp (-(y + ↑m)) ≤ f m
+'Branching.Program.Paper.Clock.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
