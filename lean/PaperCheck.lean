@@ -26,8 +26,21 @@ import PaperEnvelope
 import PaperExactDegree
 import PaperExterior
 import PaperExtraction
+import PaperFieldCost
 import PaperGrid
 import PaperGrowth
+import PaperHeadArithmetic
+import PaperHeadBasic
+import PaperHeadCode
+import PaperHeadCompile
+import PaperHeadControl
+import PaperHeadCost
+import PaperHeadLoop
+import PaperHeadMachine
+import PaperHeadMoves
+import PaperHeadSimulation
+import PaperHeadTime
+import PaperHeadWords
 import PaperHistory
 import PaperHolder
 import PaperInitial
@@ -441,3 +454,147 @@ import PaperWordCost
 
 #check Branching.Program.Paper.Unary.polynomial_bits
 #print axioms Branching.Program.Paper.Unary.polynomial_bits
+
+#check Branching.Program.Paper.Head.repeat_run
+#print axioms Branching.Program.Paper.Head.repeat_run
+
+#check Branching.Program.Paper.Head.Poly.power
+#print axioms Branching.Program.Paper.Head.Poly.power
+
+#check Branching.Program.Paper.Head.clear_run
+#print axioms Branching.Program.Paper.Head.clear_run
+
+#check Branching.Program.Paper.Head.send_run
+#print axioms Branching.Program.Paper.Head.send_run
+
+#check Branching.Program.Paper.Head.split_run
+#print axioms Branching.Program.Paper.Head.split_run
+
+#check Branching.Program.Paper.Head.copy_run
+#print axioms Branching.Program.Paper.Head.copy_run
+
+#check Branching.Program.Paper.Head.reg
+#print axioms Branching.Program.Paper.Head.reg
+
+#check Branching.Program.Paper.Head.P.branch
+#print axioms Branching.Program.Paper.Head.P.branch
+
+#check Branching.Program.Paper.Head.length
+#print axioms Branching.Program.Paper.Head.length
+
+#check Branching.Program.Paper.Head.P.read
+#print axioms Branching.Program.Paper.Head.P.read
+
+#check Branching.Program.Paper.Head.advance_run
+#print axioms Branching.Program.Paper.Head.advance_run
+
+#check Branching.Program.Paper.Head.cycle
+#print axioms Branching.Program.Paper.Head.cycle
+
+#check Branching.Program.Paper.Head.P.add
+#print axioms Branching.Program.Paper.Head.P.add
+
+#check Branching.Program.Paper.Head.P.sub
+#print axioms Branching.Program.Paper.Head.P.sub
+
+#check Branching.Program.Paper.Head.P.parity
+#print axioms Branching.Program.Paper.Head.P.parity
+
+#check Branching.Program.Paper.Head.P.half
+#print axioms Branching.Program.Paper.Head.P.half
+
+#check Branching.Program.Paper.Head.P.shr
+#print axioms Branching.Program.Paper.Head.P.shr
+
+#check Branching.Program.Paper.Head.P.bit
+#print axioms Branching.Program.Paper.Head.P.bit
+
+#check Branching.Program.Paper.Head.P.log
+#print axioms Branching.Program.Paper.Head.P.log
+
+#check Branching.Program.Paper.Head.P.timesPow
+#print axioms Branching.Program.Paper.Head.P.timesPow
+
+#check Branching.Program.Paper.Head.xor_step
+#print axioms Branching.Program.Paper.Head.xor_step
+
+#check Branching.Program.Paper.Head.P.xor
+#print axioms Branching.Program.Paper.Head.P.xor
+
+#check Branching.Program.Paper.Head.stays
+#print axioms Branching.Program.Paper.Head.stays
+
+#check Branching.Program.Paper.Head.closed
+#print axioms Branching.Program.Paper.Head.closed
+
+#check Branching.Program.Paper.Head.room
+#print axioms Branching.Program.Paper.Head.room
+
+#check Branching.Program.Paper.Head.finite_control
+#print axioms Branching.Program.Paper.Head.finite_control
+
+#check Branching.Program.Paper.Head.halt
+#print axioms Branching.Program.Paper.Head.halt
+
+#check Branching.Program.Paper.Head.simulate
+#print axioms Branching.Program.Paper.Head.simulate
+
+#check Branching.Program.Paper.Head.realize
+#print axioms Branching.Program.Paper.Head.realize
+
+#check Branching.Program.Paper.Head.ceiling_ok
+#print axioms Branching.Program.Paper.Head.ceiling_ok
+
+#check Branching.Program.Paper.Head.leftShift
+#print axioms Branching.Program.Paper.Head.leftShift
+
+#check Branching.Program.Paper.Head.primitive
+#print axioms Branching.Program.Paper.Head.primitive
+
+#check Branching.Program.Paper.Head.registers
+#print axioms Branching.Program.Paper.Head.registers
+
+#check Branching.Program.Paper.Head.compile
+#print axioms Branching.Program.Paper.Head.compile
+
+#check Branching.Program.Paper.Head.instruction
+#print axioms Branching.Program.Paper.Head.instruction
+
+#check Branching.Program.Paper.Head.first_component
+#print axioms Branching.Program.Paper.Head.first_component
+
+#check Branching.Program.Paper.Head.readout
+#print axioms Branching.Program.Paper.Head.readout
+
+#check Branching.Program.Paper.Head.absorbing
+#print axioms Branching.Program.Paper.Head.absorbing
+
+#check Branching.Program.Paper.Head.exact_time
+#print axioms Branching.Program.Paper.Head.exact_time
+
+#check Branching.Program.Paper.Head.polynomial_time
+#print axioms Branching.Program.Paper.Head.polynomial_time
+
+#check Branching.Program.Paper.DirectCost.tally_eq
+#print axioms Branching.Program.Paper.DirectCost.tally_eq
+
+#check Branching.Program.Paper.DirectCost.sum_ne
+#print axioms Branching.Program.Paper.DirectCost.sum_ne
+
+#check Branching.Program.Paper.DirectCost.poles_eq
+#print axioms Branching.Program.Paper.DirectCost.poles_eq
+
+#check Branching.Program.Paper.DirectCost.rows
+#print axioms Branching.Program.Paper.DirectCost.rows
+
+#check Branching.Program.Paper.DirectCost.frob_eq
+#print axioms Branching.Program.Paper.DirectCost.frob_eq
+
+#check Branching.Program.Paper.DirectCost.direct_eq
+#print axioms Branching.Program.Paper.DirectCost.direct_eq
+
+#check Branching.Program.Paper.DirectCost.exact_cost
+#print axioms Branching.Program.Paper.DirectCost.exact_cost
+
+#check Branching.Program.Paper.DirectCost.quadratic
+#print axioms Branching.Program.Paper.DirectCost.quadratic

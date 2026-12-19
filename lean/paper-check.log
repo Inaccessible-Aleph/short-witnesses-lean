@@ -854,3 +854,239 @@ Branching.Program.Paper.Unary.polynomial_bits :
         Branching.Program.Paper.Unary.work (List.ofFn x) e ≤
           64 * ((2 * (n + 1)) ^ 4 + 1) ^ 2 * (1 + (2 * (2 * (n + 1)) ^ 4 + 4) ^ 33)
 'Branching.Program.Paper.Unary.polynomial_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.repeat_run {w : Branching.Program.Paper.Head.Input} {g : Branching.Program.Paper.Head.Test}
+  {body : Branching.Program.Paper.Head.Code} {t n : ℕ} (S : ℕ → Branching.Program.Paper.Head.Store)
+  (finish : Branching.Program.Paper.Head.Test.on w (S n) g = false)
+  (step :
+    ∀ j < n,
+      Branching.Program.Paper.Head.Test.on w (S j) g = true ∧
+        Branching.Program.Paper.Head.Run w body (S j) (S (j + 1)) t) :
+  Branching.Program.Paper.Head.Run w (Branching.Program.Paper.Head.Code.loop g body) (S 0) (S n) (n * (t + 1) + 1)
+'Branching.Program.Paper.Head.repeat_run' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.Head.Poly.power {f : ℕ → ℕ} (h : Branching.Program.Paper.Head.Poly f) :
+  ∃ k, ∀ (n : ℕ), f n ≤ (n + 2) ^ k
+'Branching.Program.Paper.Head.Poly.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.clear_run {w : Branching.Program.Paper.Head.Input} {a n : ℕ}
+  {s : Branching.Program.Paper.Head.Store} (ha : s a = n) :
+  Branching.Program.Paper.Head.Run w (Branching.Program.Paper.Head.clear a) s (Branching.Program.Paper.Head.put s a 0)
+    (n * 2 + 1)
+'Branching.Program.Paper.Head.clear_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.send_run {w : Branching.Program.Paper.Head.Input} {a b n : ℕ}
+  {s : Branching.Program.Paper.Head.Store} (ab : a ≠ b) (ha : s a = n) (hb : s b = 0) :
+  Branching.Program.Paper.Head.Run w (Branching.Program.Paper.Head.send a b) s
+    (Branching.Program.Paper.Head.put (Branching.Program.Paper.Head.put s a 0) b n) (n * 4 + 1)
+'Branching.Program.Paper.Head.send_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.split_run {w : Branching.Program.Paper.Head.Input} {a b c n : ℕ}
+  {s : Branching.Program.Paper.Head.Store} (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) (ha : s a = n) (hb : s b = 0)
+  (hc : s c = 0) :
+  Branching.Program.Paper.Head.Run w (Branching.Program.Paper.Head.split a b c) s
+    (Branching.Program.Paper.Head.put (Branching.Program.Paper.Head.put (Branching.Program.Paper.Head.put s a 0) b n) c
+      n)
+    (n * 6 + 1)
+'Branching.Program.Paper.Head.split_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.copy_run {w : Branching.Program.Paper.Head.Input} {a b c n : ℕ}
+  {s : Branching.Program.Paper.Head.Store} (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) (ha : s a = n) (hb : s b = 0)
+  (hc : s c = 0) :
+  Branching.Program.Paper.Head.Run w
+    (Branching.Program.Paper.Head.split a b c ;;ₕ Branching.Program.Paper.Head.send c a) s
+    (Branching.Program.Paper.Head.put s b n) (n * 10 + 3)
+'Branching.Program.Paper.Head.copy_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.reg {X : Type} {W : Branching.Program.Paper.Head.World X} {f : X → ℕ} {j : ℕ} (a : 0 < j)
+  (b : j < W.base) (e : ∀ (x : X), W.bank x j = f x) (p : Branching.Program.Paper.Head.Small W f) :
+  Branching.Program.Paper.Head.P W f
+'Branching.Program.Paper.Head.reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.branch {X : Type} {W : Branching.Program.Paper.Head.World X} {f g h : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g)
+  (r : Branching.Program.Paper.Head.P W h) : Branching.Program.Paper.Head.P W fun x => if f x = 0 then g x else h x
+'Branching.Program.Paper.Head.P.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.length {X : Type} (W : Branching.Program.Paper.Head.World X) :
+  Branching.Program.Paper.Head.P W fun x => (W.input x).n
+'Branching.Program.Paper.Head.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.read {X : Type} {W : Branching.Program.Paper.Head.World X} {f : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) :
+  Branching.Program.Paper.Head.P W fun x => Branching.Program.Paper.Head.value (W.input x) (f x)
+'Branching.Program.Paper.Head.P.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.advance_run {m : ℕ} {w : Branching.Program.Paper.Head.Input}
+  (s : Branching.Program.Paper.Head.Store) {a b k i : ℕ} (z : s (m + 3) = 0) :
+  Branching.Program.Paper.Head.Run w (Branching.Program.Paper.Head.advance m)
+    (Branching.Program.Paper.Head.put (Branching.Program.Paper.Head.frame s m a k i) (m + 3) b)
+    (Branching.Program.Paper.Head.frame s m b (k - 1) (i + 1)) (a * 2 + b * 4 + 8)
+'Branching.Program.Paper.Head.advance_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.cycle {X : Type} {W : Branching.Program.Paper.Head.World X} {c : X → ℕ} {A : X → ℕ → ℕ}
+  (pc : Branching.Program.Paper.Head.P W c) (pa : Branching.Program.Paper.Head.P W fun x => A x 0)
+  (bd : Branching.Program.Paper.Head.Bounded W c A)
+  (body :
+    (m : ℕ) →
+      W.base ≤ m →
+        Branching.Program.Paper.Head.P (Branching.Program.Paper.Head.stage W c A m) fun q => A q.x (q.i + 1)) :
+  Branching.Program.Paper.Head.P W fun x => A x (c x)
+'Branching.Program.Paper.Head.cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.add {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g) :
+  Branching.Program.Paper.Head.P W fun x => f x + g x
+'Branching.Program.Paper.Head.P.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.sub {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g) :
+  Branching.Program.Paper.Head.P W fun x => f x - g x
+'Branching.Program.Paper.Head.P.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.parity {X : Type} {W : Branching.Program.Paper.Head.World X} {f : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) : Branching.Program.Paper.Head.P W fun x => f x % 2
+'Branching.Program.Paper.Head.P.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.half {X : Type} {W : Branching.Program.Paper.Head.World X} {f : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) : Branching.Program.Paper.Head.P W fun x => f x / 2
+'Branching.Program.Paper.Head.P.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.shr {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g) :
+  Branching.Program.Paper.Head.P W fun x => f x >>> g x
+'Branching.Program.Paper.Head.P.shr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.bit {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g) :
+  Branching.Program.Paper.Head.P W fun x => if (f x).testBit (g x) = true then 1 else 0
+'Branching.Program.Paper.Head.P.bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.log {X : Type} {W : Branching.Program.Paper.Head.World X} {f : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) : Branching.Program.Paper.Head.P W fun x => (f x).log2
+'Branching.Program.Paper.Head.P.log' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.P.timesPow {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g)
+  (small : Branching.Program.Paper.Head.Small W fun x => f x * 2 ^ g x) :
+  Branching.Program.Paper.Head.P W fun x => f x * 2 ^ g x
+'Branching.Program.Paper.Head.P.timesPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.xor_step (a b t : ℕ) :
+  (2 * (a >>> (t + 1) ^^^ b >>> (t + 1)) +
+      if (if a.testBit t = true then 1 else 0) = if b.testBit t = true then 1 else 0 then 0 else 1) =
+    a >>> t ^^^ b >>> t
+'Branching.Program.Paper.Head.xor_step' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.Head.P.xor {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g) :
+  Branching.Program.Paper.Head.P W fun x => f x ^^^ g x
+'Branching.Program.Paper.Head.P.xor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.stays (p : Branching.Program.Paper.Head.Code) (k l : Branching.Program.Paper.Head.Label)
+  (t : Bool) (h : l ∈ Branching.Program.Paper.Head.sites p k) :
+  Branching.Program.Paper.Head.jump t l ∈ Branching.Program.Paper.Head.sites p k ∨
+    Branching.Program.Paper.Head.jump t l = k
+'Branching.Program.Paper.Head.stays' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.closed {p : Branching.Program.Paper.Head.Code} {l : Branching.Program.Paper.Head.Label}
+  (t : Bool) (h : l ∈ Branching.Program.Paper.Head.labels p) :
+  Branching.Program.Paper.Head.jump t l ∈ Branching.Program.Paper.Head.labels p
+'Branching.Program.Paper.Head.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.room {p : Branching.Program.Paper.Head.Code} {l : Branching.Program.Paper.Head.Label}
+  (h : l ∈ Branching.Program.Paper.Head.labels p) :
+  Branching.Program.Paper.Head.addr l < Branching.Program.Paper.Head.tapes p
+'Branching.Program.Paper.Head.room' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.Head.finite_control (p : Branching.Program.Paper.Head.Code) :
+  ∃ qs, ∀ (q : Branching.Program.Paper.Head.PC p), q ∈ qs
+'Branching.Program.Paper.Head.finite_control' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.Head.halt {p : Branching.Program.Paper.Head.Code} (w : Branching.Program.Paper.Head.Input)
+  (s : Branching.Program.Paper.Head.Heads p) :
+  Branching.Program.Paper.Head.tick w (Branching.Program.Paper.Head.stop p, s) =
+    (Branching.Program.Paper.Head.stop p, s)
+'Branching.Program.Paper.Head.halt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.simulate {c : Branching.Program.Paper.Head.Code} {w : Branching.Program.Paper.Head.Input}
+  {s r : Branching.Program.Paper.Head.Store} {t : ℕ} (h : Branching.Program.Paper.Head.Run w c s r t)
+  (p : Branching.Program.Paper.Head.Code) (k : Branching.Program.Paper.Head.Label) :
+  Branching.Program.Paper.Head.Trip p w (c :: k) s k r t
+'Branching.Program.Paper.Head.simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.realize {f : Branching.Program.Paper.Head.Input → Bool}
+  (h : Branching.Program.Paper.Head.P Branching.Program.Paper.Head.source fun w => if f w = true then 1 else 0) :
+  ∃ p d, ∀ (w : Branching.Program.Paper.Head.Input), Branching.Program.Paper.Head.Accepts p w (f w) ((w.n + 2) ^ d)
+'Branching.Program.Paper.Head.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.ceiling_ok (n : ℕ) :
+  Branching.Program.Family.Uniform.cap n ≤ Branching.Program.Paper.Head.ceiling.val n
+'Branching.Program.Paper.Head.ceiling_ok' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.Head.leftShift {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g) :
+  Branching.Program.Paper.Head.P W fun x =>
+    if g x ≤ Branching.Program.Family.Uniform.width (W.input x).n then f x <<< g x else 0
+'Branching.Program.Paper.Head.leftShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.primitive {X : Type} {W : Branching.Program.Paper.Head.World X} {f g : X → ℕ}
+  (p : Branching.Program.Paper.Head.P W f) (q : Branching.Program.Paper.Head.P W g)
+  (o : Branching.Program.Family.Uniform.Op) :
+  Branching.Program.Paper.Head.P W fun x => Branching.Program.Family.Uniform.Op.doOp (W.input x).n (f x) (g x) o
+'Branching.Program.Paper.Head.primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.registers {X : Type} {W : Branching.Program.Paper.Head.World X} {c : X → ℕ} {A : X → ℕ → ℕ}
+  {r : X → Branching.Program.Family.Uniform.Env} (d : ℕ) (regs : Branching.Program.Paper.Head.Registers W r)
+  (pc : Branching.Program.Paper.Head.P W c) (bd : Branching.Program.Paper.Head.Bounded W c A) (m : ℕ)
+  (hm : W.base ≤ m) :
+  Branching.Program.Paper.Head.Registers (Branching.Program.Paper.Head.stage W c A m) fun q =>
+    Branching.Program.Family.Uniform.put (r q.x) d q.i (A q.x q.i)
+'Branching.Program.Paper.Head.registers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.compile (e : Branching.Program.Family.Uniform.Expr) {Y : Type}
+  (V : Branching.Program.Paper.Head.World Y) (r : Y → Branching.Program.Family.Uniform.Env) :
+  Branching.Program.Paper.Head.Registers V r →
+    Branching.Program.Paper.Head.P V (Branching.Program.Paper.Head.meaning V r e)
+'Branching.Program.Paper.Head.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.instruction (e : Branching.Program.Family.Uniform.Expr)
+  (w : Branching.Program.Paper.Head.Input) :
+  ∃ j ≤ (Branching.Program.Paper.Head.build e).time.val w.n,
+    (Branching.Program.Paper.Head.tick w)^[j]
+        (Branching.Program.Paper.Head.boot (Branching.Program.Paper.Head.build e).code) =
+      (Branching.Program.Paper.Head.stop (Branching.Program.Paper.Head.build e).code,
+        Branching.Program.Paper.Head.restrict (Branching.Program.Paper.Head.build e).code
+          (Branching.Program.Paper.Head.put (fun x => 0) 1
+            (Branching.Program.Family.Uniform.Expr.eval w.x e fun x => 0)))
+'Branching.Program.Paper.Head.instruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.first_component {p : Branching.Program.Paper.Head.Code}
+  (w : Branching.Program.Paper.Head.Input) (c : Branching.Program.Paper.Head.Full p) (j : ℕ) :
+  ((Branching.Program.Paper.Head.transition w)^[j] c).1 = (Branching.Program.Paper.Head.tick w)^[j] c.1
+'Branching.Program.Paper.Head.first_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.readout (p : Branching.Program.Paper.Head.Code) (b : Bool) :
+  Branching.Program.Paper.Head.answer (Branching.Program.Paper.Head.final p b).1 = some b
+'Branching.Program.Paper.Head.readout' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.Head.absorbing (p : Branching.Program.Paper.Head.Code) (w : Branching.Program.Paper.Head.Input)
+  (b : Bool) :
+  Branching.Program.Paper.Head.transition w (Branching.Program.Paper.Head.final p b) =
+    Branching.Program.Paper.Head.final p b
+'Branching.Program.Paper.Head.absorbing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.exact_time (w : Branching.Program.Paper.Head.Input) :
+  Branching.Program.Paper.Head.Halts
+    (Branching.Program.Paper.Head.machine Branching.Program.Family.Uniform.fixedProgram) w
+    (Branching.Program.Family.Canonical.quartic w.n w.x)
+    ((Branching.Program.Paper.Head.budget Branching.Program.Family.Uniform.fixedProgram).val w.n + 1)
+'Branching.Program.Paper.Head.exact_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.Head.polynomial_time :
+  ∃ d,
+    ∀ (N : ℕ) (x : Fin N → Bool),
+      Branching.Program.Paper.Head.Halts
+        (Branching.Program.Paper.Head.machine Branching.Program.Family.Uniform.fixedProgram) { n := N, x := x }
+        (Branching.Program.Family.Canonical.quartic N x) ((N + 2) ^ d)
+'Branching.Program.Paper.Head.polynomial_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.DirectCost.tally_eq {K : Type} [Field K] (t : K → Branching.Program.Paper.DirectCost.Count K)
+  (f : K → K) (c : ℕ) (s : List K) (h : ∀ i ∈ s, t i = { val := f i, ops := c, safe := True }) :
+  Branching.Program.Paper.DirectCost.tally t s = { val := (List.map f s).sum, ops := s.length * (c + 1), safe := True }
+'Branching.Program.Paper.DirectCost.tally_eq' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.DirectCost.sum_ne {K : Type} [Field K] [CharP K 2] {i a : K} (h : i ≠ a) : i + a ≠ 0
+'Branching.Program.Paper.DirectCost.sum_ne' depends on axioms: [propext, Quot.sound]
+Branching.Program.Paper.DirectCost.poles_eq {K : Type} [Field K] [CharP K 2] (x : Branching.TraceBias.Bits K) (i : K)
+  (s : List K) (hi : i ∉ s) :
+  Branching.Program.Paper.DirectCost.tally (Branching.Program.Paper.DirectCost.reciprocal x i) s =
+    { val := Branching.Program.poles s x i, ops := s.length * 3, safe := True }
+'Branching.Program.Paper.DirectCost.poles_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.DirectCost.rows {K : Type} [Field K] [CharP K 2] (P : Branching.Program.Parts K)
+  (x : Branching.TraceBias.Bits K) :
+  Branching.Program.Paper.DirectCost.tally (Branching.Program.Paper.DirectCost.row P x) P.y =
+    {
+      val :=
+        (List.map
+            (fun i => (if x i = true then Branching.Program.poles P.z x i else 0) * Branching.Program.poles P.u x i ^ 3)
+            P.y).sum,
+      ops := P.y.length * ((P.u.length + P.z.length) * 3 + 4), safe := True }
+'Branching.Program.Paper.DirectCost.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.DirectCost.frob_eq {K : Type} [Field K] (z : K) (m : ℕ) :
+  Branching.Program.Paper.DirectCost.frob z m =
+    { val := (Branching.Weighted.trace m z, z ^ 2 ^ m), ops := 2 * m, safe := True }
+'Branching.Program.Paper.DirectCost.frob_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.DirectCost.direct_eq {K : Type} [Field K] [CharP K 2] (P : Branching.Program.Parts K) (m : ℕ)
+  (x : Branching.TraceBias.Bits K) :
+  Branching.Program.Paper.DirectCost.direct P m x =
+    { val := P.output m x, ops := P.y.length * ((P.u.length + P.z.length) * 3 + 4) + 2 * m, safe := True }
+'Branching.Program.Paper.DirectCost.direct_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.DirectCost.exact_cost (N : ℕ) (x : Fin N → Bool) :
+  Branching.Program.Paper.DirectCost.evaluate N x =
+    { val := Branching.Program.Family.Canonical.quartic N x, ops := Branching.Program.Paper.DirectCost.operations N,
+      safe := True }
+'Branching.Program.Paper.DirectCost.exact_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.DirectCost.quadratic (N : ℕ) (x : Fin N → Bool) :
+  (Branching.Program.Paper.DirectCost.evaluate N x).val = Branching.Program.Family.Canonical.quartic N x ∧
+    (Branching.Program.Paper.DirectCost.evaluate N x).safe ∧
+      (Branching.Program.Paper.DirectCost.evaluate N x).ops ≤ 2 * N ^ 2
+'Branching.Program.Paper.DirectCost.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]

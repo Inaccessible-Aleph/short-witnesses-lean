@@ -1449,8 +1449,8 @@ to the input indices after extension is the identity.
 The equality \code{Family.Uniform.output\_eq} identifies this Boolean
 function with the output of a single fixed register program.
 The result \code{Family.Uniform.full\_scale} includes a step bound of
-\((2(2(N+1))^4+4)^{33}\) in its register language. Section~\ref{checks-extra}
-gives a separate polynomial bound for a unary implementation.
+\((2(2(N+1))^4+4)^{33}\) in its register language. Section~\ref{tmcheck}
+gives the bit bound for a fixed multitape Turing machine.
 
 A \code{Witness.Graph} uses a relation on two vertices and an optional
 literal. A finite walk records the word of tested literals. A compatible
@@ -1571,8 +1571,8 @@ With Git, Python 3.10 or later and elan installed, run
 \end{quote}
 The build uses Lean 4.34.1 and Mathlib
 \texttt{\small d13f23b723b8a846827a245b89c10fc7d3f11612}.
-It rebuilds \(153+63\) modules and audits 21 declarations, five explicit
-applications and 126 further results. Only \code{propext},
+It rebuilds \(153+76\) modules and audits 21 declarations, five explicit
+applications and 174 further results. Only \code{propext},
 \code{Classical.choice} and \code{Quot.sound} are allowed.
 
 \pp{Scope of the checks}
@@ -1787,8 +1787,74 @@ unary words and a Boolean input list. With \(H=(2(N+1))^4\), its work
 is at most \(64(H+1)^2(1+(2H+4)^{33})\), including setup. The cost recurrence
 charges each instruction and loop update \(8(C+1)\) for control and
 copying, where \(C\le H\) is the register cap. Word operations incur
-additional scan costs. The sharper
-field-operation count in Section~\ref{function} uses direct evaluation.
+additional scan costs. Section~\ref{tmcheck} gives a separate argument
+that counts individual machine transitions.
+
+\clearpage
+\subsection{From the fixed program to a Turing machine}\label{tmcheck}
+
+\pp{Two time measures}
+One algorithm must work for every input length, including the search
+for the field representation. We give a bit bound for this full
+computation. We also count field operations in \eqref{formula} once the
+field and the coordinate chart are available. Both algorithms compute
+the same Boolean function.
+
+\pp{Tapes and finite control}
+Use a deterministic multitape Turing machine. All heads start at
+marked left ends. Tape zero contains the input bits followed by blanks.
+The remaining tapes are blank apart from the marks. The machine uses
+only read-only transitions. A head at distance \(a\) from its mark
+represents \(a\). The transition table reads the current input symbol
+and the marker bit on one selected tape. It can move that head one
+cell or leave it in place. A left move at the origin stays there.
+
+Each compiled command has finitely many control labels. In
+\code{Paper.Head.sites}, a label contains a command and its continuation.
+A loop returns to the same guard. The list of labels, the number of
+tapes and the transition table depend only on the source program.
+The proof of \code{Head.simulate} works for every continuation and
+charges a step for every guard, including the final failed test.
+Here and below \code{Head} abbreviates \code{Paper.Head}.
+
+\pp{Compiling an instruction}
+Each expression reserves a fresh result head and restores every other
+head. For example, to copy \(a\), move the source back to its mark,
+advancing both the result head and a temporary head. Transfer the
+temporary count back to the source. With the control transitions this
+takes at most \(10a+3\) steps. To read a bit, transfer the index to the
+input head, inspect the symbol and return to the origin. A blank gives
+zero. For a loop, keep the accumulator, remaining count and index on
+three heads. Each iteration evaluates the body in fresh space, clears
+the old accumulator and transfers the new one.
+
+\pp{Bounding the running time}
+The compiler returns code together with a polynomial budget, built
+from constants and \(N\) by addition and multiplication. The loop rule
+requires a bound on every intermediate accumulator. If a loop repeats
+\(r\) times and each body with its updates costs at most \(t\), the
+loop costs at most \(r(t+1)+1\). For a source loop, both \(r\) and
+the accumulator are bounded by the register cap. The cap itself is
+computed from the input length by repeated halving and doubling.
+A permitted shift multiplies by at most the cap, and an excessive
+shift returns zero. For the fixed program, \code{Head.polynomial\_time} gives a single \(d\) such
+that the machine halts with \(F_N(x)\) within \((N+2)^d\) transitions,
+including the final output test.
+
+\pp{Counting the field operations}
+Write \(n=\fl{N/5}\). For \(N\ge5\) each row visits \(N-n\) poles,
+with one addition, one inversion and one accumulation per pole.
+The disjoint blocks ensure that every denominator is nonzero.
+Cubing, multiplying and adding the row cost four operations.
+The trace takes \(m\) additions and \(m\) squarings,
+reusing each successive Frobenius power. Since \(5n\le N\),
+\(3(N-n)+4\le 4N\) and \(m\le N\), the exact count in
+\code{Paper.DirectCost.exact\_cost} satisfies
+\[
+ n(3(N-n)+4)+2m\le \tfrac45N^2+2N\le2N^2 .
+\]
+For \(N<5\) the count is zero. Bit selection and the final equality
+test cost no field operations.
 
 \clearpage
 \section{Scope and further questions}\label{scope}
