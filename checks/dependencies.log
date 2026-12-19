@@ -1,0 +1,9 @@
+Branching.Program.Paper.Transcript.one_record reaches 2 required declarations.
+Branching.Program.Paper.Read.coloring reaches 16 required declarations.
+Branching.Program.Paper.menu_state reaches 3 required declarations.
+Branching.Program.Paper.dense_limit reaches 3 required declarations.
+Branching.Program.Paper.unsampled_limit reaches 4 required declarations.
+Branching.Program.Paper.Layers.polynomial_width reaches 3 required declarations.
+Branching.Program.Paper.ANF.exact_degree reaches 5 required declarations.
+Branching.Program.Paper.BinaryRank.binary_rank reaches 2 required declarations.
+Branching.Program.Paper.Unary.polynomial_bits reaches 15 required declarations.

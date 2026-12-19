@@ -1,11 +1,18 @@
+import PaperAccuracy
+import PaperAlternativeLimits
 import PaperAlternatives
 import PaperAverage
+import PaperBinaryRank
+import PaperBitInterpreter
+import PaperBitTime
+import PaperBlockTail
 import PaperBuckets
 import PaperCellPrice
 import PaperClock
 import PaperClockLayer
 import PaperClockStep
 import PaperCoin
+import PaperColoring
 import PaperContinuous
 import PaperCorners
 import PaperCube
@@ -16,32 +23,44 @@ import PaperDisclosure
 import PaperDistance
 import PaperEntropy
 import PaperEnvelope
+import PaperExactDegree
 import PaperExterior
 import PaperExtraction
 import PaperGrid
 import PaperGrowth
 import PaperHistory
+import PaperHolder
 import PaperInitial
 import PaperInvisible
 import PaperKraft
 import PaperLayerScale
+import PaperLayers
 import PaperLemmaFour
 import PaperLimits
 import PaperMarginal
+import PaperMenuState
+import PaperNormalForm
 import PaperPower
 import PaperPrediction
 import PaperPrice
+import PaperProductLaw
 import PaperRandom
+import PaperReadTail
 import PaperRounding
 import PaperScales
+import PaperScanTime
 import PaperSurvival
+import PaperSurvivors
 import PaperTables
 import PaperTags
 import PaperTail
+import PaperTrajectories
 import PaperTruncated
+import PaperUnary
 import PaperUniform
 import PaperWindow
 import PaperWitnesses
+import PaperWordCost
 
 /- Printed interfaces and axiom dependencies of the additional proofs. -/
 
@@ -245,3 +264,180 @@ import PaperWitnesses
 
 #check Branching.Program.Paper.ClockProof.clock_lemma4
 #print axioms Branching.Program.Paper.ClockProof.clock_lemma4
+
+#check Branching.Program.Paper.Read.padded
+#print axioms Branching.Program.Paper.Read.padded
+
+#check Branching.Program.Paper.Read.single
+#print axioms Branching.Program.Paper.Read.single
+
+#check Branching.Program.Paper.Read.integrate
+#print axioms Branching.Program.Paper.Read.integrate
+
+#check Branching.Program.Paper.Read.holder
+#print axioms Branching.Program.Paper.Read.holder
+
+#check Branching.Program.Paper.Read.expectation
+#print axioms Branching.Program.Paper.Read.expectation
+
+#check Branching.Program.Paper.Read.lower_tail
+#print axioms Branching.Program.Paper.Read.lower_tail
+
+#check Branching.Program.Paper.Read.survive_mean
+#print axioms Branching.Program.Paper.Read.survive_mean
+
+#check Branching.Program.Paper.Read.count_visits
+#print axioms Branching.Program.Paper.Read.count_visits
+
+#check Branching.Program.Paper.Read.mean_lower
+#print axioms Branching.Program.Paper.Read.mean_lower
+
+#check Branching.Program.Paper.Read.color_tail
+#print axioms Branching.Program.Paper.Read.color_tail
+
+#check Branching.Program.Paper.Read.weight
+#print axioms Branching.Program.Paper.Read.weight
+
+#check Branching.Program.Paper.Read.ratio
+#print axioms Branching.Program.Paper.Read.ratio
+
+#check Branching.Program.Paper.Read.block_tail
+#print axioms Branching.Program.Paper.Read.block_tail
+
+#check Branching.Program.Paper.Read.misses_card
+#print axioms Branching.Program.Paper.Read.misses_card
+
+#check Branching.Program.Paper.Read.one_block
+#print axioms Branching.Program.Paper.Read.one_block
+
+#check Branching.Program.Paper.Read.count_three
+#print axioms Branching.Program.Paper.Read.count_three
+
+#check Branching.Program.Paper.Read.union3
+#print axioms Branching.Program.Paper.Read.union3
+
+#check Branching.Program.Paper.Read.coloring
+#print axioms Branching.Program.Paper.Read.coloring
+
+#check Branching.Program.Paper.Read.quarter
+#print axioms Branching.Program.Paper.Read.quarter
+
+#check Branching.Program.Paper.Read.accuracy
+#print axioms Branching.Program.Paper.Read.accuracy
+
+#check Branching.Program.Paper.Read.floor_room
+#print axioms Branching.Program.Paper.Read.floor_room
+
+#check Branching.Program.Paper.Transcript.see
+#print axioms Branching.Program.Paper.Transcript.see
+
+#check Branching.Program.Paper.Transcript.two_trees
+#print axioms Branching.Program.Paper.Transcript.two_trees
+
+#check Branching.Program.Paper.Transcript.one_record
+#print axioms Branching.Program.Paper.Transcript.one_record
+
+#check Branching.Program.Paper.capacity_log
+#print axioms Branching.Program.Paper.capacity_log
+
+#check Branching.Program.Paper.same_logs
+#print axioms Branching.Program.Paper.same_logs
+
+#check Branching.Program.Paper.menu_state
+#print axioms Branching.Program.Paper.menu_state
+
+#check Branching.Program.Paper.penalty_zero
+#print axioms Branching.Program.Paper.penalty_zero
+
+#check Branching.Program.Paper.extra_bound
+#print axioms Branching.Program.Paper.extra_bound
+
+#check Branching.Program.Paper.alternatives
+#print axioms Branching.Program.Paper.alternatives
+
+#check Branching.Program.Paper.dense_limit
+#print axioms Branching.Program.Paper.dense_limit
+
+#check Branching.Program.Paper.unsampled_limit
+#print axioms Branching.Program.Paper.unsampled_limit
+
+#check Branching.Program.Paper.Layers.simulation
+#print axioms Branching.Program.Paper.Layers.simulation
+
+#check Branching.Program.Paper.Layers.capacity
+#print axioms Branching.Program.Paper.Layers.capacity
+
+#check Branching.Program.Paper.Layers.polynomial_space
+#print axioms Branching.Program.Paper.Layers.polynomial_space
+
+#check Branching.Program.Paper.Layers.polynomial_width
+#print axioms Branching.Program.Paper.Layers.polynomial_width
+
+#check Branching.Program.Paper.ANF.unique
+#print axioms Branching.Program.Paper.ANF.unique
+
+#check Branching.Program.Paper.ANF.expand
+#print axioms Branching.Program.Paper.ANF.expand
+
+#check Branching.Program.Paper.ANF.anf
+#print axioms Branching.Program.Paper.ANF.anf
+
+#check Branching.Program.Paper.ANF.pair
+#print axioms Branching.Program.Paper.ANF.pair
+
+#check Branching.Program.Paper.ANF.exact_degree
+#print axioms Branching.Program.Paper.ANF.exact_degree
+
+#check Branching.Program.Paper.BinaryRank.factor
+#print axioms Branching.Program.Paper.BinaryRank.factor
+
+#check Branching.Program.Paper.BinaryRank.binary_rank
+#print axioms Branching.Program.Paper.BinaryRank.binary_rank
+
+#check Branching.Program.Paper.Unary.split_spec
+#print axioms Branching.Program.Paper.Unary.split_spec
+
+#check Branching.Program.Paper.Unary.bitAt_spec
+#print axioms Branching.Program.Paper.Unary.bitAt_spec
+
+#check Branching.Program.Paper.Unary.logScan_spec
+#print axioms Branching.Program.Paper.Unary.logScan_spec
+
+#check Branching.Program.Paper.Unary.shift_spec
+#print axioms Branching.Program.Paper.Unary.shift_spec
+
+#check Branching.Program.Paper.Unary.merge_spec
+#print axioms Branching.Program.Paper.Unary.merge_spec
+
+#check Branching.Program.Paper.Unary.merge_work
+#print axioms Branching.Program.Paper.Unary.merge_work
+
+#check Branching.Program.Paper.Unary.shift_work
+#print axioms Branching.Program.Paper.Unary.shift_work
+
+#check Branching.Program.Paper.Unary.log_work
+#print axioms Branching.Program.Paper.Unary.log_work
+
+#check Branching.Program.Paper.Unary.test_work
+#print axioms Branching.Program.Paper.Unary.test_work
+
+#check Branching.Program.Paper.Unary.primitive_eq
+#print axioms Branching.Program.Paper.Unary.primitive_eq
+
+#check Branching.Program.Paper.Unary.input_eq
+#print axioms Branching.Program.Paper.Unary.input_eq
+
+#check Branching.Program.Paper.Unary.scan_bound
+#print axioms Branching.Program.Paper.Unary.scan_bound
+
+#check Branching.Program.Paper.Unary.setup
+#print axioms Branching.Program.Paper.Unary.setup
+
+#check Branching.Program.Paper.Unary.sound
+#print axioms Branching.Program.Paper.Unary.sound
+
+#check Branching.Program.Paper.Unary.cost_bound
+#print axioms Branching.Program.Paper.Unary.cost_bound
+
+#check Branching.Program.Paper.Unary.polynomial_bits
+#print axioms Branching.Program.Paper.Unary.polynomial_bits

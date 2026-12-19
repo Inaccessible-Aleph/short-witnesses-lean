@@ -2,6 +2,8 @@
 
 ## Which arguments changed
 
+- Section 9.7 records the proof of Proposition 1 for arbitrary local trajectory predicates and the independent Hölder argument in Appendix A.2. The new checks also cover the general state bound for a visit menu, limiting coefficients, the layered clock, algebraic degree, binary rank and a polynomial unary scan cost. Sections 1–8 and the two proofs in §§9.5–9.6 retain their previous source.
+
 - The opening pages give both models, the positive-input quantifier, the two implications for Jukna's questions, and a comparison under explicit input and error conventions.
 - Section 2 identifies the two proof mechanisms and compares the loss in the rectangle guarantee of [BSSV, Theorem 5.3](https://homes.cs.washington.edu/~beame/papers/randomts.pdf#page=23) with the signed sum over records. The functions in Table 1 differ.
 - Section 5 obtains the leading coefficient 3/50 without sampled addresses when log log(20/δ) is lower order than log Rδ. Section 6 obtains 1/20 with a dense table throughout the stated precision range and 3/50 with a sparse table. All three use the fixed-record estimate proved in Section 7.
@@ -28,7 +30,7 @@ The [independent run](checks/independent.json) used a fresh clone of [e6314fb](h
 
 The old driver checked 21 axiom reports but did not detect a deleted anonymous example. The five examples now have names and explicit target types. The driver checks their source digest, exact report order and axiom sets. The original 153 modules and both archival manifests retain their original bytes. A second check file audits the new proofs.
 
-The [release verification](checks/release.json) started with a fresh checkout of [cd77da4](https://github.com/Inaccessible-Aleph/short-witnesses-lean/commit/cd77da450eb7fc5d35aa262ad6e56c3c716d21e5) and new downloads of the toolchain and locked upstream dependencies. All 178 existing proof modules retain their previous bytes. The 19 new modules complete the clock argument. The main run compiled 197 modules from source in an empty build directory. The [93 reports](README.md#what-the-driver-checks) include 24 new targets for the clock proof.
+The [release verification](checks/release.json) started from [bd49ac7](https://github.com/Inaccessible-Aleph/short-witnesses-lean/commit/bd49ac794aa567018e45156682484919809f8ac1) with a fresh toolchain and pinned upstream libraries. All 197 previous proof modules are byte-for-byte unchanged. The 19 added modules give 216 modules in the [source build](checks/release.log). Its [152 reports](README.md#what-the-driver-checks) include 59 new targets. Five negative tests checked rejection of altered or extra source files. The [three event checks](checks/events.log) independently inspect state recovery, the full two-sided record inequality and the coloring thresholds. [A separate proof inspection](checks/dependencies.log) follows 53 required dependencies from nine results.
 
 A separate Lake build compiled both Lemma 4 import graphs from source. [Sampling.lean](checks/Sampling.lean) displays the discrete conclusion as an exact rational probability. [The comparison](checks/routes.log) applies the clock proof at that same type without importing the discrete argument. These three reports and the twelve [standalone estimates](checks/disclosure.log) are counted separately. The [coverage map](FORMALIZATION.md) identifies the mathematical steps and the limits of the formalization. The finite tests in [sanity.py](checks/sanity.py) cover 5,100 certificate cases, 999,426 precision choices and 998,977 alternative scales.
 

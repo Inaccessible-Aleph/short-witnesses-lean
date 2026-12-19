@@ -1,0 +1,32 @@
+Events.recover {N : ℕ} {Q : Type} (D : Branching.Program.Machine (Fin N) Q) (c : Bool)
+  (x : Branching.TraceBias.Bits (Fin N)) (p : Branching.Program.Plan) (us : List Q) :
+  Events.states D c (Events.completion (Branching.Program.Paper.Transcript.path (D.check c p D.entry us) x)) p D.entry
+      us =
+    Events.states D c x p D.entry us
+'Events.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Events.record {N S B k l : ℕ} {Q : Type} (D : Branching.Program.Machine (Fin N) Q) (hk : 96 ≤ k) (hr : k ≤ 2 * l)
+  (hd : 2 ^ 28 * l ≤ 2 ^ k) (hb : 0 < B) (cost : 2 ^ (2 * l) * (S + B) ≤ Branching.Program.Dyadic.unitSize (N / 5) l)
+  (p : Branching.Program.Plan) (ht : 2 * Branching.Program.duration p + 3 * k * (N / 5) ≤ 6 * l * (N / 5)) (us : List Q)
+  (a b : Branching.Program.Finite.Counts)
+  (ha : Branching.Program.Finite.allowed (Branching.Program.duration p) (Branching.Program.Finite.addCounts a b))
+  (P R : Events.Predicate N Q) :
+  have C := Branching.Program.Family.Canonical.table N;
+  have d := Branching.Program.Quartic.Thin.rates (N / 5) (Branching.Program.Finite.addCounts a b);
+  have t :=
+    (Branching.TraceBias.Cube.law (List.finRange N)).eval fun x =>
+      Branching.Leaf.bit (Branching.Program.Paper.Transcript.redTest C a d (Events.test D p us false P x)) *
+        (Branching.Leaf.bit (Branching.Program.Paper.Transcript.blueTest C b d (Events.test D p us true R x)) *
+          Branching.Polar.sign (Branching.Program.Family.Canonical.quartic N x));
+  have e := Branching.Program.Dyadic.tiny (128 * Branching.Program.Dyadic.unitSize (N / 5) l);
+  -e ≤ t ∧ t ≤ e
+'Events.record' depends on axioms: [propext, Classical.choice, Quot.sound]
+Events.both {k l : ℕ} {I K : Type} (u v w : Finset I) (ls : List K) (log : K → List I) {n T : ℕ} (nd : ls.Nodup)
+  (uv : Disjoint u v) (uw : Disjoint u w) (vw : Disjoint v w) (hu : 3 * n ≤ u.card) (hv : v.card = n) (hw : w.card = n)
+  (hk : 96 ≤ k) (hr : k ≤ 2 * l) (hd : 2 ^ 28 * l ≤ 2 ^ k) (hn : 2 ^ (10 * l) ≤ n)
+  (time : 2 * T + 3 * k * n ≤ 6 * l * n) (total_length : ∑ j ∈ ls.toFinset, (log j).length ≤ T)
+  (lengths : ∀ j ∈ ls, (log j).length ≤ T / 2 ^ (2 * l) + 1) :
+  have err := 3 * Real.exp (-(1 / 2 - Real.exp (-1)) * (2 ^ (k - 20) / ↑l));
+  Branching.Program.Paper.Read.prob ls (Events.failure u v w ls log n 9) ≤
+      Branching.Program.Paper.Read.prob ls (Events.failure u v w ls log n 2) ∧
+    Branching.Program.Paper.Read.prob ls (Events.failure u v w ls log n 2) ≤ err ∧ err < 3 / 16
+'Events.both' depends on axioms: [propext, Classical.choice, Quot.sound]
