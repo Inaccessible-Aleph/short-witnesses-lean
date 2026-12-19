@@ -1244,7 +1244,7 @@ coordinates are independent. Using the product of the current marginals
 charges only their total correlation. The uniform limit for
 \(q c_\alpha(q)\) controls the cost of rare symbols in this step.
 
-\subsection{Revealing random coordinates and labels}
+\subsection{Revealing random coordinates and labels}\label{clocks}
 
 \begin{proof}[Proof of Lemma~\ref{pair}]
 Let \(X\) be uniform on \(\Omega\). Reveal \(X_{U^c}\) throughout.
@@ -1306,7 +1306,7 @@ For successive times \(s,s+h\) and any fixed \(r>0\), we claim
 \begin{equation}\label{step}
 f_{s+h}\ge(1-2hr)f_s-C_0 e^{-sr/2}-o(1),
 \end{equation}
-with an absolute \(C_0\). Given \(Z_s\), the new indices are sampled
+with \(C_0=3/\ln 2\) (Section~\ref{clockcheck}). Given \(Z_s\), the new indices are sampled
 independently among remaining indices with probability \(1-e^{-h}\le h\),
 independently of \(X\). With \(I=J_{s+h}\setminus J_s\) the joint conditional
 entropy \(H(T_I\mid Z_s,I)\) equals \(n_0(f_s-f_{s+h})\).
@@ -1571,8 +1571,8 @@ With Git, Python 3.10 or later and elan installed, run
 \end{quote}
 The build uses Lean 4.34.1 and Mathlib
 \texttt{\small d13f23b723b8a846827a245b89c10fc7d3f11612}.
-It rebuilds \(153+25\) modules and audits 21 declarations, five explicit
-applications and 43 further results. Only \code{propext},
+It rebuilds \(153+44\) modules and audits 21 declarations, five explicit
+applications and 67 further results. Only \code{propext},
 \code{Classical.choice} and \code{Quot.sound} are allowed.
 
 \pp{Scope of the checks}
@@ -1581,13 +1581,12 @@ Propositions~\ref{without} and~\ref{scale}, the signed estimate behind
 Proposition~\ref{normalize}, and Lemma~\ref{cert} on the support.
 The weighted cost has uniform error at most
 \(16(1-\alpha)/\ln 2\) for \(1/2\le\alpha<1\).
-Lean proves Lemma~\ref{pair} in full by the discrete argument below.
-The separate check \code{Independent.many\_changes} in \code{checks/Sampling.lean}
-states it using finite sums over subsets of prescribed size.
-For the clock proof, only selected steps are formalized.
+Lean proves Lemma~\ref{pair} by both the discrete and clock arguments
+(Sections~\ref{discrete} and~\ref{clockcheck}). Both proofs give the same finite-sum
+statement as \code{Independent.many\_changes} in \code{checks/Sampling.lean}.
 The tail proof uses rational moments. See \code{FORMALIZATION.md} for details.
-OpenAI Codex helped develop the discrete proof and write and check
-the Lean code, tests and driver.
+OpenAI Codex helped develop the discrete proof, formalize both arguments
+and write and check the tests and driver.
 \ifShowRepository
 \par\noindent Restricted repository at
 \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{\texttt{\small github.com/Inaccessible-Aleph/short-witnesses-lean}}.
@@ -1656,6 +1655,76 @@ outside \(B_0\). Restoring the uniform input on \(\Omega\) gives
 \(\pi_j(B_0)\ge 2^{-q-2t}\ge 2^{-3Sj}\), since \(q\le t\le Sj\).
 Both \(B_0\) and \(j\) precede sampling. Finally \(j/N\le M\ell/N\to0\) and
 \((\Delta+\sqrt N)/j\le Sh/\ell\to0\), as required.
+
+\clearpage
+\subsection{Checking the clock proof of Lemma~\ref{pair}}\label{clockcheck}
+
+The theorem \code{Paper.ClockProof.clock\_lemma4} starts with the
+ordered classes and the bound on the sum of the original certificate
+lengths at each input. Its statement expands the probability in
+\eqref{many} as a sum over \(\Omega\) and \(\binom Uj\).
+The proof in \code{PaperContinuous.lean} uses the clocks of
+Section~\ref{clocks}. We describe the finite identities that let Lean
+check the conditioning and the limiting argument.
+
+\pp{The clock law and the histories}
+For any real \(s\ge0\), sample the set \(B_s\) of clocks still
+running, with independent survival probabilities \(e^{-s}\). Over
+an interval of length \(h\) take a fresh, independent set \(R_h\)
+with survival probability \(e^{-h}\). Then \(B_s\cap R_h\) has the
+law of \(B_{s+h}\), and \(B_s\setminus R_h\) is the set of new disclosures. This is the memoryless coupling at all observation
+times used in the proof. Given \(D=F_t\) and \(B=B_s\), put
+\[
+ Y(x)=\{y\in\Omega:y_{D^c}=x_{D^c},\
+                T_i(y)=T_i(x)\ \text{for every }i\notin B\}.
+\]
+Averaging a statistic over \(x\) and then over \(y\in Y(x)\) counts
+each \(y\) with total weight \(1/|\Omega|\). The class at the next
+time is obtained by refining \(Y(x)\) by the labels outside \(R_h\).
+Repeated labels do not refine the class further. Thus the entropy
+loss equals the mean log ratio of these class sizes. This calculation
+also gives the conditional marginals used in the retention derivative.
+For the initial bound, first partition by exterior bits alone. There are
+at most \(2^{N-|D|}\) cells, so the log-sum inequality gives an average
+log cell size of at least \(|D|-\Delta\). Applying Lemma~\ref{cert} inside
+each cell with fair reference bits gives the stated bound at \(s_0\).
+
+\pp{One bound for every stage}
+For a coordinate \(v\), the original set of labels hitting \(v\)
+at \(x\) has size \(d_v(x)\). All of them survive with probability
+\(e^{-sd_v(x)}\). On a class where \(v\) varies, none has already
+rung. Applying Lemma~\ref{cert} on the varying coordinates and using
+\(2\sqrt z\le e^{-sr/2}+e^{sr/2}z\) for each conditional heavy
+miss probability \(z\) gives the bound below. The first term of this
+square-root estimate occurs once per symbol. The second is summed
+using the total miss bound \(n_0e^{-sr}\).
+\[
+ f_s-f_{s+h}\le 2hr f_s+\frac{3}{\ln 2}e^{-sr/2}
+ +\left(2hr+\frac{\alpha}{1-\alpha}\right)g_s
+ +\frac{32}{\ln 2}(1-\alpha).
+\]
+For a grid of \(m+1\) times put \(b=\tfrac14\ln a_N<0\).
+The mean value theorem on \([2b,b]\) gives one \(\ln t\) there with
+every \(g_s\le q^2=(m+1)/(-b)\). With \(1-\alpha=q\), the last two
+terms together are at most \((2+32/\ln 2)q\) for large \(N\).
+This tends to zero before the grid recurrence is applied.
+
+\pp{A fixed omitted set}
+Write \(w=e^{-(y_0+m)}\). The second moment bounds in the formal
+proof give a truncated entropy of at least \(wn_0/2\) once
+\(wn_0\ge8\) and \(\delta^2pw\ge16\). Average first over the omitted
+set to fix an allowed \(B_0\). Apply Jensen with class size set to
+one on masks larger than \(2n_0\). With \(\rho=w(\ln 2)/2\), this gives
+\[
+ e^{\rho n_0}-1\le\sum_{j\le 2n_0}\binom uj t^j\pi_j(B_0).
+\]
+Set \(A=4/\rho\). If every retained \(j\ge\rho n_0/(4A)\) had
+\(\pi_j(B_0)<e^{-Aj}\), then \(e^{\rho n_0/4-Aj}\) would bound
+\(\pi_j(B_0)\) throughout the sum. Extending only this majorant gives
+\(e^{\rho n_0/4}(1+te^{-A})^u\le e^{\rho n_0/2}\), a contradiction
+when \(\rho n_0\ge4\). Hence a single distance in the required
+interval works with exponent constant \(\ce{A/\ln 2}\). In particular \(j/N\le 2e^b\) and
+\((\Delta+\sqrt N)/j\le (4A/\rho)e^b\), which both tend to zero.
 
 \clearpage
 \section{Scope and further questions}\label{scope}
@@ -1757,8 +1826,8 @@ We used OpenAI Codex during the initial research, in preparing the
 matrix precursor~\cite{local} and in drafting and revising the entire
 English manuscript. Codex helped develop and review the proofs in
 Sections~\ref{function}--\ref{formal} and Appendix~\ref{auxiliary},
-including the derivation without a visit table and the dense-table
-comparison. We used Undermind to identify candidate papers and trace
+including the derivation without a visit table, the dense-table
+comparison and both proofs of Lemma~\ref{pair}. We used Undermind to identify candidate papers and trace
 citations, and Codex to compare our results with the bounds of
 BSSV and Rossman in Sections~\ref{intro} and~\ref{entropy}.
 Section~\ref{formal} describes the role

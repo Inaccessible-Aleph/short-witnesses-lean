@@ -1,27 +1,46 @@
 import PaperAlternatives
+import PaperAverage
 import PaperBuckets
+import PaperCellPrice
 import PaperClock
+import PaperClockLayer
+import PaperClockStep
+import PaperCoin
+import PaperContinuous
 import PaperCorners
 import PaperCube
+import PaperCurve
 import PaperDegree
+import PaperDifferences
+import PaperDisclosure
 import PaperDistance
 import PaperEntropy
+import PaperEnvelope
+import PaperExterior
+import PaperExtraction
 import PaperGrid
 import PaperGrowth
 import PaperHistory
+import PaperInitial
 import PaperInvisible
 import PaperKraft
 import PaperLayerScale
 import PaperLemmaFour
 import PaperLimits
+import PaperMarginal
 import PaperPower
 import PaperPrediction
+import PaperPrice
 import PaperRandom
 import PaperRounding
 import PaperScales
+import PaperSurvival
 import PaperTables
+import PaperTags
 import PaperTail
+import PaperTruncated
 import PaperUniform
+import PaperWindow
 import PaperWitnesses
 
 /- Printed interfaces and axiom dependencies of the additional proofs. -/
@@ -154,3 +173,75 @@ import PaperWitnesses
 
 #check Branching.Program.Information.Invisible.lemma4
 #print axioms Branching.Program.Information.Invisible.lemma4
+
+#check Branching.Program.Paper.ClockProof.compose
+#print axioms Branching.Program.Paper.ClockProof.compose
+
+#check Branching.Program.Paper.ClockProof.inclusion
+#print axioms Branching.Program.Paper.ClockProof.inclusion
+
+#check Branching.Program.Paper.ClockProof.tower
+#print axioms Branching.Program.Paper.ClockProof.tower
+
+#check Branching.Program.Paper.ClockProof.Model.ordered
+#print axioms Branching.Program.Paper.ClockProof.Model.ordered
+
+#check Branching.Program.Paper.ClockProof.splitPrice
+#print axioms Branching.Program.Paper.ClockProof.splitPrice
+
+#check Branching.Program.Paper.ClockProof.excess
+#print axioms Branching.Program.Paper.ClockProof.excess
+
+#check Branching.Program.Paper.ClockProof.exterior
+#print axioms Branching.Program.Paper.ClockProof.exterior
+
+#check Branching.Program.Paper.ClockProof.Model.miss_prob
+#print axioms Branching.Program.Paper.ClockProof.Model.miss_prob
+
+#check Branching.Program.Paper.ClockProof.Model.price_symbol
+#print axioms Branching.Program.Paper.ClockProof.Model.price_symbol
+
+#check Branching.Program.Paper.ClockProof.Model.cell_price
+#print axioms Branching.Program.Paper.ClockProof.Model.cell_price
+
+#check Branching.Program.Paper.ClockProof.Model.clock_step
+#print axioms Branching.Program.Paper.ClockProof.Model.clock_step
+
+#check Branching.Program.Paper.ClockProof.Model.start
+#print axioms Branching.Program.Paper.ClockProof.Model.start
+
+#check Branching.Program.Paper.ClockProof.Model.derivative
+#print axioms Branching.Program.Paper.ClockProof.Model.derivative
+
+#check Branching.Program.Paper.ClockProof.Model.bounds
+#print axioms Branching.Program.Paper.ClockProof.Model.bounds
+
+#check Branching.Program.Paper.ClockProof.Model.select
+#print axioms Branching.Program.Paper.ClockProof.Model.select
+
+#check Branching.Program.Paper.ClockProof.Model.step
+#print axioms Branching.Program.Paper.ClockProof.Model.step
+
+#check Branching.Program.Paper.ClockProof.Model.envelope
+#print axioms Branching.Program.Paper.ClockProof.Model.envelope
+
+#check Branching.Program.Paper.ClockProof.Model.truncate
+#print axioms Branching.Program.Paper.ClockProof.Model.truncate
+
+#check Branching.Program.Paper.ClockProof.Model.cutoff_jensen
+#print axioms Branching.Program.Paper.ClockProof.Model.cutoff_jensen
+
+#check Branching.Program.Paper.ClockProof.Model.class_count
+#print axioms Branching.Program.Paper.ClockProof.Model.class_count
+
+#check Branching.Program.Paper.ClockProof.Model.extraction
+#print axioms Branching.Program.Paper.ClockProof.Model.extraction
+
+#check Branching.Program.Paper.ClockProof.window
+#print axioms Branching.Program.Paper.ClockProof.window
+
+#check Branching.Program.Paper.ClockProof.Model.obtain_layer
+#print axioms Branching.Program.Paper.ClockProof.Model.obtain_layer
+
+#check Branching.Program.Paper.ClockProof.clock_lemma4
+#print axioms Branching.Program.Paper.ClockProof.clock_lemma4

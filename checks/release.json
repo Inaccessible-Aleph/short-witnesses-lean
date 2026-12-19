@@ -1,5 +1,5 @@
 {
-  "base_commit": "05466954444dac65988d92be99ee1bb161646527",
+  "base_commit": "cd77da450eb7fc5d35aa262ad6e56c3c716d21e5",
   "toolchain": "leanprover/lean4:v4.34.1",
   "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
   "python": "3.12.10",
@@ -15,22 +15,36 @@
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
   "lockfile_sha256": "8bfe4b8ff3c94da068ff6cae80ac74d3a8ad77254049d2c1805209471f824436",
-  "project_sha256": "7932e8949c6f766838b37fc89b8ef88c516875b9b0481f9026e1dc63a18668fa",
+  "project_sha256": "215d64c2fbe78c052ef626e5bba288bc8961936e1a65bebbe49e0cf7f4741641",
   "driver_sha256": "17ce5c416d18ffaa719eed2bc97330010c9f84fb5c1d163c4c0712e386671680",
   "manifests": {
     "rebuild.json": "5a6e9975d134262830355423382602617becd88196cf9bba29d74dc8e64b0e4f",
     "review.json": "aff0856d47862b82b353fcefa2760cc3932be4b1a090b186d6b1dcc5daab02ab",
-    "paper.json": "f972fa191cefcf7d65daee489f7506669290f4dca8a53d394dc50191a861065f"
+    "paper.json": "f4ba43bf1ee3ac058d641be599b8e6626a009cee56e9003f4d4cbf3321f0280e"
   },
   "source_changes": {
     "unchanged_base_modules": 153,
-    "unchanged_previous_extensions": 20,
+    "unchanged_previous_extensions": 25,
     "added": [
-      "PaperBuckets",
-      "PaperDistance",
-      "PaperInvisible",
-      "PaperLayerScale",
-      "PaperLemmaFour"
+      "PaperAverage",
+      "PaperCellPrice",
+      "PaperClockLayer",
+      "PaperClockStep",
+      "PaperCoin",
+      "PaperContinuous",
+      "PaperCurve",
+      "PaperDifferences",
+      "PaperDisclosure",
+      "PaperEnvelope",
+      "PaperExterior",
+      "PaperExtraction",
+      "PaperInitial",
+      "PaperMarginal",
+      "PaperPrice",
+      "PaperSurvival",
+      "PaperTags",
+      "PaperTruncated",
+      "PaperWindow"
     ],
     "unchanged_check_source": true,
     "unchanged_finite_transcript": true,
@@ -45,20 +59,20 @@
   },
   "release_build": {
     "command": "python -B -X utf8 lean/verify.py --packages LAKE_PACKAGES --jobs 6",
-    "start": "2026-12-19T16:42:59.0741223+08:00",
-    "finish": "2026-12-19T17:00:04.2647378+08:00",
-    "seconds": 1025.191,
+    "start": "2026-12-19T17:36:27.2415169+08:00",
+    "finish": "2026-12-19T18:00:29.4105149+08:00",
+    "seconds": 1442.169,
     "jobs": 6,
     "initial_project_objects": 0,
     "core_cache": false,
-    "local_proof_modules": 178,
-    "pass_line": "PASS: 153 base modules, 25 extension modules, 21 statements, 5 explicit applications, 43 extension checks.",
+    "local_proof_modules": 197,
+    "pass_line": "PASS: 153 base modules, 44 extension modules, 21 statements, 5 explicit applications, 67 extension checks.",
     "exit": 0,
     "scope": "LAKE_PACKAGES contains only the upstream dependencies. The project build started with no Lean objects or inherited Lean paths. Every module appears once in the progress log.",
-    "progress_sha256": "2e36c0335eaf529bd79377b3b0e96e4c5f473ee4a2e489e7d19a45dbd9c5dc3c",
+    "progress_sha256": "6f04361ba2e51dca9ef58d6606177477e8b43b47b68abceb62f973b2b9b458cf",
     "printed_types_sha256": {
       "check.log": "7ec061851b7434e547859571564b42ea849d096e65a17e2b7b48a901c8c98433",
-      "paper-check.log": "85731dd130a863733aebc35dc0a237ee1fbe1294dcd629afb846b167de8ab066"
+      "paper-check.log": "c12dc5691b60a541f2e1a94b4af243b96f565f9bfe35a694dcadb4a21ce86e80"
     },
     "approved_axioms": [
       "Classical.choice",
@@ -67,18 +81,36 @@
     ],
     "statements": 21,
     "explicit_applications": 5,
-    "extension_checks": 43,
+    "extension_checks": 67,
     "new_targets": [
-      "Branching.Program.Information.Invisible.trim",
-      "Branching.Program.Information.Invisible.distance",
-      "Branching.Program.Information.Invisible.uniform_formula",
-      "Branching.Program.Information.Invisible.finite",
-      "Branching.Program.Information.Invisible.scales",
-      "Branching.Program.Information.Invisible.lemma4"
+      "Branching.Program.Paper.ClockProof.compose",
+      "Branching.Program.Paper.ClockProof.inclusion",
+      "Branching.Program.Paper.ClockProof.tower",
+      "Branching.Program.Paper.ClockProof.Model.ordered",
+      "Branching.Program.Paper.ClockProof.splitPrice",
+      "Branching.Program.Paper.ClockProof.excess",
+      "Branching.Program.Paper.ClockProof.exterior",
+      "Branching.Program.Paper.ClockProof.Model.miss_prob",
+      "Branching.Program.Paper.ClockProof.Model.price_symbol",
+      "Branching.Program.Paper.ClockProof.Model.cell_price",
+      "Branching.Program.Paper.ClockProof.Model.clock_step",
+      "Branching.Program.Paper.ClockProof.Model.start",
+      "Branching.Program.Paper.ClockProof.Model.derivative",
+      "Branching.Program.Paper.ClockProof.Model.bounds",
+      "Branching.Program.Paper.ClockProof.Model.select",
+      "Branching.Program.Paper.ClockProof.Model.step",
+      "Branching.Program.Paper.ClockProof.Model.envelope",
+      "Branching.Program.Paper.ClockProof.Model.truncate",
+      "Branching.Program.Paper.ClockProof.Model.cutoff_jensen",
+      "Branching.Program.Paper.ClockProof.Model.class_count",
+      "Branching.Program.Paper.ClockProof.Model.extraction",
+      "Branching.Program.Paper.ClockProof.window",
+      "Branching.Program.Paper.ClockProof.Model.obtain_layer",
+      "Branching.Program.Paper.ClockProof.clock_lemma4"
     ]
   },
   "negative_checks_rejected": [
-    "altered PaperLemmaFour.lean",
+    "altered PaperContinuous.lean",
     "altered PaperCheck.lean",
     "altered ShortSchedule.lean",
     "unregistered module",
@@ -88,15 +120,31 @@
     "source_sha256": "512c3160cbaba5b6f37e2604ebf0a501ca6c1d71bc29a4bb3914e8de925a5f39",
     "log_sha256": "98a11baad13027b28c5d8f23d4ffd8dae24699d0588b9effbfe108c52bbcdc01",
     "commands": [
-      "lake build +PaperLemmaFour",
+      "lake build +PaperLemmaFour +PaperContinuous",
       "lake env lean ../checks/Sampling.lean"
     ],
     "working_directory": "lean",
     "initial_project_objects": 0,
-    "scope": "Separate Lake build of the dependency closure of PaperLemmaFour, without objects from the verifier or development work.",
+    "scope": "Separate Lake build of the dependency closures of PaperLemmaFour and PaperContinuous, without objects from the verifier or development work.",
     "reports": [
       "Independent.sampling",
       "Independent.many_changes"
+    ],
+    "exit": 0
+  },
+  "same_type": {
+    "source_sha256": "16fc7d7b20b20e2c7b58fddba65519296c863e3dda997a9fc999f9a9d88d6812",
+    "log_sha256": "d9d93fefe3a14186b3d23bd854a40f9962c4baf4f6465a9862d0fc99fa760ff1",
+    "command": "python -B -X utf8 checks/routes.py",
+    "working_directory": "repository root",
+    "clock_modules": 27,
+    "discrete_modules": 50,
+    "common_project_modules": [
+      "PaperLimits"
+    ],
+    "proof_body_dependencies_checked": 34,
+    "reports": [
+      "atSamplingType"
     ],
     "exit": 0
   },

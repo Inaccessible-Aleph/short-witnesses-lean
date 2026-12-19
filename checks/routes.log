@@ -1,0 +1,7 @@
+Clock imports including root 27
+Discrete imports including root 50
+Shared project modules ['PaperLimits']
+The finite-sum statements agree up to one binder name.
+'atSamplingType' depends on axioms: [propext, Classical.choice, Quot.sound]
+Proof bodies reach all 34 required declarations.
+PASS: Lean accepted the clock proof at the discrete finite-sum type.

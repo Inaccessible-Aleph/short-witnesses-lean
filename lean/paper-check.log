@@ -355,3 +355,185 @@ Branching.Program.Information.Invisible.lemma4 (K₀ δ : ℝ) (pos : 0 < δ) :
                             (2 ^ (C * j n))⁻¹ ≤
                               Branching.Program.Information.Invisible.probability (Ω n) (U n) (f n) (B n) (j n)
 'Branching.Program.Information.Invisible.lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.compose {A : Type} [DecidableEq A] (p q : ℝ) (xs : List A) (nd : xs.Nodup)
+  (f : List A → ℝ) :
+  (Branching.Program.Paper.ClockProof.E p xs fun b =>
+      Branching.Program.Paper.ClockProof.E q xs fun i => f (Branching.Program.Paper.ClockProof.meet b i)) =
+    Branching.Program.Paper.ClockProof.E (p * q) xs f
+'Branching.Program.Paper.ClockProof.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.inclusion {A : Type} [DecidableEq A] (p : ℝ) (xs : List A) (nd : xs.Nodup)
+  (T : Finset A) (sub : ∀ x ∈ T, x ∈ xs) :
+  (Branching.Program.Paper.ClockProof.E p xs fun b => if ∀ x ∈ T, x ∈ b then 1 else 0) = p ^ T.card
+'Branching.Program.Paper.ClockProof.inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.tower {A K : Type} (X : Finset (Branching.Program.Paper.History.Word K))
+  (z : Branching.Program.Paper.History.Word K → A) (D : List K)
+  (f : Finset (Branching.Program.Paper.History.Word K) → Branching.Program.Paper.History.Word K → ℝ) :
+  (Branching.Program.Paper.ClockProof.av X fun x =>
+      Branching.Program.Paper.ClockProof.av (Branching.Program.Paper.History.cell X z D x)
+        (f (Branching.Program.Paper.History.cell X z D x))) =
+    Branching.Program.Paper.ClockProof.av X fun x => f (Branching.Program.Paper.History.cell X z D x) x
+'Branching.Program.Paper.ClockProof.tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.ordered {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  (B : List (Fin p)) {X : Branching.Program.Paper.Ordered.Cell (Fin n)} (sub : X ⊆ M.X) (S : Finset (Fin n))
+  (fixed : ∀ x ∈ X, ∀ y ∈ X, ∀ k ∉ S, x k = y k) :
+  Branching.Program.Paper.Ordered.OrderedOn S (fun j => {x ∈ X | M.tag B x = j}) (M.stamp B)
+'Branching.Program.Paper.ClockProof.Model.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.splitPrice {n : ℕ} {a : ℝ} (X : Branching.Program.Paper.Ordered.Cell (Fin n))
+  (ne : Finset.Nonempty X) (q : Branching.Program.Paper.Ordered.Product (Fin n)) (ha : 0 < a) (hu : a < 1)
+  (S : Finset (Fin n)) (z : Branching.Program.Paper.ClockProof.W n → ℕ)
+  (c : ℕ → Branching.Program.Paper.Ordered.Cert (Fin n))
+  (ord : Branching.Program.Paper.Ordered.OrderedOn S (fun j => {x ∈ X | z x = j}) c) :
+  (Branching.Program.Paper.ClockProof.bits X -
+      Branching.Program.Paper.ClockProof.av X fun x => Branching.Program.Paper.ClockProof.bits ({y ∈ X | z y = z x})) ≤
+    a / (1 - a) *
+        (∑ k ∈ S, Branching.Program.Paper.ClockProof.expectLog X q k - Branching.Program.Paper.ClockProof.bits X) +
+      Branching.Program.Paper.ClockProof.av X fun x =>
+        ∑ k ∈ S, Branching.Program.Paper.Ordered.literal a q k (c (z x) k)
+'Branching.Program.Paper.ClockProof.splitPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.excess {n : ℕ} {X : Branching.Program.Paper.Ordered.Cell (Fin n)}
+  (ne : Finset.Nonempty X) {D : List (Fin n)} (sub : Branching.Program.Paper.ClockProof.live X ⊆ D.toFinset) :
+  Branching.Program.Paper.ClockProof.bits X ≤ Branching.Program.Paper.ClockProof.marg X D
+'Branching.Program.Paper.ClockProof.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.exterior {n : ℕ} (X : Branching.Program.Paper.Ordered.Cell (Fin n))
+  (ne : Finset.Nonempty X) (D : List (Fin n)) (nd : D.Nodup) :
+  ↑D.length - (↑n - Branching.Program.Paper.ClockProof.bits X) ≤
+    Branching.Program.Paper.ClockProof.av X fun x =>
+      Branching.Program.Paper.ClockProof.bits (Branching.Program.Paper.ClockProof.extCell X D x)
+'Branching.Program.Paper.ClockProof.exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.miss_prob {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p) (s : ℝ)
+  (x : Branching.Program.Paper.ClockProof.W n) (k : Fin n) :
+  (Branching.Program.Paper.ClockProof.E (Real.exp (-s)) (Branching.Program.Paper.ClockProof.allL p) fun B =>
+      if M.Hit B x k then 0 else 1) =
+    Real.exp (-(s * M.degree x k))
+'Branching.Program.Paper.ClockProof.Model.miss_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.price_symbol {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {s h r a : ℝ} (ha : 1 / 2 ≤ a) (hu : a < 1) (hh : 0 ≤ h) (hr : 0 ≤ r)
+  {X : Branching.Program.Paper.Ordered.Cell (Fin n)} (ne : Finset.Nonempty X) (B : List (Fin p)) (k : Fin n)
+  (miss : ∀ x ∈ X, ¬M.Hit B x k) (b : Bool) :
+  M.claim X k b h * Branching.Program.Paper.Ordered.cost a (Branching.Program.Paper.ClockProof.freq X k b) ≤
+    h * r * Branching.Program.Paper.ClockProof.Hbit X k +
+        1 / Real.log 2 * (Real.exp (-(s * r) / 2) + Real.exp (s * r / 2) * M.unpaid X k b r B) +
+      16 / Real.log 2 * (1 - a)
+'Branching.Program.Paper.ClockProof.Model.price_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.cell_price {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {a h r : ℝ} (D : List (Fin n)) (B : List (Fin p)) {x : Branching.Program.Paper.ClockProof.W n} (hx : x ∈ M.X) (s : ℝ)
+  (hr : 0 ≤ r) (hh : 0 ≤ h) (ha : 1 / 2 ≤ a) (hu : a < 1) :
+  have X := M.Y D B x;
+  (Branching.Program.Paper.ClockProof.bits X -
+      Branching.Program.Paper.ClockProof.E (Real.exp (-h)) (Branching.Program.Paper.ClockProof.allL p) fun I =>
+        Branching.Program.Paper.ClockProof.av X fun y =>
+          Branching.Program.Paper.ClockProof.bits ({w ∈ X | M.tag I w = M.tag I y})) ≤
+    a / (1 - a) * (Branching.Program.Paper.ClockProof.marg X D - Branching.Program.Paper.ClockProof.bits X) +
+        2 * (h * r) * Branching.Program.Paper.ClockProof.marg X D +
+      Branching.Program.Paper.ClockProof.Model.expense s r a (↑D.toFinset.card)
+        (Branching.Program.Paper.ClockProof.av X fun y => ∑ k ∈ D.toFinset, M.due r B y k)
+'Branching.Program.Paper.ClockProof.Model.cell_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.clock_step {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {s h r a : ℝ} (D : List (Fin n)) (nd : D.Nodup) (hs : 0 ≤ s) (hr : 0 ≤ r) (hh : 0 ≤ h) (ha : 1 / 2 ≤ a) (hu : a < 1) :
+  M.clockH D s - M.clockH D (s + h) ≤
+    a / (1 - a) * (M.clockSum D s - M.clockH D s) + 2 * (h * r) * M.clockSum D s +
+      (3 / Real.log 2 * Real.exp (-(s * r) / 2) + 2 * (16 / Real.log 2 * (1 - a))) * ↑D.length
+'Branching.Program.Paper.ClockProof.Model.clock_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.start {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p) {K s t : ℝ}
+  (hs : 0 ≤ s) (ht : 0 ≤ t) (hu : t ≤ 1) (bu : M.Budget K) : M.size t - 2 * M.delta - 3 * s * K * M.size t ≤ M.H s t
+'Branching.Program.Paper.ClockProof.Model.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.derivative {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  (u : 0 < M.U.card) (s z : ℝ) : HasDerivAt (fun w => M.F s (Real.exp w)) (M.G s (Real.exp z)) z
+'Branching.Program.Paper.ClockProof.Model.derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.bounds {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p) {s t : ℝ}
+  (hs : 0 ≤ s) (ht : 0 < t) (tu : t ≤ 1) (u : 0 < M.U.card) : 0 ≤ M.F s t ∧ M.F s t ≤ 1 ∧ 0 ≤ M.G s t
+'Branching.Program.Paper.ClockProof.Model.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.select {n p : ℕ} {K δ : ℝ} (P : Branching.Program.Paper.ClockProof.Plan K δ)
+  (M : Branching.Program.Paper.ClockProof.Model n p) (u : 0 < M.U.card) {a b : ℝ} (ab : a < b) (hb : b ≤ 0) :
+  ∃ x ∈ Set.Ioo a b,
+    ∀ i ∈ P.grid, M.G (Branching.Program.Paper.Clock.time P.s P.y i) (Real.exp x) ≤ ↑P.grid.card / (b - a)
+'Branching.Program.Paper.ClockProof.Model.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.step {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {s t h r a : ℝ} (hs : 0 ≤ s) (hr : 0 ≤ r) (hh : 0 ≤ h) (ha : 1 / 2 ≤ a) (hu : a < 1) (ht : 0 < t) (tu : t ≤ 1)
+  (u : 0 < M.U.card) :
+  (1 - 2 * (h * r)) * M.F s t - 3 / Real.log 2 * Real.exp (-(s * r) / 2) - (2 * (h * r) + a / (1 - a)) * M.G s t -
+      2 * (16 / Real.log 2 * (1 - a)) ≤
+    M.F (s + h) t
+'Branching.Program.Paper.ClockProof.Model.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.envelope {n p : ℕ} {K δ : ℝ} (P : Branching.Program.Paper.ClockProof.Plan K δ)
+  (M : Branching.Program.Paper.ClockProof.Model n p) {t q : ℝ} (ht : 0 < t) (tu : t ≤ 1) (u : 0 < M.U.card) (hq : 0 < q)
+  (qu : q ≤ 1 / 2) (small : (2 + 32 / Real.log 2) * q ≤ P.w / 8) (bu : M.Budget K) (low : 8 * M.delta ≤ M.size t)
+  (g : ∀ i ∈ P.grid, M.G (Branching.Program.Paper.Clock.time P.s P.y i) t ≤ q ^ 2) :
+  P.w ≤ M.F (Branching.Program.Paper.Clock.time P.s P.y P.m) t
+'Branching.Program.Paper.ClockProof.Model.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.truncate {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {s t δ w : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hu : t ≤ 1) (hd : 0 < δ) (m : 0 < M.size t) (large : 8 ≤ M.size t * w)
+  (many : 16 ≤ δ ^ 2 * ↑p * w) (endtime : 2 * Real.exp (-s) ≤ δ) (ent : w ≤ M.F s t) :
+  ∃ B, ↑B.toFinset.card ≤ δ * ↑p ∧ w * M.size t / 2 ≤ Branching.Program.Paper.ClockProof.E t M.U.toList (M.cutH t B)
+'Branching.Program.Paper.ClockProof.Model.truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.cutoff_jensen {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {t w : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1) (B : List (Fin p))
+  (low : w * M.size t / 2 ≤ Branching.Program.Paper.ClockProof.E t M.U.toList (M.cutH t B)) :
+  Real.exp (Real.log 2 * w / 2 * M.size t) ≤
+    Branching.Program.Paper.ClockProof.E t M.U.toList fun D =>
+      Branching.Program.Paper.ClockProof.av M.X (M.massAt t B D)
+'Branching.Program.Paper.ClockProof.Model.cutoff_jensen' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.class_count {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {t : ℝ} (B : List (Fin p)) (ht : 0 ≤ t) (hu : t ≤ 1) :
+  (Branching.Program.Paper.ClockProof.E t M.U.toList fun D =>
+      Branching.Program.Paper.ClockProof.av M.X (M.massAt t B D)) ≤
+    1 + ∑ j ∈ M.J t, ↑(M.U.card.choose j) * t ^ j * M.probability B j
+'Branching.Program.Paper.ClockProof.Model.class_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.extraction {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p)
+  {t w δ s : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hu : t ≤ 1) (hd : 0 < δ) (m : 0 < M.size t) (hw : 0 < w)
+  (large : 8 ≤ M.size t * w) (big : 4 ≤ Branching.Program.Paper.ClockProof.Model.rate w * M.size t)
+  (many : 16 ≤ δ ^ 2 * ↑p * w) (endtime : 2 * Real.exp (-s) ≤ δ) (ent : w ≤ M.F s t) :
+  ∃ B j,
+    ↑B.toFinset.card ≤ δ * ↑p ∧
+      j ≤ M.U.card ∧
+        Branching.Program.Paper.ClockProof.Model.lower w * M.size t ≤ ↑j ∧
+          ↑j ≤ 2 * M.size t ∧ Real.exp (-(4 / Branching.Program.Paper.ClockProof.Model.rate w) * ↑j) ≤ M.probability B j
+'Branching.Program.Paper.ClockProof.Model.extraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.window (d : ℕ → ℝ) (u : ℕ → ℕ)
+  (small : Filter.Tendsto (fun n => d n / ↑n) Filter.atTop (nhds 0))
+  (good : ∀ᶠ (n : ℕ) in Filter.atTop, 0 ≤ d n ∧ n ≤ 2 * u n) :
+  Filter.Tendsto (fun n => Real.log ((d n + √↑n) / ↑(u n)) / 4) Filter.atTop Filter.atBot
+'Branching.Program.Paper.ClockProof.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.Model.obtain_layer {K δ : ℝ} (P : Branching.Program.Paper.ClockProof.Plan K δ)
+  {n p : ℕ} (M : Branching.Program.Paper.ClockProof.Model n p) (hd : 0 < δ) (pos : 0 < n) (u : 0 < M.U.card)
+  (bu : M.Budget K) (v : Branching.Program.Paper.ClockProof.Ready P n p M.edge) :
+  ∃ B j,
+    ↑B.toFinset.card ≤ δ * ↑p ∧
+      0 < j ∧
+        j ≤ M.U.card ∧
+          ↑j ≤ 2 * ↑n * Real.exp M.edge ∧
+            (M.delta + √↑n) * Branching.Program.Paper.ClockProof.Model.lower P.w ≤ ↑j * Real.exp M.edge ∧
+              Real.exp (-(4 / Branching.Program.Paper.ClockProof.Model.rate P.w) * ↑j) ≤ M.probability B j
+'Branching.Program.Paper.ClockProof.Model.obtain_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Paper.ClockProof.clock_lemma4 (K₀ δ : ℝ) (hk : 1 ≤ K₀) (pos : 0 < δ) (_max : δ < 1) :
+  ∃ C,
+    0 < C ∧
+      ∀ (p : ℕ → ℕ) (Ω : (n : ℕ) → Finset (Fin n → Bool)) (U : (n : ℕ) → Finset (Fin n))
+        (f : (n : ℕ) → Fin (p n) → (Fin n → Bool) → ℕ) (c : (n : ℕ) → Fin (p n) → ℕ → Fin n → Option Bool),
+        Filter.Tendsto p Filter.atTop Filter.atTop →
+          Filter.Tendsto (fun n => (↑n - Real.logb 2 ↑(Ω n).card) / ↑n) Filter.atTop (nhds 0) →
+            (∀ᶠ (n : ℕ) in Filter.atTop,
+                (Ω n).Nonempty ∧
+                  n ≤ 2 * (U n).card ∧
+                    (∀ (i : Fin (p n)), ∀ x ∈ Ω n, ∀ (v : Fin n) (e : Bool), c n i (f n i x) v = some e → x v = e) ∧
+                      (∀ (i : Fin (p n)),
+                          ∀ x ∈ Ω n, ∀ y ∈ Ω n, f n i x < f n i y → ∃ v e, c n i (f n i x) v = some e ∧ y v ≠ e) ∧
+                        ∀ x ∈ Ω n, ↑(∑ i, {v | (c n i (f n i x) v).isSome = true}.card) ≤ K₀ * ↑(U n).card) →
+              ∃ B j,
+                Filter.Tendsto (fun n => ↑(j n) / ↑n) Filter.atTop (nhds 0) ∧
+                  Filter.Tendsto (fun n => (↑n - Real.logb 2 ↑(Ω n).card + √↑n) / ↑(j n)) Filter.atTop (nhds 0) ∧
+                    ∀ᶠ (n : ℕ) in Filter.atTop,
+                      ↑(B n).card ≤ δ * ↑(p n) ∧
+                        0 < j n ∧
+                          j n ≤ (U n).card ∧
+                            (2 ^ (C * j n))⁻¹ ≤
+                              (∑ x ∈ Ω n,
+                                  (↑((U n).card.choose (j n)))⁻¹ *
+                                    ∑ T ∈ Finset.powersetCard (j n) (U n),
+                                      if
+                                          have y := fun i => if i ∈ T then !x i else x i;
+                                          y ∈ Ω n ∧ ∀ i ∉ B n, f n i y = f n i x then
+                                        1
+                                      else 0) /
+                                ↑(Ω n).card
+'Branching.Program.Paper.ClockProof.clock_lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]
