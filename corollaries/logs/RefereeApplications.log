@@ -1,0 +1,2 @@
+'AnonymousAudit.short_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnonymousAudit.before_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]

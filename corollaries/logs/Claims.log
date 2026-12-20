@@ -1,0 +1,203 @@
+AnonymousAudit.simplify (i : ℕ) :
+  80 * (AnonymousAudit.slots i + 1) *
+      (AnonymousAudit.cap (AnonymousAudit.slots i) * AnonymousAudit.cap (AnonymousAudit.slots i)) ≤
+    AnonymousAudit.tower i
+AnonymousAudit.finite (n i c : ℕ) (hc : 0 < c)
+  (bound :
+    AnonymousAudit.cap (AnonymousAudit.slots i) * AnonymousAudit.cap (AnonymousAudit.slots i) ≤ n / 5 →
+      n < 80 * (AnonymousAudit.slots i + 1) * AnonymousAudit.cap (AnonymousAudit.slots i) * c) :
+  n < AnonymousAudit.tower i * c
+AnonymousAudit.filter_iff {I Q : Type} (G : Branching.Program.Witness.Graph I Q) (m : ℕ) (x : I → Bool) :
+  (AnonymousAudit.trim G m).Accepts x ↔ G.Short m x
+AnonymousAudit.filter_short {I Q : Type} (G : Branching.Program.Witness.Graph I Q) (m : ℕ) (x : I → Bool) :
+  (AnonymousAudit.trim G m).Short m x ↔ G.Short m x
+AnonymousAudit.growing {N t S d h : ℕ} {Q : Type} [Fintype Q] (hn : 5 ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (size : Fintype.card Q ≤ 2 ^ S)
+  (quota : Branching.Program.Information.ratio t ≤ h)
+  (good : (2 ^ d)⁻¹ ≤ Branching.Program.Review.probability (G.Short (t * N)))
+  (err :
+    (Branching.Program.Review.probability fun x => G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b) ≤
+      (2 ^ (N / h))⁻¹) :
+  N < AnonymousAudit.tower (1024 * h * h) * (d + S + 2)
+AnonymousAudit.short_errors {N t S d h m : ℕ} {Q : Type} [Fintype Q] (hn : 5 ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (size : Fintype.card Q * (m + 1) ≤ 2 ^ S)
+  (quota : Branching.Program.Information.ratio t ≤ h) (time : m ≤ t * N)
+  (good : (2 ^ d)⁻¹ ≤ Branching.Program.Review.probability (G.Short m))
+  (err :
+    (Branching.Program.Review.probability fun x => G.Short m x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b) ≤
+      (2 ^ (N / h))⁻¹) :
+  N < AnonymousAudit.tower (1024 * h * h) * (d + S + 2)
+AnonymousAudit.before_cutoff {N S T B : ℕ} {I : Type} [MeasurableSpace I] {μ : MeasureTheory.Measure I}
+  [MeasureTheory.IsProbabilityMeasure μ] {Q : I → Type} [(i : I) → Fintype (Q i)] (hn : 0 < N) (hb : 0 < B)
+  (A : (i : I) → Branching.Program.Machine (Fin N) (Q i)) (size : ∀ (i : I), Fintype.card (Q i) ≤ 2 ^ S)
+  (g : (i : I) → Q i → ℝ) (unit : ∀ (i : I) (q : Q i), |g i q| ≤ 1)
+  (cut : 50 * T + 3 * N * (512 + 7 * (N / (S + B)).log2.log2) ≤ 3 * N * (N / (S + B)).log2) :
+  |∫ (i : I), Branching.Program.Paper.score (A i) (Branching.Program.Family.Canonical.quartic N) T (g i) ∂μ| ≤
+    10 * (2 ^ B)⁻¹
+Branching.Program.Paper.short_only (K η : ℝ) (hk : 1 ≤ K) (pos : 0 < η) :
+  ∃ c,
+    0 < c ∧
+      ∃ N₀,
+        ∀ N ≥ N₀,
+          ∀ (Q : Type) [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (S : ℝ),
+            0 ≤ S →
+              ↑(Fintype.card Q) ≤ 2 ^ S →
+                ↑(Branching.Program.Paper.events fun x =>
+                          G.Short ⌊K * ↑N⌋₊ x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+                    2 ^ ((1 - η) * ↑N) →
+                  ∀ (L : Finset (Branching.TraceBias.Bits (Fin N))),
+                    L.Nonempty →
+                      (∀ x ∈ L,
+                          Branching.Program.Family.Canonical.quartic N x = b ∧
+                            ∃ w,
+                              G.Walk G.source w G.sink ∧
+                                Branching.Program.Witness.Fits x w ∧ ↑(List.length w) ≤ K * ↑N) →
+                        c * ↑N ≤ S + ↑N - Real.logb 2 ↑L.card
+Branching.Program.Paper.Time.atInfinity : Filter.Tendsto Branching.Program.Paper.Time.third Filter.atTop Filter.atTop
+Branching.Program.Paper.Time.invert {x : ℝ} (hx : 4 ≤ x) (k : ℕ) (bound : x ≤ (2 ^ 2 ^ 2 ^ k) ^ 2) :
+  Branching.Program.Paper.Time.third x ≤ ↑k + 1
+Branching.Program.Paper.Time.tower_rate {x : ℝ} (hx : 4 ≤ x) {h : ℕ} (hp : 1 ≤ h)
+  (bound : x ≤ ↑(AnonymousAudit.tower (1024 * h * h)) ^ 2) : Branching.Program.Paper.Time.rate x ≤ 100 * ↑h
+Branching.Program.Paper.Time.threshold (e : ℕ) :
+  ∃ R, ∀ x ≥ R, 4 ≤ x ∧ 200 * (524288 + ↑e) ≤ Branching.Program.Paper.Time.rate x
+Branching.Program.Paper.Time.finite_real {N T : ℕ} {Q : Type} [Fintype Q] {η S : ℝ} (hn : 5 ≤ N) (pos : 0 < η)
+  (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (hs : 0 ≤ S) (size : ↑(Fintype.card Q) ≤ 2 ^ S)
+  (err :
+    ↑(Branching.Program.Paper.events fun x => G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+      2 ^ ((1 - η) * ↑N))
+  (L : Finset (Branching.TraceBias.Bits (Fin N))) (ne : L.Nonempty)
+  (one : ∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short T x) :
+  ↑N ≤ Branching.Program.Paper.Time.factor N T η * (S + Branching.Program.Paper.deficit N L.card + 4)
+Branching.Program.Paper.Time.invert_time {N T : ℕ} {η : ℝ} (hn : 5 ≤ N) {x : ℝ} (hx : 4 ≤ x)
+  (large : 200 * (524288 + ↑⌈1 / η⌉₊) ≤ Branching.Program.Paper.Time.rate x)
+  (bd : x ≤ Branching.Program.Paper.Time.factor N T η ^ 2) : ↑N * Branching.Program.Paper.Time.rate x / 52428800 ≤ ↑T
+Branching.Program.Paper.Time.superlinear (η : ℝ) (pos : 0 < η) :
+  ∃ R,
+    ∀ {N T : ℕ} {Q : Type} [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (S : ℝ),
+      5 ≤ N →
+        0 ≤ S →
+          ↑(Fintype.card Q) ≤ 2 ^ S →
+            ↑(Branching.Program.Paper.events fun x =>
+                      G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+                2 ^ ((1 - η) * ↑N) →
+              ∀ (L : Finset (Branching.TraceBias.Bits (Fin N))),
+                L.Nonempty →
+                  (∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short T x) →
+                    R ≤ Branching.Program.Paper.Time.scale N S L.card →
+                      ↑N * Branching.Program.Paper.Time.rate (Branching.Program.Paper.Time.scale N S L.card) /
+                          52428800 ≤
+                        ↑T
+Branching.Program.Paper.dense_fibers :
+  ∀ᶠ (N : ℕ) in Filter.atTop,
+    ∀ (b : Bool),
+      (Branching.Program.Paper.fiber N b).Nonempty ∧
+        Branching.Program.Paper.deficit N (Branching.Program.Paper.fiber N b).card ≤ 4 ∧
+          2 ^ N / 16 ≤ ↑(Branching.Program.Paper.fiber N b).card
+Branching.Program.Paper.Time.attain {N : ℕ} {Q : Type} (G : Branching.Program.Witness.Graph (Fin N) Q)
+  {L : Finset (Branching.TraceBias.Bits (Fin N))} (ne : L.Nonempty) (a : ℝ)
+  (all : ∀ (t : ℕ), (∀ x ∈ L, G.Short t x) → a ≤ ↑t) :
+  ∃ x ∈ L,
+    ∀ (w : Branching.Program.Witness.Word (Fin N)),
+      G.Walk G.source w G.sink → Branching.Program.Witness.Fits x w → a ≤ ↑(List.length w)
+Branching.Program.Paper.Time.polynomial_vertices (C : ℕ) :
+  ∃ N₀,
+    ∀ N ≥ N₀,
+      ∀ (Q : Type) [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool),
+        Fintype.card Q ≤ N ^ C →
+          (∀ (x : Branching.TraceBias.Bits (Fin N)), G.Accepts x ↔ Branching.Program.Family.Canonical.quartic N x = b) →
+            ∃ x,
+              Branching.Program.Family.Canonical.quartic N x = b ∧
+                ∀ (w : Branching.Program.Witness.Word (Fin N)),
+                  G.Walk G.source w G.sink →
+                    Branching.Program.Witness.Fits x w →
+                      ↑N * Branching.Program.Paper.Time.rate ↑N / 52428800 ≤ ↑(List.length w)
+Branching.Program.Paper.Example.dag {I : Type} {c : Branching.Program.Paper.Example.Code I}
+  {a d : Branching.Program.Paper.Example.Node c} {b : Bool} {l : Option (I × Bool)}
+  (h : (Branching.Program.Paper.Example.graph c b).edge a l d) :
+  Branching.Program.Paper.Example.rank d < Branching.Program.Paper.Example.rank a
+Branching.Program.Paper.Example.capacity {I : Type} (c : Branching.Program.Paper.Example.Code I) :
+  Fintype.card (Branching.Program.Paper.Example.Node c) ≤ 4 * (List.length c + 1) + 1
+Branching.Program.Paper.Example.accepts {I : Type} {c : Branching.Program.Paper.Example.Code I}
+  {x : Branching.TraceBias.Bits I} {b : Bool} :
+  (Branching.Program.Paper.Example.graph c b).Accepts x ↔ Branching.Program.Paper.Example.yes b x c (false, true)
+Branching.Program.Paper.Example.program_size {I : Type} (w : Branching.Program.Witness.Word I) (i : I)
+  (l : List (Branching.Program.Family.Formula.Term I)) :
+  Fintype.card (Branching.Program.Paper.Example.Node (Branching.Program.Paper.Example.compile w i l)) ≤
+    4 * (List.length w + 4 * l.length + 2) + 1
+Branching.Program.Paper.Example.computes {I : Type} (x : Branching.TraceBias.Bits I) (b : Bool)
+  (w : Branching.Program.Witness.Word I) (i : I) (l : List (Branching.Program.Family.Formula.Term I)) :
+  (Branching.Program.Paper.Example.graph (Branching.Program.Paper.Example.compile w i l) b).Accepts x ↔
+    Branching.Program.Witness.Fits x w ∨ Branching.Program.Family.Formula.eval l x = b
+Branching.Program.Paper.Example.quick {I : Type} (x : Branching.TraceBias.Bits I) (b : Bool)
+  (w : Branching.Program.Witness.Word I) (i : I) (l : List (Branching.Program.Family.Formula.Term I))
+  (ok : Branching.Program.Witness.Fits x w) :
+  (Branching.Program.Paper.Example.graph (Branching.Program.Paper.Example.compile w i l) b).Short (List.length w) x
+Branching.Program.Paper.Example.cylinder {N r : ℕ} {s : Finset (Branching.TraceBias.Bits (Fin N))} (h : r ≤ N)
+  (v : Branching.TraceBias.Bits (Fin r)) (ok : ∀ x ∈ s, Branching.Program.Paper.Example.key h x = v) :
+  s.card ≤ 2 ^ (N - r)
+Branching.Program.Paper.Example.heavy {N r : ℕ} (h : r ≤ N) (s : Finset (Branching.TraceBias.Bits (Fin N)))
+  (den : 2 ^ N / 16 ≤ ↑s.card) :
+  ∃ v,
+    ∃ L ⊆ s,
+      L.Nonempty ∧
+        (∀ x ∈ L, Branching.Program.Paper.Example.key h x = v) ∧ Branching.Program.Paper.deficit N L.card ≤ ↑r + 4
+Branching.Program.Paper.Example.prefix_family :
+  ∀ᶠ (N : ℕ) in Filter.atTop, ∀ r ≤ N, ∀ (b : Bool), Branching.Program.Paper.Example.small N r b
+Branching.Program.Paper.Example.subexponential (ε : ℕ → ℝ) (bounds : ∀ᶠ (n : ℕ) in Filter.atTop, 0 < ε n ∧ ε n ≤ 1)
+  (slow : Filter.Tendsto (fun n => Real.logb 2 (1 / ε n) / ↑n) Filter.atTop (nhds 0)) :
+  ∃ a,
+    Filter.Tendsto a Filter.atTop (nhds 0) ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop, ∀ (b : Bool), Branching.Program.Paper.Example.violates n b (ε n) (a n)
+def Branching.Program.Paper.Time.rate : ℝ → ℝ :=
+fun x => √(Branching.Program.Paper.Time.third x)
+def Branching.Program.Paper.Time.third : ℝ → ℝ :=
+fun x => Real.logb 2 (Real.logb 2 (Real.logb 2 x))
+def Branching.Program.Paper.Time.scale : ℕ → ℝ → ℕ → ℝ :=
+fun N S a => ↑N / (S + Branching.Program.Paper.deficit N a + 2)
+def Branching.Program.Paper.Example.small : ℕ → ℕ → Bool → Prop :=
+fun N r b =>
+  ∃ Q _inst G ρ,
+    (∀ (a : Q) (l : Option (Fin N × Bool)) (d : Q), G.edge a l d → ρ d < ρ a) ∧
+      Fintype.card Q ≤ 32 * N ^ 4 ∧
+        (∀ (x : Branching.TraceBias.Bits (Fin N)), Branching.Program.Family.Canonical.quartic N x = b → G.Accepts x) ∧
+          (Branching.Program.Paper.events fun x =>
+                  G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+              2 ^ (N - r) ∧
+            ∃ L,
+              L.Nonempty ∧
+                (∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short r x) ∧
+                  Branching.Program.Paper.deficit N L.card ≤ ↑r + 4
+def Branching.Program.Paper.Example.violates : ℕ → Bool → ℝ → ℝ → Prop :=
+fun N b ε c =>
+  ∃ Q _inst G ρ,
+    (∀ (a : Q) (l : Option (Fin N × Bool)) (d : Q), G.edge a l d → ρ d < ρ a) ∧
+      Fintype.card Q ≤ 32 * N ^ 4 ∧
+        (∀ (x : Branching.TraceBias.Bits (Fin N)), Branching.Program.Family.Canonical.quartic N x = b → G.Accepts x) ∧
+          ↑(Branching.Program.Paper.events fun x =>
+                    G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+              ε * 2 ^ N ∧
+            ∃ L,
+              L.Nonempty ∧
+                (∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short N x) ∧
+                  Real.logb 2 ↑(Fintype.card Q) + Branching.Program.Paper.deficit N L.card < c * ↑N
+'Branching.Program.Paper.short_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.atInfinity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.invert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.tower_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.finite_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.invert_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.superlinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.dense_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Time.polynomial_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.dag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.accepts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.program_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.computes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.quick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.cylinder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.prefix_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Example.subexponential' depends on axioms: [propext, Classical.choice, Quot.sound]

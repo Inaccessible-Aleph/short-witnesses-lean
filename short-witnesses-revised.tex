@@ -80,20 +80,20 @@
 \begin{center}\textbf{Abstract}\end{center}
 \vspace{-.35em}
 \noindent
-Consider two ways to relax exact, time-bounded computation by adaptive
-Boolean branching programs. In a nondeterministic computation we can require just one short
-witness per positive input. In a deterministic computation we can ask
-only for a slight advantage in predicting the answer. We prove lower
-bounds in both settings for one polynomial-time computable family of
-degree four for all sufficiently large \(N\).
+We construct one polynomial-time computable family of Boolean quartics
+that is hard both to recognize by short nondeterministic witnesses and
+to predict from a small adaptive state.
 
-For every fixed \(K\ge1\), exact computation requires \(2^{\Omega_K(N)}\)
-vertices if each positive input has an accepting path with at most \(KN\)
-bit tests. All other paths are unrestricted. This covers the ordinary
-strong read-once model discussed by Jukna and Razborov and answers
-Jukna's Research Problems 16.12 and 17.5. The bound also tolerates
-exponentially rare false positives when many positive inputs have short
-witnesses.
+For fixed \(K\ge1\), exact recognition of either fiber requires
+\(2^{\Omega_K(N)}\) vertices if each positive input has one accepting
+path with at most \(KN\) bit tests. All other paths are unrestricted.
+This answers Jukna's Research Problems 16.12 and 17.5 and covers the
+ordinary strong read-once model discussed by Jukna and Razborov.
+The bound persists when a \(2^{-o(N)}\) fraction of all inputs are
+positives with short witnesses and at most a \(2^{-\Omega(N)}\)
+fraction are negatives with short witnesses. For exact polynomial-size
+programs some positive input requires
+\(\Omega(N\sqrt{\log\log\log N})\) tests on every accepting path.
 
 For programs with at most \(2^S\) states, predicting the output from
 the state with advantage \(\delta=2\Pr[\mathrm{correct}]-1>0\) on
@@ -103,9 +103,9 @@ uniform inputs requires
  \quad\text{queries},\qquad
  R_\delta=\frac{N}{S+\log_2(2/\delta)}\longrightarrow\infty .
 \]
-This includes randomized mixtures subject to common resource bounds.
-In particular, polynomial size and fixed advantage require
-\(\Omega(N\log N)\) queries.
+An independent seed may choose the program, with the same state bound
+and observation time for every seed. Polynomial size and fixed positive
+advantage thus require \(\Omega(N\log N)\) queries.
 
 Two sparse input changes expose a bilinear form of high rank.
 An entropy argument controls how witnesses switch between paths.
@@ -137,18 +137,19 @@ What does Lean verify? & \hyperref[formal]{Finite statements and reproduction} &
 
 \section{Introduction}\label{intro}
 
-Can a nondeterministic program save space if only one accepting path per
-positive input must be short? Can a randomized program save time by
-settling for a small bias on average? We give lower bounds for both
-relaxations on one family \(F_N\), independent of all resource parameters.
+Suppose we split a computation into segments and record their boundary
+states. How much does the record reveal about a single output bit?
+For nondeterministic computation, changing one input bit can replace
+a witness by an earlier path between the very same states. For
+prediction, even a small set of discarded computations can reverse
+the sign of a correlation. We show how to handle both difficulties
+for one explicit family \(F_N\), independent of all resource parameters.
 
-Split a computation into segments and record the states at their
-boundaries. A single bit flip can change which path connects two
-states. Discarding atypical executions can reverse a small bias.
-Section~\ref{function} addresses both obstacles by taking the same two
-differences of \(F_N\). Programs may be nonuniform. Each test reads
-one input bit, including repetitions. Logarithms are binary unless
-denoted by \(\ln\).
+Two changes to the input turn the quartic into a bilinear form.
+The main work is to leave enough variables free to exploit its rank,
+even when the paths depend on the input. Section~\ref{function}
+explains how. Programs may be nonuniform. A test reads one bit and
+repetitions count. All logarithms are binary except \(\ln\).
 
 \subsection{One short accepting path}
 
@@ -171,11 +172,11 @@ path consistent with \(x\) using at most \(KN\) tests. Then
 \]
 \end{theorem}
 
-The error budget counts \emph{all} erroneous acceptances, even those with
-only long witnesses. For large \(N\), each fiber has density at least
-\(1/16\) (Lemma~\ref{degree}). For exact computation take the whole
-accepted fiber as \(L_+\). Its deficit \(N-\log|L_+|\) is at most four,
-so even one short witness per accepted input forces exponential size.
+For large \(N\), both fibers have density at least \(1/16\)
+(Lemma~\ref{degree}). In the exact case take the entire target fiber
+as \(L_+\). Its deficit \(d=N-\log|L_+|\) is at most four, so even one
+short witness per positive input forces exponential size. We return
+below to which false positives need to be counted.
 
 \begin{corollary}[Consistent paths and ordinary strong read-once]\label{jukna}
 Exact recognition of either fiber of \(F_N\) requires \(2^{\Omega(N)}\)
@@ -218,6 +219,56 @@ sequences. Thus the exponential bounds apply to either size convention.
 If only test vertices are charged, replace paths through pure guesses by
 silent reachability to the next test or sink. Keeping the source and sink
 costs at most two extra vertices. These conversions may change path counts.
+
+\pp{What counts as an error}
+Write \(\mathsf{Short}_m(x)\) for the existence of an accepting path
+on \(x\) with at most \(m\) tests. Theorem~\ref{thmb} charges every
+false positive, even if all its witnesses are long. We can drop
+that last charge.
+
+\begin{corollary}[Errors with short witnesses]\label{shortonly}
+Theorem~\ref{thmb} still holds if its error hypothesis is replaced by
+\[
+  \bigl|\{x:F_N(x)\ne b,\ \mathsf{Short}_{\fl{KN}}(x)\}\bigr|
+       \le 2^{(1-\eta)N}.
+\]
+\end{corollary}
+\begin{proof}
+Put \(m=\fl{KN}\). Replace \(q\) by \((q,j)\) with \(0\le j\le m\)
+tests left. Start with \(m\) and accept at the old sink with zero.
+A test spends one unit, a silent edge preserves the budget, and a
+silent step at the same vertex may discard any positive amount of
+the remaining budget. The resulting graph is acyclic. Erasing
+discards projects a witness to the same word of at most \(m\)
+literals. Conversely lift any such witness and discard the balance
+at the sink. Thus the new acceptance predicate is exactly
+\(\mathsf{Short}_m\) and every \(x\in L_+\) keeps a short witness.
+Apply Theorem~\ref{thmb} with space \(S+\log(m+1)\). For fixed \(K\)
+the extra \(O_K(\log N)\) costs at most half the linear bound eventually.
+\end{proof}
+
+The exponential scale of the error budget matters. Section~\ref{scope}
+gives a polynomial-size counterexample for every budget
+\(2^{-o(N)}\) measured as a fraction of all inputs.
+
+\begin{corollary}[Nondeterministic time]\label{time}
+Keep the size and all-error bounds of Theorem~\ref{thmb} and fix
+\(\eta>0\). Let \(L_+\) be any nonempty set of accepted positives,
+with no time restriction. Let \(T\) be the maximum over \(L_+\) of
+the minimum number of tests on an accepting path. Put
+\(d=N-\log|L_+|\) and \(R=N/(S+d+2)\). For all sufficiently large
+\(R\), with threshold depending only on \(\eta\),
+\[
+             T\ \ge\ \frac{N}{52\,428\,800}\sqrt{\log\log\log R}.
+\]
+For each fixed \(C\), at all sufficiently large lengths, every exact
+program with \(V\le N^C\) has a positive input on which every accepting
+path meets this bound with \(N\) in place of \(R\).
+\end{corollary}
+
+The fixed-\(K\) conclusion by itself gives no rate of divergence.
+Section~\ref{errproof} proves Corollary~\ref{time} by first removing a
+size threshold that depends on the time multiplier.
 
 \subsection{Information in the state of an adaptive program}
 
@@ -331,9 +382,10 @@ Hankel bits. Our function has fixed coefficients.
 \begin{table}[ht]
 \centering
 \caption{Adaptive bit queries, \(R=N/S\to\infty\), \(S\ge1\).
-The first two guarantees hold on every input, with \(T\ge n\) in row one.
-The last two concern fixed positive advantage on uniform inputs for
-different functions with fixed coefficients.}
+The first two rows give pointwise guarantees. In row one \(T\ge n\)
+specifies our comparison range, an additional restriction here.
+The last two rows use fixed positive advantage on uniform inputs
+for different functions with fixed coefficients.}
 \label{baselines}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
@@ -362,19 +414,38 @@ Challenge~2.7~\cite{viola} asks to exclude the entire
 \(N\log^{O(1)}N\) range at polynomial width. Our bound leaves, for
 example, \(O(N\log^2 N)\) open.
 
-\pp{Boundary with the matrix precursor}
-The unpublished draft~\cite[\S\S2--3]{local} supplies the weighted
-rank lemma, including its constants and interpolation proof, and
-the quadratic application of BSSV with random shifts and amplification.
-Appendices~\ref{appRank} and~\ref{quadratic} give the rank proof and
-derive the comparison in row three so that no access to the draft is
-needed. The results here use its rank bound. Our contributions are
-the quartic construction, the control of many ordered path choices,
-and the signed analysis of adaptive trajectories. Boundary states and
-six counts suffice at fixed advantage. Reusing sampled addresses across
-colorings extends the same leading coefficient to small advantages.
-Neither main theorem uses the quadratic tradeoff.
+\pp{What comes from the matrix draft}
+An earlier internal manuscript, \emph{Explicit Binary Matrices with
+Robust Submatrix Rank and Applications to Boolean Branching Programs},
+is dated 15 December 2026 (source SHA-256 prefix
+\code{6893bad014a0bc16}). It has not been posted, submitted or
+published. The date and digest identify the copy used for comparison.
+They establish no public priority. We credit it as follows.
 
+\smallskip\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.715\linewidth}@{}}
+\toprule
+Internal result & Relation to this paper\\
+\midrule
+Lemma 2.1 & The simple-pole case supplies Lemma~\ref{rank}, including
+the arbitrary row weights, constants and interpolation proof in
+Appendix~\ref{appRank}.\\[3pt]
+Theorem 3.1 & The quadratic comparison in Appendix~\ref{quadratic}
+specializes its shift and amplification argument. Neither main
+proof invokes this comparison.\\[3pt]
+Theorem 8.1 & Its quadratic lower bound charges edges and limits reads
+on every path, including inconsistent ones. We use neither that result
+nor its read restriction.\\
+\bottomrule
+\end{tabular*}
+
+\smallskip
+Our contributions are the quartic in~\eqref{formula}, the use of
+conditional product laws and disclosure times to control competing
+witnesses, and the signed analysis of adaptive computations. The
+uniform-reference step for ordered labels follows Rossman~\cite{ross}
+(\S\ref{entropy}). Both main proofs below include the matrix argument
+they need. Full version digests are in \code{PROVENANCE.md}.
 \section{How the two proofs use the same quartic}\label{function}
 \sectionmark{The function and the two proofs}
 
@@ -461,18 +532,35 @@ is at most the grid size. An interval of diverging logarithmic length
 therefore gives one \(t\) with every \(g_s=o(1)\),
 \(\Delta+\sqrt N=o(ut)\) and \(ut=o(N)\).
 
-This makes the product of the current marginals a useful reference law
-at every step. Given \(X\), a bit in \(d\) certificates escapes their
-clocks until \(s\) with probability \(e^{-sd}\). For \(d\le r\) the
-chance of a new hit in a time step \(h\) is at most \(hr\).
-Section~\ref{entropy} combines this split with a weighted extension of
-Rossman's useful-index argument~\cite{ross}. For \(p\to\infty\) and a linear total
-certificate budget, \(\Omega(ut)\) bits of entropy remain after most
-labels are disclosed. Truncate distances at \(2ut\) and maximize the
-\emph{whole} distance sum over omitted lists. This fixes one omitted
-set and one \(j=\Theta(ut)\) before drawing \(X\) and a uniform
-\(j\)-set in \(U\). With probability at least \(2^{-O(j)}\) the flip
-stays in the class and preserves every non-omitted label.
+To see what this buys, condition on a history and let \(\nu\) be
+the product of its current bit marginals \(q_{v,e}=\nu[X_v=e]\).
+For the tuple of newly disclosed labels, let \(Y_i\) be its ordered
+classes and \(A_i\) their certificates. For \(0<\alpha<1\),
+\[
+ \sum_i\nu(Y_i)^\alpha
+   \prod_{(v,e)\in A_i}\frac{1-(1-q_{v,e})^\alpha}{q_{v,e}^\alpha}
+ \ \le\ 1 .
+\]
+Here and below we omit zero-mass classes. A random restriction that
+forces \(A_i\) and meets \(Y_i\) cannot meet any later class. With
+suitable independent fixing probabilities this proves the inequality,
+extending Rossman's uniform useful-index argument~\cite{ross}.
+Log-sum charges the new entropy to literal costs and a multiple of
+the divergence from \(\nu\). The latter divergence averages to exactly
+\(utg_s\). Replacing \(\nu\) by the uniform law could charge every
+nearly determined bit even under independence.
+
+Count the \(d_v\) certificates containing \(v\) on the original input,
+before any disclosures. Only their \emph{total} length is bounded.
+Given the input, a bit with \(d_v>r\) escapes disclosure to time \(s\)
+with probability at most \(e^{-sr}\). If \(d_v\le r\), the chance of a
+new hit during a step of length \(h\) is at most \(hr\).
+Section~\ref{clocks} uses this split to retain \(\Omega(ut)\) bits of
+entropy after most labels are disclosed. Truncate distances at \(2ut\)
+and maximize the whole distance sum over omitted lists. This fixes
+one omitted set and one \(j=\Theta(ut)\) before drawing \(X\) and a
+uniform \(j\)-set in \(U\). With probability at least \(2^{-O(j)}\)
+the flip stays in the class and preserves every non-omitted label.
 
 \pp{One trajectory}
 In a deterministic program we color the segments independently.
@@ -487,19 +575,21 @@ for any sign readout \(\rho\),
  \E_X[\rho(Y_T)\chi(X)\ind_{\mathcal V}]
    =\sum_f \rho_f\,\E_X[g_f(X)h_f(X)\chi(X)] .
 \]
-Every term uses the original uniform input law. Correct for the probability
-of missing \(A\cup B\) in red. Even if some flips cancel, the red runs
-agree up to the first hit of the union, where both weights vanish.
-Two Cauchy--Schwarz steps remove red. For fixed \(x\) and auxiliary
-sets \(J\) in \(Y,Z\), the mean over the four changes is a mean of
-squares. Individual products may be negative.
+Every term uses the original uniform input law. To translate by
+\(A+B\), insist that red miss the \emph{union} \(A\cup B\) and
+compensate for the probability of avoidance. A hit on a bit flipped
+twice would violate this condition even though the bit is unchanged.
+Up to the first hit the two red runs agree, and at a hit both products of weights
+vanish. Two Cauchy--Schwarz steps remove red. For fixed \(x\) and
+auxiliary sets \(J\) in \(Y,Z\), the four-corner product can be negative.
+Its average over the four changes is a mean of squares.
 
-Now fix the changes and \(x_U\). The four blue trajectories, including
-the answers, partition the remaining cube into subcubes independently
-of \(J\). Average over \(J\) to suppress parts with too few missed
-coordinates. On every other part use rank on its own free coordinates.
-These bounds are weighted by the volumes of the parts, so the number
-of trajectories never enters.
+Now fix the changes and \(x_U\). Replay all four blue trajectories,
+recording the answers, to partition the remaining cube \emph{before}
+using \(J\). Each part is a subcube with its own free coordinates.
+Averaging over \(J\) suppresses parts with too few misses. On each
+remaining part, apply rank to its own free block. Weighting by the
+volumes of these parts eliminates any dependence on their number.
 
 \subsection{The logarithm and the precision parameter}
 
@@ -540,8 +630,13 @@ a given execution. Let \(E\) certify enough sampled misses. For each
   0\le 1-\E_{\rm color,sample}[\omega\ind_{\mathcal V}\mid X=x]
         \le 8\cdot 2^{-B} \qquad\text{for every }x.
 \]
-The record determines the weight for every recoloring.
-A dense table uses \(3p^2 B\) bits and gives the coefficient \(1/20\). Encoding the positions of the visits reduces this to
+Why can the two simulations check this weight? The table gives the
+misses for every recoloring, and adding the two counts for each block
+fixes its sample prefix independently of the coloring. Thus the record
+determines \(g_0=\Pr_{\rm color}(E)\) even for a proposed execution.
+The denominator floor bounds the weight by two on exceptional samples.
+A dense table uses \(3p^2 B\) bits and gives the coefficient \(1/20\).
+Encoding the positions of the visits reduces this to
 \(O(p\ell^2B)\) bits outside a rare event. Balancing this cost and
 \(pS\) against \(b\) gives
 \(10\ell=\log(N/(S+B))-O(\log\log(N/(S+B)))\).
@@ -551,8 +646,9 @@ is the same in all three cases.
 
 \section{Cancellation on four inputs}\label{corners}
 
-We need the following bound from~\cite[\S2]{local}, proved in
-Appendix~\ref{appRank}. Row weights may depend on both index sets.
+We use the simple-pole part of Lemma 2.1 of the internal draft
+described in Section~\ref{prior}. Appendix~\ref{appRank} gives its
+proof. Row weights may depend on both index sets.
 The whole-matrix ranks studied by Zhou and Li~\cite[\S4.2]{zhou} for
 Cauchy--trace matrices do not imply this uniform submatrix bound.
 
@@ -1423,7 +1519,12 @@ and \(v\in F_t\), let \(u_e\) be the probability that \(X_v=e\),
  \sum_e u_e h_2(q_{v,e})/q_{v,e}\le C\sum_e \sqrt{u_e}
  \le C'\sqrt{u_0+u_1}.
 \]
-Here \(h_2(q)\le C\sqrt q\), and a zero marginal contributes zero.
+One may take \(C=2/\ln 2\) and \(C'=3/\ln 2\).
+Indeed \(-q\ln q\le(2/e)\sqrt q\) by maximizing
+\(-\sqrt q\ln q\), and \(-(1-q)\ln(1-q)\le q\).
+Thus \(h_2(q)\le C\sqrt q\), and \(u_e/\sqrt{q_{v,e}}\le\sqrt{u_e}\)
+for positive marginals. A zero marginal contributes zero. The second
+inequality uses \(\sqrt{u_0}+\sqrt{u_1}\le\sqrt{2(u_0+u_1)}\).
 Write \(u_{v,e}\) for \(u_e\) at coordinate \(v\).
 We now remove the conditioning. Given only \(X\), a coordinate with
 \(d_v(X)>r\) is missed by all disclosed certificates with probability
@@ -1498,9 +1599,10 @@ including both scale requirements on \(j\).
 \sectionmark{Formal verification}
 
 Lean proves Theorems~\ref{thmb} and~\ref{thma} for one canonical family.
-The finite witness bound uses a discrete schedule. The general form
-of Lemma~\ref{pair} has two separate proofs, one for each schedule.
-The three arguments need not have the same dependency graph.
+The finite witness bound uses the discrete schedule. The clock proof
+provides a second derivation of Lemma~\ref{pair} alone. OpenAI Codex
+assisted with the derivations, the Lean proofs and the verification
+driver. We used Undermind to locate related work and trace citations.
 Identifiers below are relative to \code{Branching.Program} unless
 qualified otherwise.
 
@@ -1530,7 +1632,7 @@ signed masses over the distinct states, as in Section~\ref{intro}.
 
 \subsection{Exact witnesses and vertex counts}
 
-For an integer \(t\ge1\) let \(a(t)=262144(t+1)\). To make explicit
+For an integer \(t\ge0\) let \(a(t)=262144(t+1)\). To make explicit
 which constants depend on \(N\), write
 \[
  \begin{aligned}
@@ -1575,7 +1677,7 @@ accepted input. With \(t=1\) the right side of \eqref{vertex} is at most
 \code{Paper.Referee.readKVertices} gives \eqref{vertex} with \(t=k\)
 by counting indices on the chosen witness.
 
-\subsection{Allowing erroneous acceptances}
+\subsection{Allowing erroneous acceptances}\label{errproof}
 
 Let \(P_{\rm short}\) be the uniform probability of having an accepting
 walk using at most \(tN\) tests, including any erroneous ones. Write
@@ -1607,6 +1709,45 @@ Then \(P_{\rm short}\ge |L_+|/2^N\ge2^{-d}\) and
 costs proves the claimed asymptotic inequality. In Lean,
 \code{Paper.short\_witnesses} carries out these conversions and chooses
 the constant and threshold before the input length and the graph.
+
+\pp{Varying the time multiplier}
+We prove Corollary~\ref{time} with a threshold independent of the
+graph, the set \(L_+\) and \(T\). Write \(d=N-\log|L_+|\) without
+rounding. For \(N\ge5\), take
+\[
+ t=\ce{T/N},\quad e=\ce{1/\eta},\quad h=\max\{a(t),e\},\quad
+ I=1024h^2,\quad p=I2^{4I},\quad U_* = 2^{\,2^{\,2^{5I+5}}}.
+\]
+The previous probability estimates apply with \(\ce d,\ce S\).
+If \(n\ge R_p^2\), use~\eqref{finiteerror}. Otherwise
+\(N<5R_p^2\) directly. Keeping a second factor of \(R_p\) covers
+\emph{every} time multiplier in both cases and gives
+\[
+ N<80(p+1)R_p^2(\ce d+\ce S+2)\le U_*(S+d+4).
+\]
+Indeed \(D(p),H(p),700,p+8\le2^{2p+22}\) and
+\(80(p+1)\le2^{p+8}\), so the coefficient is at most
+\(2^{2^{2p+25}}\). Now \(p\le2^{5I}\) and \(2p+25\le2^{5I+5}\).
+
+Consequently \(R\le 2U_*\le U_*^2\). In the exact case use the entire
+fiber, \(\eta=1\) and \(S=C\log N\). Since \(d\le4\), eventually
+\(S+d+4\le\sqrt N\) and hence \(N\le U_*^2\) as well. For either
+choice \(x=R\) or \(x=N\), when \(4\le x\le U_*^2\) three logarithms
+give \(\log\log\log x\le 5I+6\). Thus
+\[
+ \sqrt{\log\log\log x}\le100h
+       \le100(262144\,T/N+524288+e).
+\]
+Once the left side reaches \(200(524288+e)\), move the constant
+term to the left. This proves the stated bound. A maximizer of the
+shortest length exists since the fiber is finite and nonempty.
+
+The Lean proof of Corollary~\ref{shortonly} is \code{Paper.short\_only}.
+For Corollary~\ref{time} see the namespace \code{Paper.Time}.
+There \code{superlinear} constrains every common time cap and
+\code{polynomial\_vertices} returns a positive input with the claimed
+bound on every compatible accepting word. The latter takes a natural
+exponent, so round a fixed real exponent up.
 
 \subsection{Prediction and reproduction}
 
@@ -1651,13 +1792,13 @@ With Git, Python 3.10 or later and elan installed, run
 \end{quote}
 The build uses Lean 4.34.1 and Mathlib
 \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}.
-The full run rebuilds \(153+76\) project modules from source. It
-checks 200 main axiom reports (21 declarations, five explicit
-applications and 174 further checks), 19 supplementary reports and
-six new ones. These 225 reports include repeated applications.
-Only \code{propext}, \code{Classical.choice} and \code{Quot.sound}
-are allowed. The run also compares selected proof dependencies
-with their archived lists.
+The full run rebuilds \(153+76+13=242\) proof modules. It checks
+200 main axiom reports (21 declarations, five explicit applications
+and 174 further checks), 19 supplementary reports, six model checks
+and 28 reports for the consequences and their ingredients. The 253
+reports include repeated applications. Only \code{propext},
+\code{Classical.choice} and \code{Quot.sound} are allowed. The driver
+compares 19 transcripts, including selected proof dependencies.
 
 \pp{Scope of the checks}
 Lean checks Propositions~\ref{oneRecord}--\ref{scale}, the degree and fiber
@@ -1952,21 +2093,68 @@ test cost no field operations.
 \section{Scope and further questions}\label{scope}
 \sectionmark{Further questions}
 
-\pp{Error and multiplicity}
-The two lower bounds use different notions of error. An exact
-nondeterministic program may provide arbitrarily many accepting paths,
-but the proof of Theorem~\ref{thmb} charges every false positive against
-the small mass of pairs in \eqref{pos}. A constant false-positive rate
-could exhaust this mass. A natural question is whether one can control
-constant two-sided error without restricting the number of witnesses.
+\pp{Why a constant error budget fails}
+Theorem~\ref{thmb} allows any nonempty set \(L_+\) of short positives.
+For that quantifier there is a counterexample even with perfect
+completeness of the unrestricted acceptance predicate.
 
-\pp{Time beyond a fixed linear multiple}
-Even the proof without sampled addresses uses a unique trajectory.
-A change missed by a deterministic segment preserves its entire
-execution. A change missed by a nondeterministic certificate preserves
-that witness but may change the earliest match. Can one control this
-second effect for a growing linear multiplier and prove an
-\(N\log(N/S)\) bound for short accepting paths?
+\begin{proposition}[Early acceptance on a prefix]\label{prefix}
+Let \(0<\eps_N\le1\) and \(\log(1/\eps_N)=o(N)\). For either target
+bit \(b\), at every sufficiently large length there is an acyclic
+program with \(V\le32N^4\) that accepts every positive and at most
+\(\eps_N2^N\) negatives. Some nonempty set \(L_+\) of positives has
+witnesses of at most \(N\) tests and
+\(\log V+N-\log|L_+|=o(N)\).
+\end{proposition}
+\begin{proof}
+Take \(r=\ce{\log(1/\eps_N)}=o(N)\), allowing \(r=0\).
+By Lemma~\ref{degree}, averaging over the \(2^r\) prefixes gives
+a cylinder \(C\) with \(|C\cap F_N^{-1}(b)|\ge 2^{N-r}/16\).
+Take this intersection for \(L_+\). Accept after the first \(r\)
+tests if the prefix matches. Otherwise evaluate \(F_N\) exactly
+and accept precisely when it equals \(b\). Every false positive is
+in \(C\), whose size is \(2^{N-r}\le\eps_N2^N\).
+
+For a concrete graph, expand~\eqref{formula} into at most \(N^4\)
+ordered products of four bits with fixed binary coefficients,
+allowing repeated indices. Use two bits of state, one for the parity
+and the other first for the prefix comparison and then for the current
+product. A guard accepts a match silently or reads one ignored bit
+and continues. Four tests per product suffice. Unroll the instructions
+with one vertex per remaining suffix and state, plus a common accepting
+sink. Each step either reaches the sink or shortens the suffix. Thus
+\(V\le4(r+4N^4+2)+1\le32N^4\) eventually. The deficit of \(L_+\) is
+at most \(r+4\), proving the claim.
+\end{proof}
+
+In Lean, \code{Paper.Example.prefix\_family} constructs the graph
+for every \(r\le N\) at all sufficiently large lengths. The declaration
+\code{Paper.Example.subexponential} bounds \((\log V+d)/N\) by
+\(1/\sqrt N+\log(1/\eps_N)/N\) eventually, uniformly in \(b\).
+Counting only short false positives can only reduce the error count,
+so the same obstruction applies to relaxing the budget in
+Corollary~\ref{shortonly}. The exact fallback
+can take much longer than \(N\) tests.
+
+\pp{Charging missed positives}
+For fixed \(K\ge1\), must every program of size \(2^{o(N)}\)
+eventually satisfy
+\[
+ \Pr_{X\ {\rm uniform}}\!
+ \left[\mathsf{Short}_{\fl{KN}}(X)\ne \ind_{\{F_N(X)=b\}}\right]
+ > 1/100\,?
+\]
+Here a positive with only long witnesses counts as an error.
+The prefix construction can repair such an input for ordinary
+acceptance without repairing the short-witness predicate.
+
+\pp{How large can the time bound be?}
+For exact recognition with \(1\le S=o(N)\), can the lower bound in
+Corollary~\ref{time} be raised to order \(N\log(N/S)\)?
+A missed change preserves a deterministic trajectory. It preserves a
+particular nondeterministic witness too, but may change the earliest
+match. Controlling that switch quantitatively is where the current
+time bound loses strength.
 
 \pp{The degree of the function}
 The two proofs also share a limitation. For a quadratic function,
@@ -2047,7 +2235,8 @@ the probability of failing its test for this block.
 \subsection{What the earlier quadratic bound gives}\label{quadratic}
 
 We derive row three of Table~\ref{baselines} for the member \(f=1,g=0\)
-of the precursor~\cite[\S3]{local}. This comparison uses BSSV's
+of Theorem 3.1 of the internal draft in Section~\ref{prior}.
+This comparison uses BSSV's
 Theorem~6.3 as an external theorem. Neither the larger space of
 quadratics there nor its dimension is needed.
 
@@ -2120,9 +2309,11 @@ proof without a visit table, both proofs of Lemma~\ref{pair}, the
 quadratic comparison and the analysis of machine costs. We used
 Undermind for literature discovery and citation tracing, and Codex
 to compare the historical models, Jukna's code tradeoff, the BSSV
-bounds and Rossman's estimate. Codex also helped develop the Lean proofs from the
-initial modules through the supplementary checks, the verification
-driver, and the numerical tests. Section~\ref{formal} describes the
+bounds and Rossman's estimate. Codex helped derive and formalize
+the short-error and time corollaries and the prefix counterexample.
+Its use also covered the initial Lean modules, the supplementary
+checks, the verification driver and the numerical tests.
+Section~\ref{formal} describes the
 scope of the machine checks. The authors are responsible for the
 mathematics, originality, software and references.
 
@@ -2243,10 +2434,6 @@ Hanchao Zhou and Jialei Li.
 \src{https://arxiv.org/abs/2612.18599v2}{CharRigid: Explicit superlogarithmic matrix rigidity over finite fields}.
 arXiv:2612.18599v2, 2026.
 
-\bibitem{local}
-\emph{Explicit Binary Matrices with Robust Submatrix Rank and Applications to Boolean Branching Programs}.
-Unpublished technical draft, December 2026, Sections~2--3.
-The arguments used here are given in Appendices~\ref{appRank}
-and~\ref{quadratic}.
+
 \end{thebibliography}
 \end{document}

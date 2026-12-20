@@ -203,5 +203,9 @@ with fresh_build() as tmp:
     else:
         (root/'check.log').write_text(finite,encoding='utf8',newline='\n')
         (root/'paper-check.log').write_text(supplement,encoding='utf8',newline='\n')
+    # These sources are compiled after the two base transcripts so their imports
+    # resolve only against this run's objects and the pinned upstream libraries.
+    subprocess.run([sys.executable, '-B', '-X', 'utf8', str(root.parent/'corollaries'/'audit.py'),
+                    '--out', str(out), '--lean', str(lean)], cwd=root, env=env, check=True)
     print(f'PASS: {len(base)} base modules, {len(modules-base)} extension modules, '
           f'21 statements, 5 explicit applications, {len(extra)} extension checks.',flush=True)

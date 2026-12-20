@@ -17,3 +17,6 @@ Thumbs.db
 *.fdb_latexmk
 short-witnesses-revised.log
 tmp/
+local-review-only/
+submission/
+*.zip

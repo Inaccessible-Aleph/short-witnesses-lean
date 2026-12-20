@@ -9,3 +9,6 @@ README.md text eol=lf
 .gitattributes text eol=lf
 .gitignore text eol=lf
 FORMALIZATION.md text eol=lf
+corollaries/** -text
+validation/** -text
+PROVENANCE.md text eol=lf

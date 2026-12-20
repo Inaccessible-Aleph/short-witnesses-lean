@@ -1,0 +1,268 @@
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Expected Mathlib commit: d13f23b723b8a846827a245b89c10fc7d3f11612
+Full audit. Initial project objects: 0. Compiler jobs: 5
+1/229 BranchingProofs
+2/229 PaperBuckets
+3/229 PaperUnary
+4/229 PaperHeadCode
+5/229 PaperHeadControl
+6/229 PaperLimits
+7/229 PaperNormalForm
+8/229 PaperHolder
+9/229 PaperDisclosure
+10/229 PaperHeadCost
+11/229 PaperHeadMachine
+12/229 PaperCorners
+13/229 PaperLayerScale
+14/229 PaperPower
+15/229 PaperHeadMoves
+16/229 PaperHeadSimulation
+17/229 PaperScanTime
+18/229 PaperProductLaw
+19/229 PaperHeadBasic
+20/229 TripleBox
+21/229 PaperClock
+22/229 PaperKraft
+23/229 PaperHeadLoop
+24/229 VertexGrowth
+25/229 PaperReadTail
+26/229 WeightedRank
+27/229 PaperGrid
+28/229 PaperEntropy
+29/229 PaperHeadArithmetic
+30/229 TraceBias
+31/229 PaperSurvivors
+32/229 CubeProgram
+33/229 PaperHeadWords
+34/229 PaperHistory
+35/229 PaperUniform
+36/229 SegmentRecords
+37/229 TripleReplay
+38/229 UniformSamples
+39/229 PaperBlockTail
+40/229 PaperBinaryRank
+41/229 WitnessBias
+42/229 ReadConcentration
+43/229 PaperCoin
+44/229 WitnessPaths
+45/229 FiniteMachine
+46/229 WitnessGraph
+47/229 TripleRecords
+48/229 DyadicCosts
+49/229 TripleMachine
+50/229 DyadicTail
+51/229 CertificatePower
+52/229 PaperAverage
+53/229 TripleSlots
+54/229 CertificateCube
+55/229 RationalLog
+56/229 DyadicFeasible
+57/229 TripleGrid
+58/229 CertificateInfo
+59/229 Quartic
+60/229 TripleResidues
+61/229 PaperTags
+62/229 ProfileCosts
+63/229 TripleRational
+64/229 PaperColoring
+65/229 LabelCosts
+66/229 TripleCancellation
+67/229 CellInformation
+68/229 PaperPrice
+69/229 TripleMirror
+70/229 TripleLinear
+71/229 LayerMean
+72/229 PaperAccuracy
+73/229 TripleOutput
+74/229 TripleProbe
+75/229 Harmonic
+76/229 TripleBound
+77/229 TripleMarks
+78/229 Incidence
+79/229 PaperMarginal
+80/229 TripleCosts
+81/229 Hamming
+82/229 TripleScale
+83/229 TripleFinite
+84/229 MatchingPairs
+85/229 TriplePayment
+86/229 UniformCube
+87/229 PaperDistance
+88/229 PaperExterior
+89/229 TripleLong
+90/229 SemanticGraph
+91/229 SemanticHit
+92/229 PaperCube
+93/229 SemanticBounds
+94/229 PaperSurvival
+95/229 SemanticScale
+96/229 SemanticLinear
+97/229 PaperRounding
+98/229 LayerWeights
+99/229 SemanticEdges
+100/229 PaperCellPrice
+101/229 JointTest
+102/229 FirstBatch
+103/229 MissPotential
+104/229 TrimCosts
+105/229 PaperClockStep
+106/229 TailDisclosure
+107/229 TailAdvance
+108/229 TailPhases
+109/229 PaperInitial
+110/229 ShortSchedule
+111/229 ShortGraph
+112/229 ShortTradeoff
+113/229 PaperInvisible
+114/229 PaperCurve
+115/229 ShortEdges
+116/229 RenameInputs
+117/229 Layout
+118/229 PaperLemmaFour
+119/229 FamilyBounds
+120/229 PaperTruncated
+121/229 QuarticExpansion
+122/229 SizeRates
+123/229 RateTargets
+124/229 FormulaMachine
+125/229 FieldFamily
+126/229 PaperDifferences
+127/229 BinaryWords
+128/229 TripleLengths
+129/229 BitLimits
+130/229 BoundedLoop
+131/229 TripleRate
+132/229 WordSizes
+133/229 TripleTests
+134/229 PaperExtraction
+135/229 FirstPolynomial
+136/229 UniformRegisters
+137/229 ProbeLogs
+138/229 PaperHeadCompile
+139/229 ProbeRates
+140/229 UniformOps
+141/229 ProbeChoice
+142/229 ProbePrice
+143/229 BinaryInterpretation
+144/229 PaperEnvelope
+145/229 Canonical
+146/229 ProbeMean
+147/229 ProbeSplit
+148/229 PolynomialMachine
+149/229 PaperWindow
+150/229 MainResults
+151/229 PaperDegree
+152/229 PaperFieldCost
+153/229 ProbeEvents
+154/229 ProbeWeight
+155/229 QProbeBudget
+156/229 ProbeBoost
+157/229 QProbeRecord
+158/229 CanonicalExpansion
+159/229 PaperClockLayer
+160/229 ProbeTrade
+161/229 PaperExactDegree
+162/229 QProbePiece
+163/229 ProbeReadout
+164/229 QProbeCharge
+165/229 QProbeDraw
+166/229 RareErrors
+167/229 PaperContinuous
+168/229 SearchCorrect
+169/229 QProbeGate
+170/229 UniformLocal
+171/229 PaperRandom
+172/229 UniformPredicates
+173/229 QProbeShade
+174/229 UniformProduct
+175/229 UniformWork
+176/229 QProbeRegain
+177/229 PaperWitnesses
+178/229 FieldMachine
+179/229 UniformDivision
+180/229 QProbeTrade
+181/229 UniformSearch
+182/229 QProbeReadout
+183/229 UniformModulus
+184/229 PaperWordCost
+185/229 QThinBase
+186/229 Executable
+187/229 UniformField
+188/229 QThinCost
+189/229 QThinTable
+190/229 UniformRanges
+191/229 PaperBitInterpreter
+192/229 QThinTriple
+193/229 QThinEntry
+194/229 QThinTally
+195/229 UniformRows
+196/229 QThinTail
+197/229 QThinPiece
+198/229 UniformProgram
+199/229 QThinZip
+200/229 QThinCharge
+201/229 QThinPrefix
+202/229 QThinScreen
+203/229 UniformResult
+204/229 QThinBudget
+205/229 QThinPrice
+206/229 QThinColor
+207/229 QThinFailure
+208/229 QThinRegain
+209/229 UniformMain
+210/229 QThinTrade
+211/229 QThinReadout
+212/229 PaperTables
+213/229 QThinExponent
+214/229 QProbeMain
+215/229 PaperBitTime
+216/229 PaperHeadTime
+217/229 QThinTime
+218/229 QThinDirect
+219/229 QThinMain
+220/229 PublicClaims
+221/229 PaperScales
+222/229 PaperTrajectories
+223/229 PaperMenuState
+224/229 PaperAlternatives
+225/229 PaperTail
+226/229 PaperPrediction
+227/229 PaperAlternativeLimits
+228/229 PaperGrowth
+229/229 PaperLayers
+Matched both main type and axiom transcripts.
+Complexity matched (1 axiom reports).
+Disclosure matched (12 axiom reports).
+Events matched (3 axiom reports).
+Sampling matched (2 axiom reports).
+Dependencies matched (0 axiom reports).
+RefereeBlock matched (1 axiom reports).
+RefereeClaims matched (2 axiom reports).
+RefereeClock matched (1 axiom reports).
+RefereeOrdinary matched (1 axiom reports).
+RefereeTransition matched (1 axiom reports).
+RefereeDependencies matched (0 axiom reports).
+Clock imports including root 27
+Discrete imports including root 50
+Shared project modules ['PaperLimits']
+The finite-sum statements agree up to one binder name.
+'atSamplingType' depends on axioms: [propext, Classical.choice, Quot.sound]
+Proof bodies reach all 34 required declarations.
+PASS: Lean accepted the clock proof at the discrete finite-sum type.
+PASS: 200 main + 19 supplementary + 6 referee axiom reports = 225. All 14 transcripts matched.
+FiniteTower checked (2 axiom reports).
+ShortFilter checked (2 axiom reports).
+GrowingWitness checked (1 axiom reports).
+RefereeApplications checked (2 axiom reports).
+TripleLog checked (0 axiom reports).
+ShortOnly checked (0 axiom reports).
+WitnessTime checked (0 axiom reports).
+DenseFiber checked (0 axiom reports).
+HardInput checked (0 axiom reports).
+PrefixDAG checked (0 axiom reports).
+PrefixCode checked (0 axiom reports).
+PrefixCount checked (0 axiom reports).
+PrefixFailure checked (0 axiom reports).
+Claims checked (21 axiom reports).
+PASS: 13 corollary modules and Claims. All 5 transcripts matched (28 axiom reports).
+PASS: 153 base modules, 76 extension modules, 21 statements, 5 explicit applications, 174 extension checks.

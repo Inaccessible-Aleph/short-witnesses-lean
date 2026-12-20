@@ -1,0 +1,74 @@
+{
+  "order": [
+    "FiniteTower",
+    "ShortFilter",
+    "GrowingWitness",
+    "RefereeApplications",
+    "TripleLog",
+    "ShortOnly",
+    "WitnessTime",
+    "DenseFiber",
+    "HardInput",
+    "PrefixDAG",
+    "PrefixCode",
+    "PrefixCount",
+    "PrefixFailure",
+    "Claims"
+  ],
+  "sources": {
+    "FiniteTower": "309f7c6495d0eda8236377ca01c4c3e984ccdd86ff1c6cd150647408406cb397",
+    "ShortFilter": "37ee586ca27eadd220335303d1b479ab99576ea123ce0e687b33214e808b2413",
+    "GrowingWitness": "83a6cb7bbe1c810d3d8b189d7bd783a9357fd124e7b748340ca9161afefdd3ad",
+    "RefereeApplications": "5d3704fae7c3dcfc68759cd872fdbb6b3b4a557902518d97a4fa6a2c4b24e1f4",
+    "TripleLog": "b4c31f1058bd3c8f301528cde9be8411149091ff0cab19b0c398637b7ba4079c",
+    "ShortOnly": "777d9d067b013c810c5a626b0eb75806558731f8e5a587a2960cb83127fe1bc4",
+    "WitnessTime": "8a0b6aee1804e8aeff650405aa7911c546e8208f7ed3515c53bb0520eb37c5fe",
+    "DenseFiber": "3822f203816022214405b27fd3b6290f7cc92ea8b94af1337b4026cdee9e65f3",
+    "HardInput": "5adf563b91f7d7afba66459b77ad484cf678b416ea691c266c1c529233a91d7b",
+    "PrefixDAG": "d44a3ace47c618c88f2bb8a9ad905bf0df8d12556e84bb6232b80d2be48995b3",
+    "PrefixCode": "812d65abd3622ce604767de7a1cb70f2b7db7a0b52b5a6a5112d3d7847f6d965",
+    "PrefixCount": "16c8ff40e292b465ad5afb2fe9c5ee01f61faf72266fac4236c13f0c2b1410ba",
+    "PrefixFailure": "e948d9dabaecd80d382923231fd1bf1f1537a8ce28c272aa38c7bd5f33102a5f",
+    "Claims": "d6b2702705b344ea076d22c1bc75a44c91480c1a7eebc7422e7e05a00d104961"
+  },
+  "reports": {
+    "FiniteTower": [
+      "AnonymousAudit.simplify",
+      "AnonymousAudit.finite"
+    ],
+    "ShortFilter": [
+      "AnonymousAudit.filter_iff",
+      "AnonymousAudit.filter_short"
+    ],
+    "GrowingWitness": [
+      "AnonymousAudit.growing"
+    ],
+    "RefereeApplications": [
+      "AnonymousAudit.short_errors",
+      "AnonymousAudit.before_cutoff"
+    ],
+    "Claims": [
+      "Branching.Program.Paper.short_only",
+      "Branching.Program.Paper.Time.atInfinity",
+      "Branching.Program.Paper.Time.invert",
+      "Branching.Program.Paper.Time.tower_rate",
+      "Branching.Program.Paper.Time.threshold",
+      "Branching.Program.Paper.Time.finite_real",
+      "Branching.Program.Paper.Time.invert_time",
+      "Branching.Program.Paper.Time.superlinear",
+      "Branching.Program.Paper.dense_fibers",
+      "Branching.Program.Paper.Time.attain",
+      "Branching.Program.Paper.Time.polynomial_vertices",
+      "Branching.Program.Paper.Example.dag",
+      "Branching.Program.Paper.Example.capacity",
+      "Branching.Program.Paper.Example.accepts",
+      "Branching.Program.Paper.Example.program_size",
+      "Branching.Program.Paper.Example.computes",
+      "Branching.Program.Paper.Example.quick",
+      "Branching.Program.Paper.Example.cylinder",
+      "Branching.Program.Paper.Example.heavy",
+      "Branching.Program.Paper.Example.prefix_family",
+      "Branching.Program.Paper.Example.subexponential"
+    ]
+  }
+}
