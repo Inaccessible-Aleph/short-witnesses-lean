@@ -2,7 +2,7 @@
 
 [Revised full paper (PDF)](output/pdf/short-witnesses-revised.pdf) · [LaTeX source](short-witnesses-revised.tex) · [Revision notes and prior work](REVISION.md) · [Lean coverage](FORMALIZATION.md) · [Matrix attribution](PROVENANCE.md) · [Checksums](SHA256SUMS)
 
-The paper gives lower bounds for short accepting paths and for prediction from the state of an adaptive Boolean branching program. Both proofs use the same explicit Boolean quartic.
+The paper gives two lower bounds for one explicit Boolean quartic. In a nondeterministic program a positive input can use its fastest compatible accepting path. **Corollary 2** bounds time while counting only negatives with a witness by the same cutoff. **Corollary 3** shows that in an exact polynomial-size program, the fraction of positives with a witness shorter than N√(log₂ log₂ log₂ N)/52,428,800 is eventually below 2^(−√N/2). The other main bound concerns prediction from the state of an adaptive program on uniform inputs.
 
 [Source repository](https://github.com/Inaccessible-Aleph/short-witnesses-lean) · [Full run](validation/environment.json) · [Build output](validation/full.log) · [Additional model checks](FORMALIZATION.md#model-and-statement-checks)
 
@@ -13,9 +13,10 @@ The source repository is private. A recipient of the complete archive can run th
 | Question | Where to look |
 | --- | --- |
 | Which paths and which error guarantees are covered? | Section 1, Theorems 1–2 and Table 1 |
-| Can errors with only long witnesses be ignored? | Corollary 2, [exact cutoff](corollaries/ShortOnly.lean) |
-| Is there a quantitative time bound for a nondeterministic program? | Corollary 3 and Section 9.3, [hard input](corollaries/HardInput.lean) |
-| Why does a constant error budget fail for an arbitrary positive subset? | Proposition 5 in Section 10, [prefix graph](corollaries/PrefixFailure.lean) |
+| Can the time limit vary while long false positives are ignored? | Corollary 2, [DAG proof](corollaries/Combined.lean), [finite walks](checks/endpoints/TimeDistribution.lean), [fixed K](corollaries/ShortOnly.lean) |
+| How many positives can have a fast witness? | Corollary 3 and §9.3, [absolute count](corollaries/RareEarly.lean) and [conditional fraction](checks/endpoints/TimeDistribution.log) |
+| Why does a subexponential absolute error budget fail? | Proposition 5, [prefix construction](corollaries/PrefixFailure.lean) and [explicit rate](corollaries/Explicit.lean) |
+| What does the earlier symbol lower bound imply for bits? | §1.3 compares [Beame, Jayram and Saks, Theorem 6 and Corollary 7](https://homes.cs.washington.edu/~beame/papers/branch.pdf#page=11) in binary encoding length. |
 | How do the two proofs exploit the quartic? | Sections 2–3 |
 | How can an input with many witnesses be handled? | Sections 4 and 8 |
 | How does the total budget suffice in Lemma 4? | Sections 8.2, 9.5 and 9.6 and [the proof map](FORMALIZATION.md#lemma-4-from-the-total-budget) |
@@ -77,7 +78,7 @@ python -B -X utf8 lean/verify.py --full --bin LEAN_BIN --packages LAKE_PACKAGES 
 
 ### What the driver checks
 
-Full mode compiles **242 proof modules** into one fresh object directory. Three existing manifests pin 153 base and 76 further proof modules. The [fourth manifest](corollaries/manifest.json) covers the 13 additional modules and the separate Claims check. The driver also runs the two main check files, eleven supplementary Lean files and a generated application of the clock proof at the discrete theorem's type. It compares **19 transcripts** after normalizing line endings and stripping outer whitespace.
+Full mode builds **248 project objects** in a fresh directory. The original manifests cover 153 base and 76 paper modules. The [consequence manifest](corollaries/manifest.json) covers 19 files, including Claims, RefereeTypes and ProofLinks. The driver also runs two main check files, eleven supplementary files, a generated application of the clock proof at the discrete theorem's type and the [final time and distribution checks](checks/endpoints/TimeDistribution.lean). In all, 262 distributed Lean sources and **25 reference transcripts** are checked. Transcript comparisons normalize line endings and strip outer whitespace.
 
 | Entry point | Checks | Transcript |
 | --- | --- | --- |
@@ -85,17 +86,19 @@ Full mode compiles **242 proof modules** into one fresh object directory. Three 
 | [PaperCheck.lean](lean/PaperCheck.lean) | 174 additional declarations, including the real witness bound, randomized prediction limit and both proofs of Lemma 4 | [paper-check.log](lean/paper-check.log) |
 | [Supplementary checks](FORMALIZATION.md#reading-the-evidence) | 1 complexity, 3 events, 2 sampling, 12 disclosure, 1 cross-application and selected dependencies | [checks/](checks/) |
 | [Six referee files](FORMALIZATION.md#model-and-statement-checks) | 6 axiom reports across five files and one traversal of selected proof references | [Model conversion](checks/RefereeOrdinary.log) · [Dependencies](checks/RefereeDependencies.log) |
-| [Corollaries and counterexample](FORMALIZATION.md#short-witness-consequences) | 7 axiom reports in four sources, 21 more in [Claims](corollaries/Claims.lean), plus signatures and expanded definitions | [Claims.log](corollaries/logs/Claims.log) · [All five logs](corollaries/logs/) |
+| [Witness consequences](FORMALIZATION.md#short-witness-consequences) | 28 reports from the initial files and Claims, 7 from the five integrated files, including a traversal with no axiom queries | [All ten outputs](corollaries/logs/) |
+| [TimeDistribution](checks/endpoints/TimeDistribution.lean) | Cutoff on finite walks, joint short-error time bound and conditional early fraction for real polynomial exponents | [Endpoint output](checks/endpoints/TimeDistribution.log) |
 
-Look for all three messages in a full run. The first message completes the earlier audits. The next stage replays the additional proofs.
+A successful full run includes the following four messages.
 
 ```text
 PASS: 200 main + 19 supplementary + 6 referee axiom reports = 225. All 14 transcripts matched.
-PASS: 13 corollary modules and Claims. All 5 transcripts matched (28 axiom reports).
+PASS: 19 consequence files. All 10 transcripts matched (35 axiom reports).
 PASS: 153 base modules, 76 extension modules, 21 statements, 5 explicit applications, 174 extension checks.
+PASS: TimeDistribution matched (3 axiom reports). Full audit: 263 axiom reports in 25 transcripts.
 ```
 
-The combined count is **225 + 28 = 253 axiom reports**. They include applications at explicit types and repeated uses of results. The driver rejects compiler errors and warnings, missing or reordered reports, unexpected dependencies in the compared output, and axioms outside `propext`, `Classical.choice` and `Quot.sound`. Full mode leaves the reference logs untouched. Omitting `--full` skips the supplementary checks in `checks/`, refreshes the two main transcripts and still runs the corollary stage.
+The combined count is **225 + 35 + 3 = 263 axiom reports**. They include applications at explicit types and repeated uses of results. The driver rejects compiler errors and warnings, missing or reordered reports, unexpected dependencies in the compared output, and axioms outside `propext`, `Classical.choice` and `Quot.sound`. Full mode leaves the reference logs untouched. Omitting `--full` skips the supplementary checks in `checks/`, refreshes the two main transcripts and still runs the corollary stage. The final three checks require full mode.
 
 The [coverage guide](FORMALIZATION.md) gives the exact hypotheses, proof dependencies and scope of each result. Lean proves both main theorems. For Lemma 4, [the exponential clock proof](lean/PaperContinuous.lean) and [the discrete proof](lean/PaperLemmaFour.lean) each start from the total certificate budget for arbitrary ordered labels. See [the clock proof map](FORMALIZATION.md#the-continuous-proof-in-section-8) for the 24 clock checks and their relation to §§8.2 and 9.6.
 
@@ -106,11 +109,11 @@ The [coverage guide](FORMALIZATION.md) gives the exact hypotheses, proof depende
 | [PublicClaims](lean/PublicClaims.lean) | One short witness, two consistent-path restrictions and the integer state inequality |
 | [RareErrors](lean/RareErrors.lean) | Finite estimate with rare false positives |
 
-Entries 68–126 in [PaperCheck](lean/PaperCheck.lean) cover the [general record bound](lean/PaperTrajectories.lean), the [product inequality](lean/PaperProductLaw.lean), the [three-block tail](lean/PaperColoring.lean), [state normalization](lean/PaperMenuState.lean), [alternative limits](lean/PaperAlternativeLimits.lean), [layered simulation](lean/PaperLayers.lean), [degree](lean/PaperExactDegree.lean), [binary rank](lean/PaperBinaryRank.lean) and [uniform scan cost](lean/PaperBitTime.lean). The last 48 entries cover compilation, Turing machine simulation and direct field evaluation. The earlier 126 targets retain their order. The supplementary and model checks add 19 and six reports. The corollary stage adds 28.
+Entries 68–126 in [PaperCheck](lean/PaperCheck.lean) cover the [general record bound](lean/PaperTrajectories.lean), the [product inequality](lean/PaperProductLaw.lean), the [three-block tail](lean/PaperColoring.lean), [state normalization](lean/PaperMenuState.lean), [alternative limits](lean/PaperAlternativeLimits.lean), [layered simulation](lean/PaperLayers.lean), [degree](lean/PaperExactDegree.lean), [binary rank](lean/PaperBinaryRank.lean) and [uniform scan cost](lean/PaperBitTime.lean). The last 48 entries cover compilation, Turing machine simulation and direct field evaluation. The earlier 126 targets retain their order. The supplementary and model checks add 19 and six reports. The corollary stage adds 35 and the final application adds three.
 
 ## Independent reproduction
 
-The [run record](validation/environment.json) and [full log](validation/full.log) document the fresh rebuild for this revision. The build started with zero project objects and used installed upstream dependencies. [SHA256SUMS](SHA256SUMS) identifies the distributed files. The previous [release record](checks/release.json) and [fresh clone report](checks/independent.json) concern earlier revisions.
+The [run record](validation/environment.json), [audit summary](validation/audit.json) and [build log](validation/full.log) describe the fresh project build using the locked upstream libraries. The final checks use only objects made in this run. [SHA256SUMS](SHA256SUMS) identifies the distributed files. The previous [release record](checks/release.json) and [fresh clone report](checks/independent.json) concern earlier revisions.
 
 ### Replay individual checks
 

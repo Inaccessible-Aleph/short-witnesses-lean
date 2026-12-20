@@ -80,39 +80,40 @@
 \begin{center}\textbf{Abstract}\end{center}
 \vspace{-.35em}
 \noindent
-We construct one polynomial-time computable family of Boolean quartics
-that is hard both to recognize by short nondeterministic witnesses and
-to predict from a small adaptive state.
+We give a polynomial-time computable family of Boolean quartics
+\(F_N\) with two lower bounds for branching programs that query one
+bit at a time.
 
-For fixed \(K\ge1\), exact recognition of either fiber requires
-\(2^{\Omega_K(N)}\) vertices if each positive input has one accepting
-path with at most \(KN\) bit tests. All other paths are unrestricted.
-This answers Jukna's Research Problems 16.12 and 17.5 and covers the
-ordinary strong read-once model discussed by Jukna and Razborov.
-The bound persists when a \(2^{-o(N)}\) fraction of all inputs are
-positives with short witnesses and at most a \(2^{-\Omega(N)}\)
-fraction are negatives with short witnesses. For exact polynomial-size
-programs some positive input requires
-\(\Omega(N\sqrt{\log\log\log N})\) tests on every accepting path.
+In a nondeterministic program, measure the time of a positive input
+by the fewest tests on any compatible accepting path. If every positive has such
+a path with at most \(KN\) tests for a fixed \(K\ge1\), exact recognition
+of either fiber of \(F_N\) requires \(2^{\Omega_K(N)}\) vertices.
+All other paths are unrestricted. This answers Jukna's nested Research
+Problems 16.12 and 17.5 and covers the ordinary strong read-once model
+of Jukna and Razborov. The bound still holds if a \(2^{-o(N)}\)
+fraction of all inputs are positives with short witnesses and at most
+a \(2^{-\Omega(N)}\) fraction are negatives with short witnesses.
+In every exact polynomial-size program, all but a
+\(2^{-\Omega(\sqrt N)}\) fraction of the positive inputs require
+\(\Omega(N\sqrt{\log\log\log N})\) tests on every compatible accepting path.
 
-For programs with at most \(2^S\) states, predicting the output from
-the state with advantage \(\delta=2\Pr[\mathrm{correct}]-1>0\) on
-uniform inputs requires
+For adaptive prediction from one of \(2^S\) states on a uniform input,
+advantage \(\delta=2\Pr[\mathrm{correct}]-1>0\) requires
 \[
  \left(\frac{3}{50}-o(1)\right)N\log_2 R_\delta
  \quad\text{queries},\qquad
  R_\delta=\frac{N}{S+\log_2(2/\delta)}\longrightarrow\infty .
 \]
-An independent seed may choose the program, with the same state bound
-and observation time for every seed. Polynomial size and fixed positive
-advantage thus require \(\Omega(N\log N)\) queries.
+An independent seed may select the program under common state and
+time bounds. Fixed positive advantage at polynomial size thus costs
+\(\Omega(N\log N)\) queries.
 
-Two sparse input changes expose a bilinear form of high rank.
-An entropy argument controls how witnesses switch between paths.
-For prediction, a signed sum over boundary states and six counts
-suffices at fixed advantage. A single sample shared by all segment
-colorings retains the coefficient at small advantage. Lean verifies
-both main bounds and their asymptotic forms.
+Two sparse changes of input expose a bilinear form of high rank.
+For nondeterminism we control how witnesses change by disclosing
+ordered certificates. For prediction we bound a signed sum over
+segment records. A shared sample preserves the leading coefficient
+even for small advantage. Lean verifies both main bounds and the
+quantitative witness estimates.
 
 \vfill
 \noindent{\large\sffamily\bfseries\color{ink}Guide to the proofs}\par
@@ -122,6 +123,7 @@ both main bounds and their asymptotic forms.
 \textbf{Question} & \textbf{Argument} & \textbf{Page}\\
 \midrule
 What do the bounds cover? & \hyperref[intro]{Models and prior work} & \pageref{intro}\\
+How many inputs are fast? & \hyperref[clockintro]{Time and short errors} & \pageref{clockintro}\\
 Why a quartic? & \hyperref[function]{Construction and proof overview} & \pageref{function}\\
  & \hyperref[corners]{Cancellation on four inputs} & \pageref{corners}\\[3pt]
 How can a witness change? & \hyperref[nbp]{The short-witness bound} & \pageref{nbp}\\
@@ -137,19 +139,20 @@ What does Lean verify? & \hyperref[formal]{Finite statements and reproduction} &
 
 \section{Introduction}\label{intro}
 
-Suppose we split a computation into segments and record their boundary
-states. How much does the record reveal about a single output bit?
-For nondeterministic computation, changing one input bit can replace
-a witness by an earlier path between the very same states. For
-prediction, even a small set of discarded computations can reverse
-the sign of a correlation. We show how to handle both difficulties
-for one explicit family \(F_N\), independent of all resource parameters.
+How fast can a small nondeterministic program recognize a Boolean
+function if each positive input may choose its own fastest proof?
+Even when two inputs reach the same intermediate vertices, they may
+use different paths between them. A bit that the chosen path never
+reads can change which path is chosen. We give an explicit function
+for which this freedom still leaves almost every positive input hard.
 
-Two changes to the input turn the quartic into a bilinear form.
-The main work is to leave enough variables free to exploit its rank,
-even when the paths depend on the input. Section~\ref{function}
-explains how. Programs may be nonuniform. A test reads one bit and
-repetitions count. All logarithms are binary except \(\ln\).
+The same function is hard to predict from the state of an adaptive
+program. Here the difficulty is to preserve a small signed advantage
+when discarding exceptional computations. In both arguments we fix
+segment boundaries and change two small sets of input bits. Section~\ref{function}
+shows how to keep enough unqueried bits to exploit the resulting
+bilinear form. The family \(F_N\) is independent of the resource bounds.
+Programs may be nonuniform. All logarithms are binary except \(\ln\).
 
 \subsection{One short accepting path}
 
@@ -158,7 +161,7 @@ a source and an accepting sink. Edges are silent or carry literals
 \(x_i=e\), \(e\in\{0,1\}\). A path is \emph{consistent} if some input
 satisfies all its literals. The program accepts \(x\) if a source-to-sink
 path agrees with \(x\). Let \(V\) count all vertices. Silent edges
-permit arbitrary guesses.
+permit arbitrary guesses. Each test reads one bit. Repetitions count.
 
 \begin{theorem}[Short witnesses]\label{thmb}
 Fix \(K\ge1\), \(0<\eta\le1\) and \(b\in\{0,1\}\).
@@ -172,11 +175,9 @@ path consistent with \(x\) using at most \(KN\) tests. Then
 \]
 \end{theorem}
 
-For large \(N\), both fibers have density at least \(1/16\)
-(Lemma~\ref{degree}). In the exact case take the entire target fiber
-as \(L_+\). Its deficit \(d=N-\log|L_+|\) is at most four, so even one
-short witness per positive input forces exponential size. We return
-below to which false positives need to be counted.
+Both fibers have density at least \(1/16\) for large \(N\)
+(Lemma~\ref{degree}). In the exact case the entire positive fiber
+therefore has deficit \(d=N-\log|L_+|\le4\).
 
 \begin{corollary}[Consistent paths and ordinary strong read-once]\label{jukna}
 Exact recognition of either fiber of \(F_N\) requires \(2^{\Omega(N)}\)
@@ -204,71 +205,93 @@ vertices~\cite{juknote}. Part (ii) answers Research Problem 17.5 of
 the online manuscript~\cite[p.~477]{jukweb}, even if silent edges
 count towards length. Both allow arbitrary inconsistent paths.
 
-Condition (iii) is the ordinary strong \(1\)-n.b.p.\ discussed by
-Jukna and Razborov~\cite[\S4, p.~14 of the report]{jr}. Replace a
-guess by silent branches, put a test on its outgoing edges and join
-every accepting sink to a fresh sink by a silent edge. Deleting that
-last edge recovers an accepting run with the very same tests on the
-same input. This costs at most one new vertex. The distinction from
-the game in their Definition~3.4 is essential (\S\ref{prior}).
+Part (iii) covers the ordinary strong model of Jukna and
+Razborov~\cite[\S4, p.~14 of the report]{jr}. Section~\ref{prior} gives
+the model conversion and distinguishes their game.
 
-\pp{Size conventions}
-A pruned graph has at most one more vertex than edges. Merging duplicate
-edge triples leaves at most \((2N+1)V^2\) edges and preserves all test
-sequences. Thus the exponential bounds apply to either size convention.
-If only test vertices are charged, replace paths through pure guesses by
-silent reachability to the next test or sink. Keeping the source and sink
-costs at most two extra vertices. These conversions may change path counts.
-
-\pp{What counts as an error}
-Write \(\mathsf{Short}_m(x)\) for the existence of an accepting path
-on \(x\) with at most \(m\) tests. Theorem~\ref{thmb} charges every
-false positive, even if all its witnesses are long. We can drop
-that last charge.
-
-\begin{corollary}[Errors with short witnesses]\label{shortonly}
-Theorem~\ref{thmb} still holds if its error hypothesis is replaced by
+\pp{Time and short errors}\label{clockintro}
+For an input \(x\), let \(\tau(x)\) be the least number of tests on
+an accepting path consistent with \(x\), or \(+\infty\) if there is
+none. Write \(\mathsf{Short}_T(x)\) for \(\tau(x)\le T\).
+Count each negative with a short witness once, even if it also
+has long witnesses. Set
 \[
-  \bigl|\{x:F_N(x)\ne b,\ \mathsf{Short}_{\fl{KN}}(x)\}\bigr|
-       \le 2^{(1-\eta)N}.
+  E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\},\qquad
+  B_N(z)=\frac{N}{52\,428\,800}\sqrt{\log\log\log z}\quad(z\ge4).
 \]
+
+\begin{corollary}[Time with errors charged at the same cutoff]\label{time}
+Fix \(\eta>0\). Let \(V\le2^S\) and let \(L_+\) be a nonempty
+subset of \(F_N^{-1}(b)\). Put \(d=N-\log|L_+|\) and \(R=N/(S+d+2)\).
+For any integer \(T\ge0\), suppose
+\[
+   \max_{x\in L_+}\tau(x)\le T
+   \qquad\text{and}\qquad |E_T|\le 2^{(1-\eta)N}.
+\]
+Then \(T\ge B_N(R)\) for all sufficiently large \(R\), with threshold
+depending only on \(\eta\). In particular, for fixed \(K\ge1\) and
+\(T=\fl{KN}\), we have \(S+d=\Omega_{K,\eta}(N)\).
 \end{corollary}
+
+One may take \(T=\max_{x\in L_+}\tau(x)\) for any set of accepted
+positives. Theorem~\ref{thmb} charges even errors first witnessed
+after \(T\). Corollary~\ref{time} lets the program make arbitrarily
+many such errors. For \(\eta>1\) the indicated count must be zero.
+
 \begin{proof}
-Put \(m=\fl{KN}\). Replace \(q\) by \((q,j)\) with \(0\le j\le m\)
-tests left. Start with \(m\) and accept at the old sink with zero.
-A test spends one unit, a silent edge preserves the budget, and a
-silent step at the same vertex may discard any positive amount of
-the remaining budget. The resulting graph is acyclic. Erasing
-discards projects a witness to the same word of at most \(m\)
-literals. Conversely lift any such witness and discard the balance
-at the sink. Thus the new acceptance predicate is exactly
-\(\mathsf{Short}_m\) and every \(x\in L_+\) keeps a short witness.
-Apply Theorem~\ref{thmb} with space \(S+\log(m+1)\). For fixed \(K\)
-the extra \(O_K(\log N)\) costs at most half the linear bound eventually.
+After changing witnesses in \(p\) segments as in Section~\ref{nbp},
+the bound \(p\ce{T/p}\) can exceed \(T\). We impose the cutoff on the
+graph \emph{before} changing witnesses.
+
+A path in a DAG uses at most \(V-1\) edges. Put \(m=\min\{T,V-1\}\).
+Give vertex \(q\) a counter \(j\in\{0,\ldots,m\}\) of remaining
+tests. Start with \(m\), spend one on a test and none on a silent
+edge, and allow a silent decrease at the same vertex. Accept at
+the old sink with counter zero. Ordering vertices first by the original
+topological order and then by decreasing counter gives a DAG. Erasing the decreases
+at fixed vertices projects a witness to its original test word.
+Conversely, lift any eligible path and discard the balance at the
+sink. Thus acceptance is exactly \(\mathsf{Short}_T\), and the new
+graph has at most \(V(m+1)\le V^2\) vertices.
+
+For fixed \(K\), Theorem~\ref{thmb} now gives \(2S+d=\Omega_{K,\eta}(N)\).
+To let \(T/N\) grow, Section~\ref{errproof} bounds the finite coefficient
+\(U_*\) uniformly, including the lengths below the moving cutoff of
+the finite theorem. Applied to the new graph this gives
+\[
+  N\le U_*(2S+d+4),\qquad R\le2U_*\le U_*^2 .
+\]
+Thus \(\log\log\log R=O((1+T/N+1/\eta)^2)\).
+The explicit inversion in Section~\ref{errproof} gives the stated constant.
 \end{proof}
 
-The exponential scale of the error budget matters. Section~\ref{scope}
-gives a polynomial-size counterexample for every budget
-\(2^{-o(N)}\) measured as a fraction of all inputs.
-
-\begin{corollary}[Nondeterministic time]\label{time}
-Keep the size and all-error bounds of Theorem~\ref{thmb} and fix
-\(\eta>0\). Let \(L_+\) be any nonempty set of accepted positives,
-with no time restriction. Let \(T\) be the maximum over \(L_+\) of
-the minimum number of tests on an accepting path. Put
-\(d=N-\log|L_+|\) and \(R=N/(S+d+2)\). For all sufficiently large
-\(R\), with threshold depending only on \(\eta\),
+\begin{corollary}[Few positives accept early]\label{early}
+Under the size and \emph{all-error} bounds of Theorem~\ref{thmb},
+for all sufficiently large \(N\) depending only on \(\eta\),
 \[
-             T\ \ge\ \frac{N}{52\,428\,800}\sqrt{\log\log\log R}.
+  \Pr_{X\ {\rm uniform}}\big[F_N(X)=b,\ \tau(X)<B_N(N)\big]
+       < 2^{-\sqrt N+S+4}.
 \]
-For each fixed \(C\), at all sufficiently large lengths, every exact
-program with \(V\le N^C\) has a positive input on which every accepting
-path meets this bound with \(N\) in place of \(R\).
+For each fixed \(C\ge0\) and all sufficiently large \(N\), in every
+exact program with \(V\le N^C\), all but a \(2^{-\sqrt N/2}\) fraction
+of the positives require
+at least \(B_N(N)\) tests on every accepting path consistent with
+that input.
 \end{corollary}
 
-The fixed-\(K\) conclusion by itself gives no rate of divergence.
-Section~\ref{errproof} proves Corollary~\ref{time} by first removing a
-size threshold that depends on the time multiplier.
+\begin{proof}
+Take the early positives in the display as \(L_+\). If nonempty,
+they share the integer cap \(T=\ce{B_N(N)}-1\).
+Use the original graph. If \(S+d+4\le\sqrt N\), the same finite bound
+gives \(N\le U_*\sqrt N\), hence \(N\le U_*^2\). Inverting at \(N\)
+gives \(T\ge B_N(N)\), a contradiction. Thus \(d>\sqrt N-S-4\).
+For an empty set the bound is immediate. In the exact case take \(\eta=1\),
+\(S=C\log N\) and divide by the positive density, at least \(1/16\).
+Then \(S+8\le\sqrt N/2\) eventually.
+\end{proof}
+
+Section~\ref{scope} shows that the exponential error scale is sharp
+when only a subset of positives needs short witnesses.
 
 \subsection{Information in the state of an adaptive program}
 
@@ -336,6 +359,11 @@ alone requires a separate argument.
 \subsection{Earlier bounds and the source of the improvement}\label{prior}
 
 \pp{Ordinary paths and over-quota reads}
+In the ordinary strong model~\cite[\S4]{jr}, replace guesses by silent
+branches, label the outgoing edges of a test with the corresponding
+literals and join all accepting sinks to a fresh sink by silent edges.
+Deleting the last edge recovers an accepting run with exactly the same
+tests on the same input. This costs at most one extra vertex.
 In our model even an over-quota read returns the actual bit. By contrast,
 in the game of Jukna and Razborov~\cite[\S3.2, Definition~3.4]{jr}
 a corrupter chooses the answers to over-quota reads. A positive input
@@ -356,6 +384,30 @@ reads of every accepting path as a subsequence, with edge variables
 handled separately~\cite{razgon} and linear queries outside the span of all
 queries leading to a node~\cite{gpt,lizhong}. None of these restrictions
 is needed in Corollary~\ref{jukna}.
+
+\pp{Size conventions}
+A pruned graph has at most one more vertex than edges. Merging duplicate
+edge triples leaves at most \((2N+1)V^2\) edges and preserves all test
+sequences. Thus the exponential bounds apply to either size convention.
+If only test vertices are charged, replace paths through pure guesses by
+silent reachability to the next test or sink. Keeping the source and sink
+costs at most two extra vertices. These conversions may change path counts.
+
+\pp{Symbols versus bits}
+Beame, Jayram and Saks~\cite[\S2.2, Theorem~6 and Corollary~7]{bjs}
+already obtained a superlinear time lower bound for nondeterministic
+programs in the number of input \emph{symbols}. With \(n\le q<2n\),
+their length bound \(c_\xi n\log\log n\) forces
+\(\log V=\Omega(n(\log n)^{1-\xi})\) for fixed \(0<\xi<1\).
+Length is the longest path and one query reads a \(q\)-ary symbol.
+For a binary encoding of length \(M=n\ce{\log q}\), a hypothetical
+bit program can be simulated on valid encodings with one symbol
+query per bit test. The resulting lower bound is on the scale
+\(n\log\log n=o(M)\). Multiplying by the encoding length per symbol
+would use the simulation in the wrong direction. Their Boolean
+Theorem~9 concerns deterministic programs of length \(1.0178n\).
+Corollary~\ref{time} measures individual bit tests and allows a
+different shortest witness for each input.
 
 \pp{Choosing a witness}
 Jukna~\cite[Theorem~1 and Lemma~1]{jukcode} already selects a computation
@@ -510,11 +562,12 @@ but an untested bit can make an earlier path eligible. For instance,
 put \(x_j=0\) before the empty path. Whether the first match avoids
 \(j\) depends on \(x_j\), although an avoiding match always exists.
 
-The proof uses both notions. On red segments we keep the same match
+This is why the proof uses two different tests. On red segments we keep the same match
 at two inputs, so its literals miss every changed bit. On blue segments
 we ask only whether \emph{some} match avoids a specified set of free
-coordinates. The answer ignores those coordinates. The hard part is
-choosing the few blue segments before seeing either input.
+coordinates. The answer ignores those coordinates. Choosing the blue segments
+after seeing the inputs would leave a selection rule that can inspect
+the very bits needed for cancellation. We must choose them in advance.
 
 Here is the quantitative idea of Lemma~\ref{pair}. In an endpoint class
 of deficit \(\Delta=o(N)\), let \(X\) be uniform and let \(u=|U|\).
@@ -1710,44 +1763,69 @@ costs proves the claimed asymptotic inequality. In Lean,
 \code{Paper.short\_witnesses} carries out these conversions and chooses
 the constant and threshold before the input length and the graph.
 
-\pp{Varying the time multiplier}
-We prove Corollary~\ref{time} with a threshold independent of the
-graph, the set \(L_+\) and \(T\). Write \(d=N-\log|L_+|\) without
-rounding. For \(N\ge5\), take
+\pp{One bound for all time multipliers}
+Here is the finite estimate used in Corollaries~\ref{time} and~\ref{early}.
+For now charge all false positives. Suppose \(N\ge5\), \(\eta>0\),
+\(V\le 2^S\), and every \(x\in L_+\) has an accepting path with at
+most \(T\) tests. Let \(d=N-\log|L_+|\) without rounding. Set
 \[
- t=\ce{T/N},\quad e=\ce{1/\eta},\quad h=\max\{a(t),e\},\quad
- I=1024h^2,\quad p=I2^{4I},\quad U_* = 2^{\,2^{\,2^{5I+5}}}.
+  t=\ce{T/N},\qquad e=\ce{1/\eta},\qquad h=\max\{a(t),e\},\qquad
+  I=1024h^2,\quad p=I2^{4I},\quad U_* = 2^{\,2^{\,2^{5I+5}}}.
 \]
-The previous probability estimates apply with \(\ce d,\ce S\).
-If \(n\ge R_p^2\), use~\eqref{finiteerror}. Otherwise
-\(N<5R_p^2\) directly. Keeping a second factor of \(R_p\) covers
-\emph{every} time multiplier in both cases and gives
+Even if \(t\) varies, \(P_{\rm short}\ge 2^{-\ce d}\) and
+\(P_{\rm err}\le2^{-\eta N}\le2^{-\fl{N/h}}\).
+For \(n\ge R_p^2\) apply~\eqref{finiteerror} at \(\ce d,\ce S\).
+Otherwise \(\fl{N/5}<R_p^2\) implies \(N<5R_p^2\). Thus in both cases
 \[
  N<80(p+1)R_p^2(\ce d+\ce S+2)\le U_*(S+d+4).
 \]
-Indeed \(D(p),H(p),700,p+8\le2^{2p+22}\) and
-\(80(p+1)\le2^{p+8}\), so the coefficient is at most
-\(2^{2^{2p+25}}\). Now \(p\le2^{5I}\) and \(2p+25\le2^{5I+5}\).
+Indeed \(D(p),H(p),700,p+8\le2^{2p+22}\) and \(80(p+1)\le2^{p+8}\),
+so the coefficient is at most \(2^{2^{2p+25}}\).
+Now \(p\le2^{5I}\) and \(2p+25\le2^{5I+5}\).
 
-Consequently \(R\le 2U_*\le U_*^2\). In the exact case use the entire
-fiber, \(\eta=1\) and \(S=C\log N\). Since \(d\le4\), eventually
-\(S+d+4\le\sqrt N\) and hence \(N\le U_*^2\) as well. For either
-choice \(x=R\) or \(x=N\), when \(4\le x\le U_*^2\) three logarithms
-give \(\log\log\log x\le 5I+6\). Thus
+For Corollary~\ref{time} the filtered graph has space at most \(2S\)
+and its \emph{entire} error set is \(E_T\). The same \(T\) still
+bounds the positive witnesses. Hence \(N\le U_*(2S+d+4)\), giving
+\(R\le2U_*\le U_*^2\). For Corollary~\ref{early}, use the unfiltered
+graph with \(S+d+4\le\sqrt N\) to obtain \(N\le U_*^2\) directly.
+This step preserves the constant when changing the argument of the
+logarithms from \(R\) to \(N\).
+
+For \(4\le z\le U_*^2\), three logarithms give
+\(\log\log\log z\le5I+6\). Thus
 \[
- \sqrt{\log\log\log x}\le100h
+ \sqrt{\log\log\log z}\le100h
        \le100(262144\,T/N+524288+e).
 \]
-Once the left side reaches \(200(524288+e)\), move the constant
-term to the left. This proves the stated bound. A maximizer of the
-shortest length exists since the fiber is finite and nonempty.
+Once the left side reaches \(200(524288+e)\), absorb the additive
+term to get \(T\ge B_N(z)\). The resulting threshold is enormous,
+but is independent of \(T,S,L_+\) and the program.
 
-The Lean proof of Corollary~\ref{shortonly} is \code{Paper.short\_only}.
-For Corollary~\ref{time} see the namespace \code{Paper.Time}.
-There \code{superlinear} constrains every common time cap and
-\code{polynomial\_vertices} returns a positive input with the claimed
-bound on every compatible accepting word. The latter takes a natural
-exponent, so round a fixed real exponent up.
+\pp{Lean interfaces}
+\code{Paper.Time.finite\_real} and \code{invert\_time} give the two
+estimates above. In the top-level namespace \code{SecondLook},
+\code{combined} uses any decreasing topological numbering, and
+\code{rare\_early} bounds every set of positives with strictly early
+witnesses, including the empty set. \code{Paper.short\_only} separately
+treats \(\fl{KN}\) for real \(K\) on graphs that may have cycles.
+Under the all-error hypothesis \code{SecondLook.hard\_member}
+returns an accepted member of \(L_+\) consistent only with long
+accepting words when \(R\) is large. Tests count literal occurrences throughout.
+
+\pp{Finite walks and the conditional fraction}
+Even if the input graph has cycles, the event \(\tau(x)\le T\) is
+unchanged by capping \(T\) at \(V-1\). For fixed \(x\) let \(A_j\)
+contain the vertices from which the sink is reachable using at most
+\(j\) compatible tests. The sets are nested and \(A_0\) contains the
+sink, so \(A_j=A_{j+1}\) for some \(j<V\). Membership in \(A_j\)
+then propagates backwards along every compatible edge, silent or
+tested. Induction on a finite walk proves the claim. The filtered
+graph may now have cycles, which \code{finite\_real} allows.
+In \code{Paper.Time}, \code{cap} and \code{short\_time} check this
+argument without a topological numbering. The declaration
+\code{almost\_all} uses a real exponent \(C\), proves the positive
+fiber nonempty and bounds the fraction within it by
+\(2^{-\sqrt N/2}\). The event in \code{early} uses a strict inequality.
 
 \subsection{Prediction and reproduction}
 
@@ -1792,13 +1870,16 @@ With Git, Python 3.10 or later and elan installed, run
 \end{quote}
 The build uses Lean 4.34.1 and Mathlib
 \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}.
-The full run rebuilds \(153+76+13=242\) proof modules. It checks
+The full run rebuilds 229 core and paper modules and compiles a
+further 19 files for the consequences and their checks. It checks
 200 main axiom reports (21 declarations, five explicit applications
 and 174 further checks), 19 supplementary reports, six model checks
-and 28 reports for the consequences and their ingredients. The 253
+and 35 reports for the consequences and their ingredients. Three
+final checks cover the cutoff for finite walks, the joint bound and
+the conditional fraction. The 263
 reports include repeated applications. Only \code{propext},
 \code{Classical.choice} and \code{Quot.sound} are allowed. The driver
-compares 19 transcripts, including selected proof dependencies.
+compares 25 transcripts, including selected proof dependencies.
 
 \pp{Scope of the checks}
 Lean checks Propositions~\ref{oneRecord}--\ref{scale}, the degree and fiber
@@ -2127,14 +2208,28 @@ sink. Each step either reaches the sink or shortens the suffix. Thus
 at most \(r+4\), proving the claim.
 \end{proof}
 
-In Lean, \code{Paper.Example.prefix\_family} constructs the graph
-for every \(r\le N\) at all sufficiently large lengths. The declaration
-\code{Paper.Example.subexponential} bounds \((\log V+d)/N\) by
-\(1/\sqrt N+\log(1/\eps_N)/N\) eventually, uniformly in \(b\).
-Counting only short false positives can only reduce the error count,
-so the same obstruction applies to relaxing the budget in
-Corollary~\ref{shortonly}. The exact fallback
-can take much longer than \(N\) tests.
+Put \(\lambda_N=\log(1/\eps_N)\). Since \(\log V+d\le 4\log N+10+\lambda_N\),
+the construction in fact gives, eventually and uniformly in \(b\),
+\[
+  \frac{\log V+d}{N}<\frac{1}{\sqrt N}+\frac{\lambda_N}{N}.
+\]
+In Lean, \code{Paper.Example.prefix\_family} supplies the finite graph
+for every \(r\le N\) at all sufficiently large lengths.
+\code{Paper.Example.subexponential\_explicit} exports the displayed
+rate (with \(\sqrt N/N\)) and its convergence to zero. The earlier
+\code{subexponential} asserts the existence of a vanishing rate.
+
+The same construction has at most \(\eps_N 2^N\) short false positives
+at \emph{every} cutoff. In particular, it rules out a uniform linear
+bound on \(S+d\) at \(T=N\) under this larger error budget.
+More generally, for fixed \(K\ge1\) and any \(0<\eps_N\le1\), a
+positive linear lower bound on \(S+d\) valid at all sufficiently large
+lengths under \(|E_{\fl{KN}}|\le\eps_N2^N\) holds exactly when
+\(\liminf_N \log(1/\eps_N)/N>0\). Here \(L_+\) is any nonempty set of
+positives with \(\tau(x)\le\fl{KN}\).
+Sufficiency follows from Corollary~\ref{time}. For necessity take a
+subsequence on which the ratio tends to zero and use the finite
+construction above on that subsequence.
 
 \pp{Charging missed positives}
 For fixed \(K\ge1\), must every program of size \(2^{o(N)}\)
@@ -2144,9 +2239,13 @@ eventually satisfy
  \left[\mathsf{Short}_{\fl{KN}}(X)\ne \ind_{\{F_N(X)=b\}}\right]
  > 1/100\,?
 \]
-Here a positive with only long witnesses counts as an error.
-The prefix construction can repair such an input for ordinary
-acceptance without repairing the short-witness predicate.
+The fallback restores unrestricted completeness. A positive with
+only long accepting paths is still a false negative for the truncated
+predicate. For example, one can pad the fallback with
+\(\fl{KN}+1\) repeated tests. Then every short acceptance is inside
+the chosen prefix cylinder. For \(\eps_N=2^{-\sqrt N}\), the fraction
+of missed positives among all inputs is at least
+\(1/16-2^{-\sqrt N}\).
 
 \pp{How large can the time bound be?}
 For exact recognition with \(1\le S=o(N)\), can the lower bound in
@@ -2308,13 +2407,14 @@ drafting and revision of the English manuscript. This included the
 proof without a visit table, both proofs of Lemma~\ref{pair}, the
 quadratic comparison and the analysis of machine costs. We used
 Undermind for literature discovery and citation tracing, and Codex
-to compare the historical models, Jukna's code tradeoff, the BSSV
-bounds and Rossman's estimate. Codex helped derive and formalize
-the short-error and time corollaries and the prefix counterexample.
+to compare the historical models, the symbol and bit bounds of Beame,
+Jayram and Saks, Jukna's code tradeoff, the BSSV bounds and Rossman's
+estimate. Codex helped derive and formalize the joint time and error
+bound, the estimate for early positives and the prefix counterexample.
 Its use also covered the initial Lean modules, the supplementary
 checks, the verification driver and the numerical tests.
-Section~\ref{formal} describes the
-scope of the machine checks. The authors are responsible for the
+These contributions affect Sections~1--10 and Appendix~A.
+Section~\ref{formal} describes the scope of the machine checks. The authors are responsible for the
 mathematics, originality, software and references.
 
 \begin{thebibliography}{99}
@@ -2325,6 +2425,14 @@ mathematics, originality, software and references.
 Mikl\'os Ajtai.
 \src{https://doi.org/10.4086/toc.2005.v001a008}{A non-linear time lower bound for Boolean branching programs}.
 Theory of Computing 1(8), 149--176, 2005.
+
+\bibitem{bjs}
+Paul Beame, T.~S. Jayram and Michael Saks.
+\src{https://doi.org/10.1006/jcss.2001.1778}{Time--space tradeoffs for branching programs}.
+Journal of Computer and System Sciences 63(4), 542--572, 2001.
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=6}{Section~2.2},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=11}{Theorem~6 and Corollary~7},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=12}{Theorem~9}.
 
 \bibitem{bm}
 Paul Beame and Widad Machmouchi.

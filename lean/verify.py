@@ -209,3 +209,14 @@ with fresh_build() as tmp:
                     '--out', str(out), '--lean', str(lean)], cwd=root, env=env, check=True)
     print(f'PASS: {len(base)} base modules, {len(modules-base)} extension modules, '
           f'21 statements, 5 explicit applications, {len(extra)} extension checks.',flush=True)
+
+    if args.full:
+        # These direct applications use both sets of theorems in the current fresh build.
+        endpoint = checks/'endpoints'
+        if {p.name for p in endpoint.glob('*.lean')} != {'TimeDistribution.lean'}:
+            raise ValueError('Endpoint check list mismatch')
+        names = ['Branching.Program.Paper.Time.' + t for t in ('cap','short_time','almost_all')]
+        report = audit('../checks/endpoints/TimeDistribution', names)
+        compare(endpoint/'TimeDistribution.log', report)
+        print('PASS: TimeDistribution matched (3 axiom reports). '
+              'Full audit: 263 axiom reports in 25 transcripts.', flush=True)

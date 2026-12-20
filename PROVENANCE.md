@@ -17,6 +17,6 @@ Section 1.3 compares the paper with an internal manuscript titled *Explicit Bina
 
 ## What is contributed here
 
-The quartic uses two sparse input changes to produce a weighted bilinear form. The witness argument applies a product-law inequality at successive conditional histories, using one retention parameter for the disclosure times. The uniform-reference step follows Rossman's useful-index proof, as explained in Section 8.1. The prediction argument controls a signed sum by replaying four trajectories and normalizes the sample across recolorings. Sections 1.1, 9.3 and 10 give the short-error and growing-time consequences and the limit on the error budget.
+The quartic uses two sparse input changes to produce a weighted bilinear form. The witness argument applies a product-law inequality at successive conditional histories, using one retention parameter for the disclosure times. The uniform-reference step follows Rossman's useful-index proof, as explained in Section 8.1. The prediction argument controls a signed sum by replaying four trajectories and normalizes the sample across recolorings. Sections 1.1, 9.3 and 10 give the joint time and short-error bound, the distribution of shortest accepting witnesses, and the prefix obstruction to larger absolute error budgets.
 
 This record contains the comparison and version fingerprints only. The internal manuscript is excluded from the distributed sources.

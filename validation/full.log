@@ -3,43 +3,43 @@ Expected Mathlib commit: d13f23b723b8a846827a245b89c10fc7d3f11612
 Full audit. Initial project objects: 0. Compiler jobs: 5
 1/229 BranchingProofs
 2/229 PaperBuckets
-3/229 PaperUnary
-4/229 PaperHeadCode
-5/229 PaperHeadControl
-6/229 PaperLimits
-7/229 PaperNormalForm
-8/229 PaperHolder
-9/229 PaperDisclosure
-10/229 PaperHeadCost
-11/229 PaperHeadMachine
-12/229 PaperCorners
-13/229 PaperLayerScale
-14/229 PaperPower
-15/229 PaperHeadMoves
-16/229 PaperHeadSimulation
-17/229 PaperScanTime
-18/229 PaperProductLaw
-19/229 PaperHeadBasic
-20/229 TripleBox
-21/229 PaperClock
-22/229 PaperKraft
-23/229 PaperHeadLoop
-24/229 VertexGrowth
-25/229 PaperReadTail
-26/229 WeightedRank
-27/229 PaperGrid
-28/229 PaperEntropy
-29/229 PaperHeadArithmetic
-30/229 TraceBias
-31/229 PaperSurvivors
-32/229 CubeProgram
-33/229 PaperHeadWords
-34/229 PaperHistory
+3/229 PaperHolder
+4/229 PaperLimits
+5/229 PaperDisclosure
+6/229 PaperNormalForm
+7/229 PaperUnary
+8/229 PaperProductLaw
+9/229 PaperCorners
+10/229 PaperHeadCode
+11/229 PaperLayerScale
+12/229 PaperPower
+13/229 PaperScanTime
+14/229 PaperHeadControl
+15/229 PaperHeadCost
+16/229 PaperReadTail
+17/229 PaperClock
+18/229 PaperHeadMachine
+19/229 PaperHeadMoves
+20/229 PaperKraft
+21/229 PaperSurvivors
+22/229 PaperHeadSimulation
+23/229 PaperHeadBasic
+24/229 PaperGrid
+25/229 TripleBox
+26/229 PaperEntropy
+27/229 PaperBlockTail
+28/229 WeightedRank
+29/229 VertexGrowth
+30/229 PaperHeadLoop
+31/229 TraceBias
+32/229 PaperHistory
+33/229 PaperHeadArithmetic
+34/229 CubeProgram
 35/229 PaperUniform
-36/229 SegmentRecords
-37/229 TripleReplay
-38/229 UniformSamples
-39/229 PaperBlockTail
+36/229 TripleReplay
+37/229 SegmentRecords
+38/229 PaperHeadWords
+39/229 UniformSamples
 40/229 PaperBinaryRank
 41/229 WitnessBias
 42/229 ReadConcentration
@@ -49,10 +49,10 @@ Full audit. Initial project objects: 0. Compiler jobs: 5
 46/229 WitnessGraph
 47/229 TripleRecords
 48/229 DyadicCosts
-49/229 TripleMachine
-50/229 DyadicTail
-51/229 CertificatePower
-52/229 PaperAverage
+49/229 PaperAverage
+50/229 TripleMachine
+51/229 DyadicTail
+52/229 CertificatePower
 53/229 TripleSlots
 54/229 CertificateCube
 55/229 RationalLog
@@ -60,8 +60,8 @@ Full audit. Initial project objects: 0. Compiler jobs: 5
 57/229 TripleGrid
 58/229 CertificateInfo
 59/229 Quartic
-60/229 TripleResidues
-61/229 PaperTags
+60/229 PaperTags
+61/229 TripleResidues
 62/229 ProfileCosts
 63/229 TripleRational
 64/229 PaperColoring
@@ -69,12 +69,12 @@ Full audit. Initial project objects: 0. Compiler jobs: 5
 66/229 TripleCancellation
 67/229 CellInformation
 68/229 PaperPrice
-69/229 TripleMirror
-70/229 TripleLinear
+69/229 TripleLinear
+70/229 TripleMirror
 71/229 LayerMean
-72/229 PaperAccuracy
-73/229 TripleOutput
-74/229 TripleProbe
+72/229 TripleOutput
+73/229 TripleProbe
+74/229 PaperAccuracy
 75/229 Harmonic
 76/229 TripleBound
 77/229 TripleMarks
@@ -82,8 +82,8 @@ Full audit. Initial project objects: 0. Compiler jobs: 5
 79/229 PaperMarginal
 80/229 TripleCosts
 81/229 Hamming
-82/229 TripleScale
-83/229 TripleFinite
+82/229 TripleFinite
+83/229 TripleScale
 84/229 MatchingPairs
 85/229 TriplePayment
 86/229 UniformCube
@@ -102,8 +102,8 @@ Full audit. Initial project objects: 0. Compiler jobs: 5
 99/229 SemanticEdges
 100/229 PaperCellPrice
 101/229 JointTest
-102/229 FirstBatch
-103/229 MissPotential
+102/229 MissPotential
+103/229 FirstBatch
 104/229 TrimCosts
 105/229 PaperClockStep
 106/229 TailDisclosure
@@ -157,20 +157,20 @@ Full audit. Initial project objects: 0. Compiler jobs: 5
 154/229 ProbeWeight
 155/229 QProbeBudget
 156/229 ProbeBoost
-157/229 QProbeRecord
-158/229 CanonicalExpansion
-159/229 PaperClockLayer
+157/229 PaperClockLayer
+158/229 QProbeRecord
+159/229 CanonicalExpansion
 160/229 ProbeTrade
 161/229 PaperExactDegree
 162/229 QProbePiece
 163/229 ProbeReadout
 164/229 QProbeCharge
-165/229 QProbeDraw
-166/229 RareErrors
-167/229 PaperContinuous
+165/229 PaperContinuous
+166/229 QProbeDraw
+167/229 RareErrors
 168/229 SearchCorrect
-169/229 QProbeGate
-170/229 UniformLocal
+169/229 UniformLocal
+170/229 QProbeGate
 171/229 PaperRandom
 172/229 UniformPredicates
 173/229 QProbeShade
@@ -188,13 +188,13 @@ Full audit. Initial project objects: 0. Compiler jobs: 5
 185/229 QThinBase
 186/229 Executable
 187/229 UniformField
-188/229 QThinCost
-189/229 QThinTable
+188/229 QThinTable
+189/229 QThinCost
 190/229 UniformRanges
 191/229 PaperBitInterpreter
-192/229 QThinTriple
-193/229 QThinEntry
-194/229 QThinTally
+192/229 QThinEntry
+193/229 QThinTally
+194/229 QThinTriple
 195/229 UniformRows
 196/229 QThinTail
 197/229 QThinPiece
@@ -264,5 +264,11 @@ PrefixCode checked (0 axiom reports).
 PrefixCount checked (0 axiom reports).
 PrefixFailure checked (0 axiom reports).
 Claims checked (21 axiom reports).
-PASS: 13 corollary modules and Claims. All 5 transcripts matched (28 axiom reports).
+Combined checked (2 axiom reports).
+RareEarly checked (1 axiom reports).
+Explicit checked (1 axiom reports).
+RefereeTypes checked (3 axiom reports).
+ProofLinks checked (0 axiom reports).
+PASS: 19 consequence files. All 10 transcripts matched (35 axiom reports).
 PASS: 153 base modules, 76 extension modules, 21 statements, 5 explicit applications, 174 extension checks.
+PASS: TimeDistribution matched (3 axiom reports). Full audit: 263 axiom reports in 25 transcripts.

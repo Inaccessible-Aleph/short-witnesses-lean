@@ -1,23 +1,25 @@
 {
-  "base_commit": "6d416444157fc58cc642f42d503bb8e0e71b9639",
+  "base_commit": "ee9e022e7598cf4e01a09c11eddfca80ec86b2aa",
   "toolchain": "leanprover/lean4:v4.34.1",
-  "proof_modules": {
+  "project_objects": {
     "core": 153,
     "paper": 76,
-    "consequences": 13,
-    "total": 242
+    "consequences_including_checks": 19,
+    "total": 248
   },
-  "check_files": {
+  "additional_lean_sources": {
     "main": 2,
-    "companion": 11,
-    "consequences": 1
+    "supplementary_and_model": 11,
+    "endpoints": 1
   },
+  "distributed_lean_sources": 262,
   "axiom_reports": {
     "main": 200,
     "supplementary": 19,
     "model": 6,
-    "consequences": 28,
-    "total": 253
+    "consequences": 35,
+    "endpoints": 3,
+    "total": 263
   },
   "observed_axioms": [
     "Classical.choice",
@@ -25,8 +27,6 @@
     "propext"
   ],
   "matching_reference_transcripts": {
-    "lean/check.log": "7ec061851b7434e547859571564b42ea849d096e65a17e2b7b48a901c8c98433",
-    "lean/paper-check.log": "b980be9705639d277cf7d4cfbac304c05a56bf2fc0008482db36e6484400f345",
     "checks/RefereeBlock.log": "07c859c306f646f96d0c95a1cfed97f7c889c5bae2ddfeff3d25a6c386f4cd8d",
     "checks/RefereeClaims.log": "44ce9db5d573f6dbd42db53eb75712f3a21ec2592700d20d26d75c40ec7a81f4",
     "checks/RefereeClock.log": "97e23997479d69cab766559fd8b798c06057e7105cbb2f22e56db33973c3f377",
@@ -36,28 +36,36 @@
     "checks/complexity.log": "1da66962506c3b77d706c58127784bfc1b45240e428d2263ccea6daa35e2c401",
     "checks/dependencies.log": "301e0372d0f0dff996fc3e20e71f52ccc73f218250800cb80566092497de1106",
     "checks/disclosure.log": "905393a4c7938b38c38d0426f7ae592216821a14a2f10bed12ce74a078e79d76",
+    "checks/endpoints/TimeDistribution.log": "eb8d2d2ea835861c8261d2509b0974345a692d1fa25ead970f709956a28cfb2c",
     "checks/events.log": "41fe93e5b89b576e53ea2920eeda2d45d9ab3b5db2b07d6063509c961171fa54",
     "checks/routes.log": "d9d93fefe3a14186b3d23bd854a40f9962c4baf4f6465a9862d0fc99fa760ff1",
     "checks/sampling.log": "98a11baad13027b28c5d8f23d4ffd8dae24699d0588b9effbfe108c52bbcdc01",
     "corollaries/logs/Claims.log": "dcb5a0294737eeccec8db24a92246065030dca17ed86a6212c6902913222f2e0",
+    "corollaries/logs/Combined.log": "d6b334a214d565fcfb5bbdf342025ec6582ae0c223cbf3972047a978e961b26c",
+    "corollaries/logs/Explicit.log": "4cae6505236d53ea743182de8f333b4babe198eca7a231506a22edd92b9bf70e",
     "corollaries/logs/FiniteTower.log": "fa29689e63f54c7657d1ce09f7b64098e5dcadcd52409a669a85b1b3cfe2345f",
     "corollaries/logs/GrowingWitness.log": "4ba9d21b32a33fd5200c0a3f5127eb9a06cdc9ddded8bd11264e56b9d23bd53d",
+    "corollaries/logs/ProofLinks.log": "c6e3cc80a0abbbe855b308cbc300a1517456f6acc45fbb0bc548dc08842c6ba7",
+    "corollaries/logs/RareEarly.log": "ae0e123382ea4253d156daff1d6b5475aacbba9bfc338a3b916024d6012aadf8",
     "corollaries/logs/RefereeApplications.log": "ad9b81bb8cb0943555235b7868c57876e1c0f7c7140038524fdfce3d1b277a23",
-    "corollaries/logs/ShortFilter.log": "3d0e2573e626cf5d98d53f6c0d6d4b035b314098008dddf16b4b57a9cf61e194"
+    "corollaries/logs/RefereeTypes.log": "c4dda7ec77f2a056fb39e61a8919c72b32cb98c61c5316bb27bb313b00e8b42c",
+    "corollaries/logs/ShortFilter.log": "3d0e2573e626cf5d98d53f6c0d6d4b035b314098008dddf16b4b57a9cf61e194",
+    "lean/check.log": "7ec061851b7434e547859571564b42ea849d096e65a17e2b7b48a901c8c98433",
+    "lean/paper-check.log": "b980be9705639d277cf7d4cfbac304c05a56bf2fc0008482db36e6484400f345"
   },
-  "proof_sources": 256,
   "source_digests": {
-    "short-witnesses-revised.tex": "a7ababcddfdbbee52b25b58999da4a6a04ffe3a779f57fb525cdb8f5a3d4f889",
-    "output/pdf/short-witnesses-revised.pdf": "aad2da3d487255d577b85531cd189ee5bb15d773aa04801b7df7e4a879880c3e",
-    "README.md": "5f7bae7d8423193244b44797ab7507e8cabb7915f05fb19ad22e89a31b385cfa",
-    "PROVENANCE.md": "a82003f7c4aeb16baff20f51ae8e7930c03eb3bc31a743da96dc954bc7edee17",
-    "FORMALIZATION.md": "3714368a3c75e08378bd741af45f873e1451be01bb5635f71cb2516168aae454",
-    "REVISION.md": "26c43ec0ab4dadee78465716c2d9647242d63fc9b144c650eee5b88302f58af6",
-    "lean/verify.py": "bdc500241c172f7c972e61e2f03329aa6d661c3c2a17244a4950b40be4628a45",
-    "corollaries/manifest.json": "476caa015dc3c1111bd071c1323ac994b80e8b5c0a246fecf251f60f39d6f68f",
-    "corollaries/audit.py": "c415133b3ce75b59e5795928d054ecd6834e617c2715dc839e6497f386d3b223",
-    "validation/full.log": "7a67195345f01e71f4f1babb047ceceed68934f3293b11340055e9b98949f483",
-    "validation/environment.json": "e2cd7ebe71578921dd81d0f3bb9b1fee74694e80218bc0b23719464cf81bfeb6"
+    "short-witnesses-revised.tex": "cf9075a1cd3088ef154e5de1784cd04e0cea1a0832f5a4a0af78031290d00e27",
+    "output/pdf/short-witnesses-revised.pdf": "ba860d9051ae07cb7c4f08dcb8fd8af555e282759e83bc7d4748a37e0e9991b5",
+    "README.md": "92950e08171d09124cb699f0236e6e0d67f27de86369b9553c5a321144fcb56c",
+    "PROVENANCE.md": "ad6f3f29ba95ad7bb681d4a8aaa69b0da0bfee9f2d548be076a293d8dc1c23e9",
+    "FORMALIZATION.md": "c38447f48e6cc4f763cfaee74b86c1062a860d17f759c9baa5706c56a3ba513f",
+    "REVISION.md": "eedec0d789e8f732b2eeba6896a6d276b55c4136e3841b2775443c72e10f68f8",
+    "lean/verify.py": "8f98afd72b9be9c26f7eb11f90d29e621528758b5e2e04a783225c4a41adb72a",
+    "corollaries/manifest.json": "dea894dbce1118b7bfcaffbc4cc8957bec6f67de64ef132e90ba889846aab89d",
+    "corollaries/audit.py": "7fa28f40d4639a0797f798e4373240347f2f59f3dacfdc30e0365cd00159721a",
+    "validation/full.log": "8e72f82445ee1af283c0a959d8dfd5360ff1f74f2c7d02b7c19504e2b130dcdb",
+    "validation/environment.json": "4cdb4ee1edc7b285949dba89bad86692bad506fcaebf991d8351da4236d293fa",
+    "checks/endpoints/TimeDistribution.lean": "a7b3171190625840062e54dbde7cf7d12d6b382a975ec08927c26c586b459c27"
   },
   "additional_tests": {
     "finite": [
@@ -71,7 +79,16 @@
       "unknown corollary source",
       "changed corollary source",
       "altered axiom transcript",
-      "pre-existing extension object"
+      "pre-existing extension object",
+      "unlisted target"
     ]
+  },
+  "pdf_checks": {
+    "pages": 33,
+    "regular_and_anonymous_changed_pages": [
+      1,
+      25
+    ],
+    "author_fields": "empty"
   }
 }

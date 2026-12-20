@@ -1,5 +1,5 @@
 {
-  "elapsed_seconds": 3992.0,
+  "elapsed_seconds": 4050.3,
   "jobs": 5,
   "initial_project_objects": 0,
   "upstream_revisions": {
@@ -13,6 +13,13 @@
     "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
-  "checked_base_files": 274,
-  "log_sha256": "7a67195345f01e71f4f1babb047ceceed68934f3293b11340055e9b98949f483"
+  "log_sha256": "8e72f82445ee1af283c0a959d8dfd5360ff1f74f2c7d02b7c19504e2b130dcdb",
+  "initial_stage_seconds": 3948.3,
+  "initial_stage_input_files": 307,
+  "endpoint_source": "a7b3171190625840062e54dbde7cf7d12d6b382a975ec08927c26c586b459c27",
+  "driver_base_sha256": "bdc500241c172f7c972e61e2f03329aa6d661c3c2a17244a4950b40be4628a45",
+  "verification_stages": [
+    "Original driver with extended corollary manifest in --full mode, starting with no project objects.",
+    "The final driver adds a last full-mode check. Its endpoint was run separately on the 248 fresh outputs of the first stage, with the same run, audit and compare functions."
+  ]
 }

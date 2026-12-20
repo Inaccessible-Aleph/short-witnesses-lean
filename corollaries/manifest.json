@@ -13,7 +13,12 @@
     "PrefixCode",
     "PrefixCount",
     "PrefixFailure",
-    "Claims"
+    "Claims",
+    "Combined",
+    "RareEarly",
+    "Explicit",
+    "RefereeTypes",
+    "ProofLinks"
   ],
   "sources": {
     "FiniteTower": "309f7c6495d0eda8236377ca01c4c3e984ccdd86ff1c6cd150647408406cb397",
@@ -29,7 +34,12 @@
     "PrefixCode": "812d65abd3622ce604767de7a1cb70f2b7db7a0b52b5a6a5112d3d7847f6d965",
     "PrefixCount": "16c8ff40e292b465ad5afb2fe9c5ee01f61faf72266fac4236c13f0c2b1410ba",
     "PrefixFailure": "e948d9dabaecd80d382923231fd1bf1f1537a8ce28c272aa38c7bd5f33102a5f",
-    "Claims": "d6b2702705b344ea076d22c1bc75a44c91480c1a7eebc7422e7e05a00d104961"
+    "Claims": "d6b2702705b344ea076d22c1bc75a44c91480c1a7eebc7422e7e05a00d104961",
+    "Combined": "b8db916e463ae3adbc3f1f57374418f3efd082a76c1013fcb13c32829a76c4bb",
+    "RareEarly": "9429aed97b23f9805d644678f816ad5e202effa3235fcd089ad77616c33a548f",
+    "Explicit": "ca55ec8ebf15e84dd9eab52e333d8bd1f921927e1fb2131cbb96f1d3b8b389a1",
+    "RefereeTypes": "980616742796461dc98c6a3e02fe8b71eeda625ccbffe13e4b0dc8aa39346162",
+    "ProofLinks": "143308050d9cab44f80de26661f04172df05fdf09a83ea2ce8f79d0031d6ffb4"
   },
   "reports": {
     "FiniteTower": [
@@ -69,6 +79,22 @@
       "Branching.Program.Paper.Example.heavy",
       "Branching.Program.Paper.Example.prefix_family",
       "Branching.Program.Paper.Example.subexponential"
-    ]
+    ],
+    "Combined": [
+      "SecondLook.length_bound",
+      "SecondLook.combined"
+    ],
+    "RareEarly": [
+      "SecondLook.rare_early"
+    ],
+    "Explicit": [
+      "Branching.Program.Paper.Example.subexponential_explicit"
+    ],
+    "RefereeTypes": [
+      "SecondLook.short_count",
+      "SecondLook.hard_member",
+      "SecondLook.prefix_count"
+    ],
+    "ProofLinks": []
   }
 }

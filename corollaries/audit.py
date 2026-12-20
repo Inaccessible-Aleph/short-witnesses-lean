@@ -20,15 +20,15 @@ prefix = subprocess.check_output([args.lean, '--print-prefix'], cwd=root.parent/
 lean = Path(prefix)/'bin'/('lean.exe' if os.name == 'nt' else 'lean')
 rec = json.loads((root/'manifest.json').read_text(encoding='utf-8'))
 modules = rec['order']
-if len(modules) != 14 or len(set(modules)) != 14 or modules[-1] != 'Claims':
+if len(modules) != 19 or len(set(modules)) != 19 or modules[-1] != 'ProofLinks':
     raise ValueError('Unexpected extensions')
 if {p.stem for p in root.glob('*.lean')} != set(modules) or set(rec['sources']) != set(modules):
     raise ValueError('The corollary manifest must cover every source exactly.')
 logs = rec['reports']
-if {p.stem for p in (root/'logs').glob('*.log')} != set(logs) or len(logs) != 5:
+if {p.stem for p in (root/'logs').glob('*.log')} != set(logs) or len(logs) != 10:
     raise ValueError('Transcript list mismatch')
 targets = [n for name in modules for n in logs.get(name, [])]
-if len(targets) != 28 or len(set(targets)) != len(targets):
+if len(targets) != 35 or len(set(targets)) != len(targets):
     raise ValueError('Unexpected target list')
 permitted = {'propext', 'Classical.choice', 'Quot.sound'}
 for name in modules:
@@ -57,4 +57,4 @@ for name in modules:
         if {a.strip() for a in deps.split(',') if a.strip()} - permitted:
             raise RuntimeError('Unexpected axiom: '+n)
     print(f'{name} checked ({len(matches)} axiom reports).', flush=True)
-print('PASS: 13 corollary modules and Claims. All 5 transcripts matched (28 axiom reports).', flush=True)
+print('PASS: 19 consequence files. All 10 transcripts matched (35 axiom reports).', flush=True)
