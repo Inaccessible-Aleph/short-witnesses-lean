@@ -1,0 +1,14 @@
+1/12 ClockGrid
+2/12 ClockChart
+3/12 ClockCounts
+4/12 ClockWindow
+5/12 ClockBudgets
+6/12 ClockGraph
+7/12 ClockCube
+8/12 DoubleLog
+9/12 EarlyPowers
+10/12 SymbolConversion
+11/12 TimeAudit
+12/12 StrongerChecks
+PASS: 12 strengthening files, 25 axiom reports in 2 matched transcripts.
+PASS: Full verification totals 261 project objects, 274 Lean sources, 288 axiom reports and 27 transcripts.

@@ -219,4 +219,6 @@ with fresh_build() as tmp:
         report = audit('../checks/endpoints/TimeDistribution', names)
         compare(endpoint/'TimeDistribution.log', report)
         print('PASS: TimeDistribution matched (3 axiom reports). '
-              'Full audit: 263 axiom reports in 25 transcripts.', flush=True)
+              'Subtotal: 263 axiom reports in 25 transcripts.', flush=True)
+        subprocess.run([sys.executable, '-B', '-X', 'utf8', str(root.parent/'stronger'/'verify.py'),
+                        '--out', str(out), '--lean', str(lean)], cwd=root, env=env, check=True)
