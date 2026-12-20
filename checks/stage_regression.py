@@ -60,6 +60,12 @@ with tempfile.TemporaryDirectory(prefix='bp-test-') as t:
     run([str(scratch/'joint/verify.py'),'--out',str(out),'--lean',compiler],
         'Source hash mismatch for JointBounds')
     print('PASS joint stage rejected an altered source before compilation',flush=True)
+    shutil.copytree(root/'eighth',scratch/'eighth',ignore=shutil.ignore_patterns('*.olean*','__pycache__'))
+    with (scratch/'eighth/DirectEighth.lean').open('ab') as f:
+        f.write(b'\n-- hash check\n')
+    run([str(scratch/'eighth/verify.py'),'--out',str(out),'--lean',compiler],
+        'Source hash mismatch for DirectEighth')
+    print('PASS eighth stage rejected an altered source before compilation',flush=True)
     if args.objects:
         sources = [p.stem for p in (root/'lean').glob('*.lean') if p.stem not in ('Check','PaperCheck')]
         sources += [p.stem for p in (root/'corollaries').glob('*.lean')]

@@ -239,10 +239,11 @@ with fresh_build() as tmp:
         print('PASS: TimeDistribution matched (3 axiom reports).', flush=True)
         stage('stronger','verify.py')
         stage('joint','verify.py')
+        stage('eighth','verify.py')
         stages['main'] = {str(p.relative_to(root.parent).as_posix()):v for p,v in matched.items()}
         nobj = len(list(out.glob('*.olean')))
         nsrc = sum(len(list(d.glob('*.lean'))) for d in [root,checks,endpoint,
-                   *(root.parent/x for x in ('corollaries','stronger','joint'))])
+                   *(root.parent/x for x in ('corollaries','stronger','joint','eighth'))])
         nlog = sum(len(t) for t in stages.values())
         nax = sum(sum(t.values()) for t in stages.values())
         totals = dict(objects=nobj, sources=nsrc, reports=nax, transcripts=nlog)

@@ -1,0 +1,5 @@
+q 3 rectangles and targets 48 minimum wrong fraction 1/4 example ([0, 1], [0, 1], 0)
+q 5 rectangles and targets 3380 minimum wrong fraction 1/4 example ([0, 1], [0, 1], 0)
+q 7 rectangles and targets 100800 minimum wrong fraction 1/4 example ([0, 1], [0, 1], 0)
+q 3 n 4 all cylinders 6561 positive 21 / valid 81 OK
+q 5 n 2 all cylinders 729 positive 9 / valid 25 OK

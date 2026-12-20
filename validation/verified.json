@@ -1,9 +1,9 @@
 {
   "totals": {
-    "objects": 270,
-    "sources": 283,
-    "reports": 346,
-    "transcripts": 28
+    "objects": 284,
+    "sources": 297,
+    "reports": 418,
+    "transcripts": 29
   },
   "stages": {
     "corollaries": {
@@ -25,13 +25,16 @@
     "joint": {
       "JointChecks": 58
     },
+    "eighth": {
+      "EighthChecks": 72
+    },
     "main": {
       "lean/check.log": 26,
       "lean/paper-check.log": 174,
       "checks/complexity.log": 1,
       "checks/disclosure.log": 12,
-      "checks/sampling.log": 2,
       "checks/events.log": 3,
+      "checks/sampling.log": 2,
       "checks/RefereeBlock.log": 1,
       "checks/dependencies.log": 0,
       "checks/RefereeClaims.log": 2,

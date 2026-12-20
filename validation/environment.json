@@ -1,13 +1,13 @@
 {
-  "command": "python -B -X utf8 lean/verify.py --full --jobs 5 --bin LEAN_BIN --packages LAKE_PACKAGES --build-dir NEW_DIRECTORY",
+  "command": "python -B -X utf8 lean/verify.py --full --jobs 4 --bin LEAN_BIN --packages LAKE_PACKAGES --build-dir NEW_DIRECTORY",
   "platform": "Windows AMD64",
   "python": "3.12.10",
   "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
-  "started_utc": "2026-12-20T06:13:43+00:00",
+  "started_utc": "2026-12-20T09:23:35+00:00",
   "exit_code": 0,
-  "elapsed_build_seconds": 4917.7,
-  "timing": "One full parent process through exit. The separate regression and kernel checks do not contribute to the totals.",
-  "jobs": 5,
+  "elapsed_build_seconds": 6156.3,
+  "timing": "Parent log creation to last write. Kernel replay and the optional reporting test are separate.",
+  "jobs": 4,
   "initial_project_objects": 0,
   "project_cache_used": false,
   "upstream_revisions": {
@@ -21,9 +21,12 @@
     "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
-  "dependencies": "Installed Lean 4.34.1 and previously built upstream libraries at the nine verified Git revisions. The driver clears inherited project paths. No project object from development or another run was on the import path.",
-  "compilation": "The main build began during preparation of the new stage. Each of the 270 project objects was first built by this invocation in its own new output directory. Development checks used separate output paths.",
-  "kernel_replay_seconds": 88.2,
+  "dependencies": "The nine upstream checkout revisions were checked separately against the lockfile. For local SSD staging, the pinned Mathlib import closure and dependencies were materialized without .git directories. The driver therefore printed its metadata notice. Only the upstream binaries and the fresh project output directory were on the Lean import path.",
+  "compilation": "The original 283 proof and check sources were byte-identical to the previous release. The parent began their fresh compilation while the final 14 files were being prepared. The latter were compiled for the first time in this output directory after they were finalized. No project module was copied from the development build. The full-run sources were compared byte for byte with this distribution.",
+  "kernel_replay_seconds": 97.2,
   "kernel_replay": "Separate Lean.Replay diagnostic after successful completion. Safe nonpartial declarations only. See kernel.log for exclusions and checked proof dependencies.",
-  "reporting_regression": "An isolated invocation of the clock subdriver on temporary copies of the 248 prerequisite objects from this fresh build checked local reporting. Its additional work is excluded from the parent counts."
+  "reporting_regression": "An isolated invocation of the clock subdriver on temporary copies of the 248 prerequisite objects from this fresh build checked local reporting. Its additional work is excluded from the parent counts.",
+  "finished_utc": "2026-12-20T11:06:12+00:00",
+  "upstream_object_groups": 2817,
+  "preliminary_attempts": "Two earlier starts in other empty directories stopped on incomplete upstream artifacts (IR signatures). Both were discarded. This run used a new directory with complete upstream file groups."
 }

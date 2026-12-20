@@ -1,6 +1,18 @@
-270 modules, 6656 theorem entries, 9248 distinct constants
-82 unsafe or partial entries excluded. 27 repeated theorems.
+284 modules, 6948 theorem entries, 9610 distinct constants
+83 unsafe or partial entries excluded. 27 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
+PASS Branching.Program.Paper.Encoded.bjs_bits, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Eighth.time_bound, 18 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Eighth.joint_bound, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Eighth.joint_exact, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Eighth.power_every8, 5 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.DirectEighth.paper_finite, 3 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.DirectEighth.paper_time, 2 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.DirectEighth.paper_pair, 2 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.DirectEighth.paper_obstruction, 15 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.ZeroSlice.boundary, 4 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.proportion, 7 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.no_error, 8 expected dependencies and zero of four controls
 PASS Branching.Program.Paper.Joint.time_bound, 13 expected dependencies and zero of four controls
 PASS Branching.Program.Paper.Joint.joint_bound, 6 expected dependencies and zero of four controls
 PASS Branching.Program.Paper.Joint.joint_exact, 6 expected dependencies and zero of four controls
