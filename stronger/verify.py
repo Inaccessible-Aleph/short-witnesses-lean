@@ -1,4 +1,4 @@
-"""Last stage of lean/verify.py --full. Use only the objects of the current build."""
+"""Finite clock stage of lean/verify.py --full. Use only the objects of the current build."""
 from pathlib import Path
 import argparse, hashlib, json, os, re, subprocess
 
@@ -6,7 +6,9 @@ root = Path(__file__).resolve().parent
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument('--out', type=Path, required=True)
 cli.add_argument('--lean', required=True)
+cli.add_argument('--stats',type=Path,help='write matched transcript counts for the parent')
 args = cli.parse_args()
+tally = {}
 out = args.out.resolve(strict=True)
 if Path(os.environ['LEAN_PATH'].split(os.pathsep)[0]).resolve() != out:
     raise ValueError('Expected the fresh project output directory first on LEAN_PATH')
@@ -62,11 +64,12 @@ for i, name in enumerate(modules,1):
                 raise RuntimeError('Unexpected axioms for '+target)
         if (root/(name+'.log')).read_text(encoding='utf8').strip() != report:
             raise RuntimeError('Transcript mismatch for '+name)
+        tally[name] = len(hits)
     elif report:
         raise RuntimeError('Unexpected messages in '+name+'\n'+report)
     print(f'{i}/{len(modules)} {name}',flush=True)
 if len(list(out.glob('*.olean'))) != 261:
     raise RuntimeError('Unexpected final project object count')
-print('PASS: 12 strengthening files, 25 axiom reports in 2 matched transcripts.',flush=True)
-print('PASS: Full verification totals 261 project objects, 274 Lean sources, '
-      '288 axiom reports and 27 transcripts.',flush=True)
+if args.stats: args.stats.write_text(json.dumps(tally),encoding='utf8')
+print(f'PASS: TimeDistribution compiled and rechecked. {len(modules)} strengthening files, '
+      f'{sum(tally.values())} axiom reports in {len(tally)} further transcripts.',flush=True)

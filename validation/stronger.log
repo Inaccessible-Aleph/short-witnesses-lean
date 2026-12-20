@@ -10,5 +10,4 @@
 10/12 SymbolConversion
 11/12 TimeAudit
 12/12 StrongerChecks
-PASS: 12 strengthening files, 25 axiom reports in 2 matched transcripts.
-PASS: Full verification totals 261 project objects, 274 Lean sources, 288 axiom reports and 27 transcripts.
+PASS: TimeDistribution compiled and rechecked. 12 strengthening files, 25 axiom reports in 2 further transcripts.

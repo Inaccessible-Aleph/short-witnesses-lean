@@ -1,15 +1,12 @@
-Read 261 project modules; 9045 unique constants; 6516 theorem entries; 80 unsafe/partial entries.
-External root imports: 27.
-Rechecking 26 repeated theorem entries under fresh names.
-PASS: replayed all safe, nonpartial entries. No project axioms.
-Found Branching.Program.Paper.Time.double_log.
-Found Branching.Program.Paper.Time.power_count.
-Found Branching.Program.Paper.Time.power_fraction.
-Found Branching.Program.Paper.Time.power_every.
-Found Branching.Program.Paper.Time.old_cutoff.
-Found Branching.Program.Symbol.capped.
-Found TimeAudit.finite_count.
-Found TimeAudit.every_walk.
-PASS: Branching.Program.Paper.Time.double_log reaches all 14 required declarations and no listed earlier bound.
-PASS: Branching.Program.Paper.Time.power_every reaches all 5 required declarations and no listed earlier bound.
-PASS: Branching.Program.Symbol.capped reaches all 4 required declarations and no listed earlier bound.
+270 modules, 6656 theorem entries, 9248 distinct constants
+82 unsafe or partial entries excluded. 27 repeated theorems.
+PASS kernel replay of safe nonpartial declarations, no project axioms
+PASS Branching.Program.Paper.Joint.time_bound, 13 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Joint.joint_bound, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Joint.joint_exact, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Joint.power_every160, 5 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Fast.finite_unit, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Fast.linear_obstruction, 21 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Time.double_log, 11 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Time.power_every, 5 expected dependencies and zero of four controls
+PASS Branching.Program.Symbol.capped, 4 expected dependencies and zero of four controls

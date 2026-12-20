@@ -11,7 +11,9 @@ root = Path(__file__).resolve().parent
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument('--out', type=Path, required=True)
 cli.add_argument('--lean', required=True)
+cli.add_argument('--stats',type=Path,help='write matched transcript counts for the parent')
 args = cli.parse_args()
+tally = {}
 dest = args.out.resolve(strict=True)
 if Path(os.environ['LEAN_PATH'].split(os.pathsep)[0]).resolve() != dest:
     raise RuntimeError('The first import directory must be the current build.')
@@ -56,5 +58,8 @@ for name in modules:
     for n, deps in matches:
         if {a.strip() for a in deps.split(',') if a.strip()} - permitted:
             raise RuntimeError('Unexpected axiom: '+n)
+    if name in logs: tally[name] = len(matches)
     print(f'{name} checked ({len(matches)} axiom reports).', flush=True)
 print('PASS: 19 consequence files. All 10 transcripts matched (35 axiom reports).', flush=True)
+
+if args.stats: args.stats.write_text(json.dumps(tally),encoding='utf8')

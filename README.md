@@ -4,10 +4,11 @@
 
 The paper gives two lower bounds for one explicit Boolean quartic. One concerns shortest compatible witnesses in nondeterministic graphs. The other concerns prediction from the state of an adaptive program on a uniform input.
 
-* **Corollary 2.** Write R = N/(S+d+2), where S bounds log₂ of the number of vertices and d is the deficit of a nonempty set of positives with witnesses of at most T bit tests. For each fixed η > 0, at most 2^((1−η)N) negatives may have such a witness. Then T ≥ N(ln ln R)^(1/200)/2^21 once R exceeds a threshold depending only on η.
-* **Corollary 3.** For each fixed 0 < α < 1, in any exact program with polynomially many vertices, less than a 2^(−N^α) fraction of the positives have a witness shorter than N(ln ln N)^(1/200)/2^22, for all sufficiently large N. The bound holds separately for both signs. The paper also bounds early acceptance under a short-error budget.
+* **Corollary 2.** Let R = N/(S+d+2), where V ≤ 2^S and d is the deficit of a nonempty set of positives admitting witnesses of at most T bit tests. Fix η > 0. If at most 2^((1−η)N) negative inputs have a witness at the same cutoff, then T ≥ N(ln ln R)^(1/160)/2^21 for all sufficiently large R, with a threshold depending only on η.
+* **Corollary 3.** For any a tending to infinity put B = Na(N)/2^22 and U = exp(exp((a(N)/2)^160)). At each integer time T < B satisfying the same short-error budget, the early positive probability is strictly below 2^(S+2−N/U) on the cube and 2^(S+6−N/U) within the target fiber, eventually for both signs. At a(N) = (ln ln N)^(1/160), U = exp((ln N)^(2^−160)). In every exact polynomial-size graph, outside a conditional fraction strictly smaller than 2^(−N^α), every compatible accepting walk costs at least B tests, for each fixed 0 < α < 1.
+* **Proposition 6.** For either sign an exact acyclic program of size at most 8192N⁶ can already accept a conditional fraction at least 2^(−⌊N/5⌋−3) by N tests. This rules out exponents cN with c > 1/5. The case of smaller positive c remains open.
 
-[Source repository](https://github.com/Inaccessible-Aleph/short-witnesses-lean) · [Full run](validation/environment.json) · [Base output](validation/full.log) · [Clock and simulation output](validation/stronger.log) · [Additional model checks](FORMALIZATION.md#model-and-statement-checks)
+[Source repository](https://github.com/Inaccessible-Aleph/short-witnesses-lean) · [Run environment](validation/environment.json) · [Full output](validation/full.log) · [Transcript counts](validation/verified.json) · [Kernel replay](validation/kernel.log) · [Additional model checks](FORMALIZATION.md#model-and-statement-checks)
 
 The source repository is private. A recipient of the complete archive can run the checks using the public toolchain and dependency downloads. The regular PDF includes a repository link. Defining `\AnonymousReview` before loading the TeX suppresses that link in the PDF only. For double-anonymous review use a separately screened source package and omit identifying metadata and historical records.
 
@@ -16,10 +17,10 @@ The source repository is private. A recipient of the complete archive can run th
 | Question | Where to look |
 | --- | --- |
 | Which paths and which error guarantees are covered? | Section 1, Theorems 1–2 and Table 1 |
-| Can the time limit vary while long false positives are ignored? | Corollary 2, [double-logarithmic time](stronger/DoubleLog.lean), [finite clock bound](stronger/ClockCube.lean), [fixed K](corollaries/ShortOnly.lean) |
-| How many positives can have a fast witness? | Corollary 3 and §9.3, [absolute count and conditional fraction](stronger/EarlyPowers.lean), [earlier review checks](stronger/TimeAudit.lean) |
-| Why does a subexponential absolute error budget fail? | Proposition 5, [prefix construction](corollaries/PrefixFailure.lean) and [explicit rate](corollaries/Explicit.lean) |
-| What does the earlier symbol lower bound imply for bits? | §1.3 compares [Beame, Jayram and Saks, Theorem 6 and Corollary 7](https://homes.cs.washington.edu/~beame/papers/branch.pdf#page=11) in binary encoding length. See the [simulation](stronger/SymbolConversion.lean). |
+| Can time grow while long false positives are ignored? | Corollary 2 and §8.3, [direct statement](joint/JointBounds.lean), [inversion](joint/JointTime.lean) and [finite clock inequality](stronger/ClockCube.lean) |
+| How many positives have an early witness? | Corollary 3, [variable cutoff](joint/JointTime.lean), [simultaneous probabilities](joint/JointBounds.lean) and [fixed powers](joint/JointPower.lean) |
+| What prevents a stronger error or exception bound? | §10, Proposition 5 [prefix construction](corollaries/PrefixFailure.lean) and [rate](corollaries/Explicit.lean), Proposition 6 [unit vector](joint/UnitVector.lean) and [exception fraction](joint/UnitTail.lean) |
+| What does the symbol result imply for partial coverage? | §1.3 and Appendix A.4, [BJS Corollary 3](https://homes.cs.washington.edu/~beame/papers/branch.pdf#page=9), [Lemma 5](https://homes.cs.washington.edu/~beame/papers/branch.pdf#page=11) and [simulation](stronger/SymbolConversion.lean) |
 | How do the two proofs exploit the quartic? | Sections 2–3 |
 | How can an input with many witnesses be handled? | Sections 4 and 8 |
 | How does the total budget suffice in Lemma 4? | Sections 8.2, 9.5 and 9.6 and [the proof map](FORMALIZATION.md#lemma-4-from-the-total-budget) |
@@ -81,7 +82,7 @@ python -B -X utf8 lean/verify.py --full --bin LEAN_BIN --packages LAKE_PACKAGES 
 
 ### What the driver checks
 
-Full mode builds **261 project objects** in a fresh directory. The original manifests cover 153 base and 76 paper modules. The [consequence manifest](corollaries/manifest.json) covers 19 files, including Claims, RefereeTypes and ProofLinks. The driver also runs two main check files, eleven supplementary files, a generated application of the clock proof at the discrete theorem's type and the [final time and distribution checks](checks/endpoints/TimeDistribution.lean). The endpoint is also compiled as an import. The [last stage](stronger/verify.py) then builds [12 more files](stronger/manifest.json). In all, 274 distributed proof and check sources and **27 reference transcripts** are checked. Transcript comparisons normalize line endings and strip outer whitespace.
+Full mode builds **270 project objects** in a fresh directory. There are 153 base modules, 76 paper modules, [19 consequence modules](corollaries/manifest.json), [TimeDistribution](checks/endpoints/TimeDistribution.lean), [12 clock and simulation modules](stronger/manifest.json) and [9 modules for the joint bound and example](joint/manifest.json). Two main and eleven supplementary check sources bring the total to **283 Lean sources**. A generated application uses the clock proof at the discrete theorem's type. It contributes one of the **28 reference transcripts**. Comparison normalizes line endings and strips outer whitespace.
 
 | Entry point | Checks | Transcript |
 | --- | --- | --- |
@@ -93,19 +94,21 @@ Full mode builds **261 project objects** in a fresh directory. The original mani
 | [TimeDistribution](checks/endpoints/TimeDistribution.lean) | Cutoff on finite walks and earlier rates | [Endpoint output](checks/endpoints/TimeDistribution.log) |
 | [TimeAudit](stronger/TimeAudit.lean) | A finite count at every cutoff and the earlier every-walk formulation | [2 reports](stronger/TimeAudit.log) |
 | [StrongerChecks](stronger/StrongerChecks.lean) | Finite clock estimate, double logarithm, strict tails, all compatible accepting walks and conversion to symbol queries | [23 reports](stronger/StrongerChecks.log) |
+| [JointChecks](joint/JointChecks.lean) | Exponent 1/160, the joint bound, strict power tails, successor totality, counting on a unit slice, exact DAG and linear obstruction | [58 reports](joint/JointChecks.log) |
 
 A successful full run includes the following messages.
 
 ```text
-PASS: 200 main + 19 supplementary + 6 referee axiom reports = 225. All 14 transcripts matched.
+Matched 14 records with 225 reports (includes the route check).
 PASS: 19 consequence files. All 10 transcripts matched (35 axiom reports).
 PASS: 153 base modules, 76 extension modules, 21 statements, 5 explicit applications, 174 extension checks.
-PASS: TimeDistribution matched (3 axiom reports). Subtotal: 263 axiom reports in 25 transcripts.
-PASS: 12 strengthening files, 25 axiom reports in 2 matched transcripts.
-PASS: Full verification totals 261 project objects, 274 Lean sources, 288 axiom reports and 27 transcripts.
+PASS: TimeDistribution matched (3 axiom reports).
+PASS: TimeDistribution compiled and rechecked. 12 strengthening files, 25 axiom reports in 2 further transcripts.
+PASS: 9 joint files, 58 axiom reports in 1 matched transcript.
+PASS: Full verification totals 270 project objects, 283 Lean sources, 346 axiom reports and 28 transcripts (including the route check).
 ```
 
-The combined count is **225 + 35 + 3 + 25 = 288 axiom reports**. They include applications at explicit types and repeated uses of results. The driver rejects compiler errors and warnings, missing or reordered reports, unexpected dependencies in the compared output, and axioms outside `propext`, `Classical.choice` and `Quot.sound`. Full mode leaves the reference logs untouched. Omitting `--full` skips the supplementary checks in `checks/`, refreshes the two main transcripts and still runs the corollary stage. The endpoint and strengthening checks require full mode.
+The combined count is **225 + 35 + 3 + 25 + 58 = 346 axiom reports**. They include applications at explicit types and repeated uses of results. The driver rejects compiler errors and warnings, missing or reordered reports, unexpected dependencies in the compared output, and axioms outside `propext`, `Classical.choice` and `Quot.sound`. Full mode leaves the reference logs untouched. Omitting `--full` skips the supplementary checks in `checks/`, refreshes the two main transcripts and still runs the corollary stage. The endpoint, clock and joint checks require full mode. Each subdriver reports its own results. Only the parent reports the combined total, after it checks the object sets and reads each stage's counts. With `--build-dir`, the file `verified.json` records the counts per transcript.
 
 The [coverage guide](FORMALIZATION.md) gives the exact hypotheses, proof dependencies and scope of each result. Lean proves both main theorems. For Lemma 4, [the exponential clock proof](lean/PaperContinuous.lean) and [the discrete proof](lean/PaperLemmaFour.lean) each start from the total certificate budget for arbitrary ordered labels. See [the clock proof map](FORMALIZATION.md#the-continuous-proof-in-section-8) for the 24 clock checks and their relation to §§8.2 and 9.6.
 
@@ -116,21 +119,31 @@ The [coverage guide](FORMALIZATION.md) gives the exact hypotheses, proof depende
 | [PublicClaims](lean/PublicClaims.lean) | One short witness, two consistent-path restrictions and the integer state inequality |
 | [RareErrors](lean/RareErrors.lean) | Finite estimate with rare false positives |
 
-Entries 68–126 in [PaperCheck](lean/PaperCheck.lean) cover the [general record bound](lean/PaperTrajectories.lean), the [product inequality](lean/PaperProductLaw.lean), the [three-block tail](lean/PaperColoring.lean), [state normalization](lean/PaperMenuState.lean), [alternative limits](lean/PaperAlternativeLimits.lean), [layered simulation](lean/PaperLayers.lean), [degree](lean/PaperExactDegree.lean), [binary rank](lean/PaperBinaryRank.lean) and [uniform scan cost](lean/PaperBitTime.lean). The last 48 entries cover compilation, Turing machine simulation and direct field evaluation. The earlier 126 targets retain their order. The supplementary and model checks add 19 and six reports. The corollary and endpoint stages add 35 and three reports. The final stage adds 25.
+Entries 68–126 in [PaperCheck](lean/PaperCheck.lean) cover the [general record bound](lean/PaperTrajectories.lean), the [product inequality](lean/PaperProductLaw.lean), the [three-block tail](lean/PaperColoring.lean), [state normalization](lean/PaperMenuState.lean), [alternative limits](lean/PaperAlternativeLimits.lean), [layered simulation](lean/PaperLayers.lean), [degree](lean/PaperExactDegree.lean), [binary rank](lean/PaperBinaryRank.lean) and [uniform scan cost](lean/PaperBitTime.lean). The last 48 entries cover compilation, Turing machine simulation and direct field evaluation. The earlier 126 targets retain their order. The supplementary and model checks add 19 and six reports. The corollary and endpoint stages add 35 and three reports. The clock and simulation stage adds 25. The joint stage adds 58.
 
 ## Independent reproduction
 
-The [run record](validation/environment.json), [audit summary](validation/audit.json), [base log](validation/full.log) and [last stage](validation/stronger.log) describe the fresh project build using the locked upstream libraries. Development checks were separate. The base stage was started while the new proofs were being written. Its last line counts the first 263 reports. The new stage continued on those fresh objects, and the integrated command now runs both stages. The final checks use only objects made in this run. [SHA256SUMS](SHA256SUMS) identifies the distributed files. The previous [release record](checks/release.json) and [fresh clone report](checks/independent.json) concern earlier revisions.
+The [run record](validation/environment.json), [audit](validation/audit.json), [full log](validation/full.log) and [ledger](validation/verified.json) document one invocation of the full driver with five workers. It started with no project objects. Only the pinned compiler and upstream libraries were available for imports before the build. The [clock and simulation excerpt](validation/stronger.log) comes from the same run. Development checks used a separate directory. [SHA256SUMS](SHA256SUMS) identifies this distribution. The [release record](checks/release.json) and [fresh clone report](checks/independent.json) concern earlier revisions.
 
 ### Optional kernel replay
 
-The separate [kernel diagnostic](validation/KernelAudit.lean) reads the 261 compiled modules as data, imports their external prerequisites and replays the safe, nonpartial project entries using the same version of the Lean kernel. It rejects added project axioms and checks the presence of the quantitative endpoints. It is an optional diagnostic outside the 274 proof and check files. Its [output](validation/kernel.log) records the entries skipped by Lean's replay rules.
+The separate [kernel diagnostic](validation/KernelAudit.lean) reads the 270 compiled modules as data, imports their external prerequisites and replays the safe, nonpartial project entries using the same version of the Lean kernel. It rejects added project axioms and checks selected dependency chains of the quantitative endpoints. It is an optional diagnostic outside the 283 proof and check files. Its [output](validation/kernel.log) records the entries skipped by Lean's replay rules.
 
 For this extra check, start a fresh `--full` build with `--build-dir bp-inspection` from the repository root. After it completes, run the following from `lean/`, using the same Lake dependencies.
 
 ```text
 lake env lean --run ../validation/KernelAudit.lean ../bp-inspection
 ```
+
+### Test the verification driver
+
+With the pinned dependencies installed, run the following from the repository root.
+
+```text
+python -B -X utf8 checks/stage_regression.py
+```
+
+The [driver test](checks/stage_regression.py) checks rejection of a project cache in full mode, a pre-existing output directory and a changed Lean source in a temporary copy. After a full build with `--build-dir bp-inspection`, append `--objects bp-inspection` to the test command to check the original reporting bug. This optional test copies 248 prerequisite objects to a separate temporary directory and runs the clock stage alone. It requires the local result and rejects any claim of full verification. Use `--bin` and `--packages` as above if needed. This separate diagnostic contributes no entries to the full count.
 
 ### Replay individual checks
 
@@ -156,7 +169,7 @@ lake build +PaperTrajectories +PaperAccuracy
 lake env lean ../checks/Events.lean
 ```
 
-[Events.lean](checks/Events.lean) proves that the ordered local log determines every visited state, applies Proposition 1 with predicates on the state lists and the address–answer logs, and checks both thresholds in equation (8) under a common coloring. Compare the [three type and axiom reports](checks/events.log). For the release run, the imports for this check came directly from the main source build in its isolated directory. The commands above rebuild the same imports through Lake.
+[Events.lean](checks/Events.lean) proves that the ordered local log determines every visited state, applies Proposition 1 with predicates on the state lists and the address–answer logs, and checks both thresholds in equation (10) under a common coloring. Compare the [three type and axiom reports](checks/events.log). For the release run, the imports for this check came directly from the main source build in its isolated directory. The commands above rebuild the same imports through Lake.
 
 ## Inspect the proof dependencies for Section 9.7
 
@@ -204,11 +217,12 @@ From the root, run these scripts with the standard library of Python 3.10 or lat
 python -B -X utf8 checks/sanity.py
 python -B -X utf8 checks/stress.py
 python -B -X utf8 checks/symbol.py
+python -B -X utf8 checks/mask_audit.py
 python -B -X utf8 corollaries/prefix_check.py
 ```
 
-[Sanity checks](checks/sanity.py) test certificate mass on all nonempty three-bit supports at selected parameters, integer scales and alternative choices with no table or a dense table. [Stress tests](checks/stress.py) check all 4,064 inputs for 5 ≤ N ≤ 11, 109,504 four-corner cases, 88,050 parameter choices and small examples concerning witnesses, seeds and sign reversal. Compare the [expected output](checks/stress.log). An independent [prefix test](corollaries/prefix_check.py) evaluates both fibers for 5 ≤ N ≤ 16. It checks 228 prefix cases and 886,008 four-corner identities against an independently computed truth table. See [prefix output](corollaries/prefix_check.log). The [symbol-query test](checks/symbol.py) constructs the symbol DAG and compares it with independently computed shortest paths. It covers every two-vertex graph on one bit and a seeded family of two-symbol encodings, for [119,536 comparisons](checks/symbol.log). These finite tests supplement the general Lean proofs.
+[Sanity checks](checks/sanity.py) test certificate mass on all nonempty three-bit supports at selected parameters, integer scales and alternative choices with no table or a dense table. [Stress tests](checks/stress.py) check all 4,064 inputs for 5 ≤ N ≤ 11, 109,504 four-corner cases, 88,050 parameter choices and small examples concerning witnesses, seeds and sign reversal. Compare the [expected output](checks/stress.log). An independent [prefix test](corollaries/prefix_check.py) evaluates both fibers for 5 ≤ N ≤ 16. It checks 228 prefix cases and 886,008 four-corner identities against an independently computed truth table. See [prefix output](corollaries/prefix_check.log). The [symbol-query test](checks/symbol.py) constructs the symbol DAG and compares it with independently computed shortest paths. It covers every two-vertex graph on one bit and a seeded family of two-symbol encodings, for [119,536 comparisons](checks/symbol.log). The [mask audit](checks/mask_audit.py) checks 896 restrictions, 4,480 entropy recurrences and 20,608 distance identities. See [mask output](checks/mask_audit.log). These finite tests supplement the general Lean proofs.
 
 ## Provenance
 
-The [core manifest](lean/verified/rebuild.json) and [transcript](lean/verified/targets.log) cover 150 modules and 14 declarations. The [extension manifest](lean/verified/review.json) and [transcript](lean/verified/review.log) cover three further modules and seven declarations. The [paper manifest](lean/verified/paper.json) covers the 76 extension modules, both check sources and 174 additional declarations. The [corollary manifest](corollaries/manifest.json) binds the new sources and the ordered list of axiom reports. The [clock and simulation manifest](stronger/manifest.json) pins the 12 files in the last stage. The historical `paper_sha256` identifies an earlier manuscript. [SHA256SUMS](SHA256SUMS) covers the present distribution. Git preserves byte-sensitive source and transcript files.
+The [core manifest](lean/verified/rebuild.json) and [transcript](lean/verified/targets.log) cover 150 modules and 14 declarations. The [extension manifest](lean/verified/review.json) and [transcript](lean/verified/review.log) cover three further modules and seven declarations. The [paper manifest](lean/verified/paper.json) covers the 76 extension modules, both check sources and 174 additional declarations. The [corollary manifest](corollaries/manifest.json) binds the new sources and the ordered list of axiom reports. The [clock and simulation manifest](stronger/manifest.json) pins 12 files. The [joint manifest](joint/manifest.json) pins nine more sources and 58 reports. The historical `paper_sha256` identifies an earlier manuscript. [SHA256SUMS](SHA256SUMS) covers the present distribution. Git preserves byte-sensitive source and transcript files.

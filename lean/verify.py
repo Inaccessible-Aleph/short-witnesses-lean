@@ -167,9 +167,11 @@ with fresh_build() as tmp:
 
     finite = audit('Check',goals)
     supplement = audit('PaperCheck',extra)
+    matched = {}
     def compare(log, actual):
         if actual.strip() != log.read_text(encoding='utf8').strip():
             raise RuntimeError('Transcript mismatch: '+log.name)
+        matched[log] = len(re.findall(r"(?m)^'[^']+' (?:does not depend on any axioms|depends on axioms:)",actual))
 
     def check_companion(name):
         log = checks/((name if name.startswith('Referee') else name.lower())+'.log')
@@ -198,15 +200,31 @@ with fresh_build() as tmp:
             cwd=root,env=env,encoding='utf8')
         compare(checks/'routes.log',routes)
         print(routes.strip(),flush=True)
-        print('PASS: 200 main + 19 supplementary + 6 referee axiom reports = 225. '
-              'All 14 transcripts matched.',flush=True)
+        print(f'Matched {len(matched)} records with {sum(matched.values())} reports '
+              '(includes the route check).',flush=True)
     else:
         (root/'check.log').write_text(finite,encoding='utf8',newline='\n')
         (root/'paper-check.log').write_text(supplement,encoding='utf8',newline='\n')
     # These sources are compiled after the two base transcripts so their imports
     # resolve only against this run's objects and the pinned upstream libraries.
-    subprocess.run([sys.executable, '-B', '-X', 'utf8', str(root.parent/'corollaries'/'audit.py'),
-                    '--out', str(out), '--lean', str(lean)], cwd=root, env=env, check=True)
+    stages = {}
+    def stage(name, driver):
+        report = out/(name+'.json')
+        if report.exists(): raise FileExistsError(report)
+        before = set(out.glob('*.olean'))
+        subprocess.run([sys.executable, '-B', '-X', 'utf8', str(root.parent/name/driver),
+                        '--out', str(out), '--lean', str(lean), '--stats', str(report)],
+                       cwd=root, env=env, check=True)
+        result = json.loads(report.read_text(encoding='utf8'))
+        created = {p.stem for p in set(out.glob('*.olean'))-before}
+        if created != {p.stem for p in (root.parent/name).glob('*.lean')} | (
+                {'TimeDistribution'} if name=='stronger' else set()):
+            raise RuntimeError('Unexpected objects in '+name)
+        if not result or not all(type(n) is int and n >= 0 for n in result.values()):
+            raise RuntimeError('Invalid stage report for '+name)
+        stages[name] = result
+
+    stage('corollaries','audit.py')
     print(f'PASS: {len(base)} base modules, {len(modules-base)} extension modules, '
           f'21 statements, 5 explicit applications, {len(extra)} extension checks.',flush=True)
 
@@ -218,7 +236,17 @@ with fresh_build() as tmp:
         names = ['Branching.Program.Paper.Time.' + t for t in ('cap','short_time','almost_all')]
         report = audit('../checks/endpoints/TimeDistribution', names)
         compare(endpoint/'TimeDistribution.log', report)
-        print('PASS: TimeDistribution matched (3 axiom reports). '
-              'Subtotal: 263 axiom reports in 25 transcripts.', flush=True)
-        subprocess.run([sys.executable, '-B', '-X', 'utf8', str(root.parent/'stronger'/'verify.py'),
-                        '--out', str(out), '--lean', str(lean)], cwd=root, env=env, check=True)
+        print('PASS: TimeDistribution matched (3 axiom reports).', flush=True)
+        stage('stronger','verify.py')
+        stage('joint','verify.py')
+        stages['main'] = {str(p.relative_to(root.parent).as_posix()):v for p,v in matched.items()}
+        nobj = len(list(out.glob('*.olean')))
+        nsrc = sum(len(list(d.glob('*.lean'))) for d in [root,checks,endpoint,
+                   *(root.parent/x for x in ('corollaries','stronger','joint'))])
+        nlog = sum(len(t) for t in stages.values())
+        nax = sum(sum(t.values()) for t in stages.values())
+        totals = dict(objects=nobj, sources=nsrc, reports=nax, transcripts=nlog)
+        (out/'verified.json').write_text(json.dumps(dict(totals=totals, stages=stages),
+                                           indent=2)+'\n',encoding='utf8')
+        print(f'PASS: Full verification totals {nobj} project objects, {nsrc} Lean sources, '
+              f'{nax} axiom reports and {nlog} transcripts (including the route check).',flush=True)

@@ -1,12 +1,15 @@
 {
-  "elapsed_build_seconds": 3621.6,
-  "timing": "Creation of the new project output directory through the last full verification message. Kernel replay and document preparation excluded.",
-  "base_elapsed_seconds": 3123.8,
-  "clock_stage_seconds": 545.9,
-  "kernel_replay_seconds": 71.1,
-  "stage_timing": "The last stage began when the first 248 objects were complete. The endpoint transcript was also being checked by the first stage, so the elapsed times overlap.",
+  "command": "python -B -X utf8 lean/verify.py --full --jobs 5 --bin LEAN_BIN --packages LAKE_PACKAGES --build-dir NEW_DIRECTORY",
+  "platform": "Windows AMD64",
+  "python": "3.12.10",
+  "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "started_utc": "2026-12-20T06:13:43+00:00",
+  "exit_code": 0,
+  "elapsed_build_seconds": 4917.7,
+  "timing": "One full parent process through exit. The separate regression and kernel checks do not contribute to the totals.",
   "jobs": 5,
   "initial_project_objects": 0,
+  "project_cache_used": false,
   "upstream_revisions": {
     "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
     "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
@@ -18,18 +21,9 @@
     "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
-  "toolchain": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
-  "upstream_policy": "The pinned Lean 4.34.1 toolchain and upstream library objects were available locally. No original project object was supplied to the fresh build.",
-  "base_driver_sha256": "8f98afd72b9be9c26f7eb11f90d29e621528758b5e2e04a783225c4a41adb72a",
-  "release_driver_sha256": "1e8643cc5656515d8204a0bf3d3c2cd27605a8fa644465d44d72f87f751ae687",
-  "base_log_sha256": "ba093e85a7ba267fc2153cbeee1eddf2488a55513a55e02d500d4335e10dacfc",
-  "clock_log_sha256": "ea50e250414719fd7294663927e7745f9aed033b5e1536875b712dc427fc0e1b",
-  "kernel_log_sha256": "3fa4b45163ff2cb24d64db7aa891a4470f5f72547f24727009e2ff74aaccc9bd",
-  "verification_stages": [
-    "The previous full driver built the 229 original modules and 19 consequence files from source. It checked the main, supplementary and endpoint transcripts on these objects.",
-    "The new stronger/verify.py stage compiled TimeDistribution as an import and the 12 new files from source against exactly those fresh objects. It rechecked the endpoint transcript and matched two further transcripts. The final lean/verify.py --full now invokes both stages in sequence.",
-    "The optional KernelAudit diagnostic replayed the resulting 261 project modules with the same Lean distribution. Unsafe and partial entries are outside replay."
-  ],
-  "development": "Exploratory elaboration and generation of the new reference transcripts used an isolated development environment. Its objects were never on the fresh verification path.",
-  "logs": "Windows line endings in the two captured build logs normalized to LF for distribution. Reference proof transcripts unchanged."
+  "dependencies": "Installed Lean 4.34.1 and previously built upstream libraries at the nine verified Git revisions. The driver clears inherited project paths. No project object from development or another run was on the import path.",
+  "compilation": "The main build began during preparation of the new stage. Each of the 270 project objects was first built by this invocation in its own new output directory. Development checks used separate output paths.",
+  "kernel_replay_seconds": 88.2,
+  "kernel_replay": "Separate Lean.Replay diagnostic after successful completion. Safe nonpartial declarations only. See kernel.log for exclusions and checked proof dependencies.",
+  "reporting_regression": "An isolated invocation of the clock subdriver on temporary copies of the 248 prerequisite objects from this fresh build checked local reporting. Its additional work is excluded from the parent counts."
 }

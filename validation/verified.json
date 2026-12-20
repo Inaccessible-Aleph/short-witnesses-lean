@@ -1,0 +1,46 @@
+{
+  "totals": {
+    "objects": 270,
+    "sources": 283,
+    "reports": 346,
+    "transcripts": 28
+  },
+  "stages": {
+    "corollaries": {
+      "FiniteTower": 2,
+      "ShortFilter": 2,
+      "GrowingWitness": 1,
+      "RefereeApplications": 2,
+      "Claims": 21,
+      "Combined": 2,
+      "RareEarly": 1,
+      "Explicit": 1,
+      "RefereeTypes": 3,
+      "ProofLinks": 0
+    },
+    "stronger": {
+      "TimeAudit": 2,
+      "StrongerChecks": 23
+    },
+    "joint": {
+      "JointChecks": 58
+    },
+    "main": {
+      "lean/check.log": 26,
+      "lean/paper-check.log": 174,
+      "checks/complexity.log": 1,
+      "checks/disclosure.log": 12,
+      "checks/sampling.log": 2,
+      "checks/events.log": 3,
+      "checks/RefereeBlock.log": 1,
+      "checks/dependencies.log": 0,
+      "checks/RefereeClaims.log": 2,
+      "checks/RefereeClock.log": 1,
+      "checks/RefereeOrdinary.log": 1,
+      "checks/RefereeTransition.log": 1,
+      "checks/RefereeDependencies.log": 0,
+      "checks/routes.log": 1,
+      "checks/endpoints/TimeDistribution.log": 3
+    }
+  }
+}

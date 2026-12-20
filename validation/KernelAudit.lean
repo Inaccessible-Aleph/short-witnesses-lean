@@ -2,113 +2,167 @@ import Lean.CoreM
 import Lean.Replay
 open Lean
 
-/- Feed the flat project modules to the Lean kernel as a batch, using only
-   non-project imports as the starting environment. Modeled on LeanChecker.
-   No project module or user extension is installed in the starting kernel.
-   Invoke on the flat .olean output directory with the same LEAN_PATH. -/
+/- A stand-alone diagnostic, run with lean --run. Recheck object contents in a
+   kernel extended only with upstream imports. This program is outside the proof
+   environment and is never imported by any of the proof files. -/
+def closureOf (db : Std.HashMap Name ConstantInfo) (root : Name) : IO NameSet := do
+  let mut stack := [root]
+  let mut reached : NameSet := {}
+  while !stack.isEmpty do
+    let n :: rest := stack | break
+    stack := rest
+    if reached.contains n then continue
+    let some info := db[n]? | continue
+    reached := reached.insert n
+    if let some val := info.value? true then
+      for p in val.getUsedConstants do
+        if db.contains p then stack := p :: stack
+  return reached
+
 unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let dir : System.FilePath := args.headD "objects"
-  let mut mods : NameSet := {}
-  let mut deps : NameSet := {}
-  let mut batch : Std.HashMap Name ConstantInfo := {}
-  let mut skipped := 0
-  let mut thms := 0
-  let mut count := 0
-  let mut extra : Array TheoremVal := #[]
-  for f in ← dir.readDir do
-    if f.fileName.endsWith ".olean" then
-      let modName := (f.fileName.dropEnd 6).toString.toName
-      mods := mods.insert modName
-      count := count + 1
-      let parts ← readModuleDataParts #[f.path]
-      if h : parts.size = 0 then throw (IO.userError f.fileName) else
-        let (md,_) := parts[0]
-        if md.isModule then throw (IO.userError s!"split module found: {modName}")
-        for dep in md.imports do deps := deps.insert dep.module
-        for ci in md.constants do
-          if ci.isUnsafe || ci.isPartial then skipped := skipped+1
-          match ci with
-          | .axiomInfo _ => throw (IO.userError s!"project axiom: {ci.name}")
-          | .thmInfo _ => thms := thms+1
-          | _ => pure ()
-          if let some old := batch[ci.name]? then
-            match old,ci with
-            | .thmInfo v, .thmInfo w =>
-              if v.type != w.type || v.levelParams != w.levelParams then
-                throw (IO.userError s!"different theorem types: {ci.name}")
-              extra := extra.push w
-            | _,_ => throw (IO.userError s!"duplicate non-theorem: {ci.name}")
-          else batch := batch.insert ci.name ci
+  let path : System.FilePath := args.headD "objects"
+  let mut project : NameSet := {}
+  let mut upstream : NameSet := {}
+  let mut db : Std.HashMap Name ConstantInfo := {}
+  let mut omitted := 0
+  let mut files := 0
+  let mut duplicates := #[]
+  let mut proofs := 0
+  for file in ← path.readDir do
+    if !file.fileName.endsWith ".olean" then continue
+    let name := (file.fileName.dropEnd 6).toString.toName
+    project := project.insert name
+    files := files + 1
+    let parts ← readModuleDataParts #[file.path]
+    if h : 0 < parts.size then
+      let (md,_) := parts[0]
+      if md.isModule then throw (IO.userError "unexpected split module")
+      for entry in md.imports do upstream := upstream.insert entry.module
+      for ci in md.constants do
+        if ci.isUnsafe || ci.isPartial then omitted := omitted + 1
+        match ci with
+        | .axiomInfo _ => throw (IO.userError s!"project axiom {ci.name}")
+        | .thmInfo _ => proofs := proofs + 1
+        | _ => pure ()
+        if let some other := db[ci.name]? then
+          match ci, other with
+          | .thmInfo val, .thmInfo prev =>
+            unless val.type == prev.type && val.levelParams == prev.levelParams do
+              throw (IO.userError s!"inconsistent duplicate {ci.name}")
+            duplicates := duplicates.push val
+          | _,_ => throw (IO.userError s!"unexpected duplicate {ci.name}")
+        else
+          db := db.insert ci.name ci
+    else
+      throw (IO.userError s!"unreadable {file.fileName}")
+  IO.println s!"{files} modules, {proofs} theorem entries, {db.size} distinct constants"
+  IO.println s!"{omitted} unsafe or partial entries excluded. {duplicates.size} repeated theorems."
+  unless files == 270 do throw (IO.userError "wrong object count")
+  for val in duplicates, i in [:duplicates.size] do
+    let key := Name.str `RefereeCopies s!"copy{i}"
+    if db.contains key then throw (IO.userError "duplicate key")
+    db := db.insert key (.thmInfo {val with name := key})
   let mut imports : Array Import := #[]
-  for d in deps do
-    if !mods.contains d then imports := imports.push {module := d}
-  IO.println s!"Read {count} project modules; {batch.size} unique constants; {thms} theorem entries; {skipped} unsafe/partial entries."
-  IO.println s!"External root imports: {imports.size}."
-  if count != 261 then throw (IO.userError "unexpected module count")
-  IO.println s!"Rechecking {extra.size} repeated theorem entries under fresh names."
-  for w in extra, i in [:extra.size] do
-    let n := Name.str `AuditDuplicate s!"copy{i}"
-    if batch.contains n then throw (IO.userError "name collision")
-    batch := batch.insert n (.thmInfo {w with name := n})
-  let env ← importModules imports {} 0 (loadExts := false)
-  for m in mods do
-    if (env.getModuleIdx? m).isSome then throw (IO.userError s!"project imported: {m}")
-  for (n, _) in batch do
-    if (env.find? n).isSome then throw (IO.userError s!"constant already present: {n}")
-  let out ← env.toKernelEnv.replay batch
-  for (n, ci) in batch do
-    if !ci.isUnsafe && !ci.isPartial && (out.find? n).isNone then
-      throw (IO.userError s!"missing constant: {n}")
-  IO.println "PASS: replayed all safe, nonpartial entries. No project axioms."
-  for n in [`Branching.Program.Paper.Time.double_log,
-            `Branching.Program.Paper.Time.power_count,
-            `Branching.Program.Paper.Time.power_fraction,
-            `Branching.Program.Paper.Time.power_every,
-            `Branching.Program.Paper.Time.old_cutoff,
-            `Branching.Program.Symbol.capped,
-            `TimeAudit.finite_count,
-            `TimeAudit.every_walk] do
-    unless (out.find? n).isSome do throw (IO.userError s!"missing endpoint {n}")
-    IO.println s!"Found {n}."
-  -- Traverse values only. Imported declarations need not occur in a proof.
-  let clock := [
-    `Branching.Program.Paper.Time.cap, `AnonymousAudit.filter_iff,
-    `Branching.Program.Paper.Time.finite_clock, `Branching.Program.Paper.Time.inversion,
-    `Branching.Program.Strong.finite_cube, `Branching.Program.Strong.finite_graph,
-    `Branching.Program.Strong.Scales.prepared, `Branching.Program.Strong.Scales.extract,
-    `Branching.Program.Strong.Slice.bulk, `Branching.Program.Strong.select_size,
-    `Branching.Program.Paper.ClockProof.Model.obtain_layer,
-    `Branching.Program.Information.endpoint_list, `Branching.Program.Information.matching_lower,
-    `Branching.Program.Information.impossible_match]
-  let tests := [
-    (`Branching.Program.Paper.Time.double_log, clock),
-    (`Branching.Program.Paper.Time.power_every, [
-      `Branching.Program.Paper.Time.power_count, `Branching.Program.Paper.Time.power_fraction,
-      `Branching.Program.Paper.Time.double_log, `Branching.Program.Paper.dense_fibers,
-      `Branching.Program.Paper.Time.strict_integer]),
-    (`Branching.Program.Symbol.capped, [
-      `Branching.Program.Symbol.simulation, `Branching.Program.Symbol.sound,
-      `Branching.Program.Symbol.complete, `Branching.Program.Paper.Time.cap])]
-  let old := [`Branching.Program.Review.exponential_error,
-    `Branching.Program.Information.short_tradeoff,
-    `Branching.Program.Paper.Time.short_time,
-    `Branching.Program.Paper.Time.almost_all]
-  for (root, targets) in tests do
-    let mut seen : NameSet := {}
-    let mut stack := [root]
-    while !stack.isEmpty do
-      let n :: rest := stack | break
-      stack := rest
-      if seen.contains n then continue
-      seen := seen.insert n
-      let some ci := batch[n]? | continue
-      let some v := ci.value? true | continue
-      for d in v.getUsedConstants do
-        if batch.contains d then stack := d :: stack
-    for n in targets do
-      unless seen.contains n do throw (IO.userError s!"{root} did not reach {n}")
-    for n in old do
-      unless batch.contains n do throw (IO.userError s!"missing comparison: {n}")
-      if seen.contains n then throw (IO.userError s!"{root} unexpectedly used {n}")
-    IO.println s!"PASS: {root} reaches all {targets.length} required declarations and no listed earlier bound."
+  for name in upstream do
+    if !project.contains name then imports := imports.push {module := name}
+  let init ← importModules imports {} 0 (loadExts := false)
+  for name in project do
+    if (init.getModuleIdx? name).isSome then throw (IO.userError s!"preloaded project {name}")
+  for (name,_) in db do
+    if (init.find? name).isSome then throw (IO.userError s!"preloaded constant {name}")
+  let checked ← init.toKernelEnv.replay db
+  for (name,val) in db do
+    if !val.isUnsafe && !val.isPartial && (checked.find? name).isNone then
+      throw (IO.userError s!"not replayed {name}")
+  IO.println "PASS kernel replay of safe nonpartial declarations, no project axioms"
+  let deps := [
+    (`Branching.Program.Paper.Joint.time_bound,
+      [`Branching.Program.Paper.Joint.time160,
+       `Branching.Program.Paper.Joint.invert160,
+       `Branching.Program.Paper.Time.cap,
+       `AnonymousAudit.filter_iff,
+       `AnonymousAudit.filter_short,
+       `Branching.Program.Paper.Time.finite_clock,
+       `Branching.Program.Strong.finite_cube,
+       `Branching.Program.Strong.finite_graph,
+       `Branching.Program.Strong.Scales.extract,
+       `Branching.Program.Paper.ClockProof.Model.obtain_layer,
+       `Branching.Program.Strong.Slice.bulk,
+       `Branching.Program.Strong.select_size,
+       `Branching.Program.Information.impossible_match]),
+    (`Branching.Program.Paper.Joint.joint_bound,
+      [`Branching.Program.Paper.Joint.rate_bound,
+       `Branching.Program.Paper.Joint.sharp_count,
+       `Branching.Program.Paper.Joint.time160,
+       `Branching.Program.Paper.Joint.sharp_fraction,
+       `Branching.Program.Paper.Joint.window_eq,
+       `Branching.Program.Paper.dense_fibers]),
+    (`Branching.Program.Paper.Joint.joint_exact,
+      [`Branching.Program.Paper.Joint.at160,
+       `Branching.Program.Paper.Joint.sharp_every,
+       `Branching.Program.Paper.Joint.sharp_fraction,
+       `Branching.Program.Paper.Joint.sharp_count,
+       `Branching.Program.Paper.Joint.window_eq,
+       `Branching.Program.Paper.Time.strict_integer]),
+    (`Branching.Program.Paper.Joint.power_every160,
+      [`Branching.Program.Paper.Joint.power_count160,
+       `Branching.Program.Paper.Joint.power_fraction160,
+       `Branching.Program.Paper.Joint.small_window,
+       `Branching.Program.Paper.Joint.time160,
+       `Branching.Program.Paper.Time.strict_integer]),
+    (`Branching.Program.Paper.Fast.finite_unit,
+      [`Branching.Program.Paper.Fast.exact_dag,
+       `Branching.Program.Paper.Fast.short,
+       `Branching.Program.Paper.Fast.exact_iff,
+       `Branching.Program.Paper.UnitRow.cardinality,
+       `Branching.Program.Paper.UnitRow.repair,
+       `Branching.Program.Paper.quartic_degree]),
+    (`Branching.Program.Paper.Fast.linear_obstruction,
+      [`Branching.Program.Paper.Fast.unit_vector,
+       `Branching.Program.Paper.Fast.exact_dag,
+       `Branching.Program.Paper.Fast.size,
+       `Branching.Program.Paper.Fast.dag,
+       `Branching.Program.Paper.Fast.scan_length,
+       `Branching.Program.Paper.Fast.accepts_fast,
+       `Branching.Program.Paper.Fast.exact_iff,
+       `Branching.Program.Paper.Fast.short,
+       `Branching.Program.Paper.Fast.early,
+       `Branching.Program.Paper.Fast.pass,
+       `Branching.Program.Paper.Fast.fallback,
+       `Branching.Program.Paper.Example.evaluate,
+       `Branching.Program.Paper.Fast.fraction,
+       `Branching.Program.Paper.UnitRow.cardinality,
+       `Branching.Program.Paper.UnitRow.packing,
+       `Branching.Program.Paper.UnitRow.repair,
+       `Branching.Program.Paper.UnitRow.mixed,
+       `Branching.Program.Paper.UnitRow.change_pole,
+       `Branching.Program.Paper.UnitRow.on_unit,
+       `Branching.Program.Paper.UnitRow.one_row,
+       `Branching.Program.Paper.quartic_degree]),
+    (`Branching.Program.Paper.Time.double_log,
+      [`Branching.Program.Paper.Time.cap, `AnonymousAudit.filter_iff, `AnonymousAudit.filter_short,
+       `Branching.Program.Paper.Time.finite_clock, `Branching.Program.Strong.finite_cube,
+       `Branching.Program.Strong.finite_graph, `Branching.Program.Strong.Scales.extract,
+       `Branching.Program.Paper.ClockProof.Model.obtain_layer, `Branching.Program.Strong.Slice.bulk,
+       `Branching.Program.Strong.select_size, `Branching.Program.Information.impossible_match]),
+    (`Branching.Program.Paper.Time.power_every,
+      [`Branching.Program.Paper.Time.strict_integer, `Branching.Program.Paper.Time.power_fraction,
+       `Branching.Program.Paper.dense_fibers, `Branching.Program.Paper.Time.power_count,
+       `Branching.Program.Paper.Time.double_log]),
+    (`Branching.Program.Symbol.capped,
+      [`Branching.Program.Symbol.restrict, `Branching.Program.Symbol.complete,
+       `Branching.Program.Symbol.sound, `Branching.Program.Paper.Time.cap])]
+  for (root, targets) in deps do
+    let seen ← closureOf db root
+    for name in targets do
+      unless seen.contains name do throw (IO.userError s!"unreached {name}")
+    for name in [`Branching.Program.Review.few_errors, `Branching.Program.Review.exponential_error,
+                 `Branching.Program.Paper.Time.short_time, `Branching.Program.Paper.Time.almost_all] do
+      unless db.contains name do throw (IO.userError s!"absent comparison {name}")
+      if seen.contains name then throw (IO.userError s!"unexpected dependence on {name}")
+    if root.toString.startsWith "Branching.Program.Paper.Joint." then
+      for old in [`Branching.Program.Paper.Time.double_log,
+                  `Branching.Program.Paper.Time.power_every] do
+        if seen.contains old then throw (IO.userError s!"used weaker endpoint {old}")
+    IO.println s!"PASS {root}, {targets.length} expected dependencies and zero of four controls"
