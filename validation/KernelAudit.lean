@@ -58,7 +58,7 @@ unsafe def main (args : List String) : IO Unit := do
       throw (IO.userError s!"unreadable {file.fileName}")
   IO.println s!"{files} modules, {proofs} theorem entries, {db.size} distinct constants"
   IO.println s!"{omitted} unsafe or partial entries excluded. {duplicates.size} repeated theorems."
-  unless files == 284 do throw (IO.userError "wrong object count")
+  unless files == 318 do throw (IO.userError "wrong object count")
   for val in duplicates, i in [:duplicates.size] do
     let key := Name.str `RefereeCopies s!"copy{i}"
     if db.contains key then throw (IO.userError "duplicate key")
@@ -77,6 +77,110 @@ unsafe def main (args : List String) : IO Unit := do
       throw (IO.userError s!"not replayed {name}")
   IO.println "PASS kernel replay of safe nonpartial declarations, no project axioms"
   let deps := [
+    (`Branching.Program.Paper.DirectFine.paper_time,
+      [`Branching.Program.Paper.Fine.time_bound,
+       `Branching.Program.Paper.Fine.timeFine,
+       `Branching.Program.Paper.Fine.invertFine,
+       `Branching.Program.Paper.Time.cap,
+       `AnonymousAudit.filter_iff,
+       `AnonymousAudit.filter_short,
+       `Branching.Program.Paper.Fine.finite_clockFine,
+       `Branching.Program.Strong.finite_cube_fine,
+       `Branching.Program.Strong.finite_graph_fine,
+       `Branching.Program.Strong.FineScales.extract,
+       `Branching.Program.Paper.ClockProof.Model.obtain_fine,
+       `Branching.Program.Paper.ClockProof.Model.envelopeFine,
+       `Branching.Program.Paper.ClockProof.Model.advanceFine,
+       `Branching.Program.Paper.ClockProof.Model.fine_step,
+       `Branching.Program.Paper.ClockProof.Model.fine_price_symbol,
+       `Disclosure.tangent,
+       `Branching.Program.Paper.ClockProof.Slack.keep,
+       `Branching.Program.Paper.ClockProof.instant_finish,
+       `Branching.Program.Strong.Slice.bulk,
+       `Branching.Program.Strong.select_size,
+       `Branching.Program.Information.impossible_match]),
+    (`Branching.Program.Paper.DirectFine.paper_fifth,
+      [`Branching.Program.Paper.DirectFine.paper_time,
+       `Branching.Program.Paper.DirectFine.fifth,
+       `Branching.Program.Paper.Fine.timeFine]),
+    (`Branching.Program.Paper.DirectFine.paper_pair,
+      [`Branching.Program.Paper.Fine.rate_bound,
+       `Branching.Program.Paper.Fine.sharp_fraction,
+       `Branching.Program.Paper.Fine.sharp_count,
+       `Branching.Program.Paper.Fine.compare_rate,
+       `Branching.Program.Paper.Fine.timeFine,
+       `Branching.Program.Paper.dense_fibers]),
+    (`Branching.Program.Paper.Fine.joint_exact,
+      [`Branching.Program.Paper.Fine.atFine,
+       `Branching.Program.Paper.Fine.sharp_every,
+       `Branching.Program.Paper.Fine.sharp_fraction,
+       `Branching.Program.Paper.Fine.timeFine,
+       `Branching.Program.Paper.Fine.window_eq]),
+    (`Branching.Program.Paper.Fine.power_everyFine,
+      [`Branching.Program.Paper.Fine.power_fractionFine,
+       `Branching.Program.Paper.Fine.power_countFine,
+       `Branching.Program.Paper.Fine.small_window,
+       `Branching.Program.Paper.Fine.timeFine]),
+    (`Branching.Program.Paper.DirectFine.paper_finite,
+      [`Branching.Program.Strong.finite_cube_fine,
+       `Branching.Program.Strong.finite_graph_fine,
+       `Branching.Program.Strong.FineScales.extract,
+       `Branching.Program.Paper.ClockProof.Model.fine_step]),
+    (`Branching.Program.Paper.LinearSlice.paper_simple,
+      [`Branching.Program.Paper.LinearSlice.endpoint,
+       `Branching.Program.Paper.LinearSlice.simple,
+       `Branching.Program.Paper.LinearSlice.one,
+       `Branching.Program.Paper.LinearSlice.double,
+       `Branching.Program.Paper.LinearSlice.linear_Y,
+       `Branching.Program.Paper.LinearSlice.detectable,
+       `Branching.Program.Paper.LinearSlice.unique,
+       `Branching.Program.Paper.ZeroSlice.finite_zero,
+       `Branching.Program.Paper.Fast.exact_iff,
+       `Branching.Program.Paper.Fast.short,
+       `Branching.Program.Paper.ChoiceDAG.correct,
+       `Branching.Program.Paper.Example.evaluate,
+       `Branching.Program.Paper.Fine.limit]),
+    (`Branching.Program.Paper.Encoded.bjs_finite,
+      [`Branching.Program.Paper.Encoded.combined,
+       `Branching.Program.Paper.Encoded.entropy_bound,
+       `Branching.Program.Paper.Encoded.sharp,
+       `Branching.Program.Paper.Encoded.sparse_cover,
+       `Branching.Program.Paper.Encoded.close,
+       `Branching.Program.Paper.Encoded.nearby_le,
+       `Branching.Program.Paper.Encoded.remote,
+       `Branching.Program.Paper.Encoded.sylvester_mix,
+       `Branching.Program.Paper.Encoded.dense]),
+    (`Branching.Program.Paper.Encoded.bjs_linear,
+      [`Branching.Program.Paper.Encoded.bit_fraction,
+       `Branching.Program.Paper.Encoded.combined,
+       `Branching.Program.Paper.Encoded.entropy_bound,
+       `Branching.Program.Paper.Encoded.sharp,
+       `Branching.Program.Paper.Encoded.sparse_cover,
+       `Branching.Program.Paper.Encoded.close,
+       `Branching.Program.Paper.Encoded.nearby_le,
+       `Branching.Program.Paper.Encoded.remote,
+       `Branching.Program.Paper.Encoded.sylvester_mix,
+       `Branching.Program.Paper.Encoded.dense]),
+    (`Branching.Program.FixedReview.fixed_error,
+      [`Branching.Program.FixedReview.fixed_interval,
+       `Branching.Program.Strong.interval_graph,
+       `Branching.Program.Strong.interval_class,
+       `Branching.Program.Strong.interval_entropy,
+       `Branching.Program.Paper.ClockProof.Model.interval_clock,
+       `Branching.Program.Paper.ClockProof.Model.legacy_layer,
+       `Branching.Program.Paper.ClockProof.Model.fixed_grid,
+       `Branching.Program.Paper.ClockProof.Model.layer_start,
+       `Branching.Program.Paper.ClockProof.Model.layer_step,
+       `Branching.Program.Paper.ClockProof.Model.common_layer,
+       `Branching.Program.Paper.ClockProof.Model.layer_identity,
+       `RefereeBridge.any_grid,
+       `RefereeBridge.old_slack,
+       `RefereeBridge.old_stop,
+       `Branching.Program.Paper.ClockProof.Model.fix_blue,
+       `Branching.Program.Strong.Slice.fixed_pairs,
+       `Branching.Program.Strong.Slice.fixed_price,
+       `Branching.Program.Information.one_size,
+       `Branching.Program.Information.impossible_match]),
     (`Branching.Program.Paper.Encoded.bjs_bits,
       [`Branching.Program.Paper.Encoded.sylvester_mix,
        `Branching.Program.Paper.Encoded.symmetric,
@@ -250,11 +354,25 @@ unsafe def main (args : List String) : IO Unit := do
   for (root, targets) in deps do
     let seen ← closureOf db root
     for name in targets do
-      unless seen.contains name do throw (IO.userError s!"unreached {name}")
+      unless seen.contains name do throw (IO.userError s!"{root} unreached {name}")
     for name in [`Branching.Program.Review.few_errors, `Branching.Program.Review.exponential_error,
                  `Branching.Program.Paper.Time.short_time, `Branching.Program.Paper.Time.almost_all] do
       unless db.contains name do throw (IO.userError s!"absent comparison {name}")
       if seen.contains name then throw (IO.userError s!"unexpected dependence on {name}")
+    if root.toString.startsWith "Branching.Program.Paper.DirectFine." ||
+        root.toString.startsWith "Branching.Program.Paper.Fine." ||
+        root.toString.startsWith "Branching.Program.FixedReview." then
+      for old in [`Branching.Program.Paper.Eighth.time8, `Branching.Program.Strong.finite_cube8,
+                  `Branching.Program.Paper.Time.double_log, `Branching.Program.Paper.Joint.time160,
+                  `Branching.Program.Strong.finite_cube, `Branching.Program.Paper.Joint.time_bound] do
+        unless db.contains old do throw (IO.userError s!"absent comparison {old}")
+        if seen.contains old then throw (IO.userError s!"used previous endpoint {old}")
+    if root == `Branching.Program.FixedReview.fixed_error &&
+        seen.contains `Branching.Program.Strong.finite_cube_fine then
+      throw (IO.userError "fixed masks used the fine-clock graph endpoint")
+    if root == `Branching.Program.Paper.LinearSlice.paper_simple &&
+        seen.contains `Branching.Program.Paper.Nine.endpoint then
+      throw (IO.userError "simple construction used the nine-row endpoint")
     if root.toString.startsWith "Branching.Program.Paper.Eighth." then
       for old in [`Branching.Program.Paper.Time.double_log,
                   `Branching.Program.Paper.Joint.time160, `Branching.Program.Paper.Joint.time_bound,

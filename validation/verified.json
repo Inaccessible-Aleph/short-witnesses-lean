@@ -1,9 +1,9 @@
 {
   "totals": {
-    "objects": 284,
-    "sources": 297,
-    "reports": 418,
-    "transcripts": 29
+    "objects": 318,
+    "sources": 331,
+    "reports": 559,
+    "transcripts": 33
   },
   "stages": {
     "corollaries": {
@@ -27,6 +27,12 @@
     },
     "eighth": {
       "EighthChecks": 72
+    },
+    "fine": {
+      "ReviewZero": 1,
+      "ReviewBridge": 3,
+      "ReviewStep": 5,
+      "FineChecks": 132
     },
     "main": {
       "lean/check.log": 26,

@@ -1,0 +1,5 @@
+'RefereeSchedule.log_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeSchedule.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeSchedule.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeSchedule.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeSchedule.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
