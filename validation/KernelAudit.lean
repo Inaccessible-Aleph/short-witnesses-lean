@@ -58,7 +58,7 @@ unsafe def main (args : List String) : IO Unit := do
       throw (IO.userError s!"unreadable {file.fileName}")
   IO.println s!"{files} modules, {proofs} theorem entries, {db.size} distinct constants"
   IO.println s!"{omitted} unsafe or partial entries excluded. {duplicates.size} repeated theorems."
-  unless files == 318 do throw (IO.userError "wrong object count")
+  unless files == 336 do throw (IO.userError "wrong object count")
   for val in duplicates, i in [:duplicates.size] do
     let key := Name.str `RefereeCopies s!"copy{i}"
     if db.contains key then throw (IO.userError "duplicate key")
@@ -77,6 +77,28 @@ unsafe def main (args : List String) : IO Unit := do
       throw (IO.userError s!"not replayed {name}")
   IO.println "PASS kernel replay of safe nonpartial declarations, no project axioms"
   let deps := [
+    (`Branching.Program.Paper.ClockProof.EqualMarginal.Law.paper_grid,
+      [`Branching.Program.Paper.ClockProof.EqualMarginal.Law.step,
+       `Branching.Program.Paper.ClockProof.EqualMarginal.Law.retain,
+       `Branching.Program.Paper.ClockProof.Model.fine_clock_step]),
+    (`Branching.Program.Paper.Encoded.Coding.arbitrary_code,
+      [`Branching.Program.Paper.Encoded.Reconstruction.sharp,
+       `Branching.Program.Paper.Encoded.Reconstruction.restore,
+       `Branching.Program.Paper.Encoded.Coding.density,
+       `Branching.Program.Paper.Encoded.entropy_bound]),
+    (`Branching.Program.Paper.Encoded.Coding.ordinary,
+      [`Branching.Program.Paper.Encoded.Coding.binary_finite,
+       `Branching.Program.Paper.Encoded.Coding.toggle,
+       `Branching.Program.Paper.Encoded.Reconstruction.liftError]),
+    (`Branching.Program.Paper.Encoded.Coding.tight,
+      [`Branching.Program.Paper.Encoded.Coding.gap,
+       `Branching.Program.Paper.Encoded.Coding.lower_mode,
+       `Branching.Program.Paper.Encoded.Coding.reserve,
+       `Branching.Program.Paper.Encoded.Coding.realize,
+       `Branching.Program.Paper.Encoded.Coding.acyclic,
+       `Branching.Program.Paper.Encoded.Coding.sound,
+       `Branching.Program.Paper.Encoded.Coding.leak,
+       `Branching.Program.Paper.Encoded.Coding.convert]),
     (`Branching.Program.Paper.DirectFine.paper_time,
       [`Branching.Program.Paper.Fine.time_bound,
        `Branching.Program.Paper.Fine.timeFine,

@@ -1,9 +1,9 @@
 {
   "totals": {
-    "objects": 318,
-    "sources": 331,
-    "reports": 559,
-    "transcripts": 33
+    "objects": 336,
+    "sources": 349,
+    "reports": 631,
+    "transcripts": 34
   },
   "stages": {
     "corollaries": {
@@ -39,8 +39,8 @@
       "lean/paper-check.log": 174,
       "checks/complexity.log": 1,
       "checks/disclosure.log": 12,
-      "checks/events.log": 3,
       "checks/sampling.log": 2,
+      "checks/events.log": 3,
       "checks/RefereeBlock.log": 1,
       "checks/dependencies.log": 0,
       "checks/RefereeClaims.log": 2,
@@ -50,6 +50,9 @@
       "checks/RefereeDependencies.log": 0,
       "checks/routes.log": 1,
       "checks/endpoints/TimeDistribution.log": 3
+    },
+    "coding": {
+      "CodingChecks": 72
     }
   }
 }

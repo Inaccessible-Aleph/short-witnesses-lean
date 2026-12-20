@@ -2,6 +2,7 @@ PASS full mode rejected a core cache
 PASS full mode rejected a pre-existing empty directory
 PASS joint stage rejected an altered source before compilation
 PASS eighth stage rejected an altered source before compilation
+PASS coding stage rejected an altered source before compilation
 PASS fine stage rejected an altered source before compilation
 1/12 ClockGrid
 2/12 ClockChart

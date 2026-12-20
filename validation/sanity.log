@@ -57,4 +57,4 @@ q 5 n 2 all cylinders 729 positive 9 / valid 25 OK
 $ python -B checks/CheckBJS.py
 n=2, q=3, legal=9, positive=5, codes=576, nonempty patterns=36864, unions checked=46080
 n=4, q=5, legal=625, positive=125, codes=2, nonempty patterns=514097, unions checked=0
-PASS. Exhaustive over the indicated patterns. Only n=2 checks unions.
+PASS. Checked 15673 isolated ordinary residues. All patterns and thin unions checked. Full error-set enumeration for n=2.

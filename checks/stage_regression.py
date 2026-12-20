@@ -66,6 +66,12 @@ with tempfile.TemporaryDirectory(prefix='bp-test-') as t:
     run([str(scratch/'eighth/verify.py'),'--out',str(out),'--lean',compiler],
         'Source hash mismatch for DirectEighth')
     print('PASS eighth stage rejected an altered source before compilation',flush=True)
+    shutil.copytree(root/'coding',scratch/'coding',ignore=shutil.ignore_patterns('*.olean*','__pycache__'))
+    with (scratch/'coding/TightCodes.lean').open('ab') as f:
+        f.write(b'\n-- hash check\n')
+    run([str(scratch/'coding/verify.py'),'--out',str(out),'--lean',compiler],
+        'Source hash mismatch for TightCodes')
+    print('PASS coding stage rejected an altered source before compilation',flush=True)
     shutil.copytree(root/'fine',scratch/'fine',ignore=shutil.ignore_patterns('*.olean*','__pycache__'))
     with (scratch/'fine/DirectFine.lean').open('ab') as f:
         f.write(b'\n-- hash check\n')

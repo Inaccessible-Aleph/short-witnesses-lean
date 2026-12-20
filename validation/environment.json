@@ -3,11 +3,11 @@
   "platform": "Windows AMD64",
   "python": "3.12.10",
   "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
-  "started_utc": "2026-12-20T11:54:26.218345+00:00",
-  "finished_utc": "2026-12-20T13:48:47.347996+00:00",
+  "started_utc": "2026-12-20T15:17:39.731489+00:00",
+  "finished_utc": "2026-12-20T17:01:27.015205+00:00",
   "exit_code": 0,
-  "elapsed_build_seconds": 6861.1,
-  "timing": "Wall time of the parent invocation. Kernel replay and the separate regression test are outside the driver.",
+  "elapsed_build_seconds": 6227.3,
+  "timing": "Elapsed time from the first log creation to the final object and transcript ledger. This includes an earlier run of the coding stage plus its replay before whitespace cleanup. The final kernel diagnostic is timed separately.",
   "jobs": 5,
   "fine_jobs": 3,
   "initial_project_objects": 0,
@@ -23,9 +23,11 @@
     "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
-  "dependencies": "The nine upstream checkouts were verified against the Lake lockfile. The build used only the pinned compiler and installed upstream package builds, plus the newly generated objects on the project search path.",
-  "compilation": "The full run started from a fresh archive of the base commit with the parent verifier extended to include fine/. All 297 earlier Lean proof and check files were unchanged. Work on the 34 new files finished in a separate development object directory while the earlier stages ran. All fine/ inputs were finalized before the fine stage. The parent built every project object from source. No project objects were copied into the build or taken from the development directory.",
-  "kernel_replay_seconds": 98.7,
-  "kernel_replay": "A separate Lean.Replay invocation after the full run used only upstream search paths. The driver rejects project axioms and checks 31 dependency closures. The kernel log states which entries are excluded from the safe, nonpartial replay.",
-  "reporting_regression": "The separate regression test used temporary copies of the 248 prerequisite objects already built in the new directory to test the stronger subdriver. Its work did not supply objects to the parent or enter its totals."
+  "dependencies": "Lean 4.34.1 and all nine upstream revisions in lean/lake-manifest.json, including Mathlib. Only the fresh object directory and these upstream libraries were on the release build search path.",
+  "compilation": "The original full driver compiled all 331 unchanged proof and check files starting with an empty directory. After it finished, the coding stage and final aggregation from the extended parent ran in that same directory on those fresh objects. All 18 additional inputs were fixed by manifest before the final coding pass. The entire second phase was rebuilt after removal of two trailing spaces. Its earlier outputs were set aside outside the search path, leaving the same 318 first-phase objects. No project objects from development, a previous verification, or another checkout were imported. The phase boundary is visible in full.log.",
+  "kernel_replay_seconds": 85.9,
+  "kernel_replay": "Lean.Replay read the 336 output modules as data with external libraries alone on the search path. It checked the safe nonpartial entries, rejected project axioms and required dependencies for 35 roots. See kernel.log for exclusions and duplicate counts.",
+  "reporting_regression": "The standalone clock regression used temporary copies of 248 newly built objects. It did not contribute objects or counts to the release build.",
+  "execution": "Two phases for this release. The current driver combines these phases in one command.",
+  "coding_jobs": 3
 }
