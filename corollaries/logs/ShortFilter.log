@@ -1,2 +1,0 @@
-'AnonymousAudit.filter_iff' depends on axioms: [propext, Quot.sound]
-'AnonymousAudit.filter_short' depends on axioms: [propext, Quot.sound]

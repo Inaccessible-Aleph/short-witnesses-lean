@@ -128,7 +128,6 @@ theorem step {I : Type} (s : Finset I) (w u q p c : I → ℝ)
   linarith [mul_le_mul_of_nonneg_left h (show 0 ≤ 2/log 2 by positivity),
     mul_le_mul_of_nonneg_left avg e0,mul_le_mul_of_nonneg_left ent r0]
 
-
 /-- Jensen for the logarithm of a class size, after setting it to zero
 on the discarded event. Logarithms here use natural units. -/
 theorem jensen {I : Type} (s : Finset I) (w M : I → ℝ) {a : ℝ}
@@ -206,7 +205,6 @@ theorem distance {u : ℕ} {t lam : ℝ} (ht : 0 ≤ t) (hl : 0 < lam)
   rw [eq,← exp_add a a,← two_mul] at b
   nlinarith [add_one_le_exp (2*a)]
 
-
 /- Independent clocks for the labels that can hit one fixed coordinate.
 The mark function is fixed after conditioning on the input. A history can
 change the remaining list before the fresh increments are sampled. -/
@@ -217,44 +215,6 @@ def sample (t : ℝ) (f : List L → ℝ) : List L → ℝ
   | [] => f []
   | i::is => exp (-t)*sample t f is +
       (1-exp (-t))*sample t (fun v ↦ f (i::v)) is
-
-private theorem constant (t c : ℝ) (xs : List L) :
-    sample t (fun _ ↦ c) xs = c := by
-  induction xs with
-  | nil => rfl
-  | cons i xs ih => rw [sample,ih]; ring
-
-/-- Probability that no originally marked label is disclosed by time t. -/
-theorem survival (t : ℝ) (m : L → Bool) (xs : List L) :
-    sample t (fun v ↦ if v.any m then 0 else 1) xs =
-      exp (-t*((xs.filter m).length : ℝ)) := by
-  induction xs with
-  | nil => simp [sample]
-  | cons i xs ih =>
-    rw [sample,ih]
-    cases e : m i with
-    | true =>
-      simp only [List.any_cons,e,Bool.true_or,ite_true,constant,List.filter_cons,
-        List.length_cons,Nat.cast_add,Nat.cast_one]
-      rw [mul_zero,add_zero,← exp_add]
-      congr 1
-      ring
-    | false =>
-      simp only [List.any_cons,e,Bool.false_or,List.filter_cons,Bool.false_eq_true,ite_false,ih]
-      ring
-
-theorem light {t r : ℝ} (ht : 0 ≤ t) (m : L → Bool) (xs : List L)
-    (few : ((xs.filter m).length:ℝ) ≤ r) :
-    1 - sample t (fun v ↦ if v.any m then 0 else 1) xs ≤ t*r := by
-  rw [survival]
-  linarith [add_one_le_exp (-t*((xs.filter m).length : ℝ)),
-    mul_le_mul_of_nonneg_left few ht]
-
-theorem heavy {t r : ℝ} (ht : 0 ≤ t) (m : L → Bool) (xs : List L)
-    (many : r < ((xs.filter m).length:ℝ)) :
-    sample t (fun v ↦ if v.any m then 0 else 1) xs ≤ exp (-(t*r)) := by
-  rw [survival,exp_le_exp]
-  linarith [mul_le_mul_of_nonneg_left many.le ht]
 
 /-- A two-stage experiment. The statistic sees both the old disclosures
 and all disclosures at the end of the interval. -/
@@ -302,7 +262,6 @@ theorem reverse_experiment {s h : ℝ} (pos : 0 < s+h)
     rw [mul_add (1-exp (-(s+h))),← mul_assoc _ (1-p),← mul_assoc _ p,part,price,times]
     unfold u v
     ring
-
 
 /- Truncation for independently sampled masks and omitted sets. -/
 private theorem total (p a : ℝ) (xs : List L) :

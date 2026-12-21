@@ -525,208 +525,17 @@ namespace Multiplicity
 
 variable {D : Mass X} {Q : Mass B} {L : Type}
 
-/-- Per-path contributions to the red list. The weight can include an indicator
-that the path is compatible with the specified input. -/
-def red (P : Mass L) (r : X → L → Rat) (x : X) : Rat := P (r x)
-
-/-- The two short probes, with both orders and also equal probes allowed. -/
-def paired (P : Mass L) (r : X → L → Rat) (v : L → B → Rat)
-    (x : X) (b b' : B) : Rat :=
-  P fun l ↦ r x l * (v l b * v l b')
-
-/-- One path at a time. Once the selected short probe avoids the path, moving
-the input preserves that path's matching weight. -/
-theorem move_one (d : IsAverage D) (q : IsAverage Q)
-    (shift : B → X → X) (r : X → Rat) (v : B → Rat) (f : X → Rat)
-    (norm : Q v = 1)
-    (preserve : ∀ b (F : X → Rat), (D fun x ↦ F (shift b x)) = D F)
-    (stable : ∀ x b, r (shift b x) * v b = r x * v b) :
-    (D fun x ↦ Q fun b ↦ r x * v b * f (shift b x)) = D (fun x ↦ r x * f x) := by
-  rw [d.swap Q]
-  calc
-    _ = (Q fun b ↦ D fun x ↦ r x * v b * f x) := by
-      apply Q.congr
-      intro b
-      rw [← preserve b (fun x ↦ r x * v b * f x)]
-      apply D.congr
-      intro x
-      rw [stable]
-    _ = _ := by simp only [q.swap D, Q.right, Q.scale, norm, Rat.mul_one]
-
-/-- B6 (5), the first identity. The mass on paths need not be normalized and
-the test function is arbitrary, with no sign condition. -/
-theorem independent (d : IsAverage D) (q : IsAverage Q)
-    (P : Mass L) (shift : B → X → X) (r : X → L → Rat) (v : L → B → Rat) (f : X → Rat)
-    (norm : ∀ l, Q (v l) = 1)
-    (preserve : ∀ b (F : X → Rat), (D fun x ↦ F (shift b x)) = D F)
-    (stable : ∀ x l b, r (shift b x) l * v l b = r x l * v l b) :
-    (D fun x ↦ Q fun b ↦ Q fun b' ↦ paired P r v x b b' * f (shift b x)) =
-      (D fun x ↦ red P r x * f x) := by
-  simp only [paired, red, ← P.right, q.swap P, d.swap P]
-  apply P.congr
-  intro l
-  simp only [Q.right, Q.scale, norm, Rat.mul_one]
-  exact move_one d q shift (fun x ↦ r x l) (v l) f (norm l) preserve
-    (fun x b ↦ stable x l b)
-
-/-- B6 (5), the diagonal. The constant c is the reciprocal success probability. -/
-theorem diagonal (d : IsAverage D) (q : IsAverage Q)
-    (P : Mass L) (shift : B → X → X) (r : X → L → Rat) (v : L → B → Rat) (f : X → Rat)
-    (c : Rat) (norm : ∀ l, Q (v l) = 1)
-    (self : ∀ l b, v l b * v l b = c * v l b)
-    (preserve : ∀ b (F : X → Rat), (D fun x ↦ F (shift b x)) = D F)
-    (stable : ∀ x l b, r (shift b x) l * v l b = r x l * v l b) :
-    (D fun x ↦ Q fun b ↦ paired P r v x b b * f (shift b x)) =
-      c * (D fun x ↦ red P r x * f x) := by
-  simp only [paired, red, ← P.right, q.swap P, d.swap P]
-  rw [← P.scale]
-  apply P.congr
-  intro l
-  have h (x : X) (b : B) :
-      r x l * (v l b * v l b) * f (shift b x) = c * (r x l * v l b * f (shift b x)) := by
-    rw [self]
-    grind
-  simp only [h, Q.scale, D.scale]
-  rw [move_one d q shift (fun x ↦ r x l) (v l) f (norm l) preserve
-    (fun x b ↦ stable x l b)]
-
-/-- The squared bound in B6 (6). It follows by Cauchy–Schwarz for the
-unnormalized mass of compatible paths, without selecting a path at the input. -/
-theorem norm_bound (q : IsAverage Q) (P : Mass L) (r : X → L → Rat)
-    (v : L → B → Rat) (c : Rat) (x : X) (pos : ∀ l, 0 ≤ r x l)
-    (moment : ∀ l, (Q fun b ↦ sq (v l b)) = c) :
-    (Q.pair Q fun t ↦ sq (paired P r v x t.1 t.2)) ≤ sq (red P r x) * sq c := by
-  let A := P.tilt (r x) pos
-  let g (t : B × B) (l : L) := v l t.1 * v l t.2
-  have ha : A (fun _ ↦ 1) = red P r x := by
-    change (P fun l ↦ r x l * 1) = P (r x)
-    simp
-  have step (t : B × B) :
-      sq (paired P r v x t.1 t.2) ≤ red P r x * (A fun l ↦ sq (g t l)) := by
-    have h := A.cauchy (fun _ ↦ 1) (g t)
-    have he : sq 1 = 1 := Rat.one_mul _
-    simp only [he, ha, Rat.one_mul] at h
-    exact h
-  refine Rat.le_trans ((Q.pair Q).mono _ _ step) ?_
-  rw [(Q.pair Q).scale, (q.pair q).swap A]
-  have h (l : L) : (Q.pair Q fun t ↦ sq (g t l)) = sq c := by
-    unfold g
-    rw [Q.tensor_square, moment]
-  simp only [h]
-  change red P r x * (P fun l ↦ r x l * sq c) ≤ _
-  rw [P.right]
-  unfold red sq
-  grind
-
 end Multiplicity
 
 namespace Multiplicity
 
 variable {D : Mass X}
 
-/-- The four-term arithmetic mean inequality. Signed functions are allowed. -/
-theorem four_point (a b c d : Rat) :
-    4 * ((a * b) * (c * d)) ≤
-      (sq (sq a) + sq (sq b)) + (sq (sq c) + sq (sq d)) := by
-  have h := sq_nonneg (sq a - sq b)
-  have k := sq_nonneg (sq c - sq d)
-  have l := sq_nonneg (a * b - c * d)
-  have e : (sq (sq a) + sq (sq b)) + (sq (sq c) + sq (sq d)) -
-      4 * ((a * b) * (c * d)) =
-      (sq (sq a - sq b) + sq (sq c - sq d)) + 2 * sq (a * b - c * d) := by
-    unfold sq
-    grind
-  have : 0 ≤ (sq (sq a) + sq (sq b)) + (sq (sq c) + sq (sq d)) -
-      4 * ((a * b) * (c * d)) := by
-    rw [e]
-    grind
-  grind
-
-/-- B6 (10). All four shifted fourth moments agree. Pointwise AM–GM is enough. -/
-theorem shifted_four (D : Mass X) (w : X → Rat) (u v s t : X → X)
-    (hu : ∀ F : X → Rat, (D fun x ↦ F (u x)) = D F)
-    (hv : ∀ F : X → Rat, (D fun x ↦ F (v x)) = D F)
-    (hs : ∀ F : X → Rat, (D fun x ↦ F (s x)) = D F)
-    (ht : ∀ F : X → Rat, (D fun x ↦ F (t x)) = D F) :
-    (D fun x ↦ (w (u x) * w (v x)) * (w (s x) * w (t x))) ≤
-      D (fun x ↦ sq (sq (w x))) := by
-  let f (x : X) := sq (sq (w x))
-  have h := D.mono _ _ (fun x ↦ four_point (w (u x)) (w (v x)) (w (s x)) (w (t x)))
-  rw [D.scale, D.add, D.add, D.add, hu f, hv f, hs f, ht f] at h
-  change _ ≤ D f
-  grind
-
 end Multiplicity
 
 namespace Multiplicity
 
 variable {D : Mass X} {P : Mass A} {Q : Mass B} {V : Mass J} {L : Type}
-
-/-- Expectation over a short direction after choosing a long direction. -/
-def response (Q : Mass B) (shift : A → B → X → X) (T : X → J → Rat) (v : L → B → Rat)
-    (x : X) (j : J) (a : A) (l : L) : Rat :=
-  Q fun b ↦ v l b * T (shift a b x) j
-
-/-- The change of variables preceding B6 (4). The two probes have mean one on
-each path. With zero total weight this is still an equality. -/
-theorem change_paths (d : IsAverage D) (p : IsAverage P) (h : IsAverage V)
-    (M : Mass L) (shift : A → B → X → X) (r : X → L → Rat)
-    (u : L → A → Rat) (v : L → B → Rat) (T : X → J → Rat) (f : X → Rat)
-    (hu : ∀ l, P (u l) = 1) (hv : ∀ l, Q (v l) = 1)
-    (blue : ∀ x, V (T x) = f x)
-    (preserve : ∀ a b (F : X → Rat), (D fun x ↦ F (shift a b x)) = D F)
-    (stable : ∀ x l a b,
-      (r (shift a b x) l * u l a) * v l b = (r x l * u l a) * v l b) :
-    (D fun x ↦ red M r x * f x) =
-      (D fun x ↦ V fun j ↦ P fun a ↦ M fun l ↦
-        r x l * (u l a * response Q shift T v x j a l)) := by
-  unfold red
-  simp only [← M.right, d.swap M, h.swap M, p.swap M]
-  apply M.congr
-  intro l
-  have normal (x : X) :
-      (P.pair Q fun t ↦ (r x l * u l t.1) * v l t.2) = r x l := by
-    simp only [Mass.pair_eval, Q.scale, hv, Rat.mul_one, P.scale, hu]
-  rw [Record.change_base d h shift (fun x a ↦ r x l * u l a) (fun _ ↦ v l)
-    (fun x ↦ r x l) f T normal blue preserve (fun x a b ↦ stable x l a b)]
-  simp only [Mass.pair_eval, Mass.mixed, Record.corner, Rat.mul_assoc, response]
-
-/-- A dependence on the input can be retained in the path weights by using a
-single nonnegative mass for the entire first Cauchy–Schwarz step. -/
-theorem weighted_first (D : Mass X) (h : IsAverage V) (P : Mass A)
-    (M : Mass L) (r : X → L → Rat) (u : L → A → Rat) (g : X → J → A → L → Rat) (c : Rat)
-    (pos : ∀ x l, 0 ≤ r x l)
-    (p : IsAverage P) (moment : ∀ l, (P fun a ↦ sq (u l a)) = c) :
-    sq (D fun x ↦ V fun j ↦ P fun a ↦ M fun l ↦ r x l * (u l a * g x j a l)) ≤
-      ((D fun x ↦ red M r x) * c) *
-        (D fun x ↦ V fun j ↦ P fun a ↦ M fun l ↦ r x l * sq (g x j a l)) := by
-  let R := (D.pair (V.pair (P.pair M))).tilt
-    (fun z ↦ r z.1 z.2.2.2) (fun z ↦ pos _ _)
-  let e (z : X × J × A × L) := u z.2.2.2 z.2.2.1
-  let t (z : X × J × A × L) := g z.1 z.2.1 z.2.2.1 z.2.2.2
-  have a : (R fun z ↦ sq (e z)) = (D fun x ↦ red M r x) * c := by
-    change (D fun x ↦ V fun _ ↦ P fun s ↦ M fun l ↦ r x l * sq (u l s)) = _
-    simp only [p.swap M, P.scale, moment, h.const, M.right, D.right, red]
-  have b := R.cauchy e t
-  rw [a] at b
-  exact b
-
-/-- B6 (4). The reciprocal success probability c is used once. -/
-theorem first_bound (d : IsAverage D) (p : IsAverage P) (h : IsAverage V)
-    (M : Mass L) (shift : A → B → X → X) (r : X → L → Rat)
-    (u : L → A → Rat) (v : L → B → Rat) (T : X → J → Rat) (f : X → Rat) (c : Rat)
-    (pos : ∀ x l, 0 ≤ r x l)
-    (hu : ∀ l, P (u l) = 1) (hv : ∀ l, Q (v l) = 1)
-    (moment : ∀ l, (P fun a ↦ sq (u l a)) = c)
-    (blue : ∀ x, V (T x) = f x)
-    (preserve : ∀ a b (F : X → Rat), (D fun x ↦ F (shift a b x)) = D F)
-    (stable : ∀ x l a b,
-      (r (shift a b x) l * u l a) * v l b = (r x l * u l a) * v l b) :
-    sq (D fun x ↦ red M r x * f x) ≤
-      ((D fun x ↦ red M r x) * c) *
-        (D fun x ↦ V fun j ↦ P fun a ↦ M fun l ↦ r x l * sq (response Q shift T v x j a l)) := by
-  rw [change_paths d p h M shift r u v T f hu hv blue preserve stable]
-  exact weighted_first D h P M r u (response Q shift T v) c pos p moment
 
 end Multiplicity
 
@@ -744,11 +553,6 @@ theorem sign_mul (b c : Bool) : sign (b ^^ c) = sign b * sign c := by
 
 theorem sign_sq (b : Bool) : sq (sign b) = 1 := by
   cases b <;> simp [sign, sq] <;> grind
-
-/-- Double differencing in characteristic two. -/
-theorem cubic (x u v : K) :
-    x^3 + (x + u)^3 + (x + v)^3 + (x + u + v)^3 = u * v * (u + v) := by
-  grind
 
 /-- Four shifts can overlap and the two directions need not coincide in size. -/
 theorem four_shifts (x a b c d : K) :
@@ -926,64 +730,6 @@ theorem affine (d : IsAverage D) (p : IsAverage P) (h : X → Fin n → Bool)
   have b := Rat.mul_le_mul_of_nonneg_left (D.mono _ _ a) (nonneg_pow_two n)
   rw [fiber d h v k] at b
   exact b
-
-/-- A row flip may have a factor depending on the row itself. In a product
-of two copies its square disappears. This permits arbitrary pure-row terms. -/
-def RowAction (P : Mass Y) (h : X → Fin n → Bool) (f : X → Y → Rat) : Prop :=
-  ∀ i, ∃ (r : Y → Y) (b : Y → Rat), (∀ g, (P fun y ↦ g (r y)) = P g) ∧
-    (∀ y, sq (b y) = 1) ∧ ∀ x y, f x (r y) = b y * Polar.sign (h x i) * f x y
-
-theorem row_dot (p : IsAverage P) (h : X → Fin n → Bool) (f : X → Y → Rat)
-    (hf : ∀ x y, sq (f x y) = 1) (row : RowAction P h f) (x z : X) :
-    (P fun y ↦ f x y * f z y) ≤ flag (h x = h z) := by
-  by_cases e : h x = h z
-  · rw [flag, ite_eq_left e]
-    apply p.bound
-    intro y
-    apply sign_upper
-    rw [sq_mul, hf, hf, Rat.one_mul]
-  rw [flag, ite_eq_right e]
-  have t : ∃ i, h x i ≠ h z i := by
-    apply Classical.byContradiction
-    intro h₀
-    exact e (funext fun i ↦ Classical.byContradiction fun a ↦ h₀ ⟨i, a⟩)
-  obtain ⟨i, hi⟩ := t
-  obtain ⟨r, b, pr, sb, fr⟩ := row i
-  have hs : Polar.sign (h x i) * Polar.sign (h z i) = -1 := by
-    revert hi
-    cases h x i <;> cases h z i <;> simp [Polar.sign]
-  have u : (P fun y ↦ f x y * f z y) = 0 := by
-    apply flip_zero P _ r pr
-    intro y
-    rw [fr, fr]
-    have a : b y * Polar.sign (h x i) * f x y * (b y * Polar.sign (h z i) * f z y) =
-        sq (b y) * (Polar.sign (h x i) * Polar.sign (h z i)) * (f x y * f z y) := by
-      unfold sq
-      grind
-    rw [a, sb, hs]
-    grind
-  rw [u]
-  exact Rat.le_refl
-
-/-- A5 (5) and A6 (3) in the form 2^r · bias² ≤ 1. -/
-theorem quadratic (d : IsAverage D) (p : IsAverage P) (h : X → Fin n → Bool)
-    (v : Toggles D h) (f : X → Y → Rat) (hf : ∀ x y, sq (f x y) = 1)
-    (row : RowAction P h f) :
-    (2 : Rat)^n * sq (D fun x ↦ P (f x)) ≤ 1 := by
-  rw [d.swap P]
-  have u := Rat.mul_le_mul_of_nonneg_left
-    (p.jensen (fun y ↦ D fun x ↦ f x y)) (nonneg_pow_two n)
-  refine Rat.le_trans u ?_
-  simp only [D.expand, p.swap (D.pair D)]
-  rw [Mass.pair_eval, ← D.scale]
-  apply d.bound
-  intro x
-  rw [← fiber d h v (h x)]
-  apply Rat.mul_le_mul_of_nonneg_left _ (nonneg_pow_two n)
-  apply D.mono
-  intro z
-  have a := row_dot p h f hf row x z
-  rwa [eq_comm (a := h x)] at a
 
 end Bias
 

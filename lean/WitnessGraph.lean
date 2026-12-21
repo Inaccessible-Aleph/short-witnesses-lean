@@ -438,23 +438,5 @@ theorem graph_bound (ok : G.Legal P) (period : ∀ x : K, x^(2^m) = x)
   change _ ≤ D.freq P L * _ at d
   grind
 
-theorem exact_bound (ok : G.Legal P) (period : ∀ x : K, x^(2^m) = x)
-    (lo : 64*2^m ≤ w*w) (hi : w ≤ 2^m) (c : Bool)
-    (sound : ∀ x, G.Accepts x → P.output m x = c) (χ : Nat → Bool)
-    (Ω : Bits K → Prop) (fixed : ∀ x, Ω x → G.AtRecord a x G.source ts)
-    (L : Sizes P) (space : w+8*L.s ≤ L.r)
-    (hy : L.y + credit χ true ts.length * a ≤ P.y.length)
-    (hz : L.z + credit χ true ts.length * a ≤ P.z.length) :
-    sq (sq (G.matching P a χ ts Ω L * Split.chanceB L)) ≤
-      L.rareCost + ((2 : Rat)^((w+31)/32))⁻¹ := by
-  have b : 0 ≤ Split.chanceB L :=
-    Rat.mul_nonneg (Sizes.chance_nonneg L.y_len) (Sizes.chance_nonneg L.z_len)
-  have u : 0 ≤ G.matching P a χ ts Ω L := (law _).nonneg fun _ ↦
-    L.A.nonneg fun _ ↦ L.A.nonneg fun _ ↦ Leaf.bit_pos _
-  have d := Rat.mul_le_mul_of_nonneg_right (G.compare P ok χ Ω fixed L) b
-  exact Rat.le_trans (sq_mono (sq_nonneg _) (sq_mono (Rat.mul_nonneg u b) d))
-    ((G.split P ok a χ ts Ω fixed).exact_collision P L period lo hi space c
-      (G.enough P ok χ Ω fixed L hy hz) sound)
-
 end Graph
 end Branching.Program.Witness

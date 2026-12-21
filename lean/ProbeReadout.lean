@@ -1,5 +1,7 @@
-import TripleTests
-import ProbeTrade
+import ProbePrice
+import ProbeEvents
+import ProbeWeight
+import ProbeMean
 
 /-!
 # Distinguishing the output from a fresh fair bit given a machine state
@@ -124,27 +126,3 @@ theorem fast_le (qs : List Q) (cover : ∀ q, q ∈ qs)
   exact (filter A f T qs cover).2
 
 end Branching.Program.Readout
-
-namespace Branching.Program.Three
-open TraceBias Family Branching.Program.Dyadic Readout
-variable {N S T k B : Nat} {Q : Type} {f : Boolean N}
-
-theorem AdditiveTrade.observe (tr : AdditiveTrade f) (hn : 4 ≤ N.log2) (hb : 0 < B)
-    (h : 2^(196*k+975)*(k+1)*(S+B) ≤ side N*width N)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
-    (time : T ≤ k*(side N * side N)) :
-    stateBias A f T qs ≤ 8*tiny B := by
-  rw [optimal A f T qs all]
-  exact (tr hn hb h _ qs all size time).2
-
-theorem AdditiveTrade.fast (tr : AdditiveTrade f) (hn : 4 ≤ N.log2) (hb : 0 < B)
-    (h : 2^(196*k+975)*(k+1)*(S+B) ≤ side N*width N)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
-    (time : T ≤ k*(side N * side N))
-    (truth : ∀ x, A.ask (A.run x T A.entry) = none → A.report (A.run x T A.entry) = f x) :
-    Readout.fast A T ≤ 8*tiny B := by
-  have h₁ := fast_le A f T qs all truth
-  have h₂ := tr.observe hn hb h A qs all size time
-  grind
-
-end Branching.Program.Three

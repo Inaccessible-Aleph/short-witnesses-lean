@@ -46,27 +46,8 @@ theorem field_bounds (hN : 5 ≤ N) (C : Chart N K) [Finite K]
   rw [←card,Nat.card_eq_fintype_card]
   exact FiniteField.pow_card x
 
-theorem basis_bounds (hN : 5 ≤ N) (b : Module.Basis (Fin (degree N)) (ZMod 2) K)
-    [Finite K] (card : Nat.card K = 2^degree N) : Bounds (binaryChart N b).bit :=
-  field_bounds hN _ card
-
 abbrev BinaryField (N : ℕ) := GaloisField 2 (degree N)
 
 theorem degree_pos (N : ℕ) : degree N ≠ 0 := Nat.succ_ne_zero _
-
-theorem field_card (N : ℕ) : Nat.card (BinaryField N) = 2^degree N :=
-  GaloisField.card 2 _ (degree_pos N)
-
-noncomputable def basis (N : ℕ) : Module.Basis (Fin (degree N)) (ZMod 2) (BinaryField N) :=
-  (Module.finBasis (ZMod 2) (BinaryField N)).reindex
-    (finCongr (GaloisField.finrank 2 (degree_pos N)))
-
-noncomputable def function (N : ℕ) : Boolean N := (binaryChart N (basis N)).bit
-
-theorem function_bounds (hN : 5 ≤ N) : Bounds (function N) :=
-  basis_bounds hN (basis N) (field_card N)
-
-theorem existence (N : ℕ) (hN : 5 ≤ N) : ∃ F : Boolean N, Bounds F :=
-  ⟨function N,function_bounds hN⟩
 
 end Branching.Program.Family

@@ -1,4 +1,4 @@
-import SemanticHit
+import SemanticGraph
 
 /-!
 # Comparing the graph bounds on a single dyadic scale
@@ -136,35 +136,5 @@ theorem sound_zero (m : Nat) (value : Bool) (sound : ∀ x, G.Accepts x → P.ou
   exact ind_off (fun z ↦ z.2 (sound x z.1))
 
 variable {l w k d S : Nat} {r : Rat}
-
-/-- The lower bound on space or input deficit, with every scale visible.
-Only the one-sided error on the whole cube is used. -/
-theorem semantic_window
-    (nd : P.all.Nodup) (sub : P.u.Sublist P.all)
-    (ok : G.Legal P) (sem : SemanticTwo G)
-    (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
-    (E : Bits K → Prop) (accepted : ∀ x, E x → G.Accepts x) (large : tiny d ≤ mass P E)
-    (time : 2*P.all.length ≤ (b+p)*a) (hb : 132 ≤ b)
-    (D : Resolution n k r) (fine : 16*big p*slack n k r ≤ 1)
-    (long : 16*big p*((n:Rat)+1) ≤ harmonic l w)
-    (room : spacing (p+7) ≤ l) (half : 2*(l+w) ≤ P.u.length)
-    (period : ∀ x : K, x^(2^m) = x)
-    (rows : 2^demand p*(l+w) ≤ P.u.length)
-    (lo : 64*2^m ≤ (1024*l)*(1024*l)) (hi : 1024*(l+w) ≤ 2^m)
-    (hy : 4096*(l+w) ≤ P.y.length) (hz : 4096*(l+w) ≤ P.z.length)
-    (by₀ : 8192*(b*a) ≤ P.y.length) (bz₀ : 8192*(b*a) ≤ P.z.length)
-    (value : Bool) (err : wrong P G m value ≤ tiny (7*(l+w)+2)) :
-    l < 2*(d+S*(b+p)+1)+4 := by
-  apply Nat.lt_of_not_ge
-  intro e
-  obtain ⟨ts,χ,Ω,j,s,_,blue,fixed,hj,ej,_,sz,link,mint⟩ :=
-    substantial_match P G nd sub ok sem qs all size E accepted large time hb
-      D fine long e room half
-  have row := Nat.le_trans (Nat.mul_le_mul_left (2^demand p) ej) rows
-  have le : 1024*l ≤ 1024*j := by omega
-  have cap := Nat.mul_le_mul_left 8192 (Nat.mul_le_mul_right a blue)
-  exact impossible_match P G ok period value ts χ Ω fixed (by omega) sz link row
-    (Nat.le_trans lo (Nat.mul_le_mul le le)) (by omega) (by omega) (by omega)
-    (Nat.le_trans cap by₀) (Nat.le_trans cap bz₀) (Rat.le_trans err (tiny_anti (by omega))) mint
 
 end Branching.Program.Information

@@ -1,3 +1,0 @@
-Exhaustive two-vertex graphs: 4096 comparisons: 65536
-Seeded four-vertex graphs: 250 comparisons: 54000
-PASS. Number of graph / sink / input / cutoff checks: 119536

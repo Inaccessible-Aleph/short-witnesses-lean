@@ -775,14 +775,4 @@ theorem finite_bound (P : Parts K) (he : 0 ≤ e)
   D.global_bound H p P he period lo hi xs nd covers
     (fun t k ↦ from_sizes D H p t (num t k))
 
-theorem finite_error (P : Parts K) (he : 0 ≤ e)
-    (period : ∀ x : K, x^(2^m) = x) (lo : 64 * 2^m ≤ w*w) (hi : w ≤ 2^m)
-    (xs : List (Ticket Q C)) (nd : xs.Nodup)
-    (covers : ∀ x, D.good H p x = true → D.ticket H p x ∈ xs)
-    (num : ∀ t ∈ xs, ∃ L : Sizes P, Valid H t L w e)
-    (small : Mass.size xs * e + law P.all (D.failed H p) < 1) :
-    ∃ x, D.answer p x ≠ P.output m x :=
-  D.exists_error H p P he period lo hi xs nd covers
-    (fun t k ↦ from_sizes D H p t (num t k)) small
-
 end Branching.Program.Sample

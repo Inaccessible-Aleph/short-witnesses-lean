@@ -180,41 +180,6 @@ theorem drop_record (k : Nat) (ls : List (Bits K)) (ps : List I)
   unfold cell
   rw [(mem_fiber.mp hx).2]
 
-/-- The disclosure step simultaneously accounts for every exterior assignment
-and every possible previously public list of labels. -/
-theorem disclosure (ps : List I) (D : Resolution n k r)
-    (nd : ls.Nodup) (ds : xs.Nodup)
-    (valid : ∀ j ∈ ps, (T j).Valid ls) (R : Reads T ps ls)
-    (hq : 66 ≤ card ps) (hj : 1 ≤ card xs) :
-    Mass.count ps (fun j ↦ volume T rs xs k ls - volume T (j::rs) xs k ls) ≤
-      card ps*(n:Rat)*(gains T rs xs k ls-volume T rs xs k ls) +
-        66*gains T rs xs k ls + card ps*card xs*card ls*slack n k r := by
-  let f := gain T rs xs k ls
-  let v := value T rs xs k ls
-  let g := fun x ↦ card ps*(n:Rat)*(f x-v x) + 66*f x + card ps*card xs*slack n k r
-  have e : Mass.count ls (drops T rs xs k ls ps) ≤ Mass.count ls g := by
-    apply by_cells ls (record T rs xs)
-    intro i
-    let ys := fiber ls (record T rs xs) i
-    have s : ys ⊆ ls := fun _ hx ↦ (mem_fiber.mp hx).1
-    have fixed (x : Bits K) (hx : x ∈ ys) : Outside xs x i.1 := by
-      have a := congrArg Prod.fst (mem_fiber.mp hx).2
-      change hide xs x = i.1 at a
-      intro l hl
-      simpa [hide,hl] using congrFun a l
-    have h := sum_next T ps D (ls:=ys) (nd.filter _) ds i.1 fixed
-      (fun j hj ↦ Test.Valid.restrict _ (valid j hj) s)
-      (fun y hy ↦ R y (s hy)) hq hj
-    unfold g f v
-    rw [drop_record,Mass.add,Mass.add,Mass.scale,Mass.sub,Mass.scale,constant,
-      gain_record T rs xs k ls i ds,on_record]
-    unfold ys at h
-    grind
-  unfold g f v at e
-  rw [Mass.add,Mass.add,Mass.scale,Mass.sub,Mass.scale,constant,gains_sum,drops_sum] at e
-  unfold volume at e ⊢
-  grind
-
 /-- Split on the listed coordinates. A unit bound on every monochromatic
 sublist yields the obvious power of two bound on the entire list. -/
 theorem pack_cells (w : Bits K → Rat) (nd : ls.Nodup)

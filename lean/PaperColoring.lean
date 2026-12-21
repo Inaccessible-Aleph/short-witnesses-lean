@@ -15,15 +15,6 @@ def charges := ∑ k ∈ ls.toFinset, ((log k).filter fun i ↦ decide (i ∈ s)
 def misses (b : Bool) (y : K → Bool) :=
   total s (survives b (touched s log) ls) y
 
-theorem misses_card (b : Bool) (y : K → Bool) :
-    misses s ls log b y =
-      ((s.filter fun i ↦ ∀ k ∈ ls, i ∈ log k → y k = b).card : ℝ) := by
-  unfold misses total survives
-  rw [← sum_boole]
-  apply sum_congr rfl
-  intro i hi
-  simp [touched,hi]
-
 def bad (b : Bool) (e : ℕ) (y : K → Bool) :=
   misses s ls log b y < ((s.card/2^(e+2):ℕ):ℝ)
 

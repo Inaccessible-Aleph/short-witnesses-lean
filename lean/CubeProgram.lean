@@ -600,12 +600,6 @@ noncomputable def joint (T : Tree K I) (r : P.Four) : Tree K ((I × I) × (I × 
   (Tree.both (S r.2.1 r.1.1) (S r.2.1 r.1.2)).both
     (Tree.both (S r.2.2 r.1.1) (S r.2.2 r.1.2))
 
-theorem joint_indices (T : Tree K I) (r : P.Four) (x : Bits K) :
-    ((P.joint T r).see x).1 =
-      ((T.see (P.shifted r.2.1 r.1.1 x)).1 ++ (T.see (P.shifted r.2.1 r.1.2 x)).1) ++
-      ((T.see (P.shifted r.2.2 r.1.1 x)).1 ++ (T.see (P.shifted r.2.2 r.1.2 x)).1) := by
-  simp only [joint, Tree.see_both, Tree.see_shifted, P.mask_eval]
-
 theorem shifted_twice (a b : P.Dir) (x : Bits K) :
     P.shifted a b (P.shifted a b x) = x := by
   rw [← P.mask_eval, ← P.mask_eval]
@@ -696,7 +690,6 @@ theorem paired_avg (R : Tree K I) (pass : List K × I → Bool)
 
 variable {J : Type} {m w : Nat}
 
-noncomputable def defect (r : P.Four) : Bool := decide (¬P.Good r)
 noncomputable def cramped (T : Tree K Z) (w : Nat) (r : P.Four) (x : Bits K) : Bool :=
   decide (¬P.Room w r ((P.joint T r).see x).1)
 
@@ -726,52 +719,6 @@ theorem pointwise (T : Tree K Z) (b : Z → J → Rat) (r : P.Four)
 noncomputable def term (m : Nat) (R : Tree K I) (rp : List K × I → Bool)
     (T : Tree K Z) (bp : Z → Bool) (x : Bits K) : Rat :=
   Leaf.bit (rp (R.see x)) * (Leaf.bit (bp (T.see x).2) * P.amplitude m x)
-
-/-- An adaptive, finite form of the A4 single-record bound. In particular the
-cancellation, disintegration, red invariance, and red second moment estimates
-are consequences, not hypotheses. The remaining bounds concern only the
-probabilities and amplitudes of the combinatorial trials. -/
-theorem adaptive_bound
-    (period : ∀ x : K, x^(2^m) = x) (lo : 64 * 2^m ≤ w*w) (hi : w ≤ 2^m)
-    (R : Tree K I) (rp : List K × I → Bool) (T : Tree K Z) (bp : Z → Bool)
-    (A B : Mass P.Dir) (V : Mass J) (a : IsAverage A) (b : IsAverage B) (v : IsAverage V)
-    (u : Z → J → Rat) (av : ∀ i, V (u i) = Leaf.bit (bp i))
-    (r s W β δ : Rat) (hr : 0 ≤ r) (hs : 0 ≤ s) (hW : 0 ≤ W) (hd : 0 ≤ δ)
-    (redA : ∀ x, rp (R.see x) = true →
-      0 < P.mass A (R.see x).1 ∧ (P.mass A (R.see x).1)⁻¹ ≤ r)
-    (redB : ∀ x, rp (R.see x) = true →
-      0 < P.mass B (R.see x).1 ∧ (P.mass B (R.see x).1)⁻¹ ≤ s)
-    (rare : (Record.directions A B fun t ↦ Leaf.bit (P.defect t)) ≤ β)
-    (weights : ∀ t x j, 0 ≤ P.score T u t x j ∧ P.score T u t x j ≤ W)
-    (small : ∀ t x, P.cramped T w t x = true → V (P.score T u t x) ≤ W * δ) :
-    sq (sq (law P.all (P.term m R rp T bp))) ≤
-      sq r * sq s * (W * (β + δ + ((2 : Rat)^((w+31)/32))⁻¹)) := by
-  have split (t : P.Four) := P.split_bias t (P.joint T t) period lo hi
-  let S (t : P.Four) := Classical.choose (split t)
-  have eta : 0 ≤ ((2 : Rat)^((w+31)/32))⁻¹ :=
-    Rat.le_of_lt (Rat.inv_pos.mpr (Rat.pow_pos (by decide)))
-  refine Record.local_bound (law_avg P.all) a b v P.shifted
-    (P.sample R rp A) (P.sample R rp B) (fun x ↦ Leaf.bit (rp (R.see x)))
-    (fun x ↦ Leaf.bit (bp (T.see x).2) * P.amplitude m x)
-    (P.trial m T u) r s ?_ ?_ (P.shifted_preserves) (P.transport R rp A B)
-    (fun x ↦ P.sample_sq R rp A x r hr (redA x))
-    (fun x ↦ P.sample_sq R rp B x s hs (redB x))
-    S (P.product m) (P.score T u) P.defect (P.cramped T w) W β δ _
-    hW hd eta rare P.prod_cap ?_ (fun t x j ↦ (weights t x j).1)
-    (fun t x j ↦ (weights t x j).2) small ?_
-  · exact fun x ↦ P.paired_avg R rp A B x (fun h ↦ (redA x h).1) (fun h ↦ (redB x h).1)
-  · intro x
-    unfold trial
-    rw [V.right, av]
-  · intro t x j
-    have h := (Classical.choose_spec (split t)).2 (P.product m t)
-      (fun z ↦ joined u z.2 j) x
-    simp only [pointwise]
-    exact h
-  · intro t x g l
-    have hg : P.Good t := by simpa [defect] using g
-    have hl : P.Room w t ((P.joint T t).see x).1 := by simpa [cramped] using l
-    exact (Classical.choose_spec (split t)).1 x hg hl
 
 end Parts
 

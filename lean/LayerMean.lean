@@ -158,31 +158,6 @@ theorem H_start (hk : 0 < k) {d : Nat} {all : List K}
   rw [show card xs = (s:Rat) by rw [card,a]] at b
   exact b
 
-theorem average_step (ps : List I) (D : Resolution n k r)
-    (nd : ls.Nodup) (nu : us.Nodup) (h : s+1 ≤ us.length)
-    (valid : ∀ j ∈ ps, (T j).Valid ls) (R : Reads T ps ls) (hq : 66 ≤ card ps) :
-    Mass.count ps (fun j ↦ H T rs us ls k (s+1) - H T (j::rs) us ls k (s+1)) ≤
-      (card ps*(n:Rat)+66)*(((s+1:Nat):Rat)*(H T rs us ls k (s+1)-H T rs us ls k s)
-        - H T rs us ls k (s+1)) + 66*H T rs us ls k (s+1) +
-        card ps*((s+1:Nat):Rat)*card ls*slack n k r := by
-  let cost := fun xs ↦
-    Mass.count ps (fun j ↦ volume T rs xs k ls - volume T (j::rs) xs k ls)
-  let price := fun xs ↦ card ps*(n:Rat)*(gains T rs xs k ls-volume T rs xs k ls) +
-    66*gains T rs xs k ls + card ps*((s+1:Nat):Rat)*card ls*slack n k r
-  have a : layer us (s+1) cost ≤ layer us (s+1) price := by
-    apply layer_le h
-    intro xs u l
-    have t := disclosure T rs xs ps D nd (u.nodup nu) valid R hq
-      (show 1 ≤ card xs by rw [card,l]; exact Rat.natCast_le_natCast.mpr (Nat.succ_pos s))
-    rw [show card xs = ((s+1:Nat):Rat) by rw [card,l]] at t
-    exact t
-  unfold cost price at a
-  rw [Mass.commute_count,Mass.add,Mass.add,Mass.scale,Mass.sub,Mass.scale,
-    (avg_layer us (s+1)).const,gain_average T rs nu h] at a
-  simp only [Mass.sub (layer us (s+1))] at a
-  unfold H at a ⊢
-  grind
-
 noncomputable def rate (us : List K) (ls : List (Bits K)) (k s : Nat) :=
   (s:Rat)⁻¹ * H T rs us ls k s
 
@@ -207,48 +182,11 @@ theorem prec_two (hk : 0 < k) : prec k ≤ 2 := by
   unfold prec
   grind
 
-theorem initial_rate (hk : 0 < k) {d : Nat} {all : List K}
-    (nd : ls.Nodup) (na : all.Nodup) (sub : us.Sublist all)
-    (fix : ∀ x ∈ ls, ∀ y ∈ ls, Outside all x y)
-    (dense : big all.length ≤ big d * card ls)
-    (a : 2*d+4 ≤ s) (h : s ≤ us.length) :
-    card ls ≤ 2 * rate T [] us ls k s := by
-  have e := H_start T hk nd na sub fix dense h
-  have b := Rat.natCast_le_natCast.mpr a
-  rw [Rat.natCast_add,Rat.natCast_mul] at b
-  have c := Rat.mul_le_mul_of_nonneg_left
-    (show (s:Rat) ≤ 2*((s:Rat)-(d:Rat)-prec k) by have := prec_two hk; grind) (card_nn ls)
-  have g : 0 < s := by omega
-  rw [rescale T [] us ls k g] at e
-  apply Rat.le_of_mul_le_mul_left _ (rn g)
-  grind
-
 noncomputable def term (us : List K) (ls : List (Bits K)) (k s : Nat) :=
   (s:Rat)⁻¹ * rate T rs us ls k (s+1)
 
 theorem term_eq (us : List K) (ls : List (Bits K)) (k : Nat) (hs : 0 < s) :
     rate T rs us ls k (s+1) = (s:Rat)*term T rs us ls k s := by
   rw [term,←Rat.mul_assoc,Rat.mul_inv_cancel _ (Rat.ne_of_gt (rn hs)),Rat.one_mul]
-
-/-- Harmonic weighting makes the correlation correction telescope. -/
-theorem term_step (ps : List I) (D : Resolution n k r)
-    (nd : ls.Nodup) (nu : us.Nodup) (hs : 0 < s) (h : s+1 ≤ us.length)
-    (valid : ∀ j ∈ ps, (T j).Valid ls) (R : Reads T ps ls) (hq : 66 ≤ card ps) :
-    Mass.count ps (fun j ↦ term T rs us ls k s - term T (j::rs) us ls k s) ≤
-      (card ps*(n:Rat)+66)*(rate T rs us ls k (s+1) - rate T rs us ls k s) +
-       66*term T rs us ls k s + (s:Rat)⁻¹*(card ps*card ls*slack n k r) := by
-  have a := average_step T rs ps D nd nu h valid R hq
-  have e (ws : List I) :
-      H T ws us ls k (s+1) = ((s+1:Nat):Rat)*((s:Rat)*term T ws us ls k s) := by
-    rw [rescale T ws us ls k (Nat.succ_pos s),term_eq T ws us ls k hs]
-  simp only [e,Mass.sub,Mass.scale,constant] at a
-  rw [rescale T rs us ls k hs,Rat.natCast_add] at a
-  rw [Mass.sub,constant,term_eq T rs us ls k hs]
-  apply Rat.le_of_mul_le_mul_left _ (rn hs)
-  rw [Rat.mul_add,←Rat.mul_assoc (s:Rat) (s:Rat)⁻¹,
-     Rat.mul_inv_cancel _ (Rat.ne_of_gt (rn hs)),Rat.one_mul]
-  apply Rat.le_of_mul_le_mul_left _ (s_pos s)
-  rw [Rat.natCast_add]
-  grind
 
 end Branching.Program.Information

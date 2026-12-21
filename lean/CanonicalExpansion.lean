@@ -22,8 +22,4 @@ theorem has_formula (N : ℕ) : Formula.Realizes (quartic N) := by
 theorem upper (N : ℕ) : Formula.Upper (quartic N) :=
   (has_formula N).upper
 
-theorem hard_and_small (N : ℕ) (h : 5 ≤ N) :
-    Bounds (quartic N) ∧ Formula.Realizes (quartic N) ∧ Formula.Upper (quartic N) :=
-  ⟨bounds N h,has_formula N,upper N⟩
-
 end Branching.Program.Family.Canonical

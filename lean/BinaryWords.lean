@@ -60,20 +60,6 @@ def traceSteps (p a : Nat) : Nat → Nat
 
 def weight (m p i j : Nat) := inverse m p (i ^^^ j)
 
-def coefficient {N : Nat} (m p : Nat) (t : Slot (Fin N)) : Bool :=
-  let a := weight m p t.1 t.2.2.1
-  let b := weight m p t.1 t.2.2.2
-  let j := weight m p t.1 t.2.1
-  decide (traceSteps p (times p (times p j (times p a a)) b) m = 1)
-
-def generate (N : Nat) : List (Term (Fin N)) :=
-  let m := degree N
-  let p := modulusCode m
-  (cross (left N) (cross (right N) (cross (rows N) (rows N)))).map
-    (fun t ↦ (coefficient m p t,t))
-
-def evaluate (N : Nat) : Boolean N := eval (generate N)
-
 theorem least_le (p : Nat → Bool) (n : Nat) : least p n ≤ n := by
   cases n with
   | zero => exact Nat.le_refl _

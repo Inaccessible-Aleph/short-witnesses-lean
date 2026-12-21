@@ -74,35 +74,6 @@ noncomputable def paid (k : Nat) (A : Profile K n) (i : K) (x : Bits K) :=
 variable (D : Resolution n k r)
 variable {ls : List (Bits K)} {xs : List K}
 
-/-- One reference law, with two separate bounds for each coordinate. -/
-theorem rates (D : Resolution n k r) (ne : ls ≠ []) :
-    ∃ A : Profile K n, Strong A ∧ ∀ i,
-      Mass.count ls (crossBits k A i) ≤ entropy k ls (query i) + card ls*(8*r+2*prec k) ∧
-      Mass.count ls (paid k A i) ≤ 33*Mass.count ls (crossBits k A i) +
-        card ls*(66*((n:Rat)+1)*(r+prec k)) := by
-  obtain ⟨Q,eq⟩ := observe ne
-  obtain ⟨A,h,s⟩ := Q.build D
-  refine ⟨A,h,fun i ↦ ⟨?_,?_⟩⟩
-  · have a (x : Bits K) (hx : x ∈ ls) :
-        crossBits k A i x ≤ bits k ls (query i) x + (8*r+2*prec k) := by
-      have m : x ∈ fiber ls (query i) (x i) := mem_fiber.mpr ⟨hx,rfl⟩
-      have b := (s i (x i)).loss D (card_pos (List.ne_nil_of_mem m))
-        (card_pos ne) (eq i (x i)) (Q.nn i (x i)) (Q.le i (x i))
-      unfold crossBits bits query Profile.p
-      unfold query at b
-      grind
-    have b := count_le _ _ _ a
-    rwa [Mass.add,constant] at b
-  have u := Rat.mul_le_mul_of_nonneg_left (Q.charges D A s i) (card_nn ls)
-  have a := split_cost ls (query i) (fun e ↦ clip (cost k A i e))
-  have b := split_cost ls (query i) (fun e ↦ -lg k (A.p i e))
-  have j := eq i false
-  have l := eq i true
-  unfold crossBits paid
-  unfold query at a b j l
-  rw [a,b,←j,←l]
-  grind
-
 /-- The stamp is the certificate of the actual answer on this input. -/
 structure Test (K : Type) where
   pick : Bits K → Nat
@@ -231,85 +202,11 @@ end Test
 
 variable (T : I → Test K) (ps : List I)
 
-def Reads (ls : List (Bits K)) : Prop :=
-  ∀ y ∈ ls, ∀ i, Mass.count ps (fun j ↦ (T j).touch y i) ≤ 2
-
-theorem expense_bound (R : Reads T ps ls) (k : Nat) (A : Profile K n) (xs : List K) :
-    Mass.count ps (fun j ↦ (T j).expense k A ls xs) ≤
-    2 * Mass.count xs (fun i ↦ Mass.count ls (paid k A i)) := by
-  unfold Test.expense
-  rw [Mass.commute_count, Mass.commute_count (Mass.count xs) ls, ←Mass.scale]
-  apply count_le
-  intro x hx
-  rw [Mass.commute_count, ←Mass.scale]
-  apply count_le
-  intro i _
-  rw [Mass.right]
-  exact Rat.mul_le_mul_of_nonneg_right (R x hx i) (clip_ge _).1
-
-theorem raw_total (nd : ls.Nodup) (ds : xs.Nodup)
-    (x : Bits K) (fixed : ∀ y ∈ ls, Outside xs y x)
-    (valid : ∀ j ∈ ps, (T j).Valid ls) (R : Reads T ps ls)
-    (A : Profile K n) (s : Strong A) (hn : 0 < n) (hk : 0 < k) :
-    Mass.count ps (fun j ↦ entropy k ls (T j).pick) ≤
-      card ps*((n:Rat)*(Test.crossTotal k A ls xs - bulk k ls)) +
-      2 * Mass.count xs (fun i ↦ Mass.count ls (paid k A i)) +
-      card ps*(card ls*((3*(n:Rat)+2)*prec k)) := by
-  have z := count_le ps _ _ (fun j hj ↦ (T j).info (valid j hj) nd ds x fixed A s hn hk)
-  rw [Mass.add,Mass.add,constant,constant] at z
-  have a := expense_bound T ps R k A xs
-  grind
-
 def slack (n k : Nat) (r : Rat) := 16*((n:Rat)+1)*(r+prec k)
 
 include D in
 theorem slack_pos : 0 < slack n k r :=
   Rat.mul_pos (Rat.mul_pos (by decide) (by grind))
     (by have := D.positive; have := prec_pos D.fine; grind)
-
-theorem combine_cost {q j v d a b c g h o : Rat}
-    (hq : 66 ≤ q) (hj : 1 ≤ j) (hv : 0 ≤ v) (hd : 0 ≤ d)
-    (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (one : c ≤ g+j*(v*(8*a+2*b)))
-    (two : o ≤ 33*c+j*(v*(66*(d+1)*(a+b)))) :
-    q*(d*(c-h))+2*o+q*(v*((3*d+2)*b)) ≤
-    q*d*(g-h)+66*g+q*j*v*(16*(d+1)*(a+b)) := by
-  have qp : 0 ≤ q := by grind
-  have jp : 0 ≤ j := by grind
-  have m := Rat.mul_le_mul_of_nonneg_left one (Rat.mul_nonneg qp hd)
-  have z := Rat.mul_le_mul_of_nonneg_right (show 66 ≤ q by grind)
-    (Rat.mul_nonneg (Rat.mul_nonneg jp hv) (Rat.add_nonneg ha hb))
-  have z' := Rat.mul_le_mul_of_nonneg_right hq
-    (Rat.mul_nonneg (Rat.mul_nonneg (Rat.mul_nonneg jp hv) hd) (Rat.add_nonneg ha hb))
-  have t := Rat.mul_le_mul_of_nonneg_right hj
-    (Rat.mul_nonneg (Rat.mul_nonneg qp hv) (Rat.mul_nonneg (show 0 ≤ 3*d+2 by grind) hb))
-  have v₀ := Rat.mul_nonneg (Rat.mul_nonneg qp jp) hv
-  have u := Rat.mul_nonneg v₀ ha
-  have u' := Rat.mul_nonneg v₀ hb
-  have w := Rat.mul_nonneg v₀ (Rat.mul_nonneg hd ha)
-  have w' := Rat.mul_nonneg v₀ (Rat.mul_nonneg hd hb)
-  have l := Rat.mul_nonneg (Rat.mul_nonneg jp hv) hb
-  grind
-
-/-- The sum of all individual information drops, before choosing any test. -/
-theorem sum_next (D : Resolution n k r) (nd : ls.Nodup) (ds : xs.Nodup)
-    (x : Bits K) (fixed : ∀ y ∈ ls, Outside xs y x)
-    (valid : ∀ j ∈ ps, (T j).Valid ls) (R : Reads T ps ls)
-    (hq : 66 ≤ card ps) (hj : 1 ≤ card xs) :
-    Mass.count ps (fun j ↦ entropy k ls (T j).pick) ≤
-      card ps*(n:Rat)*(marginals k ls xs-bulk k ls) +
-        66*marginals k ls xs + card ps*card xs*card ls*slack n k r := by
-  by_cases e : ls = []
-  · subst ls
-    simp only [entropy,marginals,bulk,card,List.length_nil,Mass.count_nil, Mass.zero]
-    grind
-  obtain ⟨A,s,h⟩ := rates D e
-  have a := count_le xs _ _ (fun i _ ↦ (h i).1)
-  rw [Mass.add,constant] at a
-  have b := count_le xs _ _ (fun i _ ↦ (h i).2)
-  rw [Mass.add,Mass.scale,constant] at b
-  have y := raw_total T ps nd ds x fixed valid R A s D.nonzero D.fine
-  exact Rat.le_trans y (combine_cost hq hj (card_nn ls) Rat.natCast_nonneg
-    (Rat.le_of_lt D.positive) (Rat.le_of_lt (prec_pos D.fine)) a b)
 
 end Branching.Program.Information

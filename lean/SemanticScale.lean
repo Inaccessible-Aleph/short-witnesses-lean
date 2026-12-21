@@ -129,13 +129,6 @@ theorem col_budget (p n : Nat) :
   apply Nat.le_trans _ (Nat.mul_div_le n (reserve p))
   exact Nat.mul_le_mul_right _ (p2_le (by omega))
 
-theorem blue_budget {N : Nat} (huge : 2^640 ≤ n) (len : N ≤ 5*n+4)
-    (hp : 30000000 ≤ p) :
-    2*N ≤ (132+p)*(n/1200000) ∧ 8192*(132*(n/1200000)) ≤ n := by
-  have e := Nat.mul_le_mul_right (n/1200000) hp
-  rw [Nat.add_mul]
-  omega
-
 theorem constant_room (h : 2^640 ≤ n) :
     2*0 + 3*Quartic.slack n 1 0*n ≤ 6*Quartic.level n 1*n := by
   have a : 640 ≤ n.log2 := by

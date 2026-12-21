@@ -541,28 +541,4 @@ theorem global_bound {e : Rat} (he : 0 ≤ e)
       u (D.phase p P m) ≤ Mass.size xs * e + u (D.failed H p)
   grind
 
-/-- If the finite resource bound is less than one, exact computation fails. -/
-theorem exists_error {e : Rat} (he : 0 ≤ e)
-    (period : ∀ x : K, x^(2^m) = x) (lo : 64 * 2^m ≤ w*w) (hi : w ≤ 2^m)
-    (xs : List (Ticket Q C)) (nd : xs.Nodup)
-    (covers : ∀ x, D.good H p x = true → D.ticket H p x ∈ xs)
-    (h : ∀ t ∈ xs, P.Trials J w (D.red p t) (accept H false t)
-      (D.blue p t) (accept H true t) e)
-    (small : Mass.size xs * e + law P.all (D.failed H p) < 1) :
-    ∃ x, D.answer p x ≠ P.output m x := by
-  apply Classical.byContradiction
-  intro no
-  have agree (x : Bits K) : D.answer p x = P.output m x := by
-    apply Classical.byContradiction
-    intro ne
-    exact no ⟨x,ne⟩
-  have c : law P.all (D.phase p P m) = 1 := by
-    rw [← (law_avg P.all).const 1]
-    apply Mass.congr
-    intro x
-    simp only [phase, agree, Bool.xor_self, Polar.sign, Bool.false_eq_true, ↓reduceIte]
-  have upper := (D.global_bound H p P he period lo hi xs nd covers h).2
-  rw [c] at upper
-  grind
-
 end Branching.Program.Machine

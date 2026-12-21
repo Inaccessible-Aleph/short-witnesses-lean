@@ -19,43 +19,11 @@ variable {p a : Nat} {ls : List (Bits K)} {ts : List Q} {q : Q}
 noncomputable def uses (v : Word K) (i : K) :=
   Mass.count v (fun z ↦ ind (z.1 = i))
 
-theorem uses_card (v : Word K) (i : K) :
-    uses v i = ((v.filter (fun z ↦ decide (z.1 = i))).length : Rat) :=
-  (card_filter v (fun z ↦ z.1 = i)).symm
-
-theorem uses_nn (v : Word K) (i : K) : 0 ≤ uses v i :=
-  (Mass.count _).nonneg (fun _ ↦ ind_pos _)
-
-theorem used (h : i ∈ support v) : 1 ≤ uses v i := by
-  obtain ⟨z,hz,e⟩ := List.mem_map.mp h
-  exact on_list v (fun z ↦ z.1 = i) hz e
-
-theorem uses_join (v w : Word K) (i : K) : uses (v++w) i = uses v i + uses w i :=
-  count_join v w _
-
 /-- Inconsistent paths are not restricted. -/
 def SemanticTwo (G : Graph K Q) : Prop :=
   ∀ x v, G.Walk G.source v G.sink → Fits x v → ∀ i, uses v i ≤ 2
 
 variable (P : Parts K) (G : Graph K Q)
-
-theorem word_budget (ok : G.Legal P) (sem : SemanticTwo G)
-    (w : G.Walk G.source v G.sink) (f : Fits x v) : v.length ≤ 2*P.all.length := by
-  have a := G.letters P ok w
-  have b := count_le v (fun _ ↦ 1)
-    (fun z ↦ Mass.count P.all (fun i ↦ ind (z.1 = i)))
-    (fun z hz ↦ on_list P.all (fun i ↦ z.1 = i) ((Finite.mem_cross ..).mp (a hz)).1 rfl)
-  rw [Mass.commute_count,constant,Rat.mul_one] at b
-  have c := count_le P.all (uses v) (fun _ ↦ 2) (fun i _ ↦ sem x v w f i)
-  rw [constant] at c
-  apply Rat.natCast_le_natCast.mp
-  rw [Rat.natCast_mul,Rat.mul_comm]
-  exact Rat.le_trans b c
-
-theorem short_walk (ok : G.Legal P) (sem : SemanticTwo G)
-    (h : 2*P.all.length ≤ p*a) (e : G.Accepts x) : G.Short (p*a) x := by
-  obtain ⟨v,w,f⟩ := e
-  exact ⟨v,w,f,Nat.le_trans (word_budget P G ok sem w f) h⟩
 
 /-- The support can be taken directly from the chosen word.
 It is enough to stamp the current values on this support. -/
@@ -89,12 +57,6 @@ theorem valid_book (b : List (Word K)) (ok : ∀ x ∈ ls, ∃ v ∈ b, Fits x v
   intro i hi
   apply h i (y i)
   simp [fromBook,hi]
-
-theorem touch_le (b : List (Word K)) (x : Bits K) (i : K) :
-    (fromBook b).touch x i ≤ uses (first x b) i := by
-  by_cases e : i ∈ support (first x b)
-  · simpa [Test.touch,fromBook,e] using used e
-  simpa [Test.touch,fromBook,e] using uses_nn (first x b) i
 
 /-- Segment numbers agree with the right-to-left convention of Graph.credit. -/
 def indices : Nat → List Nat
@@ -149,49 +111,6 @@ theorem step_valid (ok : G.Legal P)
       exact ⟨v,(G.book_iff P ok).mpr hv,f⟩
     rw [tailStep P G e]
     exact ih (fun x hx ↦ (recOK x hx).2) _ e
-
-theorem full_walk (ok : G.Legal P) (h : G.AtRecord a x q ts) :
-    G.Walk q (G.picked P a (fun _ ↦ true) true x q ts) G.sink ∧
-    Fits x (G.picked P a (fun _ ↦ true) true x q ts) := by
-  induction ts generalizing q with
-  | nil =>
-    rw [AtRecord] at h
-    subst q
-    rw [picked]
-    exact ⟨.empty _,by simp [Fits]⟩
-  | cons t ts ih =>
-    rw [AtRecord] at h
-    obtain ⟨v,w,f⟩ := h.1
-    have e := first_fits x (G.book P a q t) ⟨v,(G.book_iff P ok).mpr w,f⟩
-    have k := (G.book_iff P ok).mp e.1
-    have u := ih h.2
-    rw [picked,ite_eq_left rfl]
-    exact ⟨k.1.join u.1, fits_append.mpr ⟨e.2.1,u.2⟩⟩
-
-theorem test_cost (x : Bits K) (q : Q) (ts : List Q) (a : Nat) (i : K) :
-    Mass.count (indices ts.length) (fun j ↦ (atStep P G a q ts j).touch x i) ≤
-    uses (G.picked P a (fun _ ↦ true) true x q ts) i := by
-  induction ts generalizing q with
-  | nil =>
-    rw [List.length_nil,indices,Mass.count_nil]
-    exact uses_nn _ _
-  | cons t ts ih =>
-    have e := count_agree (indices ts.length)
-      (fun j ↦ (atStep P G a q (t::ts) j).touch x i)
-      (fun j ↦ (atStep P G a t ts j).touch x i)
-      (fun _ hj ↦ by rw [tailStep P G hj])
-    rw [List.length_cons,indices,Mass.count_cons,e,atStep,ite_eq_left rfl,picked,
-      ite_eq_left rfl,uses_join]
-    have z := touch_le (G.book P a q t) x i
-    have b := ih t
-    grind
-
-theorem test_reads (ok : G.Legal P) (sem : SemanticTwo G)
-    (fixed : ∀ x ∈ ls, G.AtRecord a x G.source ts) :
-    Reads (atStep P G a G.source ts) (indices ts.length) ls := by
-  intro x hx i
-  obtain ⟨w,f⟩ := full_walk P G ok (fixed x hx)
-  exact Rat.le_trans (test_cost P G x G.source ts a i) (sem x _ w f i)
 
 noncomputable def shade (blue : List Nat) (i : Nat) := decide (i ∈ blue)
 

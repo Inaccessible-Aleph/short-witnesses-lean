@@ -1,0 +1,214 @@
+paper	module	declaration
+§1 T1 C1	MainResults	Branching.Program.Family.Canonical.edge_bound
+§1 T1 C1	MainResults	Branching.Program.Family.Canonical.target_B_short
+§1 T1 C1	MainResults	Branching.Program.Family.Canonical.existential_read
+§1 T1 C1	VertexGrowth	Branching.Program.Review.vertex_growth
+§1 T1 C1	PublicClaims	Branching.Program.Review.one_short
+§1 T1 C1	PublicClaims	Branching.Program.Review.consistent_length
+§1 T1 C1	PublicClaims	Branching.Program.Review.weak_once
+§1 T1 C1	RareErrors	Branching.Program.Review.few_errors
+§1 T1 C1	RareErrors	Branching.Program.Review.exponential_error
+§1 T1 C1	Check	Branching.Program.PaperChecks.oneWitness
+§1 T1 C1	Check	Branching.Program.PaperChecks.compatibleReadOnce
+§1 T1 C1	Check	Branching.Program.PaperChecks.compatibleLength
+§1 T1 C1	Check	Branching.Program.PaperChecks.rareFalsePositives
+§1 T1 C1	PaperWitnesses	Branching.Program.Paper.short_witnesses
+§1 T1 C1	RefereeOrdinary	Branching.Program.RefereeJR.ordinaryStrong
+§1 T1 C1	RefereeClaims	Branching.Program.Paper.Referee.readKVertices
+§1 T1 C1	MainResults	Branching.Program.Family.Canonical.target_B
+§1 C2–3	DirectFine	Branching.Program.Paper.DirectFine.paper_time
+§1 C2–3	DirectFine	Branching.Program.Paper.DirectFine.paper_pair
+§1 C2–3	Fifth	Branching.Program.Paper.DirectFine.paper_fifth
+§1 C2–3	FineTail	Branching.Program.Paper.Fine.joint_bound
+§1 C2–3	FineTail	Branching.Program.Paper.Fine.joint_exact
+§1 C2–3	FineTail	Branching.Program.Paper.Fine.power_countFine
+§1 C2–3	FineTail	Branching.Program.Paper.Fine.power_fractionFine
+§1 C2–3	FineTail	Branching.Program.Paper.Fine.power_everyFine
+§1 C2–3	FineTail	Branching.Program.Paper.Fine.sharp_every
+§1 C2–3	ShortFilter	AnonymousAudit.filter_iff
+§1 C2–3	ShortFilter	AnonymousAudit.filter_short
+§1 C2–3	ReviewEndpoints	Branching.Program.Paper.Independent39.atCutoff
+§1 C2–3	ReviewEndpoints	Branching.Program.Paper.Independent39.bothTails
+§1 T2 C4	PublicClaims	Branching.Program.Review.finite_bias
+§1 T2 C4	Check	Branching.Program.PaperChecks.predictionTime
+§1 T2 C4	RefereeClaims	Branching.Program.Paper.Referee.jointCounts
+§1 T2 C4	PaperPrediction	Branching.Program.Paper.randomized_prediction
+§1 T2 C4	PaperPrediction	Branching.Program.Paper.prediction_limit
+§1 T2 C4	PaperGrowth	Branching.Program.Paper.logarithmic_space
+§1 T2 C4	PaperGrowth	Branching.Program.Paper.power_advantage
+§1 T2 C4	MainResults	Branching.Program.Family.Canonical.query_bound
+§1 T2 C4	QThinDirect	Branching.Program.Quartic.Direct.fast
+§1 T2 C4	ReviewEndpoints	Branching.Program.Paper.Independent39.state
+§2–§3 A.1	Canonical	Branching.Program.Family.Canonical.formula
+§2–§3 A.1	UniformMain	Branching.Program.Family.Uniform.output_eq
+§2–§3 A.1	PaperCube	Branching.Program.Paper.count_inputs
+§2–§3 A.1	PaperCube	Branching.Program.Paper.cube_all
+§2–§3 A.1	PaperAlternatives	Branching.Program.Paper.fiber_density
+§2–§3 A.1	PaperCorners	Branching.Program.Paper.four_corners
+§2–§3 A.1	PaperDegree	Branching.Program.Paper.quartic_degree
+§2–§3 A.1	PaperExactDegree	Branching.Program.Paper.ANF.exact_degree
+§2–§3 A.1	PaperBinaryRank	Branching.Program.Paper.BinaryRank.binary_rank
+§2–§3 A.1	PaperBinaryRank	Branching.Program.Paper.BinaryRank.factor
+§4 §8.1–2 §9.5–6	PaperEntropy	Branching.Program.Paper.Ordered.certificate_cost
+§4 §8.1–2 §9.5–6	PaperUniform	Branching.Program.Paper.Ordered.uniform_cost
+§4 §8.1–2 §9.5–6	PaperLemmaFour	Branching.Program.Information.Invisible.lemma4
+§4 §8.1–2 §9.5–6	PaperContinuous	Branching.Program.Paper.ClockProof.clock_lemma4
+§4 §8.1–2 §9.5–6	PaperDisclosure	Disclosure.step
+§4 §8.1–2 §9.5–6	EqualMarginal	Branching.Program.Paper.ClockProof.EqualMarginal.Law.step
+§4 §8.1–2 §9.5–6	PaperCurve	Branching.Program.Paper.ClockProof.Model.step
+§4 §8.1–2 §9.5–6	PaperDisclosure	Disclosure.entropy_sqrt
+§4 §8.1–2 §9.5–6	PaperDisclosure	Disclosure.jensen
+§4 §8.1–2 §9.5–6	PaperDisclosure	Disclosure.reverse_experiment
+§4 §8.1–2 §9.5–6	PaperDisclosure	Disclosure.truncate
+§4 §8.1–2 §9.5–6	PaperTruncated	Branching.Program.Paper.ClockProof.Model.truncate
+§4 §8.1–2 §9.5–6	Sampling	Independent.sampling
+§4 §8.1–2 §9.5–6	Sampling	Independent.many_changes
+§4 §8.1–2 §9.5–6	RefereeClock	Referee.clockAtPublishedType
+§5–7 §9.7 A.2	PaperTrajectories	Branching.Program.Paper.Transcript.one_record
+§5–7 §9.7 A.2	PaperTables	Branching.Program.Quartic.Thin.Menu.normalize
+§5–7 §9.7 A.2	PaperScales	Branching.Program.Paper.unsampled_bias
+§5–7 §9.7 A.2	PaperAlternatives	Branching.Program.Paper.unsampled_time
+§5–7 §9.7 A.2	PaperScales	Branching.Program.Paper.dense_bias
+§5–7 §9.7 A.2	PaperAlternatives	Branching.Program.Paper.dense_time
+§5–7 §9.7 A.2	PaperScales	Branching.Program.Paper.sparse_bias
+§5–7 §9.7 A.2	PaperRandom	Branching.Program.Paper.real_observer
+§5–7 §9.7 A.2	PaperRandom	Branching.Program.Paper.rational_score
+§5–7 §9.7 A.2	PaperRandom	Branching.Program.Paper.mix_bound
+§5–7 §9.7 A.2	PaperPrediction	Branching.Program.Paper.seeded_time
+§5–7 §9.7 A.2	PaperTail	Branching.Program.Paper.no_table
+§5–7 §9.7 A.2	PaperMenuState	Branching.Program.Paper.menu_state
+§5–7 §9.7 A.2	Events	Events.both
+§5–7 §9.7 A.2	PaperProductLaw	Branching.Program.Paper.Read.holder
+§5–7 §9.7 A.2	PaperReadTail	Branching.Program.Paper.Read.lower_tail
+§5–7 §9.7 A.2	PaperColoring	Branching.Program.Paper.Read.coloring
+§5–7 §9.7 A.2	PaperAccuracy	Branching.Program.Paper.Read.accuracy
+§5–7 §9.7 A.2	PaperAlternativeLimits	Branching.Program.Paper.dense_limit
+§5–7 §9.7 A.2	PaperAlternativeLimits	Branching.Program.Paper.unsampled_limit
+§5–7 §9.7 A.2	RefereeBlock	Branching.Program.Parts.referee_block
+§8.3 §9.3 B	DirectFine	Branching.Program.Paper.DirectFine.paper_finite
+§8.3 §9.3 B	FineTail	Branching.Program.Paper.Fine.time_bound
+§8.3 §9.3 B	FineTail	Branching.Program.Paper.Fine.rate_bound
+§8.3 §9.3 B	ReviewEndpoints	Branching.Program.Paper.Independent39.mesh
+§8.3 §9.3 B	ReviewEndpoints	Branching.Program.Paper.Independent39.correlated
+§8.3 §9.3 B	Endpoints	Branching.Program.Paper.Referee40.eq22
+§8.3 §9.3 B	FixedCube	Branching.Program.FixedReview.fixed_interval
+§8.3 §9.3 B	FixedCube	Branching.Program.FixedReview.fixed_error
+§8.3 §9.3 B	TimeAudit	TimeAudit.finite_count
+A.4 simulation	JointTime	Branching.Program.Paper.Joint.all_answers
+§8.3 §9.3 B	EqualMarginal	Branching.Program.Paper.ClockProof.EqualMarginal.Law.advanceFine
+§8.3 §9.3 B	FineGrid	Branching.Program.Paper.ClockProof.Model.advanceFine
+§8.3 §9.3 B	FineGrid	Branching.Program.Paper.ClockProof.Model.selectFine
+§8.3 §9.3 B	FineGrid	Branching.Program.Paper.ClockProof.Model.obtain_fine
+§9.8	QThinMain	Branching.Program.Family.Uniform.full_scale
+§9.8	PaperBitTime	Branching.Program.Paper.Unary.polynomial_bits
+§9.8	PaperHeadTime	Branching.Program.Paper.Head.instruction
+§9.8	PaperHeadTime	Branching.Program.Paper.Head.exact_time
+§9.8	PaperHeadTime	Branching.Program.Paper.Head.polynomial_time
+§9.8	PaperFieldCost	Branching.Program.Paper.DirectCost.direct_eq
+§9.8	PaperFieldCost	Branching.Program.Paper.DirectCost.exact_cost
+§9.8	PaperFieldCost	Branching.Program.Paper.DirectCost.quadratic
+§9.8	Complexity	Independent.complexity
+§9.8	RefereeTransition	Branching.Program.Paper.Head.localTransition
+§10 P5–6	Explicit	Branching.Program.Paper.Example.subexponential_explicit
+§10 P5–6	ReviewZero	Branching.Program.Paper.ZeroSlice.finite_zero
+§10 P5–6	SimpleEndpoint	Branching.Program.Paper.LinearSlice.paper_simple
+§10 P5–6	DirectFine	Branching.Program.Paper.DirectFine.paper_obstruction
+§10 P5–6	LinearCount	Branching.Program.Paper.LinearSlice.one
+§5–7 §9.7 A.2	PaperLayers	Branching.Program.Paper.Layers.simulation
+A.4 simulation	SymbolConversion	Branching.Program.Symbol.simulation
+A.4 simulation	SymbolConversion	Branching.Program.Symbol.capped
+§5–7 §9.7 A.2	PaperAccuracy	Branching.Program.Paper.Read.quarter
+§5–7 §9.7 A.2	PaperAccuracy	Branching.Program.Paper.Read.floor_room
+§5–7 §9.7 A.2	PaperTrajectories	Branching.Program.Paper.Transcript.two_trees
+§5–7 §9.7 A.2	PaperTrajectories	Branching.Program.Paper.Transcript.see
+§5–7 §9.7 A.2	PaperLayers	Branching.Program.Paper.Layers.polynomial_space
+§5–7 §9.7 A.2	PaperLayers	Branching.Program.Paper.Layers.polynomial_width
+§4 §8.1–2 §9.5–6	PaperInvisible	Branching.Program.Information.Invisible.uniform_formula
+§4 §8.1–2 §9.5–6	PaperTags	Branching.Program.Paper.ClockProof.Model.ordered
+§4 §8.1–2 §9.5–6	PaperClock	Branching.Program.Paper.Clock.retention_derivative
+§4 §8.1–2 §9.5–6	PaperClock	Branching.Program.Paper.Clock.common_scale
+§8.3 §9.3 B	EqualMarginal	Branching.Program.Paper.ClockProof.EqualMarginal.Law.paper_grid
+§8.3 §9.3 B	LegacyGrid	Branching.Program.Paper.ClockProof.Model.fixed_grid
+§8.3 §9.3 B	OldSlots	Branching.Program.Paper.ClockProof.Model.old_slots
+§8.3 §9.3 B	FineTime	Branching.Program.Paper.Fine.finite_clockFine
+§8.3 §9.3 B	FineGrid	Branching.Program.Paper.ClockProof.Mesh.initial
+§9.8	PaperHeadMachine	Branching.Program.Paper.Head.finite_control
+A.4 simulation	SymbolConversion	Branching.Program.Symbol.trimmed
+A.4 simulation	SymbolConversion	Branching.Program.Symbol.nodes
+A.4 simulation	SymbolConversion	Branching.Program.Symbol.decreases
+A.4 simulation	SymbolConversion	Branching.Program.Symbol.halts
+A.4 simulation	SymbolConversion	Branching.Program.Symbol.length_bound
+A.4 P7	DigitMoments	Branching.Program.Paper.Encoded.HarmonicBound.Separation.profile
+A.4 P7	Endpoints	Branching.Program.Paper.Referee40.eq26
+A.4 P7	Endpoints	Branching.Program.Paper.Referee40.joint
+A.4 P7	LinearRemainder	Branching.Program.Paper.Encoded.HarmonicBound.Separation.normalized
+A.4 P7	LinearRemainder	Branching.Program.Paper.Encoded.HarmonicBound.Separation.ordinary_rate
+A.4 P7	PrimeComparison	Branching.Program.Paper.Encoded.HarmonicBound.Separation.edge_rate
+A.4 P7	HarmonicCells	Branching.Program.Paper.Encoded.HarmonicBound.factor_rate
+A.4 P7	FiniteRates	Branching.Program.Paper.Encoded.Coding.arbitrary_bound
+A.4 P7	ReviewEndpoints	Branching.Program.Paper.Independent39.rate
+A.4 P7	BinaryVolume	Branching.Program.Paper.Encoded.HarmonicBound.Separation.small_binary
+A.4 P7	HarmonicCells	Branching.Program.Paper.Encoded.HarmonicBound.harmonic_count
+A.4 P7	PairWeight	Branching.Program.Paper.Encoded.HarmonicBound.pair_weight
+A.4 P7	PairDecode	Branching.Program.Paper.Encoded.HarmonicBound.mass_sum
+A.4 P7	SplitMass	Branching.Program.Paper.Encoded.HarmonicBound.Separation.single_mass
+A.4 P7	SplitMass	Branching.Program.Paper.Encoded.HarmonicBound.Separation.double_mass
+A.4 P7	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Separation.deletions
+A.4 P7	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Separation.tangent
+A.4 P7	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Separation.joint_charge
+A.4 P7	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Separation.golden_split
+A.4 P7	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Separation.golden_all_codes
+A.4 P7	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Separation.golden_digits
+A.4 P7	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Separation.golden_moment
+A.4 P7	SeparationChecks	Branching.Program.Paper.Encoded.HarmonicBound.Separation.local_sharp
+A.4 P7	SeparationChecks	Branching.Program.Paper.Encoded.HarmonicBound.Separation.standard_sharp
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.balance
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.pairs_bound
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.mass_reflect
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.total
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.family
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.subcover
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.product_bound
+A.4 P7	Meshulam	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes.meshulam
+A.4 P8	FirstTight	Branching.Program.Paper.Encoded.HarmonicBound.first_tight
+A.4 P8	CombinedBounds	Branching.Program.Paper.Encoded.HarmonicBound.error_matching
+A.4 P8	FirstTight	Branching.Program.Paper.Encoded.HarmonicBound.first_windows
+A.4 P9	PrimeEnds	Branching.Program.Paper.Encoded.HarmonicBound.Separation.error_closed
+A.4 P9	MixedFirst	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.budget_mix
+A.4 P9	PrimeComparison	Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate
+A.4 P9	Equality	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.error_equal
+A.4 P9	MixedFirst	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.mixed_on
+A.4 P9	MixedFirst	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.ceiling_gap
+A.4 P9	Equality	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.last_finite
+A.4 P9	Equality	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.last_book
+A.4 P9	MixedFirst	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.cover_mix
+A.4 P9	MixedFirst	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.from_upper
+A.4 P9	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.numerator
+A.4 P9	Strengthening	Branching.Program.Paper.Encoded.HarmonicBound.Referee40.finite_lower
+A.4 P9	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.choose_scale
+A.4 P9	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.choose_prime
+A.4 P9	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.least
+A.4 P9	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.least_pair
+A.4 P10	PrimeComparison	Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_rate
+A.4 P10	PrimeComparison	Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent
+A.4 P10	SeparationChecks	Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero
+A.4 P10	PrimeComparison	Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_spec
+A.4 P10	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.greatest
+A.4 P10	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.at_edge
+A.4 P10	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.right_rate
+A.4 P10	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.separate
+A.4 P10	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.widen
+A.4 P10	IntervalTransfer	Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.at_boundary
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.criterion
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.attained
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.necessary
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.standard
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.cost_formula
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.top_forced
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.cheapest
+A.4 P11	ExactCover	Branching.Program.Paper.Encoded.Optimum.optimal
+A.4 P12	ExactCover	Branching.Program.Paper.Encoded.Optimum.no_short
+A.4 P12	ExactCover	Branching.Program.Paper.Encoded.Optimum.gap_min
+A.4 P12	ExactCover	Branching.Program.Paper.Encoded.Optimum.empty_edge
+A.4 P12	ExactCover	Branching.Program.Paper.Encoded.Optimum.empty_transfer
+A.4 P12	ExactCover	Branching.Program.Paper.Encoded.Optimum.empty_last

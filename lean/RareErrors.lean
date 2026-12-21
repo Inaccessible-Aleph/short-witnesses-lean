@@ -113,6 +113,4 @@ theorem exponential_error (hn : 5 ≤ N) (G : Graph (Fin N) Q) (value : Bool)
       Nat.mul_le_mul_left 80 (Nat.mul_le_mul_right _ u)
     _ = _ := by simp only [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm]
 
-#print axioms few_errors
-#print axioms exponential_error
 end Branching.Program.Review

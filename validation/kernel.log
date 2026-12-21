@@ -1,53 +1,28 @@
-364 modules, 7902 theorem entries, 10740 distinct constants
-85 unsafe or partial entries excluded. 27 repeated theorems.
+331 modules, 6729 theorem entries, 9349 distinct constants
+80 unsafe or partial entries excluded. 27 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 7902, visited 58639
+theorem roots 6729, visited 56945
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
-PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero, 12 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate, 8 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.standard_six, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.local_six, 5 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.error_closed, 3 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.both_bounds, 10 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.first_tight, 4 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.zero_digits, 4 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.error_matching, 5 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.HarmonicBound.binary_partial, 4 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.ClockProof.EqualMarginal.Law.paper_grid, 3 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.Coding.arbitrary_code, 4 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.Coding.ordinary, 3 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.Coding.tight, 8 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectFine.paper_time, 21 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectFine.paper_fifth, 3 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectFine.paper_pair, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Fine.joint_exact, 5 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Fine.power_everyFine, 4 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectFine.paper_finite, 4 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.LinearSlice.paper_simple, 13 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.bjs_finite, 9 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.bjs_linear, 10 expected dependencies and zero of four controls
-PASS Branching.Program.FixedReview.fixed_error, 19 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.bjs_bits, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Eighth.time_bound, 18 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Eighth.joint_bound, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Eighth.joint_exact, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Eighth.power_every8, 5 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectEighth.paper_finite, 3 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectEighth.paper_time, 2 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectEighth.paper_pair, 2 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.DirectEighth.paper_obstruction, 15 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.ZeroSlice.boundary, 4 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.proportion, 7 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Encoded.no_error, 8 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Joint.time_bound, 13 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Joint.joint_bound, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Joint.joint_exact, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Joint.power_every160, 5 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Fast.finite_unit, 6 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Fast.linear_obstruction, 21 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Time.double_log, 11 expected dependencies and zero of four controls
-PASS Branching.Program.Paper.Time.power_every, 5 expected dependencies and zero of four controls
-PASS Branching.Program.Symbol.capped, 4 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.Article.subcubes, 9 required dependencies
+PASS Branching.Program.Paper.Encoded.Article.least_log, 7 required dependencies
+PASS Branching.Program.Paper.Encoded.Article.common_rate, 5 required dependencies
+PASS Branching.Program.Paper.Encoded.Article.edge_zero, 6 required dependencies
+PASS Branching.Program.Paper.Encoded.Article.optimum, 3 required dependencies
+PASS Branching.Program.Paper.Encoded.Article.empty, 8 required dependencies
+PASS Branching.Program.Paper.Encoded.Optimum.optimal, 4 required dependencies
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent, 3 required dependencies
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer.at_boundary, 2 required dependencies
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.local_sharp, 2 required dependencies
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.standard_sharp, 2 required dependencies
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero, 3 required dependencies
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate, 3 required dependencies
+PASS Branching.Program.Paper.ClockProof.EqualMarginal.Law.paper_grid, 3 required dependencies
+PASS Branching.Program.Paper.DirectFine.paper_time, 21 required dependencies
+PASS Branching.Program.Paper.DirectFine.paper_pair, 6 required dependencies
+PASS Branching.Program.Paper.Fine.joint_exact, 5 required dependencies
+PASS Branching.Program.Paper.Fine.power_everyFine, 4 required dependencies
+PASS Branching.Program.Paper.DirectFine.paper_finite, 4 required dependencies
+PASS Branching.Program.Paper.LinearSlice.paper_simple, 13 required dependencies
+PASS Branching.Program.FixedReview.fixed_error, 19 required dependencies

@@ -1,3 +1,0 @@
-'RefereeBridge.any_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RefereeBridge.old_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RefereeBridge.old_slack' depends on axioms: [propext, Classical.choice, Quot.sound]

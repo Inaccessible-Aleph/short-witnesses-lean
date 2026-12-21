@@ -16,15 +16,6 @@ theorem query_bound (hN : 5 ≤ N) (c : 1 ≤ C) (hd : 1 ≤ D)
     (sol : Computes A (quartic N) T) : (3*D-1)*N*N.log2 < 50*D*T :=
   (bounds N hN).rational c hd h A qs all size sol
 
-/-- Random mixtures of time-capped machines under the uniform input distribution. -/
-theorem mixture_bound (hN : 5 ≤ N) (c : 1 ≤ C) (hd : 1 ≤ D)
-    (h : afterTime C D d ≤ N)
-    (A : I → Machine (Fin N) Q) (μ : Mass I) (av : IsAverage μ)
-    (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ N^C)
-    (adv : tiny (2^d) < 2*(μ fun i ↦ successRate (A i) (quartic N) T)-1) :
-    (3*D-1)*N*N.log2 < 50*D*T :=
-  (bounds N hN).randomized c hd h A μ av qs all size adv
-
 /-- The ratio to N sqrt(floor(log₂ N)) exceeds every prescribed natural M. -/
 theorem target_A (C M : ℕ) (c : 1 ≤ C) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {Q : Type} {T : ℕ} (A : Machine (Fin N) Q) (qs : List Q),

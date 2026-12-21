@@ -62,11 +62,6 @@ theorem time_general {l : Nat} (hd : 1 ≤ D) (hn : floorThreshold D d ≤ n)
   unfold Rate
   grind
 
-theorem Time.ratio (a : Time N S T d) (hd : 1 ≤ D)
-    (hn : floorThreshold D d ≤ Quartic.logRatio N S) :
-    Rate N T D (Quartic.logRatio N S) :=
-  time_general hd hn (Nat.le_refl _) (by omega) a
-
 theorem states (C N : Nat) : N^C ≤ 2^stateBits C N := by
   unfold stateBits
   rw [Nat.mul_comm,Nat.pow_mul]
@@ -125,23 +120,6 @@ theorem Bounds.poly_exact (hb : Bounds F)
   obtain ⟨hs,sn⟩ := state_range c cc (by unfold floorThreshold at hn; omega)
   exact (hb.exact_time hs sn A qs all (Nat.le_trans size (states _ _)) sol).polynomial hd hn c cc
 
-theorem Bounds.poly_average (hb : Bounds F)
-    (hd : 1 ≤ D) (hn : floorThreshold D d ≤ N.log2)
-    (c : 1 ≤ C) (cc : C ≤ N.log2)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ N^C)
-    (adv : tiny (2^d) < 2*successRate A F T-1) : Rate N T D N.log2 := by
-  obtain ⟨hs,sn⟩ := state_range c cc (by unfold floorThreshold at hn; omega)
-  exact (hb.average_time hs sn A qs all (Nat.le_trans size (states _ _)) adv).polynomial hd hn c cc
-
-theorem Bounds.poly_mixture {I : Type} (hb : Bounds F)
-    (hd : 1 ≤ D) (hn : floorThreshold D d ≤ N.log2)
-    (c : 1 ≤ C) (cc : C ≤ N.log2)
-    (A : I → Machine (Fin N) Q) (μ : Mass I) (av : IsAverage μ)
-    (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ N^C)
-    (adv : tiny (2^d) < 2*(μ fun i ↦ successRate (A i) F T)-1) : Rate N T D N.log2 := by
-  obtain ⟨hs,sn⟩ := state_range c cc (by unfold floorThreshold at hn; omega)
-  exact (hb.mixture_time hs sn A μ av qs all (Nat.le_trans size (states _ _)) adv).polynomial hd hn c cc
-
 theorem superpoly_factor {k : Nat} (positive : 0 < k) (h : 12 ≤ N.log2) (big : (C+1)*k ≤ N.log2) :
     N^C + 1 < 2^(N/k) := by
   have a : 2 ≤ N.log2+1 := by omega
@@ -173,12 +151,6 @@ theorem Bounds.poly_edges (hb : Bounds F)
     (es : List (Edge (Fin N) Q)) (cov : Covers G es) : N^C < es.length := by
   have x := hb.edge_bound G ex br es cov
   exact Nat.lt_of_succ_lt_succ (Nat.lt_of_lt_of_le (superpoly h big) x)
-
-theorem Bounds.poly_read (hb : Bounds F)
-    (h : 12 ≤ N.log2) (big : (C+1)*shortConstant t ≤ N.log2)
-    (G : Graph (Fin N) Q) {b : Bool} (ex : Correct G F b) (br : HasReadWitness G F b t)
-    (es : List (Edge (Fin N) Q)) (cov : Covers G es) : N^C < es.length :=
-  hb.poly_edges h big G ex (read_witnesses br) es cov
 
 theorem Bounds.poly_twice (hb : Bounds F)
     (h : 12 ≤ N.log2) (big : (C+1)*shortConstant 2 ≤ N.log2)

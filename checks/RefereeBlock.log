@@ -1,7 +1,0 @@
-Branching.Program.Parts.referee_block {K : Type} [Field K] [IsCharP K 2] {m w : Nat} (P : Parts K) (B : Block K m w)
-  (rows : B.xs.Sublist P.y) (cols : B.ys.Sublist P.z) (r : P.Four) (hc : B.c = Pole.weight (P.dx r) (P.dy r))
-  (x : Bits K) (s : Bool) :
-  (Polar.sign s *
-      (law B.ys).eval fun z => (law B.xs).eval fun y => P.product m r (turnList B.xs y (turnList B.ys z x))) ≤
-    (2 ^ ((w + 31) / 32))⁻¹
-'Branching.Program.Parts.referee_block' depends on axioms: [propext, Classical.choice, Quot.sound]

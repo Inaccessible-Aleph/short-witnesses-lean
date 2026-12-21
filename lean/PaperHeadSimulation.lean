@@ -42,19 +42,6 @@ theorem simulate (h : Run w c s r t) (p : Code) (k : Label) :
 
 def boot (p : Code) : Config p := (start p,fun _ ↦ 0)
 
-def Accepts (p : Code) (w : Input) (bit : Bool) (bound : ℕ) :=
-  ∃ j ≤ bound, (tick (p:=p) w)^[j] (boot p) =
-    (stop p,fun i ↦ if i.val = 1 then (if bit then 1 else 0) else 0)
-
 def source : World Input := ⟨id,1,by decide,fun _ _ ↦ 0⟩
-
-theorem realize {f : Input → Bool} (h : P source (fun w ↦ if f w then 1 else 0)) :
-    ∃ (p : Code) (d : ℕ), ∀ w : Input, Accepts p w (f w) ((w.n+2)^d) := by
-  obtain ⟨p,b,hp⟩ := h 1 le_rfl
-  obtain ⟨d,hd⟩ := b.good.power
-  refine ⟨p,d,fun w ↦ ?_⟩
-  have run := (hp w).2 (fun _ ↦ 0) ⟨rfl,fun _ _ _ ↦ rfl,fun _ _ ↦ rfl⟩
-  obtain ⟨_,j,le,e⟩ := simulate run p [] (start p).property
-  exact ⟨j,le.trans (hd w.n),e⟩
 
 end Branching.Program.Paper.Head

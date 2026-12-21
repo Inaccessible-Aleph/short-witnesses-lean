@@ -383,27 +383,4 @@ theorem time_space {P : Parts K} (qs : List Q) (hq : ∀ q, q ∈ qs)
   · rw [(shade_avg ns.length).swap]
     exact (law_avg P.all).bound fun x ↦ h.average_failed D x ns rfl hm
 
-/-- A program with these parameters necessarily has a wrong answer. -/
-theorem exact_lower {P : Parts K} (qs : List Q) (hq : ∀ q, q ∈ qs)
-    (ns : List Nat) (hm : ∀ n ∈ ns, n ≤ M)
-    (he : 0 ≤ e) (h : Feasible P ns.sum M w e b)
-    (period : ∀ x : K, x^(2^m) = x) (lo : 64 * 2^m ≤ w*w) (hi : w ≤ 2^m)
-    (small : volume qs.length ns.length ns.sum * e + 3*b < 1) :
-    ∃ x, answer D ns.sum x ≠ P.output m x := by
-  apply Classical.byContradiction
-  intro nope
-  have agree (x : Bits K) : answer D ns.sum x = P.output m x := by
-    apply Classical.byContradiction
-    intro ne
-    exact nope ⟨x,ne⟩
-  have high : bias D P m ns.sum = 1 := by
-    unfold bias
-    rw [← (law_avg P.all).const 1]
-    apply Mass.congr
-    intro x
-    simp [agree,Polar.sign]
-  have h' := (time_space D qs hq ns hm he h period lo hi).2
-  rw [high] at h'
-  grind
-
 end Branching.Program.Finite

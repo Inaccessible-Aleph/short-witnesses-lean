@@ -86,18 +86,6 @@ theorem first_le (N t : ℕ) (h : accepts N t) : first N ≤ t := by
   classical
   exact Nat.find_min' (found N) h
 
-theorem search_budget (N : ℕ) (hn : 5 ≤ N) :
-    first N < 2^(degree N+1) ∧ 2^(degree N+1) ≤ 4*N ∧
-    2^(degree N/2+1) ≤ 4*N := by
-  have h : 2^(degree N+1) ≤ 4*N := by
-    have a := minimal (N:=N) (by omega)
-    have b : degree N = degree N - 1 + 1 := by unfold degree; omega
-    rw [Nat.pow_succ]
-    have c := congrArg (fun k ↦ 2^k) b
-    rw [Nat.pow_succ] at c
-    omega
-  exact ⟨(first_accepted N).1,h,le_trans (Nat.pow_le_pow_right (by decide) (by omega)) h⟩
-
 def modulus (N : ℕ) := decode (degree N+1) (first N)
 
 theorem modulus_spec (N : ℕ) :

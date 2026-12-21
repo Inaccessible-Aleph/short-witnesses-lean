@@ -14,6 +14,7 @@ variable {A B : Type} {p q : ℝ}
 def E (p : ℝ) (xs : List A) (f : List A → ℝ) := Clock.mean f p xs
 
 theorem e0 (p : ℝ) (f : List A → ℝ) : E p [] f = f [] := rfl
+
 theorem ec (p : ℝ) (x : A) (xs : List A) (f : List A → ℝ) :
     E p (x::xs) f = (1-p)*E p xs f + p*E p xs (fun b ↦ f (x::b)) := rfl
 

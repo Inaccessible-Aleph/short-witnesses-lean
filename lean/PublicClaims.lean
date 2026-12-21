@@ -1,5 +1,4 @@
 import QThinMain
-import MainResults
 import VertexGrowth
 
 /- Independent corollaries for the two public questions and the uniform-state bound.
@@ -58,8 +57,4 @@ theorem finite_bias (hn : 0 < N) (hb : 0 < B)
   rw [←Family.Uniform.output_eq]
   exact Family.Uniform.direct_precision N
 
-#print axioms one_short
-#print axioms consistent_length
-#print axioms weak_once
-#print axioms finite_bias
 end Branching.Program.Review

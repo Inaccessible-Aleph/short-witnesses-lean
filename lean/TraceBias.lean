@@ -249,16 +249,6 @@ theorem affine_bias (B : Block K m w) (d : IsAverage D) (p : IsAverage P)
   obtain ⟨a, ha, v⟩ := B.pivot_labels h cols
   exact Bias.affine d p _ v f hf (fun i ↦ rows _ (ha i))
 
-/-- A5 (5) with arbitrary pure terms, again using elementary weighted rank. -/
-theorem quadratic_bias (B : Block K m w) (d : IsAverage D) (p : IsAverage P)
-    (h : X → K → Bool) (f : X → Y → Rat) (hf : ∀ x y, sq (f x y) = 1)
-    (cols : Actions D B.xs B.ys B.matrix h (fun _ ↦ ()))
-    (rows : ∀ a ∈ B.xs, ∃ (r : Y → Y) (b : Y → Rat), Preserves P r ∧
-      (∀ y, sq (b y) = 1) ∧ ∀ x y, f x (r y) = b y * Polar.sign (h x a) * f x y) :
-    (2 : Rat)^((w+31)/32) * sq (D fun x ↦ P (f x)) ≤ 1 := by
-  obtain ⟨a, ha, v⟩ := B.pivot_labels h cols
-  exact Bias.quadratic d p _ v f hf (fun i ↦ rows _ (ha i))
-
 end Block
 
 end WeightedBlock
@@ -426,26 +416,6 @@ theorem affine_average (B : Block K m w) (z : Bits K)
     intro x y
     simp only [phase, dot_on B.xs B.hx _ y a ha, Polar.sign_mul]
     grind
-
-/-- With arbitrary pure terms the square of the bias satisfies the same bound. -/
-theorem quadratic_average (B : Block K m w) (z : Bits K)
-    (f g : Bits K → Bool) :
-    (2 : Rat)^((w+31)/32) * sq (B.average z f g) ≤ 1 := by
-  unfold average
-  apply B.quadratic_bias (law_avg _) (law_avg _) (B.labels z)
-  · intro x y
-    exact Polar.sign_sq _
-  · exact B.label_actions z
-  · intro a ha
-    refine ⟨flip a, fun y ↦ Polar.sign (g (flip a y)) * Polar.sign (g y),
-      preserves _ _ ha, ?_, ?_⟩
-    · intro y
-      rw [sq_mul, Polar.sign_sq, Polar.sign_sq, Rat.one_mul]
-    · intro x y
-      simp only [phase, dot_on B.xs B.hx _ y a ha, Polar.sign_mul]
-      have t := Polar.sign_sq (g y)
-      unfold sq at t
-      grind
 
 end Block
 
@@ -781,15 +751,6 @@ theorem row_label (B : Block K m w) (base : K → K) (x : Bits K) (a : K) :
     simp only [Field.div_eq_mul_inv, Semiring.one_mul]
   rw [e]
 
-/-- Group the pivot variable and the linear suffix term in the cubic form. -/
-def prefactor (B : Block K m w) (base : K → K) (x y : Bits K) (a : K) : K :=
-  if y a then B.suffix base x a else 0
-
-/-- The sign of a cubic trace evaluation for one pair of shifts. -/
-noncomputable def cornerSign (B : Block K m w) (base t u v : K → K)
-    (x y : Bits K) : Rat :=
-  Polar.sign (tr m (Polar.form B.xs (B.prefactor base x y) t u v))
-
 end Block
 
 namespace Block
@@ -798,90 +759,6 @@ open Cube
 
 variable [Field K] [IsCharP K 2] {m w : Nat}
 
-/-- Product with repetitions. -/
-noncomputable def corners (B : Block K m w) (base t : K → K) (a b c d : List K)
-    (x y : Bits K) : Rat :=
-  let s (u v : List K) := B.cornerSign base t (Pole.sum u) (Pole.sum v) x y
-  (s a b * s a d) * (s c b * s c d)
-
-/-- The four sparse shifts leave a mixed term on the surviving row and column
-sets. In particular the original prefix t has disappeared. -/
-theorem corners_eq (B : Block K m w) (base t : K → K) (a b c d : List K)
-    (weight : B.c = Pole.weight (Pole.delta a c) (Pole.delta b d)) (x y : Bits K) :
-    B.corners base t a b c d x y =
-      Polar.sign (dot B.xs (B.labels (fun i ↦ tr m (B.c i * base i)) x) y) := by
-  unfold corners cornerSign
-  dsimp only
-  rw [Polar.sign_identity (tr m) (tr_add B.period)]
-  have e : Polar.second B.xs (B.prefactor base x y)
-      (Pole.sum a) (Pole.sum b) (Pole.sum c) (Pole.sum d) =
-      linear B.xs (fun i ↦ B.c i * B.suffix base x i) y := by
-    unfold Polar.second linear
-    congr 2
-    funext i
-    rw [weight]
-    simp only [Pole.weight, Pole.delta_sum, prefactor]
-    cases y i <;> simp <;> grind
-  rw [e, tr_dot B.period]
-  have l : (fun i ↦ tr m (B.c i * B.suffix base x i)) =
-      B.labels (fun i ↦ tr m (B.c i * base i)) x := funext (row_label B base x)
-  rw [l]
-
-/-- Finite A4 phase estimate on the chosen live square. It holds for either
-sign of the result and for every fixed contribution from the other columns. -/
-theorem corners_bias (B : Block K m w) (base t : K → K) (a b c d : List K)
-    (weight : B.c = Pole.weight (Pole.delta a c) (Pole.delta b d)) (s : Bool) :
-    (2 : Rat)^((w+31)/32) *
-      (Polar.sign s * (law B.ys fun x ↦ law B.xs fun y ↦ B.corners base t a b c d x y)) ≤ 1 := by
-  simp only [B.corners_eq base t a b c d weight]
-  have h := B.affine_average (fun i ↦ tr m (B.c i * base i)) (fun _ ↦ false) s
-  simpa only [average, phase, Bool.false_xor] using h
-
-/-- The version with arbitrary pure row and column phases. -/
-theorem corners_square (B : Block K m w) (base t : K → K) (a b c d : List K)
-    (weight : B.c = Pole.weight (Pole.delta a c) (Pole.delta b d))
-    (f g : Bits K → Bool) :
-    (2 : Rat)^((w+31)/32) * sq (law B.ys fun x ↦ law B.xs fun y ↦
-      Polar.sign (f x ^^ g y) * B.corners base t a b c d x y) ≤ 1 := by
-  simp only [B.corners_eq base t a b c d weight, ← Polar.sign_mul]
-  exact B.quadratic_average (fun i ↦ tr m (B.c i * base i)) f g
-
 end Block
-
-/-- A phase bound including the choice of surviving rows, for two unordered
-pairs of directions of sizes at most t and s. Distinctness and disjointness
-are list conditions. No pairwise disjointness of the four lists is assumed.
-The ambient prefix and suffix contributions are arbitrary. -/
-theorem four_corner_square [Field K] [IsCharP K 2]
-    (m w t s : Nat) (period : ∀ x : K, x^(2^m) = x)
-    (hi : w ≤ 2^m) (lo : 64*2^m ≤ w*w)
-    (xs ys a b c d : List K) (hx : xs.Nodup) (hy : ys.Nodup)
-    (hc : c.Nodup) (hd : d.Nodup)
-    (lenA : a.length ≤ t) (lenB : b.length ≤ s)
-    (lenC : c.length ≤ t) (lenD : d.length ≤ s)
-    (away : ∀ z ∈ xs, z ∉ ys)
-    (sep : ∀ z ∈ xs, z ∉ a ∧ z ∉ b ∧ z ∉ c ∧ z ∉ d)
-    (nonA : Pole.delta a c ≠ []) (nonB : Pole.delta b d ≠ [])
-    (nonSum : Pole.delta (Pole.delta a c) (Pole.delta b d) ≠ [])
-    (need : w + 4*(t+s) ≤ xs.length) (room : w ≤ ys.length) :
-    ∃ B : Block K m w, B.xs.Sublist xs ∧ B.ys.Sublist ys ∧
-      B.c = Pole.weight (Pole.delta a c) (Pole.delta b d) ∧
-      (∀ (base pre : K → K) (e : Bool), (2 : Rat)^((w+31)/32) *
-        (Polar.sign e * (Cube.law B.ys fun x ↦ Cube.law B.xs fun y ↦
-          B.corners base pre a b c d x y)) ≤ 1) ∧
-      (∀ (base pre : K → K) (f g : Bits K → Bool),
-        (2 : Rat)^((w+31)/32) * sq (Cube.law B.ys fun x ↦ Cube.law B.xs fun y ↦
-          Polar.sign (f x ^^ g y) * B.corners base pre a b c d x y) ≤ 1) := by
-  have u := Pole.delta_length a c
-  have v := Pole.delta_length b d
-  have fresh (z : K) (hz : z ∈ xs) :
-      z ∉ Pole.delta a c ∧ z ∉ Pole.delta b d := by
-    obtain ⟨za, zb, zc, zd⟩ := sep z hz
-    exact ⟨Pole.delta_out za zc, Pole.delta_out zb zd⟩
-  obtain ⟨B, x, y, weight⟩ := Pole.make_block (Pole.delta a c) (Pole.delta b d) xs ys
-    (Pole.delta_nodup a c hc) (Pole.delta_nodup b d hd) nonA nonB nonSum hx hy fresh
-    away m w period lo hi (by omega) room
-  exact ⟨B, x, y, weight, fun base pre ↦ B.corners_bias base pre a b c d weight,
-    fun base pre ↦ B.corners_square base pre a b c d weight⟩
 
 end Branching.TraceBias

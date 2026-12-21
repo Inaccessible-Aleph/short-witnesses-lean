@@ -116,22 +116,3 @@ theorem short_tradeoff
 omit [IsCharP K 2] in
 def Brief (P : Parts K) (t : Nat) : Prop :=
   ∀ x, (∀ i, i ∉ P.all → x i=false) → G.Accepts x → G.Short (t*P.all.length) x
-
-theorem short_vertices
-    (data : Quartic.Data P m n 1) (nd : P.all.Nodup) (sub : P.u.Sublist P.all)
-    (len : P.all.length ≤ 5*n+4) (ok : G.Legal P)
-    (qs : List Q) (all : ∀ q, q ∈ qs) {value : Bool} (ex : ExactOn G P m value)
-    (br : Brief G P t) (plan : Schedule p b) (ht : ratio t ≤ plan.A) :
-    2^(P.all.length/(5*(reserve p*reserve p))) ≤ qs.length := by
-  have ne := List.length_pos_iff.mpr (List.ne_nil_of_mem (all G.source))
-  apply short_exponent ne len
-  intro huge
-  have large := atom_lower data (reserve_size huge) value
-  have e : mass P (G.Short (t*P.all.length)) = mass P (fun x ↦ P.output m x = value) := by
-    apply whole_mass
-    intro x hx
-    rw [←ex x hx]
-    exact ⟨fun ⟨w,h,f,_⟩ ↦ ⟨w,h,f⟩,br x hx⟩
-  rw [←e] at large
-  exact short_tradeoff G data nd sub len ok qs all (Nat.le_of_lt Nat.lt_log2_self)
-    plan ht huge large value (by rw [no_error G ex]; exact tiny_nn _)

@@ -47,7 +47,4 @@ theorem fixed_result : Result fixedProgram := by
   · rw [output_eq]
     exact target_B
 
-theorem combined : ∃ e : Expr, e.depth = 33 ∧ Result e :=
-  ⟨fixedProgram, program_depth, fixed_result⟩
-
 end Branching.Program.Family.Uniform

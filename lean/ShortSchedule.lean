@@ -142,10 +142,6 @@ theorem Schedule.positive (P : Schedule p b) : 0 < p := by
   have := P.hp
   omega
 
-theorem Schedule.blue_le (P : Schedule p b) : b ≤ p := by
-  have := P.length
-  omega
-
 variable {K I : Type} {us all : List K} {d m : Nat} {ls : List (Bits K)}
 
 theorem short_layer (P : Schedule p b) (T : I → Test K) (ps : List I)

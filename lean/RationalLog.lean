@@ -222,14 +222,6 @@ theorem am_step (hy : 0 ≤ y) (hz : 0 ≤ z) (h : x+(n:Rat)*y ≤ ((n:Rat)+1)*z
     rw [Rat.pow_succ y] at r
     grind
 
-theorem mean_on (xs : List K) (f : K → Rat) :
-    ∃ t, Mass.count xs f = (xs.length:Rat)*t := by
-  by_cases e : xs = []
-  · exact ⟨0,by rw [e,Mass.count_nil,Rat.mul_zero]⟩
-  refine ⟨Mass.uniform xs e f,?_⟩
-  rw [Mass.uniform_eval,← size_cast,← Rat.mul_assoc,
-    Rat.mul_inv_cancel _ (Rat.ne_of_gt (Mass.size_pos e)),Rat.one_mul]
-
 theorem am_gm (h : ∀ i ∈ xs, 0 ≤ f i) (hy : 0 ≤ y)
     (p : Mass.count xs f ≤ (xs.length:Rat)*y) : prod xs f ≤ y^xs.length := by
   induction xs generalizing y with
@@ -277,19 +269,6 @@ theorem ratio_lower (hk : 0 < k) (hx : 0 < x) (hy : 0 < y) :
     lg k x - lg k y - prec k ≤ lg k (x*y⁻¹) := by
   have a := (lg_inv hk hy).2
   have b := (lg_mul hk hx (Rat.inv_pos.mpr hy)).1
-  grind
-
-theorem relative_entropy (hk : 0 < k) (h : ∀ i ∈ xs, 0 < f i)
-    (hy : 0 < y) (p : Mass.count xs f ≤ (xs.length:Rat)*y) :
-    (Mass.count xs fun i ↦ lg k (f i)) ≤ (xs.length:Rat)*(lg k y + prec k) := by
-  have q := Rat.inv_pos.mpr hy
-  have u : (Mass.count xs fun i ↦ f i * y⁻¹) ≤ (xs.length:Rat) := by
-    rw [Mass.right]
-    have t := Rat.mul_le_mul_of_nonneg_right p (Rat.le_of_lt q)
-    rwa [Rat.mul_assoc,Rat.mul_inv_cancel _ (Rat.ne_of_gt hy),Rat.mul_one] at t
-  have r := log_sum hk (fun i hi ↦ Rat.mul_pos (h i hi) q) u
-  have a := Sample.count_le xs _ _ (fun i hi ↦ ratio_lower hk (h i hi) hy)
-  rw [Mass.sub,Mass.sub,Color.size_const,Color.size_const] at a
   grind
 
 end Branching.Program.Logarithm

@@ -1,27 +1,24 @@
-# Short witnesses and state prediction
+# Revision record
 
-This edition follows [the harmonic-bound version](https://github.com/Inaccessible-Aleph/short-witnesses-lean/commit/a6301584ee3401b16043a8992e377b80b728dbeb). The separate [matrix manuscript](PROVENANCE.md) remains unpublished. Its digest identifies the copy used for comparison. No part of that file is included with the distribution.
+The predecessor was a 42-page manuscript. In this version the two Boolean results retain their hypotheses, theorem numbers and models. The introduction illustrates the change in coverage when only the prime is changed. The two new propositions are in Appendix A.4.
 
-## The first ten pages
+## Correction to the subcube comparison
 
-The introduction starts with the effect of allowing a single short path and gives the tail estimate at the same error cutoff. It distinguishes the two historical path conditions and the ordinary strong model from the semantic games. The prediction statement uses an input-independent seed and common resource limits. The comparison with BSSV separates uniform advantage from repeated pointwise computation.
+For a fixed threshold B first find a minimal cover of the small-product part. Shrink the ambient binary subcubes around private vertices to bound the number of original products. The shrunken cubes need not cover the original set. Each **original** product costs at most B. The two applications use q and q·2ⁿ. In the old paragraph charging only q at the second threshold was wrong. Equations (26) and (27) had separate proofs independent of this step.
 
-The overview highlights the choices shared across computations. The witness proof selects a set of blue indices by maximizing a sum over distances before choosing one distance. The prediction proof reuses one sample across all recolorings and retains the signed average on the entire cube. Sections 5.2 and 9.7 explain why early failure and complete replay have the same contribution.
+A concrete regression uses n = 4, q = 5 and the last two words fixed to zero. Six bit tests leave 25 legal vectors. The threshold q·2ⁿ is 80. There are 9 zeros and 16 errors, so even the number of zeros exceeds q. The [enumeration](validation/exact-test.json) records the nine vectors.
 
-## What changes for the encoded quadratic
+## Revised and new statements
 
-BJS use the least prime at least n. Section 1.3 explains the loss when transferring the symbol bound to bit tests and gives the example at δ = 3/5. Appendix A.4 contains the quantifiers and rate table. Its input length M = nℓ counts bits for n field symbols. All fractions use the zero set of the field quadratic as denominator. The partial covers have no size bound.
+* Proposition 7 charges single changes and ordered double changes together. With u = (√5−1)/2 the tangent inequality gives (2u−u²)H ≤ (2u+1)E. This replaces 6E by (3+√5)E/2 in the large-threshold branches and the higher moment. Optimality of this coefficient is open.
+* Proposition 9 includes η = δ, a finite lower bound δM − 2n − 3ℓ + 4 on the logarithm of the numerator at the least prime, and the general short-interval transfer. Proposition 10 treats the same n at both primes and distinguishes the equality case η = 1−δ.
+* Proposition 11 gives the exact eligible set and one simultaneous realizing graph. The minimum ordinary word cost is popcount(q−1). At zero short errors Proposition 12 precludes all short acceptances for the greatest prime at each fixed δ < 19/40 and all sufficiently large dyadic n.
+* For a left interval exponent θ the corresponding threshold is δ < 1−θ. The moment argument uses 1/2 ≤ θ < 1. The published numerical choice remains 21/40. The two preprint implications are identified separately in the paper.
 
-| Result | New conclusion and proof |
-| --- | --- |
-| Proposition 7 | The earlier harmonic and dimension estimates remain available. At product size q 2^n, single-coordinate and ordered-pair charges contribute at most 2E and 4E. The decoder reconstructs the changed coordinates from the original error. The factor six is an upper bound at the larger threshold. |
-| Ordinary digits | The legal interval splits into a full lower half and a shorter upper interval, or fits in one half. The same weights handle both the first moment and the higher moment near the next power of two. The remainders in the log of the covered fraction are linear in n. |
-| Proposition 8 | The unrestricted encoding result retains its original range. One injective code can be used at every position within each construction. The graph and code may depend on the parameters. |
-| Proposition 9 | At η = δ, fixing the last legal residue costs ℓ−1 bits. At the BJS prime, a mixture of tail words and full words gives the matching exponent for every 21/40 < δ < 1. This works even for a one-word tail. |
-| Proposition 10 | At the greatest prime below 2n the higher moment gives a converse with factor 40/21 in the zero-short-error exponent. A positive gap persists for η > 1−δ in the range of Proposition 9(ii). The optimal exponent at the greatest prime is undetermined by this argument. |
+## Compact proof tree
 
-The finite bounds and the endpoint η = δ use no short-interval theorem. Both ordinary-digit transfers at the extremal primes use [Baker, Harman and Pintz, Theorem 1](https://www.cs.umd.edu/~gasarch/BLOGPAPERS/BakerHarmanPintz.pdf#page=1) as stated, with X−X^(21/40) on the left. Appendix A.3 uses the prime number theorem separately.
+The 326-module compact base retained 176 indexed declarations. The second-threshold charge now has a new proof. The revised graph has 330 modules, including [Strengthening](lean/Strengthening.lean), [ExactCover](lean/ExactCover.lean), [IntervalTransfer](lean/IntervalTransfer.lean) and a new [Meshulam](lean/Meshulam.lean) proof. The six [applications](validation/Applications.lean) are checked after the core build. The proof tree has one import root, with no legacy exponent directories.
 
-## Proofs and verification
+Of the initial 176 indexed declarations, 170 retained the same raw type digest. The type of `edge_rate` differs only in the hygienic name of the automatically generated primality instance after moving from `LinearRemainder` to `PrimeComparison`. The five former endpoints `six_split`, `binary_both`, `moment_graph`, `local_six` and `standard_six` are replaced. Forty-two entries are new in the 213-entry list. Proof and dependency checks are distinct from digest comparisons.
 
-The [new manifest](separation/manifest.json) contains the three integrated review files, nine further proof files and one file of direct applications and checks. The [proof map](FORMALIZATION.md#encoding-bounds-and-attainment) distinguishes unconditional bounds from the implications with a number-theoretic premise. The [verification instructions](README.md#reproduce-the-lean-checks) describe the fresh build and the separate kernel replay. The formal implications do not use any added project axiom. The Lean sources from the previous edition are retained unchanged, apart from the optional standalone kernel diagnostic.
+See the [formalization map](FORMALIZATION.md) for differences between the written and machine-checked arguments and for the external literature inputs.

@@ -218,9 +218,6 @@ theorem inside (i : I) (y : Bits K) (h : y ∈ T.part i) :
 
 theorem part_nd (i : I) : (T.part i).Nodup := T.unique.filter _
 
-theorem part_agree {U : Type} (i : I) (g : I → U) (y : Bits K) (h : y ∈ T.part i) :
-    g (T.pick y) = g i := congrArg g (mem_fiber.mp h).2
-
 theorem total_pos {y : Bits K} (h : y ∈ T.inputs) : 0 < T.total :=
   by
     rw [total]

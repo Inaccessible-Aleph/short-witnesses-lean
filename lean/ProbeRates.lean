@@ -1,4 +1,4 @@
-import TripleTests
+import TripleRate
 
 /-!
 # Testing a small probability gap with common samples

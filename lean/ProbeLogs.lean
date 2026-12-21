@@ -1,4 +1,5 @@
-import TripleTests
+import TripleRate
+import FiniteMachine
 
 /-!
 # Verification of public sample logs
@@ -8,7 +9,7 @@ each segment. Any two inputs with the same profile agree on which
 sample positions were missed after choosing the segment colors.
 -/
 namespace Branching.Program.Three.Probe
-open TraceBias TraceBias.Cube Finite Color Tint
+open TraceBias TraceBias.Cube Finite Color
 open scoped Classical
 
 variable {K Q X : Type}
@@ -75,55 +76,6 @@ theorem sheet_mem (D : Machine K Q) (s : List K) (ns : List Nat) (q : Q) (x : Bi
   rw [note,List.length_map] at t
   exact t
 
-/-- Only the selected segments need to match. -/
-def matchAt (i : Tint) : List Tint → Card → Card → Prop
-  | _, [], [] => True
-  | cs, u::us, v::vs =>
-    (pick i (cs.headD shared) = true → u = v) ∧ matchAt i cs.tail us vs
-  | _, _, _ => False
-
-theorem match_all {cs : List Tint} {u v : Card} (ha : matchAt a cs u v)
-    (hb : matchAt b cs u v) (hc : matchAt c cs u v) : u = v := by
-  induction u generalizing cs v with
-  | nil => cases v <;> simp_all [matchAt]
-  | cons l u ih =>
-    cases v with
-    | nil => simp [matchAt] at ha
-    | cons r v =>
-      rw [matchAt] at ha hb hc
-      have e := ih ha.2 hb.2 hc.2
-      have m : pick a (cs.headD shared) = true ∨ pick b (cs.headD shared) = true ∨
-          pick c (cs.headD shared) = true := by cases cs.headD shared <;> decide
-      grind
-
 variable (D : Machine K Q)
-
-theorem aligned (s : List K) (x y : Bits K) (i : Tint) (ns : List Nat)
-    (cs : List Tint) (q : Q) (ends : record D x ns cs q = record D y ns cs q)
-    (agree : ∀ j ∈ D.reads true x (route i ns cs) q, y j = x j) :
-    matchAt i cs (sheet D s ns q x) (sheet D s ns q y) := by
-  induction ns generalizing cs q with
-  | nil => simp [sheet,profile,logs,matchAt]
-  | cons n ns ih =>
-    simp only [record, route, Machine.stops, List.cons.injEq] at ends
-    simp only [route, Machine.reads] at agree
-    simp only [sheet,profile, logs, List.map_cons, matchAt]
-    constructor
-    · intro hp
-      have eq := (D.unroll n q).replay x y (by
-        intro j hj
-        apply agree
-        simp only [hp, ↓reduceIte, List.mem_append]
-        exact Or.inl hj)
-      rw [eq]
-    · rw [← ends.1]
-      refine ih cs.tail (D.run x n q) ?_ ?_
-      · rw [record, record]
-        exact ends.2.trans (by rw [ends.1])
-      · intro j hj
-        apply agree
-        split
-        · exact List.mem_append.mpr (Or.inr hj)
-        · exact hj
 
 end Branching.Program.Three.Probe

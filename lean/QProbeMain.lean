@@ -24,7 +24,4 @@ theorem additive_precision (N : ℕ) : Quartic.Precision (output fixedProgram N)
       (Nat.mul_pos (Branching.Program.Dyadic.p2 _) (show 0 < S+B by omega)) h
     omega
 
-theorem fine_scale : Result fixedProgram ∧ ∀ N, Quartic.Precision (output fixedProgram N) :=
-  ⟨fixed_result,additive_precision⟩
-
 end Branching.Program.Family.Uniform

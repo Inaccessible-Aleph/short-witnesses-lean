@@ -27,7 +27,6 @@ theorem book_size (qs : List Q) (ys : List Card) (T a : Nat) (states : qs.length
   exact Nat.le_trans h.2 (Nat.mul_le_mul_right _ (Nat.mul_le_mul
     (Nat.pow_le_pow_left states _) cap))
 
-
 theorem in_book (ys : List Card) (x : Bits K) (qs : List Q) (all : ∀ q, q ∈ qs) (hp : ns.length = 2^v)
     (keep : sheet D s ns D.entry x ∈ ys) :
     token D s ns cs P x ∈ book qs ys v ns.sum := by
@@ -42,10 +41,8 @@ theorem in_book (ys : List Card) (x : Bits K) (qs : List Q) (all : ∀ q, q ∈ 
       cases c <;> omega
     exact ⟨summary_mem P (cap _),summary_mem P (cap _)⟩
 
-
 section
 variable {e : Rat} (L : Counts → Sizes P) [Field K] [IsCharP K 2]
-
 
 theorem charge_menu (menu : List Card) (period : ∀ x : K, x^(2^m) = x)
     (lo : 64 * 2^m ≤ w*w) (hi : w ≤ 2^m)
@@ -153,7 +150,6 @@ theorem menu_failure (A : Pool P) (hy : P.y.length = n) (hz : P.z.length = n)
   have f : high D ns x cs P (offset r) = valid D ns L x cs := fits_pass D ns x cs r _ (ok _ a)
   rw [← f]
   exact Rat.le_trans ((Three.draws _ _).mono _ _ (fun _ ↦ add_rejection ..)) data
-
 
 theorem menu_cost (hn : 2^(10*l) ≤ n) {T B a : Nat} (ht : T ≤ 3*l*n)
     (qs : List Q) (size : qs.length ≤ 2^S) (ys : List Card)

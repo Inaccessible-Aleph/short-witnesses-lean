@@ -32,15 +32,6 @@ theorem Bounds.rational (hb : Bounds F) (c : 1 ≤ C) (hd : 1 ≤ D)
   have u := Nat.max_le.mp (log_after h)
   exact hb.poly_exact hd u.2 c u.1 A qs all size sol
 
-theorem Bounds.randomized {I : Type} (hb : Bounds F) (c : 1 ≤ C) (hd : 1 ≤ D)
-    (h : afterTime C D d ≤ N)
-    (A : I → Machine (Fin N) Q) (μ : Mass I) (av : IsAverage μ)
-    (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ N^C)
-    (adv : tiny (2^d) < 2*(μ fun i ↦ successRate (A i) F T)-1) :
-    (3*D-1)*N*N.log2 < 50*D*T := by
-  have u := Nat.max_le.mp (log_after h)
-  exact hb.poly_mixture hd u.2 c u.1 A μ av qs all size adv
-
 theorem Bounds.square_root (hb : Bounds F) (c : 1 ≤ C) (h : afterRoot C M ≤ N)
     (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ N^C)
     (sol : Computes A F T) : (M*N)^2*N.log2 < T^2 := by

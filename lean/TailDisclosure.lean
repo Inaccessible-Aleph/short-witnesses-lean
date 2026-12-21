@@ -167,7 +167,6 @@ theorem tail_term (D : Resolution n k r)
   rw [Rat.natCast_add]
   grind
 
-
 variable {a w : Nat}
 
 theorem tail_sum (D : Resolution n k r) (nd : ls.Nodup) (nu : us.Nodup)

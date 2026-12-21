@@ -166,11 +166,6 @@ theorem shift_small (h : u+v ≤ s) : big u * tiny s ≤ tiny v := by
   rw [← tiny_prod, cancel] at e
   exact e
 
-theorem shift_big (h : s ≤ u+v) : tiny v ≤ big u * tiny s := by
-  have e := Rat.mul_le_mul_of_nonneg_left (tiny_anti h) (big_nn u)
-  rw [← tiny_prod, cancel] at e
-  exact e
-
 theorem inv_to_big (h : tiny u ≤ a) : a⁻¹ ≤ big u := by
   have k := reciprocal (tiny_pos _) h
   simpa only [tiny,Rat.inv_inv] using k

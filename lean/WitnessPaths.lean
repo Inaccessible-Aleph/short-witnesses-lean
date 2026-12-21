@@ -256,22 +256,5 @@ theorem collision (period : ∀ x : K, x^(2^m) = x) (lo : 64*2^m ≤ w*w)
   have h := Rat.le_trans small (D.lower P L e m c)
   exact Rat.le_trans (sq_mono (sq_nonneg _) (sq_mono vn h)) (D.upper P L period lo hi space c)
 
-/-- If every accepted point has the indicated output then no loss term is needed. -/
-theorem exact_collision (period : ∀ x : K, x^(2^m) = x) (lo : 64*2^m ≤ w*w)
-    (hi : w ≤ 2^m) (space : w+8*L.s ≤ L.r) (c : Bool)
-    (e : D.Enough P L) (sound : ∀ x, D.accepts x → P.output m x = c) :
-    sq (sq (D.freq P L * chanceB L)) ≤ L.rareCost + ((2 : Rat)^((w+31)/32))⁻¹ := by
-  have u : 0 ≤ D.freq P L := (law _).nonneg fun _ ↦
-    L.A.nonneg fun _ ↦ L.A.nonneg fun _ ↦ Leaf.bit_pos _
-  have z : D.error P m c = 0 := by
-    have f (x : Bits K) : D.fp P m c x = 0 := by
-      have n : ¬ (D.accepts x ∧ P.output m x ≠ c) := fun t ↦ t.2 (sound x t.1)
-      simp [fp,n,Leaf.bit]
-    simpa only [error,funext f] using (law P.all).zero
-  refine D.collision P L period lo hi space c e (Rat.mul_nonneg u
-    (Rat.mul_nonneg (Sizes.chance_nonneg L.y_len) (Sizes.chance_nonneg L.z_len))) ?_
-  rw [z]
-  grind
-
 end Split
 end Branching.Program.Witness

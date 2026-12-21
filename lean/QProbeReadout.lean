@@ -15,49 +15,6 @@ def Precision (f : Boolean N) : Prop :=
     T ≤ 3*k*(N/5) →
     -(8*tiny B) ≤ 2*successRate A f T-1 ∧ 2*successRate A f T-1 ≤ 8*tiny B
 
-theorem Precision.random {I : Type} (tr : Precision f) (hb : 0 < B)
-    (h : 2^(42*k+386)*(S+B) ≤ N/5)
-    (A : I → Machine (Fin N) Q) (μ : Mass I) (av : IsAverage μ)
-    (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
-    (time : T ≤ 3*k*(N/5)) :
-    -(8*tiny B) ≤ 2*(μ fun i ↦ successRate (A i) f T)-1 ∧
-    2*(μ fun i ↦ successRate (A i) f T)-1 ≤ 8*tiny B := by
-  have up := av.bound (f:=fun i ↦ 2*successRate (A i) f T-1)
-    (fun i ↦ (tr hb h (A i) qs all size time).2)
-  have lo := μ.mono (fun _ ↦ -(8*tiny B)) (fun i ↦ 2*successRate (A i) f T-1)
-    (fun i ↦ (tr hb h (A i) qs all size time).1)
-  rw [av.const] at lo
-  rw [Mass.sub,Mass.scale,av.one] at up lo
-  exact ⟨lo,up⟩
-
-theorem Precision.observe (tr : Precision f) (hb : 0 < B)
-    (h : 2^(42*k+386)*(S+B) ≤ N/5)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
-    (time : T ≤ 3*k*(N/5)) :
-    stateBias A f T qs ≤ 8*tiny B := by
-  rw [optimal A f T qs all]
-  exact (tr hb h _ qs all size time).2
-
-theorem Precision.fast (tr : Precision f) (hb : 0 < B)
-    (h : 2^(42*k+386)*(S+B) ≤ N/5)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
-    (time : T ≤ 3*k*(N/5))
-    (truth : ∀ x, A.ask (A.run x T A.entry) = none → A.report (A.run x T A.entry) = f x) :
-    Readout.fast A T ≤ 8*tiny B := by
-  have h₁ := fast_le A f T qs all truth
-  have h₂ := tr.observe hb h A qs all size time
-  grind
-
-
-theorem Precision.bounded (tr : Precision f) (hb : 0 < B)
-    (h : 2^(42*k+386)*(S+B) ≤ N/5)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
-    (time : T ≤ 3*k*(N/5)) (g : Q → Rat) (unit : ∀ q, -1 ≤ g q ∧ g q ≤ 1) :
-    -(8*tiny B) ≤ watch A f T g ∧ watch A f T g ≤ 8*tiny B := by
-  have a := Readout.bounded A f T qs all g unit
-  have b := tr.observe hb h A qs all size time
-  grind
-
 variable [Field K] [IsCharP K 2]
 
 theorem chart_precision (C : Chart N K) (per : ∀ x : K, x^(2^degree N) = x) :

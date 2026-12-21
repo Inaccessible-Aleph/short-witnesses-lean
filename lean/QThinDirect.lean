@@ -16,21 +16,6 @@ theorem Sharp.direct (t : Sharp f) : Direct f := by
   obtain ⟨l,k,hk,hr,hd,hc,ht⟩ := Thin.choose_time hn hb h
   exact t hk hr hd hb hc D qs hq states ht
 
-theorem Direct.random {I : Type} (tr : Direct f)
-    (hn : 0 < N) (hb : 0 < B)
-    (h : Thin.early N S B T)
-    (A : I → Machine (Fin N) Q) (μ : Mass I) (av : IsAverage μ)
-    (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S) :
-    -(10*tiny B) ≤ 2*(μ fun i ↦ successRate (A i) f T)-1 ∧
-    2*(μ fun i ↦ successRate (A i) f T)-1 ≤ 10*tiny B := by
-  have up := av.bound (f:=fun i ↦ 2*successRate (A i) f T-1)
-    (fun i ↦ (tr hn hb h (A i) qs all size).2)
-  have lo := μ.mono (fun _ ↦ -(10*tiny B)) (fun i ↦ 2*successRate (A i) f T-1)
-    (fun i ↦ (tr hn hb h (A i) qs all size).1)
-  rw [av.const] at lo
-  rw [Mass.sub,Mass.scale,av.one] at up lo
-  exact ⟨lo,up⟩
-
 theorem Direct.observe (tr : Direct f)
     (hn : 0 < N) (hb : 0 < B)
     (h : Thin.early N S B T)
@@ -48,17 +33,6 @@ theorem Direct.fast (tr : Direct f)
   have h₁ := fast_le A f T qs all truth
   have h₂ := tr.observe hn hb h A qs all size
   grind
-
-
-theorem Direct.bounded (tr : Direct f)
-    (hn : 0 < N) (hb : 0 < B)
-    (h : Thin.early N S B T)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S) (g : Q → Rat) (unit : ∀ q, -1 ≤ g q ∧ g q ≤ 1) :
-    -(10*tiny B) ≤ watch A f T g ∧ watch A f T g ≤ 10*tiny B := by
-  have a := Readout.bounded A f T qs all g unit
-  have b := tr.observe hn hb h A qs all size
-  grind
-
 
 theorem Direct.lower (tr : Direct f) (hn : 0 < N) (hb : 0 < B)
     (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ 2^S)
