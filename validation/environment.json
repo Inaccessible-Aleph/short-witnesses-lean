@@ -1,15 +1,16 @@
 {
-  "command": "python -B -X utf8 lean/verify.py --full --jobs 5 --bin LEAN_BIN --packages LAKE_PACKAGES --build-dir NEW_DIRECTORY",
+  "command": "python -B -X utf8 lean/verify.py --full --jobs 5 --bin LEAN_BIN --packages PKG --build-dir NEW_DIR",
   "platform": "Windows AMD64",
   "python": "3.12.10",
   "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
-  "started_utc": "2026-12-20T15:17:39.731489+00:00",
-  "finished_utc": "2026-12-20T17:01:27.015205+00:00",
+  "started_utc": "2026-12-21 02:16:54",
+  "finished_utc": "2026-12-21 03:57:14",
   "exit_code": 0,
-  "elapsed_build_seconds": 6227.3,
-  "timing": "Elapsed time from the first log creation to the final object and transcript ledger. This includes an earlier run of the coding stage plus its replay before whitespace cleanup. The final kernel diagnostic is timed separately.",
+  "elapsed_build_seconds": 6019.01,
   "jobs": 5,
   "fine_jobs": 3,
+  "coding_jobs": 3,
+  "harmonic_jobs": 3,
   "initial_project_objects": 0,
   "project_cache_used": false,
   "upstream_revisions": {
@@ -23,11 +24,8 @@
     "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
-  "dependencies": "Lean 4.34.1 and all nine upstream revisions in lean/lake-manifest.json, including Mathlib. Only the fresh object directory and these upstream libraries were on the release build search path.",
-  "compilation": "The original full driver compiled all 331 unchanged proof and check files starting with an empty directory. After it finished, the coding stage and final aggregation from the extended parent ran in that same directory on those fresh objects. All 18 additional inputs were fixed by manifest before the final coding pass. The entire second phase was rebuilt after removal of two trailing spaces. Its earlier outputs were set aside outside the search path, leaving the same 318 first-phase objects. No project objects from development, a previous verification, or another checkout were imported. The phase boundary is visible in full.log.",
-  "kernel_replay_seconds": 85.9,
-  "kernel_replay": "Lean.Replay read the 336 output modules as data with external libraries alone on the search path. It checked the safe nonpartial entries, rejected project axioms and required dependencies for 35 roots. See kernel.log for exclusions and duplicate counts.",
-  "reporting_regression": "The standalone clock regression used temporary copies of 248 newly built objects. It did not contribute objects or counts to the release build.",
-  "execution": "Two phases for this release. The current driver combines these phases in one command.",
-  "coding_jobs": 3
+  "execution": "Single invocation of the full driver with an initially absent output directory. The base stages ran while the new last stage was being prepared. All proof sources were compiled in this directory by the time the ledger was emitted. Development builds used a separate search path. Upstream objects were prebuilt at the listed Git revisions.",
+  "reproduction_scope": "Local pinned dependencies. The optional network fetch was not part of this run.",
+  "kernel": "Kernel replay used only the output of this full build together with the pinned upstream packages. See kernel.log for the dependency and axiom checks.",
+  "regression": "The separate clock-only regression used temporary copies of this run's prerequisite objects. Its outputs do not contribute to the totals."
 }

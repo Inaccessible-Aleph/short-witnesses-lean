@@ -72,6 +72,12 @@ with tempfile.TemporaryDirectory(prefix='bp-test-') as t:
     run([str(scratch/'coding/verify.py'),'--out',str(out),'--lean',compiler],
         'Source hash mismatch for TightCodes')
     print('PASS coding stage rejected an altered source before compilation',flush=True)
+    shutil.copytree(root/'harmonic',scratch/'harmonic',ignore=shutil.ignore_patterns('*.olean*','__pycache__'))
+    with (scratch/'harmonic/PrimeTransfer.lean').open('ab') as f:
+        f.write(b'\n-- hash check\n')
+    run([str(scratch/'harmonic/verify.py'),'--out',str(out),'--lean',compiler],
+        'Source hash mismatch for PrimeTransfer')
+    print('PASS harmonic stage rejected an altered source before compilation',flush=True)
     shutil.copytree(root/'fine',scratch/'fine',ignore=shutil.ignore_patterns('*.olean*','__pycache__'))
     with (scratch/'fine/DirectFine.lean').open('ab') as f:
         f.write(b'\n-- hash check\n')

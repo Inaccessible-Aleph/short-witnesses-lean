@@ -1,9 +1,9 @@
 {
   "totals": {
-    "objects": 336,
-    "sources": 349,
-    "reports": 631,
-    "transcripts": 34
+    "objects": 351,
+    "sources": 364,
+    "reports": 693,
+    "transcripts": 36
   },
   "stages": {
     "corollaries": {
@@ -34,6 +34,13 @@
       "ReviewStep": 5,
       "FineChecks": 132
     },
+    "coding": {
+      "CodingChecks": 72
+    },
+    "harmonic": {
+      "ReviewEndpoints": 16,
+      "HarmonicChecks": 46
+    },
     "main": {
       "lean/check.log": 26,
       "lean/paper-check.log": 174,
@@ -50,9 +57,6 @@
       "checks/RefereeDependencies.log": 0,
       "checks/routes.log": 1,
       "checks/endpoints/TimeDistribution.log": 3
-    },
-    "coding": {
-      "CodingChecks": 72
     }
   }
 }

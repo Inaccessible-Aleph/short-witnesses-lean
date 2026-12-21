@@ -33,7 +33,7 @@ theorem randomized_prediction (A : ∀ i, Machine (Fin N) (Q i))
     (3/50 - overhead (ratioReal N S δ)) * N * logb 2 (ratioReal N S δ) ≤ T :=
   leading pos small r (seeded_time A g unit hn cap pos small adv)
 
-/-- The epsilon form of Corollary 2, without a free asymptotic error term. -/
+/-- The epsilon form of Corollary 4, without a free asymptotic error term. -/
 theorem prediction_limit {ε : ℝ} (he : 0 < ε) :
     ∃ R₀ : ℝ, ∀ {n s t : ℕ} {δ : ℝ} {J : Type} [MeasurableSpace J]
       {ν : Measure J} [IsProbabilityMeasure ν] {W : J → Type} [∀ i, Fintype (W i)]

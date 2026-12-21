@@ -1,8 +1,9 @@
-$ python -B checks/sanity.py
+$ python -B -X utf8 checks/sanity.py
 Certificate mass test passed for 5100 cases and 100460 transitions.
 Integer scale test passed for 999426 values of L.
 Alternative scale checks passed for 998977 values of L.
-$ python -B checks/stress.py
+
+$ python -B -X utf8 checks/stress.py
 N inputs four-corner-tests modulus degree ones
 5 32 0 11 4 4
 6 64 64 11 4 8
@@ -13,11 +14,17 @@ N inputs four-corner-tests modulus degree ones
 11 2048 71680 19 4 584
 Parameter tests 88050
 Witness, seed and coloring checks passed
-$ python -B checks/symbol.py
+
+$ python -B -X utf8 checks/symbol.py
 Exhaustive two-vertex graphs: 4096 comparisons: 65536
 Seeded four-vertex graphs: 250 comparisons: 54000
 PASS. Number of graph / sink / input / cutoff checks: 119536
-$ python -B corollaries/prefix_check.py
+
+$ python -B -X utf8 checks/mask_audit.py
+PASS 896 restrictions, 4480 entropy recursions, 20608 distance identities
+PASS parity and unfiltered long-word controls
+
+$ python -B -X utf8 corollaries/prefix_check.py
 N modulus wt degree monomials prefix r b bestprefix(LSB-first integer) true_in_prefix false_in_prefix total_targets
 5 0xb 4 4 3 prefix 2 0 0 8 0 28
 5 0xb 4 4 3 prefix 2 1 1 2 6 4
@@ -45,16 +52,29 @@ N modulus wt degree monomials prefix r b bestprefix(LSB-first integer) true_in_p
 16 0x13 24256 4 262 prefix 4 1 5 1540 2556 24256
 PASS. Prefix cases: 228 Four-corner tests: 886008
 These are finite checks only. The argument for all sufficiently large N is in Section 10.
-$ python -B checks/mask_audit.py
-PASS 896 restrictions, 4480 entropy recursions, 20608 distance identities
-PASS parity and unfiltered long-word controls
-$ python -B checks/rectangles.py
+
+$ python -B -X utf8 checks/rectangles.py
 q 3 rectangles and targets 48 minimum wrong fraction 1/4 example ([0, 1], [0, 1], 0)
 q 5 rectangles and targets 3380 minimum wrong fraction 1/4 example ([0, 1], [0, 1], 0)
 q 7 rectangles and targets 100800 minimum wrong fraction 1/4 example ([0, 1], [0, 1], 0)
 q 3 n 4 all cylinders 6561 positive 21 / valid 81 OK
 q 5 n 2 all cylinders 729 positive 9 / valid 25 OK
-$ python -B checks/CheckBJS.py
+
+$ python -B -X utf8 checks/CheckBJS.py
 n=2, q=3, legal=9, positive=5, codes=576, nonempty patterns=36864, unions checked=46080
 n=4, q=5, legal=625, positive=125, codes=2, nonempty patterns=514097, unions checked=0
 PASS. Checked 15673 isolated ordinary residues. All patterns and thin unions checked. Full error-set enumeration for n=2.
+
+$ python -B -X utf8 harmonic/finite39.py
+arbitrary maps 4096 maximal unions checked 327680 distinct by cutoff [2, 37, 91, 91, 91]
+decoder 2 3 zeros 5 corners 20 direct 16 double 4 max charged 3
+decoder 4 5 zeros 125 corners 12000 direct 11520 double 480 max charged 6
+decoder 4 7 zeros 301 corners 65016 direct 64800 double 216 max charged 5
+ordinary 131838 minimum masks 168020 nonempty cells 16846 singleton cells
+large product shape checks 28598
+masks 24 laws 6120 support-law pairs, all-or-none derivative 0 versus gap 1/2
+
+$ python -B -X utf8 harmonic/smallprofiles.py
+verified q-x <= |C| 2^s on all cells, all widths for 2 <= q <= 513: 5417929 58134576 19939
+divisor-count upper bound compared with exact counts: 3846
+two-factor samples above threshold: 338506

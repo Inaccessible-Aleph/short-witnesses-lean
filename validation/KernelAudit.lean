@@ -19,6 +19,25 @@ def closureOf (db : Std.HashMap Name ConstantInfo) (root : Name) : IO NameSet :=
         if db.contains p then stack := p :: stack
   return reached
 
+def auditAll (K : Kernel.Environment) (seeds : NameSet) : IO Unit := do
+  let mut visited : NameSet := {}
+  let mut axioms : NameSet := {}
+  let mut stack := seeds.toList
+  while !stack.isEmpty do
+    let h::tail := stack | break
+    stack := tail
+    if visited.contains h then continue
+    visited := visited.insert h
+    let some c := K.find? h | throw <| IO.userError s!"missing declaration {h}"
+    if c.isAxiom then axioms := axioms.insert h
+    for j in c.getUsedConstantsAsSet do
+      if !visited.contains j then stack := j :: stack
+  IO.println s!"theorem roots {seeds.toList.length}, visited {visited.toList.length}"
+  for ax in axioms do
+    IO.println s!"axiom {ax}"
+    unless [`propext,`Classical.choice,`Quot.sound].contains ax do
+      throw <| IO.userError s!"unexpected axiom {ax}"
+
 unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let path : System.FilePath := args.headD "objects"
@@ -58,7 +77,7 @@ unsafe def main (args : List String) : IO Unit := do
       throw (IO.userError s!"unreadable {file.fileName}")
   IO.println s!"{files} modules, {proofs} theorem entries, {db.size} distinct constants"
   IO.println s!"{omitted} unsafe or partial entries excluded. {duplicates.size} repeated theorems."
-  unless files == 336 do throw (IO.userError "wrong object count")
+  unless files == 351 do throw (IO.userError "wrong object count")
   for val in duplicates, i in [:duplicates.size] do
     let key := Name.str `RefereeCopies s!"copy{i}"
     if db.contains key then throw (IO.userError "duplicate key")
@@ -76,7 +95,44 @@ unsafe def main (args : List String) : IO Unit := do
     if !val.isUnsafe && !val.isPartial && (checked.find? name).isNone then
       throw (IO.userError s!"not replayed {name}")
   IO.println "PASS kernel replay of safe nonpartial declarations, no project axioms"
+  let mut roots : NameSet := {}
+  for (name,c) in db do
+    if let .thmInfo _ := c then
+      if !c.isUnsafe && !c.isPartial then roots := roots.insert name
+  auditAll checked roots
   let deps := [
+    (`Branching.Program.Paper.Encoded.HarmonicBound.both_bounds,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.all_codes,
+       `Branching.Program.Paper.Encoded.HarmonicBound.ordinary,
+       `Branching.Program.Paper.Encoded.HarmonicBound.factor_rate,
+       `Branching.Program.Paper.Encoded.HarmonicBound.harmonic_count,
+       `Branching.Program.Paper.Encoded.HarmonicBound.pair_count,
+       `Branching.Program.Paper.Encoded.HarmonicBound.side_bound,
+       `Branching.Program.Paper.Encoded.HarmonicBound.pair_weight,
+       `Branching.Program.Paper.Encoded.HarmonicBound.decoded,
+       `Branching.Program.Paper.Encoded.HarmonicBound.mass_sum,
+       `Branching.Program.Paper.Encoded.HarmonicBound.light_count]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.first_tight,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.first_windows,
+       `Branching.Program.Paper.Encoded.HarmonicBound.gap,
+       `Branching.Program.Paper.Encoded.HarmonicBound.binom_tail,
+       `Branching.Program.Paper.Encoded.HarmonicBound.exp_cost]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.zero_digits,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.realize_digits,
+       `Branching.Program.Paper.Encoded.HarmonicBound.zero_finite,
+       `Branching.Program.Paper.Encoded.HarmonicBound.tailBook,
+       `Branching.Program.Paper.Encoded.HarmonicBound.sound_on]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.error_matching,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.error_digits,
+       `Branching.Program.Paper.Encoded.HarmonicBound.error_finite,
+       `Branching.Program.Paper.Encoded.HarmonicBound.fullBook,
+       `Branching.Program.Paper.Encoded.HarmonicBound.leak_on,
+       `Branching.Program.Paper.Encoded.HarmonicBound.error_rate]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.binary_partial,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.digit_scale,
+       `Branching.Program.Paper.Encoded.HarmonicBound.select_prime,
+       `Branching.Program.Paper.Encoded.HarmonicBound.error_digits,
+       `Branching.Program.Paper.Encoded.HarmonicBound.zero_digits]),
     (`Branching.Program.Paper.ClockProof.EqualMarginal.Law.paper_grid,
       [`Branching.Program.Paper.ClockProof.EqualMarginal.Law.step,
        `Branching.Program.Paper.ClockProof.EqualMarginal.Law.retain,
@@ -375,6 +431,10 @@ unsafe def main (args : List String) : IO Unit := do
        `Branching.Program.Symbol.sound, `Branching.Program.Paper.Time.cap])]
   for (root, targets) in deps do
     let seen ← closureOf db root
+    unless db.contains root do throw (IO.userError s!"absent endpoint {root}")
+    if root.toString.startsWith "Branching.Program.Paper.Encoded.HarmonicBound." &&
+       root != `Branching.Program.Paper.Encoded.HarmonicBound.binary_partial && seen.contains `Branching.Program.Paper.Encoded.HarmonicBound.select_prime then
+      throw (IO.userError s!"unexpected interval dependency {root}")
     for name in targets do
       unless seen.contains name do throw (IO.userError s!"{root} unreached {name}")
     for name in [`Branching.Program.Review.few_errors, `Branching.Program.Review.exponential_error,
