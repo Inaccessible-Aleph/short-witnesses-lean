@@ -1,0 +1,39 @@
+Branching.Program.Paper.Referee40.eq22 {n p : ℕ} {M : Model n p} (μ : Law M) {s h r z : ℝ} (hs : 0 ≤ s) (hh : 0 ≤ h)
+  (hr : 0 < r) (cap : 2 * h * r ≤ 1) (hz : 0 < z) (zu : z ≤ 1 / 2) (gap : μ.G s ≤ z ^ 2) :
+  (1 - 2 * h * r) * μ.F s - (2 + s * r) / log 2 * rexp (-(s * r)) - 66 * z ≤ μ.F (s + h)
+Branching.Program.Paper.Referee40.eq26 {n q : ℕ} [Fact (Nat.Prime q)] {I V : Type} [Fintype I] (owner : I → Fin n)
+  (code : I → ZMod q → Bool) (G : Graph I V) (T : ℕ) (h : 2 ≤ n) (p : n < q) :
+  have enc := fun x j => code j (x (owner j));
+  ↑(win G T enc) ≤
+    ↑q * ↑(∑ i ∈ range (min T (Fintype.card I) + 1), (Fintype.card I).choose i) +
+      (↑n + ↑n * ↑(n - 1) / (2 * min (logb 2 ↑q ^ 2 / 4) (√↑q - 1))) * ↑(err G T enc)
+Branching.Program.Paper.Referee40.joint {n q : ℕ} [Fact (Nat.Prime q)] {V : Type} {w : ℕ} (G : Graph (Fin n × Fin w) V)
+  (T : ℕ) (h : 2 ≤ n) (p : n < q) :
+  ↑(win G T std) ≤
+    min (↑q * ↑(monomials (n * w) T)) (↑q * 2 ^ T * (∑ i ∈ range q, (↑i + 1)⁻¹) ^ (n - 1)) + factor n q * ↑(err G T std)
+Branching.Program.Paper.Encoded.HarmonicBound.first_tight (δ η ε : ℝ) (dl : 0 < δ) (du : δ ≤ 1 / 2) (hp : 0 < η)
+  (ep : 0 < ε) :
+  ∀ᶠ (d : ℕ) in atTop,
+    have n := 2 ^ d;
+    have q := first n;
+    ∃ (_prime : Fact (Nat.Prime q)),
+      3 ≤ n ∧
+        n < q ∧
+          q < 2 * n ∧
+            (∀ (p : ℕ), n ≤ p → Nat.Prime p → q ≤ p) ∧
+              Achieved q n δ η (1 - Hbits δ + ε) True ∧ Achieved q n δ η (min (1 - Hbits δ) η + ε) (1 - Hbits δ ≤ η)
+Branching.Program.Paper.Encoded.HarmonicBound.error_digits (δ η ε : ℝ) (hp : 0 < η) (small : η < 1) (gap : η < δ)
+  (ep : 0 < ε) :
+  ∀ᶠ (d : ℕ) in atTop,
+    ∀ (q : ℕ) [inst : Fact (Nat.Prime q)], 2 ^ d < q → q ≤ 2 * 2 ^ d → BinaryAchieved q (2 ^ d) δ η (η + ε) False
+Branching.Program.Paper.Encoded.HarmonicBound.binary_partial (bhp : PrimeInterval) (δ η ε : ℝ) (dl : 21 / 40 < δ)
+  (du : δ < 1) (hp : 0 < η) (ep : 0 < ε) :
+  ∀ᶠ (d : ℕ) in atTop,
+    have n := 2 ^ d;
+    ∃ q,
+      ∃ (_prime : Fact (Nat.Prime q)),
+        n < q ∧
+          q < 2 * n ∧ BinaryAchieved q n δ η (1 - δ + ε) True ∧ BinaryAchieved q n δ η (min (1 - δ) η + ε) (1 - δ ≤ η)
+'Branching.Program.Paper.Referee40.eq22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Referee40.eq26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branching.Program.Paper.Referee40.joint' depends on axioms: [propext, Classical.choice, Quot.sound]

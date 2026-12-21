@@ -1,0 +1,253 @@
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.low_half {w q x : ℕ} (xq : x < 2 ^ w) (room : 2 ^ w ≤ q)
+  (S : Finset ℕ) : 2 ^ w ≤ 2 ^ #S * #(cylinder q x S)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.low_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.high_half {w g x : ℕ} (hg : g ≤ 2 ^ w) (xg : x < g)
+  (S : Finset ℕ) : 2 * (2 ^ #(S.erase w) * #(cylinder g x (S.erase w))) ≤ 2 ^ #S * #(cylinder (2 ^ w + g) (2 ^ w + x) S)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.high_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.join_fits {w g : ℕ} (hg : g ≤ 2 ^ w) {b : ℕ → ℕ}
+  (fit : FitsBits g b) : FitsBits (2 ^ w + g) (join w b)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.join_fits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_join (w q : ℕ) (b : ℕ → ℕ) (s : ℝ) :
+  moment (w + 1) (2 ^ w + q) (join w b) s = 2 ^ w * 2 ^ s + moment w q b s
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_join' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_shift (w q : ℕ) (b : ℕ → ℕ) :
+  moment (w + 1) q b 1 = 2 * moment w q b 1
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.two_power_le (s : ℝ) (su : s ≤ 2) : 2 ^ s ≤ 4
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.two_power_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.shallow {w q : ℕ} {b : ℕ → ℕ}
+  (one : moment w q b 1 ≤ 2 * 2 ^ w) (s t : ℝ) (sl : 1 ≤ s) (su : s ≤ 2) (h : ↑w ≤ t + 1) :
+  moment w q b s ≤ 4 * 2 ^ w + 8 * 2 ^ (s * t)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.shallow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.profile (w q : ℕ) (cap : q ≤ 2 ^ w) : ∃ b, Profile w q b
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.profile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.alternatives {I : Type} [Fintype I] {q : ℕ} (b c : I → ℕ)
+  (hc : ∀ (i : I), 0 < c i) (sub : ∀ (i : I), c i ≤ b i) (cap : ∀ (i : I), b i ≤ q)
+  (big : q * 2 ^ Fintype.card I < ∏ i, b i) :
+  Fintype.card I ≤ 2 * ∑ i, (b i - c i) ∨ ∀ (i : I), Fintype.card I ≤ 2 * ∑ j ∈ univ.erase i, (c j - 1)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.alternatives' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.many_pairs {I : Type} [Fintype I] [Nonempty I] (a : I → ℕ)
+  (h : ∀ (i : I), Fintype.card I ≤ 2 * ∑ j ∈ univ.erase i, a j) :
+  ↑(Fintype.card I) ^ 2 ≤ 4 * ∑ i, ∑ j ∈ univ.erase i, ↑(a i) * ↑(a j)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.many_pairs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.single_mass {I K : Type} [Fintype I] [Field K] (A : I → I → K)
+  (zero : ∀ (i : I), A i i = 0) (E : Finset (I → K)) (x : I → K) (good : quad A x = 0) (B : I → Finset K)
+  (hx : ∀ (i : I), x i ∈ B i) (err : ∀ (y : I → K), (∀ (i : I), y i ∈ B i) → quad A y ≠ 0 → y ∈ E) (i : I) :
+  ↑(#(B i) - #({u ∈ B i | quad A (x + spike i (u - x i)) = 0})) ≤ mass A E {i} x
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.single_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.double_mass {I K : Type} [Fintype I] [Field K] (A : I → I → K)
+  (zero : ∀ (i : I), A i i = 0) (mix : ∀ (i j : I), i ≠ j → A i j + A j i ≠ 0) (E : Finset (I → K)) (x : I → K)
+  (good : quad A x = 0) (B : I → Finset K) (hx : ∀ (i : I), x i ∈ B i)
+  (err : ∀ (y : I → K), (∀ (i : I), y i ∈ B i) → quad A y ≠ 0 → y ∈ E)
+  (line : ∀ (i : I), ∀ u ∈ B i, quad A (x + spike i (u - x i)) = 0) (i j : I) (ne : i ≠ j) :
+  ↑(#(B i) - 1) * ↑(#(B j) - 1) ≤ mass A E {i, j} x
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.double_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.small_count {I J K V : Type} [Fintype I] [Fintype J] [Field K]
+  [Fintype K] (A : I → I → K) (owner : J → I) (code : J → K → Bool) (G : Graph J V) (T B : ℕ) :
+  #(small A owner code G T B) ≤ B * monomials (Fintype.card J) T
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.small_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.large_charge {I J K V : Type} [Fintype I] [Fintype J] [Field K]
+  [Fintype K] (A : I → I → K) (owner : J → I) (code : J → K → Bool) (G : Graph J V) (T : ℕ) [Nonempty I]
+  (zero : ∀ (i : I), A i i = 0) (mix : ∀ (i j : I), i ≠ j → A i j + A j i ≠ 0) {x : I → K}
+  (hx : x ∈ correct A owner code G T \ small A owner code G T (cutoff (Fintype.card I) (Fintype.card K))) :
+  ↑(Fintype.card I) ^ 2 ≤
+    2 * ↑(Fintype.card I) * singles A (errors A owner code G T) x + 4 * pairs A (errors A owner code G T) x
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.large_charge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_split {I J K V : Type} [Fintype I] [Fintype J] [Field K]
+  [Fintype K] (A : I → I → K) (owner : J → I) (code : J → K → Bool) (G : Graph J V) (T : ℕ) [Nonempty I]
+  (zero : ∀ (i : I), A i i = 0) (mix : ∀ (i j : I), i ≠ j → A i j + A j i ≠ 0) :
+  ↑(#(correct A owner code G T)) ≤
+    ↑(#(small A owner code G T (cutoff (Fintype.card I) (Fintype.card K)))) + 6 * ↑(#(errors A owner code G T))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_all_codes {I J K V : Type} [Fintype I] [Fintype J]
+  [Field K] [Fintype K] (A : I → I → K) (owner : J → I) (code : J → K → Bool) (G : Graph J V) (T : ℕ) [Nonempty I]
+  (zero : ∀ (i : I), A i i = 0) (mix : ∀ (i j : I), i ≠ j → A i j + A j i ≠ 0) :
+  ↑(#(correct A owner code G T)) ≤
+    ↑(Fintype.card K) * 2 ^ Fintype.card I * ↑(monomials (Fintype.card J) T) + 6 * ↑(#(errors A owner code G T))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_all_codes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.digit_volume {n q w : ℕ} [Fact (Nat.Prime q)] {b : ℕ → ℕ}
+  (fit : FitsBits q b) (s : Finset (Fin n × Fin w)) (x : Fin n → ZMod q) (i : Fin n) :
+  2 ^ b (x i).val ≤ 2 ^ #(tests s i) * #(side Prod.fst binary s x i)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.digit_volume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.budget {n q w : ℕ} [Fact (Nat.Prime q)] {V : Type} {b : ℕ → ℕ}
+  (fit : FitsBits q b) (A : Fin n → Fin n → ZMod q) (G : Graph (Fin n × Fin w) V) (T B : ℕ) {v : ℝ} (cap : ↑B ≤ 2 ^ v)
+  (x : Fin n → ZMod q) (hx : x ∈ small A Prod.fst binary G T B) : ↑(∑ i, b (x i).val) ≤ ↑T + v
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_count {n q w : ℕ} [Fact (Nat.Prime q)]
+  (L : Finset (Fin n → ZMod q)) {b : ℕ → ℕ} {s v : ℝ} {T c : ℕ} (hs : 0 ≤ s) (cap : moment w q b s ≤ 2 ^ (w + c))
+  (cost : ∀ x ∈ L, ↑(∑ i, b (x i).val) ≤ ↑T + v) : ↑(#L) ≤ 2 ^ (↑(n * w) - s * (↑(n * w) - ↑T) + (s * v + ↑c * ↑n))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.small_binary {n q w : ℕ} [Fact (Nat.Prime q)] {V : Type}
+  (A : Fin n → Fin n → ZMod q) (G : Graph (Fin n × Fin w) V) (T : ℕ) (room : q ≤ 2 ^ w) (B : ℕ) (bp : 0 < B) :
+  ↑(#(small A Prod.fst binary G T B)) ≤ ↑B * 2 ^ (T + n)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.small_binary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.binary_both {n q w : ℕ} [Fact (Nat.Prime q)] {V : Type}
+  (A : Fin n → Fin n → ZMod q) (G : Graph (Fin n × Fin w) V) (T : ℕ) [Nonempty (Fin n)]
+  (zero : ∀ (i : Fin n), A i i = 0) (mix : ∀ (i j : Fin n), i ≠ j → A i j + A j i ≠ 0) (room : q ≤ 2 ^ w) :
+  ↑(#(correct A Prod.fst binary G T)) ≤
+    min (↑q * 2 ^ (T + n) + factor n q * ↑(#(errors A Prod.fst binary G T)))
+      (↑q * 2 ^ (T + 2 * n) + 6 * ↑(#(errors A Prod.fst binary G T)))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.binary_both' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_graph {n q w : ℕ} [Fact (Nat.Prime q)] {V : Type}
+  (A : Fin n → Fin n → ZMod q) (G : Graph (Fin n × Fin w) V) (T : ℕ) [Nonempty (Fin n)]
+  (zero : ∀ (i : Fin n), A i i = 0) (mix : ∀ (i j : Fin n), i ≠ j → A i j + A j i ≠ 0) (room : q ≤ 2 ^ w) {b : ℕ → ℕ}
+  {s : ℝ} {c : ℕ} (hs : 0 ≤ s) (fit : FitsBits q b) (cap : moment w q b s ≤ 2 ^ (w + c)) :
+  ↑(#(correct A Prod.fst binary G T)) ≤
+    2 ^ (↑(n * w) - s * (↑(n * w) - ↑T) + (s * (↑w + ↑n) + ↑c * ↑n)) + 6 * ↑(#(errors A Prod.fst binary G T))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_graph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_spec (bhp : PrimeInterval) :
+  ∀ᶠ (d : ℕ) in atTop,
+    have n := 2 ^ d;
+    have q := lastPrime n;
+    Nat.Prime q ∧
+      3 ≤ n ∧ n < q ∧ q < 2 * n ∧ (∀ p < 2 * n, Nat.Prime p → p ≤ q) ∧ 2 ^ (d + 1) ≤ ↑q + 2 ^ (21 / 40 * (↑d + 1))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.error_closed (δ η ε : ℝ) (hp : 0 < η) (small : δ < 1)
+  (gap : η ≤ δ) (ep : 0 < ε) :
+  ∀ᶠ (d : ℕ) in atTop,
+    ∀ (q : ℕ) [inst : Fact (Nat.Prime q)], 2 ^ d < q → q ≤ 2 * 2 ^ d → BinaryAchieved q (2 ^ d) δ η (η + ε) False
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.error_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.normalized {n q w : ℕ} [Fact (Nat.Prime q)] {δ η s : ℝ}
+  {b : ℕ → ℕ} {c : ℕ} (big : 2 ≤ n) (hq : 2 < q) (width : w = Nat.clog 2 q) (hs : 1 ≤ s) (hc : 1 ≤ c)
+  (fit : FitsBits q b) (cap : moment w q b s ≤ 2 ^ (w + c)) :
+  Ceiling q n w δ η (min (s * (1 - δ)) η) (s * (↑w + ↑n) + ↑c * ↑n + ↑w + ↑n + 2)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.ordinary_rate {n q w : ℕ} [Fact (Nat.Prime q)] (δ η : ℝ)
+  (big : 2 ≤ n) (hq : 2 < q) (width : w = Nat.clog 2 q) : Ceiling q n w δ η (min (1 - δ) η) (2 * ↑w + 3 * ↑n + 2)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.ordinary_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.edge_rate {n q w : ℕ} [Fact (Nat.Prime q)] (δ η : ℝ)
+  (big : 2 ≤ n) (hq : 2 < q) (width : w = Nat.clog 2 q) (near : 2 ^ w ≤ ↑q + 2 ^ (21 / 40 * ↑w)) :
+  Ceiling q n w δ η (min (40 / 21 * (1 - δ)) η) (3 * ↑w + 7 * ↑n + 2)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.edge_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate (bhp : PrimeInterval) (δ η ε : ℝ) (dl : 21 / 40 < δ)
+  (du : δ < 1) (hp : 0 < η) (ep : 0 < ε) :
+  ∀ᶠ (d : ℕ) in atTop,
+    let n := 2 ^ d;
+    let q := first n;
+    ∃ (_prime : Fact (Nat.Prime q)),
+      3 ≤ n ∧
+        n < q ∧
+          q < 2 * n ∧
+            (∀ (p : ℕ), n ≤ p → Nat.Prime p → q ≤ p) ∧
+              Nat.clog 2 q = d + 1 ∧
+                BinaryAchieved q n δ η (1 - δ + ε) True ∧
+                  BinaryAchieved q n δ η (min (1 - δ) η + ε) (1 - δ ≤ η) ∧
+                    Ceiling q n (d + 1) δ η (min (1 - δ) η) (2 * (↑d + 1) + 3 * ↑n + 2)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_rate (bhp : PrimeInterval) (δ η : ℝ) :
+  ∀ᶠ (d : ℕ) in atTop,
+    let n := 2 ^ d;
+    let q := lastPrime n;
+    ∃ (_prime : Fact (Nat.Prime q)),
+      3 ≤ n ∧
+        n < q ∧
+          q < 2 * n ∧
+            (∀ p < 2 * n, Nat.Prime p → p ≤ q) ∧
+              Nat.clog 2 q = d + 1 ∧ Ceiling q n (d + 1) δ η (min (40 / 21 * (1 - δ)) η) (3 * (↑d + 1) + 7 * ↑n + 2)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent (bhp : PrimeInterval) (δ η : ℝ)
+  (dl : 21 / 40 < δ) (du : δ < 1) (sep : 1 - δ < η) :
+  ∃ a,
+    0 < a ∧
+      ∀ᶠ (d : ℕ) in atTop,
+        let n := 2 ^ d;
+        let p := first n;
+        let q := lastPrime n;
+        ∃ (_p : Fact (Nat.Prime p)) (_q : Fact (Nat.Prime q)),
+          n < p ∧
+            p < 2 * n ∧
+              n < q ∧
+                q < 2 * n ∧
+                  Nat.clog 2 p = d + 1 ∧
+                    Nat.clog 2 q = d + 1 ∧
+                      BinaryAchieved p n δ η (1 - δ + a) True ∧ Ceiling q n (d + 1) δ η (1 - δ + 2 * a) 0
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.local_six {n q : ℕ} [Fact (Nat.Prime q)] {I V : Type}
+  [Fintype I] (owner : I → Fin n) (code : I → ZMod q → Bool) (G : Graph I V) (T : ℕ) (h : 2 ≤ n) (p : n < q) :
+  have enc := fun x j => code j (x (owner j));
+  ↑(win G T enc) ≤ ↑q * 2 ^ n * ↑(monomials (Fintype.card I) T) + 6 * ↑(err G T enc)
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.local_six' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.standard_six {n q w : ℕ} [Fact (Nat.Prime q)] {V : Type}
+  (G : Graph (Fin n × Fin w) V) (T : ℕ) (h : 2 ≤ n) (p : n < q) (width : w = Nat.clog 2 q) :
+  ↑(win G T std) ≤ min (↑q * 2 ^ (T + n) + factor n q * ↑(err G T std)) (↑q * 2 ^ (T + 2 * n) + 6 * ↑(err G T std))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.standard_six' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero (bhp : PrimeInterval) (δ : ℝ) :
+  ∀ᶠ (d : ℕ) in atTop,
+    let n := 2 ^ d;
+    let q := lastPrime n;
+    ∃ (_prime : Fact (Nat.Prime q)),
+      n < q ∧
+        q < 2 * n ∧
+          Nat.clog 2 q = d + 1 ∧
+            ∀ (V : Type) (G : Graph (Fin n × Fin (d + 1)) V) (T : ℕ),
+              ↑T ≤ δ * ↑(n * (d + 1)) →
+                err G T std = 0 →
+                  ↑(win G T std) / ↑(#(pos (sylvester q n))) ≤
+                    2 ^ (-(40 / 21 * (1 - δ)) * ↑(n * (d + 1)) + (3 * (↑d + 1) + 7 * ↑n + 2))
+'Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

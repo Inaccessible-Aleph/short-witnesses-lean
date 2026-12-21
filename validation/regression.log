@@ -4,6 +4,7 @@ PASS joint stage rejected an altered source before compilation
 PASS eighth stage rejected an altered source before compilation
 PASS coding stage rejected an altered source before compilation
 PASS harmonic stage rejected an altered source before compilation
+PASS separation stage rejected an altered source before compilation
 PASS fine stage rejected an altered source before compilation
 1/12 ClockGrid
 2/12 ClockChart

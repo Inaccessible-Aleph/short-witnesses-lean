@@ -1,9 +1,9 @@
 {
   "totals": {
-    "objects": 351,
-    "sources": 364,
-    "reports": 693,
-    "transcripts": 36
+    "objects": 364,
+    "sources": 377,
+    "reports": 738,
+    "transcripts": 40
   },
   "stages": {
     "corollaries": {
@@ -40,6 +40,12 @@
     "harmonic": {
       "ReviewEndpoints": 16,
       "HarmonicChecks": 46
+    },
+    "separation": {
+      "Endpoints": 3,
+      "MixedFirst": 6,
+      "Equality": 3,
+      "SeparationChecks": 33
     },
     "main": {
       "lean/check.log": 26,

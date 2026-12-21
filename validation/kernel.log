@@ -1,10 +1,16 @@
-351 modules, 7763 theorem entries, 10592 distinct constants
+364 modules, 7902 theorem entries, 10740 distinct constants
 85 unsafe or partial entries excluded. 27 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 7763, visited 58461
+theorem roots 7902, visited 58639
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero, 12 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate, 8 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.standard_six, 6 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.local_six, 5 expected dependencies and zero of four controls
+PASS Branching.Program.Paper.Encoded.HarmonicBound.Separation.error_closed, 3 expected dependencies and zero of four controls
 PASS Branching.Program.Paper.Encoded.HarmonicBound.both_bounds, 10 expected dependencies and zero of four controls
 PASS Branching.Program.Paper.Encoded.HarmonicBound.first_tight, 4 expected dependencies and zero of four controls
 PASS Branching.Program.Paper.Encoded.HarmonicBound.zero_digits, 4 expected dependencies and zero of four controls

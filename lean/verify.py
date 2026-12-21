@@ -91,7 +91,7 @@ if args.full:
                 raise ValueError('Unexpected check import: '+imp)
     print('Full audit. Initial project objects: 0. Compiler jobs:',args.jobs,flush=True)
     imports.add('Mathlib.NumberTheory.Bertrand')
-    for src in [p for d in ['coding','harmonic'] for p in (root.parent/d).glob('*.lean')]:
+    for src in [p for d in ['coding','harmonic','separation'] for p in (root.parent/d).glob('*.lean')]:
         imports.update(re.findall(r'(?m)^import (Mathlib\.[\w.]+)',src.read_text(encoding='utf8')))
 if args.fetch:
     subprocess.run([executable('lake'),'exe','cache','get',*sorted(imports)],
@@ -246,20 +246,20 @@ with fresh_build() as tmp:
         stage('fine','verify.py')
         stage('coding','verify.py')
         stage('harmonic','verify.py')
+        stage('separation','verify.py')
         stages['main'] = {str(p.relative_to(root.parent).as_posix()):v for p,v in matched.items()}
         nobj = len(list(out.glob('*.olean')))
         nsrc = sum(len(list(d.glob('*.lean'))) for d in [root,checks,endpoint,
-                   *(root.parent/x for x in ('corollaries','stronger','joint','eighth','fine','coding','harmonic'))])
+                   *(root.parent/x for x in ('corollaries','stronger','joint','eighth','fine','coding','harmonic','separation'))])
         nlog = sum(len(t) for t in stages.values())
         nax = sum(sum(t.values()) for t in stages.values())
         totals = dict(objects=nobj, sources=nsrc, reports=nax, transcripts=nlog)
-        ext = json.loads((root.parent/'harmonic/manifest.json').read_text(encoding='utf8'))
-        added = len(ext['order'])
-        checks_expected = {name:len(v) for name,v in ext['checks'].items()}
-        if stages['harmonic'] != checks_expected:
-            raise RuntimeError('The harmonic stage did not check all registered conclusions')
-        if totals != dict(objects=336+added, sources=349+added,
-                          reports=631+sum(checks_expected.values()), transcripts=34+len(checks_expected)):
+        for folder in ['harmonic','separation']:
+            ext = json.loads((root.parent/folder/'manifest.json').read_text(encoding='utf8'))
+            expected = {name:len(v) for name,v in ext['checks'].items()}
+            if stages[folder] != expected:
+                raise RuntimeError('Incomplete registered conclusions in '+folder)
+        if totals != dict(objects=364, sources=377, reports=738, transcripts=40):
             raise RuntimeError('Incomplete full run: '+str(totals))
         (out/'verified.json').write_text(json.dumps(dict(totals=totals, stages=stages),
                                            indent=2)+'\n',encoding='utf8')

@@ -84,19 +84,21 @@
 \begin{center}\textbf{Abstract}\end{center}
 \vspace{-.35em}
 \noindent
-One explicit Boolean quartic \(F_N\), computable in polynomial time,
-is hard to recognize by short witnesses and to predict from a small state.
+We exhibit a polynomial-time Boolean quartic \(F_N\) for which a small
+branching program can neither certify many inputs quickly nor predict
+the answer well after a linear number of queries.
 
-\emph{Nondeterminism.} Measure time on a positive input by the fewest
-tests on a compatible accepting path. For every fixed \(K\), exact
-recognition of either fiber with time at most \(KN\) requires
-\(2^{\Omega_K(N)}\) vertices. This answers Jukna's nested Research
-Problems 16.12 and 17.5 and covers the ordinary strong read-once
-model of Jukna and Razborov. The time bound allows partial coverage
-and counts only negatives with a witness at the same cutoff. In every
-exact polynomial-size program and for every fixed \(0<\alpha<1\),
-all but a \(2^{-N^\alpha}\) fraction of the positives require
-\(\Omega(N\sqrt{\ln\ln N}/\ln\ln\ln N)\) tests on every compatible accepting path.
+\emph{Short witnesses.} Suppose each positive input has one compatible
+accepting path with at most \(KN\) bit tests. For fixed \(K\), exact
+recognition of either fiber requires \(2^{\Omega_K(N)}\) vertices.
+This answers Jukna's Research Problems 16.12 and 17.5 and covers the
+ordinary strong read-once model of Jukna and Razborov. More generally
+we bound the fraction of positives with a short witness, charging only
+negatives with a witness at the same cutoff. In every exact polynomial-size
+program and for each fixed \(0<\alpha<1\), all but a \(2^{-N^\alpha}\)
+fraction of positives need
+\(\Omega(N\sqrt{\ln\ln N}/\ln\ln\ln N)\) tests on every accepting path
+compatible with the input.
 
 \emph{State prediction.} On uniform inputs, advantage
 \(\delta=2\Pr[\mathrm{correct}]-1>0\) from \(2^S\) states requires
@@ -104,17 +106,16 @@ all but a \(2^{-N^\alpha}\) fraction of the positives require
        T\ge (3/50-o(1))N\log_2 R_\delta,\qquad
        R_\delta=N/(S+\log_2(2/\delta))\longrightarrow\infty .
 \]
-The bound allows independent random seeds under common resource
-bounds. At polynomial size and constant advantage it gives
-\(\Omega(N\log N)\) queries.
+This includes independent random seeds under common resource bounds.
+At polynomial size, constant advantage costs \(\Omega(N\log N)\) queries.
 
-Two sparse changes reduce the sign calculation to a bilinear form.
-Ordered certificates let us reuse a witness after such changes.
-For prediction we replay two parts of the computation to retain a
-signed average. Lean checks both lower bounds. For the quadratic
-of Beame, Jayram and Saks we determine the optimal exponent over
-injective codes at the least admissible prime, without a size bound,
-and give a sharper estimate for ordinary binary digits.
+Two sparse changes expose a bilinear form. We preserve a witness by
+ordering its certificates, and preserve a signed average by replaying
+two parts of a computation. Lean verifies both bounds. For the quadratic of
+Beame, Jayram and Saks, we also determine the coverage exponent for
+ordinary digits at the least admissible prime for time fractions in
+\((21/40,1)\). The greatest admissible prime gives exponentially less coverage
+at zero short errors, even with unrestricted size.
 \vfill
 \noindent{\large\sffamily\bfseries\color{ink}Guide to the proofs}\par
 \medskip
@@ -141,22 +142,24 @@ How much does the code matter? & \hyperref[bjsbits]{Bit tests on the BJS quadrat
 
 \section{Introduction}\label{intro}
 
-How much can a short accepting path tell us about a Boolean input?
-It can inspect every bit, revisit some bits many times and use
-guesses that depend on the entire input. Even the path selected
-as a witness can change when we flip a bit it never reads.
+Consider an accepting computation that reads \(2N\) bits of an
+\(N\)-bit input. It can read every bit and spend the remaining \(N\)
+tests wherever the input suggests. In a nondeterministic program even
+the choice of computation can depend on the entire input. What can a
+small graph certify this way?
 
-We give one explicit family \(F_N\) for which a polynomial-size
-program needs superlinear time on almost every positive input.
-Predicting the same function with constant advantage takes
-\(\Omega(N\log N)\) queries at polynomial size. Both proofs cut
-a computation at a few vertices and vary the input between cuts.
-The cuts fix which segments can be joined. The difficulty is to
-find bits that can still vary after we impose the segment checks.
-For witnesses we preserve ordered certificates. For prediction
-we must preserve a signed average even when the advantage is
-exponentially small. Programs may be nonuniform. Logarithms are
-binary except \(\ln\).
+For one explicit Boolean quartic \(F_N\), an exact polynomial-size graph can give such a witness to only an exponentially
+small fraction of the positives. This holds with any fixed constant
+in place of two. The same quartic is hard to predict. Even to guess
+its value on \(51\%\) of uniform inputs, a deterministic program
+of polynomial size needs \(\Omega(N\log N)\) queries.
+
+Both arguments cut a path at a few states. A witness proof must
+keep \emph{some} compatible path through the cuts. A prediction
+proof must retain the \emph{sign} of a correlation through the cuts.
+Section~\ref{function} explains how a single four-input identity
+handles both tasks. Programs may be nonuniform. Logs are binary
+except \(\ln\).
 
 \subsection{One short accepting path}
 
@@ -208,13 +211,13 @@ Counting silent edges toward the length only strengthens its hypothesis.
 Neither problem restricts inconsistent paths. Part (iii) requires
 just one qualifying path per accepted input, as in the ordinary strong
 model of Jukna and Razborov~\cite[\S4]{jr}.
+\newpage
 \phantomsection\pp{Time and short errors}\label{clockintro}
-For an input \(x\), let \(\tau(x)\) be the least number of tests on
-an accepting path consistent with \(x\), or \(+\infty\) if there is
-none. Write \(\mathsf{Short}_T(x)\) for \(\tau(x)\le T\).
-Count each negative with a short witness once, even if it also
-has long witnesses. Let \(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\).
-To state the time bound define, for \(y>1\) and \(\ln\ln z>1\),
+Let \(\tau(x)\) be the minimum number of tests on an accepting path
+compatible with \(x\), or \(+\infty\) on rejection. Let
+\(\mathsf{Short}_T(x)=[\tau(x)\le T]\) and
+\(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\). Count each such negative
+once, regardless of longer witnesses. For \(y>1,\ \ln\ln z>1\) put
 \[
    \psi(y)=\frac{\sqrt y}{\ln y},
    \qquad B_N(z)=2^{-45}N\psi(\ln\ln z).
@@ -232,18 +235,15 @@ depending only on \(\eta\). In particular, for fixed \(K\ge1\) and
 \(T=\fl{KN}\), we have \(S+d=\Omega_{K,\eta}(N)\).
 \end{corollary}
 
-The order of operations matters. Replacing \(p\) segments separately
-could turn a witness of length \(T\) into one of length \(p\ce{T/p}>T\).
-We first record the remaining budget in the state, capped initially
-at \(\min(T,V-1)\) since the graph is acyclic. The resulting graph
-has at most \(V^2\) vertices and its false positives are precisely
-\(E_T\). Section~\ref{errproof} applies the finite bound to this graph.
-For \(\eta=1\) one short error is allowed, and for \(\eta>1\) none.
+Cutting before truncation could produce \(p\ce{T/p}>T\) tests when
+we replace segments. First store the remaining budget, initially
+\(\min(T,V-1)\) by acyclicity. Section~\ref{errproof} applies the
+finite bound to this graph of at most \(V^2\) vertices. Its false
+positives are exactly \(E_T\). For \(\eta=1\) one is allowed,
+and for \(\eta>1\) none.
 
-\pp{How many positives can be fast?}
-Apply the tradeoff to \emph{all} early positives. The same threshold
-then controls both the mass on the cube and the conditional fraction
-in the fiber.
+\pp{The distribution of witness lengths}
+Choose \(L_+\) after seeing the graph, taking all early positives.
 \begin{corollary}[Time and the fraction of early positives]\label{early}
 Fix \(\eta>0\) and a function \(a\colon\mathbb R\to\mathbb R\)
 with \(a(x)\to\infty\) as \(x\to\infty\). Write
@@ -386,48 +386,31 @@ Corollary~\ref{jukna} needs none of these restrictions.
 We count vertices. The \hyperref[sizesN]{conversions in Section~9.2} preserve
 exponential bounds for edge size and test-vertex size.
 
-\pp{Symbols versus bits}
-For \(n\) a power of two, Beame, Jayram and Saks (BJS)~\cite{bjs}
-use \(f(z)=[z^\top M_{[0]}z=0]\) over \(\F_q^n\), with \(M_{[0]}\)
-the Sylvester matrix with diagonal erased. They take the least
-prime \(q\ge n\) before Corollary~7. We distinguish this choice
-from allowing any odd prime \(n<q<2n\). Put \(\ell=\ce{\log q}\),
-\(M=n\ell\).
-\begin{enumerate}[label=\textup{(\roman*)}]
-\item \emph{BJS, Theorem~6 and Corollary~7.}
-For fixed \(0<\xi<1\), length at most \(c_\xi n\log\log n\)
-in symbols forces \(\log V=\Omega(n(\log n)^{1-\xi})\).
-Their Boolean Theorem~9 treats deterministic length \(1.0178n\).
-\item \emph{Deduction from BJS.}
-With no short errors, polynomial size and a suitable
-\(\Theta(n\log\log n)\) symbol cutoff, their Corollary~3 bounds
-coverage among positives by \(2^{-\Omega(n\sqrt{\log n})}\).
-A bit cutoff \(T\) transfers to \(m+1\) symbol queries and
-\(3+VMm\) vertices for \(m=\min(T,V-1)\).
-The transferred scale is \(o(M)\).
-\item \emph{Bit tests in this paper.}
-Allow \(E\le2^{(1-\eta)M}\) distinct short negative inputs at
-\(T\le\delta M\), with fixed \(\eta>0\). For every such prime
-and every graph the early fraction among uniform field positives
-is at most \(2^{-\lambda M+o(M)}\). With \(h_2\) binary entropy,
-\[
-\begin{array}{lll}
- \text{arbitrary symbol codes} & 0<\delta<1/2
-    & \lambda=\min\{1-h_2(\delta),\eta\},\\
- \text{ordinary binary digits} & 0<\delta<1
-    & \lambda=\min\{1-\delta,\eta\}.
-\end{array}
-\]
-The first rate is sharp at the least prime for every large dyadic
-\(n\). Each example uses one injective code at all positions, chosen
-together with a graph of unrestricted size. The exponent vanishes at \(\delta=1/2\). For
-ordinary digits the second rate is sharp for \(0.525<\delta<1\)
-if we may choose the prime.
-\end{enumerate}
-Appendix~\ref{bjsapp} counts two-coordinate changes to obtain an
-\(O(n^2/\log^2 n)E\) term in both estimates. These comparisons
-concern legal field inputs. Corollary~\ref{time} operates on the full
-Boolean cube.
+\pp{What a symbol query can hide}
+For dyadic \(n\), Beame, Jayram and Saks (BJS)~\cite[Theorem~6 and
+Corollary~7]{bjs} study a quadratic equation over \(\F_q^n\).
+They take the least prime \(q_-\ge n\). At length \(c_\xi n\log\log n\)
+in \emph{symbols} their bound gives
+\(\log V=\Omega(n(\log n)^{1-\xi})\), for fixed \(0<\xi<1\).
+Their Boolean Theorem~9 concerns deterministic length \(1.0178n\).
+At polynomial size and zero short errors, their decomposition already
+bounds partial coverage at a suitable symbol cutoff by
+\(2^{-\Omega(n\sqrt{\log n})}\) (Appendix~\ref{bjsapp}).
+Simulating one bit by one symbol preserves only an \(o(M)\) cutoff
+in the \(M=n\ell\) bits of \(\ell=\ce{\log q}\)-bit words.
+
+At \(T\le\delta M\) bit tests, the choice of prime itself matters.
+For instance, take \(\delta=3/5\), ordinary digits and zero short
+errors. With unrestricted size the fraction of legal positives
+covered at \(q_-\) can reach \(2^{-(2/5+o(1))M}\). At the greatest
+prime \(q_+<2n\) it is at most \(2^{-(16/21)M+O(n)}\).
+The word lengths agree. At \(q_-\), the high bit singles out a short
+interval whose elements are cheap to identify. At \(q_+\), too few
+words have such a saving. Appendix~\ref{bjsapp} proves the general
+rates, including arbitrary local encodings and short errors, using
+Baker, Harman and Pintz~\cite{bhp} for the two prime choices.
+These estimates concern uniform field inputs. Theorem~\ref{thmb}
+concerns the entire Boolean cube.
 
 \pp{Choosing a witness}
 Jukna~\cite[Theorem~1 and Lemma~1]{jukcode} already selects a computation
@@ -486,6 +469,7 @@ Challenge~2.7~\cite{viola} asks to exclude the entire
 \(N\log^{O(1)}N\) range at polynomial width. Our bound leaves, for
 example, \(O(N\log^2 N)\) open.
 
+\newpage
 \pp{The matrix input and the contribution here}
 The internal manuscript \emph{Explicit Binary Matrices with Robust
 Submatrix Rank and Applications to Boolean Branching Programs}
@@ -539,20 +523,36 @@ of degree at most \(\fl{m/2}\) suffices. Once the field is chosen,
 \eqref{formula} takes \(O(N^2)\) field operations on \(O(\log N)\)-bit words.
 In particular there is one polynomial-time algorithm for the whole family.
 
-\subsection{The common calculation}
+\subsection{What to fix before changing the input}
 
+Cut the computation into \(p\) segments and record their end states.
+Color some segments red and the rest blue. Red should leave bits of \(U\) free for the two changes. Blue
+should leave bits of \(Y,Z\) free for the final rank argument.
+
+\begin{itemize}
+\item \emph{Witnesses.} We may keep one large class of inputs with
+common endpoints. We need a single small set of blue segments for
+which many pairs in the class agree on the red paths. We first
+maximize a sum over \emph{all} distances with one blue set. Only
+then do we choose the distance.
+\item \emph{Prediction.} One class can have the wrong sign. We must
+sum over records, and different inputs favor different colorings.
+At high precision we sample addresses once per execution and use
+the \emph{same sample for every recoloring}. This makes the retention
+probability recoverable from a record.
+\end{itemize}
+
+\pp{A common sign calculation}
 Write \(\chi(x)=(-1)^{F(x)}\) and \(x+A\) for flipping \(A\).
-Fix a list of boundary states. Color some segments red and the rest
-blue. The red checks must survive two independently chosen sparse
-changes \(A,B\subset U\). The blue check is performed on \(x+A+B\),
-where addition of sets means symmetric difference. Up to weights,
-the expression we must bound is
+Take independent sparse changes \(A,B\subset U\). Red must tolerate
+each change. Blue is checked at \(x+A+B\), with sets added by symmetric
+difference. Up to weights, both proofs reach
 \[
- \E_{x,A,B}\,r_x(A)r_x(B)\,g(x+A+B)\chi(x+A+B).
+  \E_{x,A,B}\,r_x(A)r_x(B)\,g(x+A+B)\chi(x+A+B).
 \]
-The red factors may depend on all input bits. Two Cauchy--Schwarz steps
-remove them at the price of taking four copies of the blue factor, on the
-four inputs obtained by choosing one change from each of two pairs.
+The red factors can depend on every bit. Two applications of
+Cauchy--Schwarz remove them, leaving four copies of the blue factor,
+one for each choice from \(\{A,A'\}\times\{B,B'\}\).
 
 What survives in the sign? Write \(C=A+A'\), \(E=B+B'\) for the two
 differences. In characteristic two,
@@ -567,19 +567,18 @@ with few zeros. The remaining row weights depend on all four changes.
 This is why rank must hold uniformly over the weights and why the
 construction has degree four.
 
-\subsection{What survives a change of input}
+\subsection{Keeping a witness through the cuts}
 
-\pp{Two different tests of the same list}
-Fixing \(p\) segment endpoints costs at most \(pS\) bits. List
-the eligible paths for each segment in a fixed order. A path's
-literals certify that it matches. They need not certify that it
-matches \emph{first}. For example, put \(x_j=0\) before the empty
-path. A match avoiding \(j\) always exists, yet the first match
-avoids \(j\) precisely when \(x_j=1\).
+\pp{First match on red, any match on blue}
+The endpoints cost at most \(pS\) bits. Order the eligible paths
+in each segment. Their literals certify a match, but being the
+\emph{first} match can depend on untested bits. Put the path
+\(x_j=0\) before the empty path. A match avoiding \(j\) always
+exists. The first match avoids \(j\) precisely when \(x_j=1\).
 
-On red segments we seek two inputs with the same first match.
-Its literals miss their difference. For blue indices \(B_0\) with
-path lists \(\mathcal P_i\) and \(J\subseteq Y\cup Z\), put
+If two inputs have the same first match in a red segment, that
+path misses their difference. For blue indices \(B_0\), path
+lists \(\mathcal P_i\) and \(J\subseteq Y\cup Z\), put
 \[
  G_J(y)=\prod_{i\in B_0}
  \ind\{\exists P\in\mathcal P_i\colon
@@ -587,18 +586,23 @@ path lists \(\mathcal P_i\) and \(J\subseteq Y\cup Z\), put
 \]
 Discard paths touching \(J\) first. All remaining literals lie
 outside \(J\), so \(G_J\) ignores those bits. The matches concatenate
-because the endpoints are fixed. To bound wrong signs we translate
-the entire cube by
-\(A+B\) after dropping the indicators. Conditioning on the endpoint
-class at that step could lose its full inverse density.
+because the endpoints are fixed. Dropping both checks when counting
+wrong signs lets us translate the \emph{whole} cube by \(A+B\).
+Conditioning on the endpoint class here could lose its entire
+inverse density.
 
-\pp{How to preserve the red segments}
-The set of blue segments must work for many inputs simultaneously.
-Here is the idea of Lemma~\ref{pair}. In an endpoint class
-of deficit \(\Delta=o(N)\), let \(X\) be uniform and let \(u=|U|\).
-Retain each bit of \(U\) with probability \(t\). Disclose the mask,
-all other bits and the labels whose independent rate-one clocks ring
-by time \(s\). Call this information \(Z_s\). Then
+\pp{One set of blue segments}
+Let \(\Omega\) be an endpoint class of deficit \(\Delta=o(N)\).
+For \(u=|U|\), let \(\pi_j(B_0)\) be the probability that a uniform
+\(j\)-bit change in \(U\) returns a uniform \(X\in\Omega\) to
+\(\Omega\) with every red label unchanged. The indices \(B_0\)
+must work for many inputs at once. We find them by measuring the
+entropy left after revealing the red labels and most input bits.
+
+Retain each bit of \(U\) independently with probability \(t\).
+Reveal the mask, the other bits and the labels whose independent
+rate-one clocks ring by time \(s\). Call this information \(Z_s\).
+The labels still hidden are blue. Lemma~\ref{pair} uses
 \[
  f_s=\frac{H(X\mid Z_s)}{ut}\in[0,1],\qquad
  \frac{d f_s}{d\ln t}
@@ -628,8 +632,8 @@ the divergence from \(\nu\). The latter divergence averages to exactly
 \(utg_s\). Replacing \(\nu\) by the uniform law could charge every
 nearly determined bit even under independence.
 
-\pp{Why the time bound has two logarithms}
-The total certificate budget can be large at a single coordinate.
+\pp{Why time enters through two logarithms}
+A single coordinate may consume much of the certificate budget.
 If \(d_v\) original certificates mention \(v\), the probability of
 no disclosure by time \(s\), given the input, is \(e^{-s d_v}\).
 For \(d_v\le r'\) the probability of a new hit in time \(h'\) is
@@ -642,7 +646,8 @@ The tangent estimate
  u'\frac{h_2(q')}{q'}\le(Au'+e^{-A})/\ln2
 \]
 charges two constants but only one total mass when summed over both
-symbols. With \(g_s\le z^2\), Section~\ref{errproof} obtains
+symbols. For \(2h'r'\le1\), \(0<z\le1/2\) and \(g_s\le z^2\),
+Section~\ref{errproof} gives
 \[
  f_{s+h'}\ge(1-2h'r')f_s-(2+A)e^{-A}/\ln2-66z .
 \]
@@ -661,21 +666,24 @@ hidden in expectation, and \(v=O(H\ln(2H))\). Take
 entropy threshold. The endpoint record costs \(pS+1\) bits including
 parity, so \(\Delta\le d+pS+1\). A second exponential provides the
 interval of logarithmic length \(p^4\) for choosing the mask despite
-this deficit. Maximizing the
-whole distance sum fixes one blue set, then one distance \(j\),
-with return probability at least \(2^{-pj}\). At \(J=pj\) the
-signed mass is at least \(2^{-7J-1}\), too large for four-input
-cancellation. The dependence on time is therefore
+this deficit. A fixed difference of size \(j\) lies in the mask with
+probability \(t^j\). A lower bound on the expected class size thus
+forces a large value of
+\(\sum_{1\le j\le2ut}\binom uj t^j\pi_j(B_0)\) for one allowed
+\(B_0\). Lemma~\ref{selectdistance} now gives a useful \(j\)
+with \(\pi_j(B_0)\ge2^{-pj}\). At \(J=pj\) the signed mass is
+at least \(2^{-7J-1}\), too large for four-input cancellation.
+The dependence on time is
 \[
  (2+A)e^{-A}\ \Longrightarrow\ f_{s_i}\ge e^{-v_i^2}
  \ \Longrightarrow\ \ln p=O(H^2\ln^2(2H))
  \ \Longrightarrow\ \ln\ln R=O(H^2\ln^2(2H)).
 \]
 
-\pp{Preserving a signed average}
-For prediction, throwing away all but one endpoint class can destroy
-the advantage. Color segments independently. Require red to miss
-enough of \(U\) and blue enough of \(Y,Z\).
+\subsection{Keeping a signed average through the cuts}
+
+Color segments independently. Require red to miss enough of \(U\)
+and blue enough of \(Y,Z\).
 Write \(\mathcal V\) for this event. Record the end states and six test
 counts, one per color and block. For a fixed coloring and a proposed
 record \(f\), the two colors can replay their own segments separately.
@@ -704,18 +712,15 @@ volumes of these parts eliminates any dependence on their number.
 
 \subsection{The logarithm and the precision parameter}
 
-\pp{Comparison with the rectangle method}
-BSSV~\cite[Theorem~5.3]{bssv} cover at least half the accepting inputs by
-embedded rectangles of multiplicity at most \(2k-1\) for length
-\((k-2)n\). Their two free index sets have guaranteed size at least
-\(q_1^{2k^2}n/2\) under the hypotheses of that theorem. Even at
-\(q_1=2^{-40}k^{-8}\), the fraction in this guarantee is
-\(2^{-\Theta(k^2\log k)}\). Our signed sum pays once for the segment
-boundaries and bounds the correlation of each record directly.
-The free coordinates may depend on the four blue runs. This removes
-the need to exhibit a common pair of large index sets for a dense
-rectangle. The comparison concerns these two proofs for different
-functions.
+\pp{Where the logarithm comes from}
+BSSV~\cite[Theorem~5.3]{bssv} cover at least half the accepting inputs
+at length \((k-2)n\) by embedded rectangles of multiplicity at most
+\(2k-1\). Each free index set has size at least \(q_1^{2k^2}n/2\)
+under their hypotheses. At \(q_1=2^{-40}k^{-8}\) the guaranteed
+fraction is \(2^{-\Theta(k^2\log k)}\). Here the free coordinates
+can depend on the four blue runs. We pay once for the segment
+boundaries, then bound the signed contribution of each record on
+its own free coordinates. The functions differ.
 
 \pp{Paying for precision}
 At scale \(\ell\) we have nearly \(3\ell n\) queries, \(p=2^{2\ell}\)
@@ -730,35 +735,26 @@ negative. Keeping each positive with probability \(13/16\) and every
 negative changes the mean from \(1/17\) to \(-11/(16\cdot17)\) when
 discarded signs contribute zero.
 
-Section~\ref{sampleproof} samples addresses once for all colorings of
-a given execution. Let \(E\) certify enough sampled misses. For each
-\emph{fixed input and sample} put
-\(\omega=\ind_E/\max\{1/2,\Pr_{\rm color}(E)\}\). Then
+Section~\ref{sampleproof} uses one sample of addresses for all colors.
+Let \(E\) certify enough sampled misses. For a fixed input and sample
+put \(\omega=\ind_E/\max\{1/2,\Pr_{\rm color}(E)\}\). Then
 \[
   0\le 1-\E_{\rm color,sample}[\omega\ind_{\mathcal V}\mid X=x]
         \le 8\cdot 2^{-B} \qquad\text{for every }x.
 \]
-Why can the two simulations check this weight? The table gives the
-misses for every recoloring, and adding the two counts for each block
-fixes its sample prefix independently of the coloring. Thus the record
-determines \(g_0=\Pr_{\rm color}(E)\) even for a proposed execution.
-The denominator floor bounds the weight by two on exceptional samples.
+The visit table gives the misses for every recoloring. Adding the
+two test counts for each block fixes its sample prefix independently
+of color. Thus a record determines the denominator, even for a
+proposed execution. The floor caps the weight at two.
 A dense table uses \(3p^2 B\) bits and gives the coefficient \(1/20\).
 Encoding the positions of the visits reduces this to
 \(O(p\ell^2B)\) bits outside a rare event. Balancing this cost and
 \(pS\) against \(b\) gives
 \(10\ell=\log(N/(S+B))-O(\log\log(N/(S+B)))\).
 As \(n\sim N/5\), the leading coefficient is \(3/(5\cdot10)\).
-The correlation estimate of Section~\ref{recordproof} is common
-to all three choices.
+All three choices use the same record bound (Section~\ref{recordproof}).
 
-\pp{What the cuts preserve}
-For witnesses, truncate before cutting. Red certificates persist
-and one avoiding blue path per slot suffices to reassemble a short
-acceptance. For prediction, keep the same sample across recolorings.
-Each side checks only its own replay against the proposed record.
-Adding the records recovers the signed average, with the small
-pointwise loss above.
+
 
 \section{Cancellation on four inputs}\label{corners}
 
@@ -1048,8 +1044,10 @@ the three red counts, and the low threshold in \(\mathcal V\) for the
 coordinates of \(U\) missed by the red simulations. Let \(g_f(x)\)
 indicate success. Define \(h_f(x)\) by checking the blue segments,
 the blue counts and the low thresholds for \(Y,Z\). Finish every
-simulation even after a failed check. In particular all missed sets are
-defined on the whole cube.
+simulation even after a failed check, so the missed sets are defined
+on the whole cube. A failed check sets the local indicator to zero.
+Continuing from that leaf only subdivides a zero contribution, which
+justifies the early exit in Section~\ref{checks-extra}.
 
 \begin{proposition}[Correlation for one record]\label{oneRecord}
 At an admissible scale, for every fixed coloring and record,
@@ -1823,7 +1821,7 @@ This is impossible since
         2^{-28J-4}\le |C|^4\le 4\cdot2^{-32J}<2^{-28J-4}.
 \]
 Only the scale and the common blue set remain to be found.
-\pp{Which mask laws work?}
+\pp{Admissible mask laws}
 Let \(D\subseteq U\) have any law independent of \(X\) and the clocks,
 with common inclusion probability \(\rho>0\). Put \(n_0=u\rho\).
 For each fixed input and any charges \(b_i(X)\),
@@ -2234,20 +2232,25 @@ With Git, Python 3.10 or later and elan, run from the supplement root
 \end{quote}
 Lean 4.34.1 and Mathlib revision
 \code{d13f23b723b8a846827a245b89c10fc7d3f11612}
-check 364 proof and interface files, producing 351 project objects.
-The 36 transcripts include 693 axiom reports with only
+check 377 proof and interface files, producing 364 project objects.
+The 40 transcripts include 738 axiom reports with only
 \code{propext}, \code{Classical.choice} and \code{Quot.sound} allowed.
 
-\pp{Scope}
-The general equal-marginal estimate in \code{EqualMarginal.lean}
-assumes the entropy gaps on the grid. The time theorem uses an
-independent mask to obtain them. For Appendix~\ref{bjsapp},
-\code{coding/} and \code{harmonic/} check the bit bounds, the
-least-prime construction and the fixed binary graphs.
-The sole external input to the binary zero-error asymptotic transfer
-is Theorem~1 of~\cite{bhp}, stated as a premise in
-\code{PrimeTransfer.lean}. The short-interval theorem itself and
-the comparison theorems of BJS and Meshulam are outside these checks.
+\pp{Scope and method}
+Codex helped derive arguments, write Lean proofs and test their interfaces.
+The checks certify the displayed Lean types. Matching definitions to
+historical models and assessing attribution require separate review.
+The general mask estimate assumes the entropy gaps on the grid.
+The time proof obtains them using an independent mask.
+For Appendix~\ref{bjsapp}, see \code{coding/}, \code{harmonic/}
+and \code{separation/}. The new files check the two error charges,
+the moment recurrence, both graph constructions and the comparison
+of the extremal primes. The binary prime transfers take the precise
+left interval statement of~\cite[Theorem~1]{bhp} as a premise.
+The finite estimates and Proposition~\ref{digittight}(i) are independent
+of it. The cited number theory, including the separate prime number
+theorem application in Appendix~\ref{quadratic}, and the comparisons
+with BJS and Meshulam are outside these checks.
 \ifShowRepository
 \par\noindent Reproducibility repository at
 \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{\texttt{github.com/Inaccessible-Aleph/short-witnesses-lean}}.
@@ -2331,9 +2334,10 @@ the adjacent-layer identity to choose the size.
 \subsection{Local tests, concentration and the cost model}\label{checks-extra}
 
 Each color uses only its own replies and the proposed record.
-A failed replay needs no continuation. Joint success reconstructs the
-unique trajectory. The formal proof checks both the record bound and
-its normalization for every input, then averages. The independent
+A failed local check returns zero. Completing the trajectory leaves
+this value unchanged, as in Section~\ref{localchecks}. Joint success
+reconstructs the unique trajectory. The formal proof checks the
+record bound and its normalization for every input, then averages. The independent
 coloring estimates include the moment argument of
 Appendix~\ref{appTail}. The field operation count below concerns a
 different resource from these input queries.
@@ -2653,12 +2657,15 @@ The precursor's excess success probability is \(\delta/2\) in our
 notation. The parity correction uses the quadratic identity. We do
 not assume it for the quartic.
 
-\subsection{Truncation and partial coverage over a large alphabet}\label{bjsapp}
-The following comparison uses the quadratic predicate \(f\) from
-Section~\ref{prior}. Its domain has \(n\) field symbols, each encoded
-injectively by \(\ce{\log q}\) bits. All counts below concern legal
-encodings. The function and the reference distribution differ from
-those in Corollary~\ref{early}.
+\subsection{What bit tests can certify for the BJS quadratic}\label{bjsapp}
+For dyadic \(n\) let \(M_{[0]}\) be the Sylvester matrix
+\(\big((-1)^{\langle i,j\rangle}\big)_{i,j\in\F_2^{\log n}}\)
+with the diagonal set to zero. BJS~\cite[before Corollary~7]{bjs}
+take the least prime \(q\ge n\) and
+\(f(x)=[x^\top M_{[0]}x=0]\) on \(\F_q^n\). We first recall what their
+symbol bound gives for bit paths on injectively encoded inputs.
+The comparison is with the field distribution, always restricted
+to legal words.
 
 \pp{From bit paths to symbol programs}
 In the model of BJS~\cite[\S2.2]{bjs}, each nonsink names a symbol
@@ -2726,56 +2733,72 @@ The inclusion \(g\le f\) is used only in comparing pseudo-rectangles.
 BJS also explain the small-alphabet obstruction after Corollary~3.
 
 \phantomsection\pp{Bit tests with short errors}\label{bjsbits}
-Fix any power of two \(n\ge2\) and odd prime \(n<q<2n\).
-Put \(\ell=\ce{\log q}=1+\log n\), \(M=n\ell\),
-\(Q(x)=x^\top A x\), \(A=M_{[0]}\), and \(P=Q^{-1}(0)\).
-Count only vectors of \(\F_q^n\), including when a code is noninjective.
-Each of the \(M\) bit addresses has a fixed owner and returns a
-fixed Boolean function of that symbol. The functions may vary by
-address. Write \(A_+\) for the points of \(P\) having a compatible
-accepting path with at most \(T\) tests, and \(E\) for the number
-of distinct points outside \(P\) having such a path. Graph size is
-unrestricted. Ordinary digits mean the \(\ell\)-bit expansion of
-the least nonnegative residue at every position.
+Let \(n=2^d\ge2\) and let \(q\) now be \emph{any} odd prime in
+\((n,2n)\). Write \(q_-\) and \(q_+\) for the least and greatest
+such primes. For \(n\ge4\), \(q_-\) is exactly the BJS choice.
+Put \(\ell=d+1=\ce{\log q}\), \(M=n\ell\), \(Q(x)=x^\top A x\),
+\(A=M_{[0]}\) and \(P=Q^{-1}(0)\). Each of the \(M\) bit addresses
+has one fixed owner and returns a Boolean function of that symbol.
+The functions can depend on the address. Ordinary digits use the
+\(\ell\)-bit expansion of the least nonnegative residue at each position.
 
-\begin{proposition}[Multiplicity and harmonic bounds]\label{codeupper}
+Count distinct \emph{field vectors}, even when their encodings collide.
+Let \(A_+\) consist of the points of \(P\) with a compatible accepting
+path using at most \(T\) tests. Let \(E\) count the points outside
+\(P\) with such a path. Upper bounds hold for every graph, without a
+size restriction, and every indicated encoding. For sharpness we
+may choose the code jointly with a finite acyclic graph in the
+arbitrary-code case. With ordinary digits only the graph and cutoff
+are chosen once the prime is fixed.
+
+\begin{proposition}[Small products and short errors]\label{codeupper}
 Let \(D_T=\sum_{i=0}^{\min(T,M)}\binom Mi\), \(H_q=\sum_{a=1}^q1/a\), and
 \[
  L_q=\min\{(\log q)^2/4,\sqrt q-1\},\qquad
  C_{n,q}=n+\binom n2/L_q .
 \]
-For every graph and cutoff,
+Every graph and cutoff satisfy
 \begin{align}
- |A_+| &\le qD_T+C_{n,q}E,                              \label{sharpboxes}\\
- |A_+| &\le q2^T H_q^{\,n-1}+C_{n,q}E
-          \qquad\text{for ordinary digits}.             \label{binaryboxes}
+ |A_+| &\le \min\{qD_T+C_{n,q}E,\ q2^nD_T+6E\},       \label{sharpboxes}\\
+ |A_+| &\le \min\{q2^T\min(H_q^{\,n-1},2^n)+C_{n,q}E,\
+                   q2^{T+2n}+6E\}
+              \quad\text{for ordinary digits}.           \label{binaryboxes}
 \end{align}
-Here \(C_{n,q}\le32n^2/\ln^2 n\) for \(n\ge4\). If
-\(E\le2^{(1-\eta)M}\) and \(T\le\delta M\), the respective upper
-bounds on \(\log(|A_+|/|P|)\), when nonempty, are
+Here \(C_{n,q}\le32n^2/\ln^2 n\) for \(n\ge4\). The coefficient
+six comes at an extra factor \(2^n\) in the corresponding first
+term. The matching constructions below address the exponents.
+
+For \(E\le2^{(1-\eta)M}\), \(\eta>0\), and \(T\le\delta M\), write
+\(|A_+|/|P|\le 2^{-\lambda M+R}\). The following choices work,
+with \(h_2\) the binary entropy. The last row holds for all large
+\(n\) and is proved in Proposition~\ref{digitsep}.
 \[
-\begin{array}{lr}
- -\min\{1-h_2(\delta),\eta\}M+3\ell+n+2 & (0<\delta<1/2),\\
- -\min\{1-\delta,\eta\}M+3\ell+n+2+n\log(\ell+1) & (0<\delta<1).
+\begin{array}{@{}llll@{}}
+ \text{encoding and prime} & \text{range} & \lambda & R\\ \hline
+ \text{local, any }q & 0<\delta<1/2 & \min\{1-h_2(\delta),\eta\}&3\ell+n+2\\
+ \text{ordinary, any }q & 0<\delta<1 & \min\{1-\delta,\eta\}&2\ell+3n+2\\
+ \text{ordinary, }q_+ & 0<\delta<1 & \min\{\tfrac{40}{21}(1-\delta),\eta\}&3\ell+7n+2
 \end{array}
 \]
-Both remainders are \(o(M)\) uniformly in the graph and prime.
+All three remainders are \(O(n)=o(M)\). For \(E=0\) drop \(\eta\)
+from the minima.
 \end{proposition}
 \begin{proof}
-A set of at most \(T\) addresses and their answers at \(x\) define
+Every specification of at most \(T\) bit addresses at \(x\) defines
 a product \(\prod_i B_i\) of allowed symbol sets. Write \(m_i=|B_i|\).
-Separate the points of \(A_+\) lying in \emph{any} such product of
-size at most \(q\). For every remaining \(x\), use the distinct tests
-on one short witness. Its product has size \(>q\), and every point in
-it has that same witness.
+Let \(L_B\) be the set of points of \(A_+\) lying in \emph{some} such product
+of size at most \(B\). For \(x\in A_+\setminus L_B\), fix one short
+witness. Its distinct tests give a product of size \(>B\).
+Every point in it has the same witness.
 
-\emph{Charging the large products.}
+\emph{Charging above \(B=q\).}
 If a one-coordinate neighbor of \(x\) in the product is a nonzero
 of \(Q\), charge this error and the coordinate. In all other cases
 every change in two distinct coordinates \(i,j\) gives an error.
 Indeed, for increments \(u,v\ne0\) the mixed difference equals
 \(uv(A_{ij}+A_{ji})\ne0\), and the other three corners are zeros.
-Here we use odd characteristic and the off-diagonal entries \(\pm1\).
+Here \(A\) is symmetric with off-diagonal entries \(\pm1\) and
+the field has odd characteristic.
 
 In either case the error \(y\) and changed set \(S\) determine \(x\).
 For each \(i\in S\) the line through \(y\) varying \(i\) is affine
@@ -2799,16 +2822,36 @@ This proves the common error term. For \(n\ge4\),
 \(\ln n\le4n^{1/4}\) and \(\sqrt q-1\ge\sqrt n/2\) give
 \(L_q\ge\ln^2 n/32\) and the displayed coefficient bound.
 
+\emph{Charging above \(B=q2^n\).}
+For a remaining \(x\) retain in each \(B_i\) only values that keep
+\(Q\) zero when just \(x_i\) is replaced. Let \(c_i\ge1\) be the
+retained size, \(e_i=m_i-c_i\) and \(a_i=c_i-1\).
+If \(\sum_i e_i\ge n/2\), charge all these single changes.
+There are at most \(nE\) such charges in total, so this case
+accounts for at most \(2E\) inputs. Otherwise, for every \(i\),
+\[
+ q2^n<\prod_j m_j
+ \le 2^{\sum_j e_j}\prod_j c_j
+ \le q\,2^{\sum_j e_j+\sum_{j\ne i}a_j}.
+\]
+We used \(m_j\le c_j2^{e_j}\), \(c_j\le2^{a_j}\) and \(c_i\le q\).
+Thus \(\sum_{j\ne i}a_j>n/2\) for every \(i\).
+Every ordered pair of nontrivial retained changes at distinct
+coordinates gives an error by the mixed difference. There are
+\(\sum_i a_i\sum_{j\ne i}a_j>n^2/4\) per input and at most
+\(n(n-1)E\) in all, by the same simultaneous decoding.
+This case contributes at most \(4E\), proving the total \(6E\).
+
 \emph{Small products for arbitrary codes.}
 Their indicators are restrictions of products of at most \(T\)
 distinct bit literals. The rational span has dimension at most
 \(D_T\) by multilinear expansion. Greedily select a product through
 an uncovered point until the small part is covered. At each new
 point the current indicator is one and all previous ones are zero.
-There are at most \(D_T\) selections, each covering at most \(q\)
-points. This gives~\eqref{sharpboxes}.
+There are at most \(D_T\) selections, each covering at most \(B\)
+points. Taking \(B=q\) and \(q2^n\) proves~\eqref{sharpboxes}.
 
-\emph{Small products for ordinary digits.}
+\emph{A finite alternative for ordinary digits, \(B=q\).}
 Suppose \(s_i\) bits of \(x_i\) were specified. Then
 \[
                  q-x_i\le 2^{s_i}m_i .
@@ -2821,19 +2864,61 @@ survivor \(x_i\mathbin{\mathrm{xor}}y\le x_i+y<q\), and these
 distinct residues all belong to \(B_i\). Thus every point of the
 small part satisfies \(\prod_i(q-x_i)\le q2^T\). For fixed first
 \(n-1\) symbols, at most \(q2^T/\prod_{i<n}(q-x_i)\) last symbols
-are possible. Summing the reciprocal product gives~\eqref{binaryboxes}.
-In particular the two bounds can be minimized for the very same graph.
+are possible. Summing this reciprocal product gives \(q2^T H_q^{n-1}\).
+
+\emph{Counting savings in ordinary digits.}
+The harmonic estimate loses a factor of order \(\log q\) per symbol.
+To avoid it, count the bits that can vary in a legal word. For
+\(0\le q\le2^w\), assign each integer \(x<q\) a nonnegative integer \(b(x)\)
+so that specifying any \(u\) bits leaves at least \(2^{b(x)-u}\)
+legal choices agreeing with \(x\). Define
+\[
+ W_s(w,q)=\sum_{0\le x<q}2^{s(w-b(x))}.
+\]
+One assignment works simultaneously for
+\begin{equation*}
+ W_1(w,q)\le2^{w+1},\qquad
+ W_s(w,q)\le 4\cdot2^w+8\cdot2^{st}
+ \quad(1\le s\le2,\ 2^w-q\le2^t).
+\end{equation*}
+
+At width zero take \(b=0\). For width \(w+1\), if \(q\le2^w\),
+reuse the width-\(w\) assignment. The top bit is constant and
+\(W_1\) doubles. Under the gap condition, \(2^w\le2^{w+1}-q\le2^t\), so
+\(W_s\le 2^{(s-1)(w+1)}W_1\le8\cdot2^{st}\) at the new width.
+Otherwise write \(q=2^w+g\). Use \(b(x)=w\) on the full lower
+half and \(b(2^w+y)=1+b_g(y)\) on the upper part, using the old
+assignment for \(g\). If the top bit is tested, that test pays
+for the extra unit. If it is free, every allowed upper completion
+also has a legal lower copy. Consequently
+\[
+ W_s(w+1,2^w+g)=2^{w+s}+W_s(w,g).
+\]
+The gap \(2^w-g\) is unchanged. Induction proves both estimates,
+using \(2^s\le4\) in the second.
+
+For \(w=\ell\), multiply \(2^{b(x_i)}\le2^{s_i}m_i\) across coordinates.
+Every \(x\in L_B\) has
+\(\sum_i b(x_i)\le T+\log B\). Sum the weights over all legal
+vectors once, regardless of how many products contain each point.
+For \(s\ge0\) this gives
+\begin{equation*}
+ |L_B|\,2^{s(M-T-\log B)}\le W_s(\ell,q)^n.
+\end{equation*}
+In particular \(|L_B|\le B2^{T+n}\). The two choices of \(B\)
+give the remaining bounds in~\eqref{binaryboxes}.
 
 \emph{Normalization.}
-Fix all but two coordinates. The remaining polynomial \(a+bs+ct+dst\)
-has \(d\ne0\). At least \(q-1\) values of \(s\) admit a root in
-\(t\), so \(|P|\ge q^{n-1}/2\ge2^{M-\ell-n-1}\).
-Also \(L_q\ge1/2\), hence \(C_{n,q}\le n^2\le2^{2\ell}\).
+Fix all but two coordinates. The polynomial \(a+bu+cv+duv\)
+has \(d\ne0\), so at least \(q-1\) values of \(u\) admit a root in
+\(v\). Thus \(|P|\ge q^{n-1}/2\ge2^{M-\ell-n-1}\).
+For arbitrary codes \(C_{n,q}\le n^2\le2^{2\ell}\) since \(L_q\ge1/2\).
 For \(z=\delta/(1-\delta)<1\), \(D_Tz^T\le(1+z)^M\) gives
-\(D_T\le2^{Mh_2(\delta)}\). Use \(H_q\le1+\ln q\le1+\ell\)
-and bound a sum by twice its larger term. This proves both rates.
-For \(T=o(M)\) let \(\delta\downarrow0\) to get
-\(-\min(1,\eta)M+o(M)\).
+\(D_T\le2^{Mh_2(\delta)}\). This proves the first row by bounding a
+sum by twice its larger term. For the second row use
+\(q2^{T+2n}+6E\le2^{\ell+2n}(2^{\delta M}+E)\).
+If \(T=o(M)\), letting \(\delta\downarrow0\) in the first row gives
+\(-\min(1,\eta)M+o(M)\) for an upper bound on the logarithm of the covered fraction.
 \end{proof}
 
 \pp{Relation to irredundant subcubes}
@@ -2926,44 +3011,93 @@ For larger \(\eta\) reuse the zero-error construction.
 At \(\delta=1/2\) this rules out a uniform positive exponential
 rate over all codes. It gives no constant lower bound on coverage.
 
-\begin{proposition}[Ordinary binary digits]\label{digittight}
-Fix \(0<\delta<1\), \(\eta,\varepsilon>0\).
-For every sufficiently large power of two \(n\), use ordinary
-digits at every position and finite acyclic graphs with \(T\le\delta M\).
+\begin{proposition}[Ordinary digits at the BJS prime]\label{digittight}
+Fix \(0<\delta<1\) and \(\eta,\varepsilon>0\).
+For all sufficiently large powers of two \(n\), the following
+bounds are attainable with ordinary digits, finite acyclic graphs
+and \(T\le\delta M\).
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item If \(\eta<\delta\), every admissible prime permits
-\(|A_+|/|P|\ge2^{-(\eta+\varepsilon)M}\) with \(E\le2^{(1-\eta)M}\).
-This matches the error term when \(\eta\le1-\delta\).
-\item If \(21/40<\delta<1\), one can choose an admissible prime
-and attain \(2^{-(1-\delta+\varepsilon)M}\) with \(E=0\).
-For that same prime the rate \(\min(1-\delta,\eta)\) is therefore
-attainable to within \(\varepsilon\) under the error budget.
+\item If \(\eta\le\delta\), at every admissible prime one can have
+\(E\le2^{(1-\eta)M}\) and
+\(|A_+|/|P|\ge2^{-(\eta+\varepsilon)M}\).
+This matches the second row when \(\eta\le1-\delta\).
+\item If \(21/40<\delta<1\), at \(q_-\) one can have \(E=0\) and
+\(|A_+|/|P|\ge2^{-(1-\delta+\varepsilon)M}\).
+With \(E\le2^{(1-\eta)M}\), the exponent
+\(\min\{1-\delta,\eta\}+\varepsilon\) is attainable at the same prime.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-For (i), fix \(j=\ce{\eta n}\) full words to zero. This costs
-\(j\ell\le\delta M\) eventually. The preceding cylinder count
-applies to every prime.
+For (i) fix \(j=\ce{\eta n}\) words. If \(\eta<\delta\), test
+their full values at cost \(j\ell\le\delta M\) eventually. At \(\eta=\delta\), fix them to \(q-1\) and omit
+the low bit in each test. As \(q\) is odd, the only other candidate
+is the illegal word \(q\). Now
+\(j(\ell-1)\le\delta n\ell\) once \(\delta n\ge\ell-1\).
+In both cases \(j\le n-2\) eventually. Of the \(q^{n-j}\le2^{(1-\eta)M}\)
+points accepted, at least \(q^{n-j-2}\) are zeros by completion.
+Use \(\log q>\ell-1\) and \(|P|\le2^M\).
 
-For (ii), set \(k=\fl{\delta\ell}-3\), \(X=n+2^k\).
-Baker, Harman and Pintz~\cite[Theorem~1]{bhp} give a prime
-\(X-X^{21/40}\le q\le X\). Since
-\(X\le2^\ell\) and \(k-1\ge(21/40)\ell\) eventually,
+For (ii) our only lower bound on the length of \([n,q_-)\) is one.
+We will test some positions cheaply and spend the savings to read
+other words in full. We need only an \emph{upper} bound on
+\(g=q_--n\). Put \(\theta=21/40\), \(k=\fl{\delta\ell}-3\),
+\(X=n+2^k\). Eventually \(X\le2^\ell\) and \(k-1\ge\theta\ell\).
+Theorem~1 of Baker, Harman and Pintz~\cite{bhp} supplies a prime
+\(p\in[X-X^\theta,X]\). Hence \(p\ge n+2^{k-1}>n\) and
+\(1\le g\le2^k\) by minimality.
+
+Each of the \(g\) words is isolated by its top bit and
+\(\ce{\log g}\) low bits. Indeed the top bit forces the word into
+\([n,q_-)\), and the low bits determine its offset. Put
+\(a=1+\ce{\log g}\le\delta\ell-2\). Reserve two full words for
+completion. Among the others use this short test on a fixed set of
+\(r\) positions, with \(r\) minimal such that
 \[
-            2^{k-1}\le q-n\le2^k,\qquad n<q<2n .
+                 T(r)=ra+(n-r)\ell\le\delta M.
 \]
-Every residue in \([n,q)\) is isolated by its top bit and its
-low \(k\) bits. The top bit puts it in that interval, and the low
-bits then determine its offset from \(n\). Choose these residues
-freely on \(n-2\) positions, complete the other two to a zero and
-test their full words. The cost is at most \(n(k+1)+2\ell\le\delta M\).
-There are at least \((q-n)^{n-2}\) covered zeros, and
-\((n-2)(k-1)\ge(\delta-\varepsilon)M\) eventually.
-If \(\eta<1-\delta\), then \(\eta<\delta\), so (i) applies at
-the very same prime. Otherwise use the zero-error graph.
+Since \(T(0)>\delta M\) and \(T(n-2)\le n(\delta\ell-2)+2\ell\),
+we have \(1\le r\le n-2\) and \(T(r)>\delta M-\ell\).
+Choose the \(r\) words in the interval and the other \(n-r-2\)
+free words arbitrarily. Complete each tuple to a zero and use a
+silent guess to select its conjunction. Each conjunction accepts
+just that legal vector. Consequently \(E=0\) and
+\[
+ \log|A_+|\ge r\log g+(n-r-2)\log q_-
+ \ge r(a-2)+(n-r-2)(\ell-1)>\delta M-2n-3\ell .
+\]
+Divide by \(|P|\le2^M\). If \(\eta<1-\delta\), then
+\(\eta<\delta\) and (i) applies at \(q_-\). Otherwise keep this graph.
 \end{proof}
-Part (ii) leaves the least prime open. These partial covers allow
-unrestricted size and have no bearing on sharpness for the Boolean quartic.
+
+\begin{proposition}[Strict separation at the greatest prime]\label{digitsep}
+At \(q_+\) the third row of Proposition~\ref{codeupper} holds.
+For \(21/40<\delta<1\) and \(\eta>1-\delta\) there is a constant
+\(a>0\) such that for every sufficiently large dyadic \(n\), ordinary
+digits allow coverage at least \(2^{-(1-\delta+a)M}\) with no short
+errors at \(q_-\), whereas at \(q_+\) every graph with \(T\le\delta M\)
+and even \(E\le2^{(1-\eta)M}\) covers at most \(2^{-(1-\delta+2a)M}\).
+\end{proposition}
+\begin{proof}
+Apply Theorem~1 of~\cite{bhp} at \(X=2^\ell=2n\).
+This endpoint is composite, so \(2^\ell-q_+\le2^{\theta\ell}\),
+where \(\theta=21/40\). Take \(s=1/\theta\) and \(t=\theta\ell\)
+in the moment bound. Then \(W_s\le12\cdot2^\ell\le2^{\ell+4}\).
+Using \(B=q_+2^n\) gives
+\[
+ |A_+|\le 2^{M-s(M-T)+s(\ell+n)+4n}+6E .
+\]
+Now \(s<2\). Divide by \(|P|\ge2^{M-\ell-n-1}\) and bound the sum
+by twice its larger term. The resulting remainder is at most
+\(3\ell+7n+2\). For the strict comparison take
+\(3a=\min\{s(1-\delta),\eta\}-(1-\delta)>0\). The remainder is
+eventually at most \(aM\). Use Proposition~\ref{digittight}(ii)
+with \(\varepsilon=a\) for the other direction.
+\end{proof}
+
+The strict comparison gives an upper bound at \(q_+\), without determining
+its optimal exponent. It concerns legal words for this quadratic
+and imposes no size restriction. It gives no matching algorithm
+for the Boolean quartic.
 
 \section{A fixed-size mask and the finite interval}\label{fixedappendix}
 \sectionmark{A fixed-size mask}
@@ -3110,9 +3244,10 @@ manuscript, the derivation and review of proofs, English drafting and
 revision, and the development and testing of the Lean formalization.
 This work affected Sections~1--10 and Appendices~A--B, including the two
 clock arguments, the estimates for rare symbols, the general mask law,
-state prediction, the counterexamples, error multiplicities, prime
-selection and the encoding constructions. Codex also assisted with model and literature comparisons,
-the verification scripts and the numerical tests. Undermind assisted
+state prediction, the counterexamples, the digit moments, error
+charges, prime selection and both encoding constructions. Codex also
+assisted with model and literature comparisons, the verification
+scripts and the numerical tests. Undermind assisted
 with literature discovery and citation tracing. Section~\ref{formal}
 describes the machine checks. The authors are responsible for the
 mathematics, originality, software and references.

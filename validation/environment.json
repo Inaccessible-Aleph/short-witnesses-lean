@@ -2,15 +2,12 @@
   "command": "python -B -X utf8 lean/verify.py --full --jobs 5 --bin LEAN_BIN --packages PKG --build-dir NEW_DIR",
   "platform": "Windows AMD64",
   "python": "3.12.10",
-  "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
-  "started_utc": "2026-12-21 02:16:54",
-  "finished_utc": "2026-12-21 03:57:14",
-  "exit_code": 0,
-  "elapsed_build_seconds": 6019.01,
+  "started_utc": "2026-12-21 08:18:55",
   "jobs": 5,
   "fine_jobs": 3,
   "coding_jobs": 3,
   "harmonic_jobs": 3,
+  "separation_jobs": 3,
   "initial_project_objects": 0,
   "project_cache_used": false,
   "upstream_revisions": {
@@ -24,8 +21,12 @@
     "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
   },
-  "execution": "Single invocation of the full driver with an initially absent output directory. The base stages ran while the new last stage was being prepared. All proof sources were compiled in this directory by the time the ledger was emitted. Development builds used a separate search path. Upstream objects were prebuilt at the listed Git revisions.",
-  "reproduction_scope": "Local pinned dependencies. The optional network fetch was not part of this run.",
-  "kernel": "Kernel replay used only the output of this full build together with the pinned upstream packages. See kernel.log for the dependency and axiom checks.",
-  "regression": "The separate clock-only regression used temporary copies of this run's prerequisite objects. Its outputs do not contribute to the totals."
+  "execution": "A single --full driver invocation started after the proof and transcript manifests were frozen. The output directory did not exist at launch. The compiler search path contained only this new directory and the upstream dependencies.",
+  "reproduction_scope": "The upstream packages were restored separately with lake exe cache get from the locked manifest on NTFS. A prior run on a different disk stopped during a device failure. All project objects from that run were excluded.",
+  "lean": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "finished_utc": "2026-12-21 09:50:36",
+  "exit_code": 0,
+  "elapsed_build_seconds": 5500.64,
+  "kernel": "Optional replay of safe, nonpartial declarations from these 364 modules using the pinned upstream packages. See kernel.log for the excluded entries and proof dependencies.",
+  "regression": "The standalone clock regression used temporary copies of prerequisites from this run. Its local totals are excluded from the full-run totals."
 }

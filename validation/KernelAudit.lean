@@ -77,7 +77,7 @@ unsafe def main (args : List String) : IO Unit := do
       throw (IO.userError s!"unreadable {file.fileName}")
   IO.println s!"{files} modules, {proofs} theorem entries, {db.size} distinct constants"
   IO.println s!"{omitted} unsafe or partial entries excluded. {duplicates.size} repeated theorems."
-  unless files == 351 do throw (IO.userError "wrong object count")
+  unless files == 364 do throw (IO.userError "wrong object count")
   for val in duplicates, i in [:duplicates.size] do
     let key := Name.str `RefereeCopies s!"copy{i}"
     if db.contains key then throw (IO.userError "duplicate key")
@@ -101,6 +101,52 @@ unsafe def main (args : List String) : IO Unit := do
       if !c.isUnsafe && !c.isPartial then roots := roots.insert name
   auditAll checked roots
   let deps := [
+    (`Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_rate,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.edge_rate,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_spec,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.normalized,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.profile,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_graph,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_count,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.digit_volume,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_split,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.large_charge,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.double_mass,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.single_mass]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.Referee40.binary_first,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Referee40.from_upper,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Referee40.budget_mix,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Referee40.cover_mix,
+       `Branching.Program.Paper.Encoded.HarmonicBound.select_prime,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.ordinary_rate,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.normalized,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_count]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_rate,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_spec,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.edge_rate,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Referee40.binary_first,
+       `Branching.Program.Paper.Encoded.HarmonicBound.select_prime]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.Separation.standard_six,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.Separation.binary_both,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.small_binary,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.moment_count,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.alternatives,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.many_pairs,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_split]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.Separation.local_six,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_all_codes,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.small_count,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.six_split,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.single_mass,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Separation.double_mass]),
+    (`Branching.Program.Paper.Encoded.HarmonicBound.Separation.error_closed,
+      [`Branching.Program.Paper.Encoded.HarmonicBound.Referee40.error_equal,
+       `Branching.Program.Paper.Encoded.HarmonicBound.Referee40.last_finite,
+       `Branching.Program.Paper.Encoded.HarmonicBound.error_digits]),
     (`Branching.Program.Paper.Encoded.HarmonicBound.both_bounds,
       [`Branching.Program.Paper.Encoded.HarmonicBound.all_codes,
        `Branching.Program.Paper.Encoded.HarmonicBound.ordinary,
@@ -433,8 +479,15 @@ unsafe def main (args : List String) : IO Unit := do
     let seen ← closureOf db root
     unless db.contains root do throw (IO.userError s!"absent endpoint {root}")
     if root.toString.startsWith "Branching.Program.Paper.Encoded.HarmonicBound." &&
-       root != `Branching.Program.Paper.Encoded.HarmonicBound.binary_partial && seen.contains `Branching.Program.Paper.Encoded.HarmonicBound.select_prime then
+       root != `Branching.Program.Paper.Encoded.HarmonicBound.binary_partial &&
+       root != `Branching.Program.Paper.Encoded.HarmonicBound.Separation.first_rate &&
+       root != `Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent &&
+       seen.contains `Branching.Program.Paper.Encoded.HarmonicBound.select_prime then
       throw (IO.userError s!"unexpected interval dependency {root}")
+    if root != `Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_zero &&
+       root != `Branching.Program.Paper.Encoded.HarmonicBound.Separation.strict_exponent &&
+       seen.contains `Branching.Program.Paper.Encoded.HarmonicBound.Separation.last_spec then
+      throw (IO.userError s!"unexpected right-edge dependency {root}")
     for name in targets do
       unless seen.contains name do throw (IO.userError s!"{root} unreached {name}")
     for name in [`Branching.Program.Review.few_errors, `Branching.Program.Review.exponential_error,
