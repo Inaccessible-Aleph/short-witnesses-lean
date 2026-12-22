@@ -22,3 +22,9 @@ The 326-module compact base retained 176 indexed declarations. The second-thresh
 Of the initial 176 indexed declarations, 170 retained the same raw type digest. The type of `edge_rate` differs only in the hygienic name of the automatically generated primality instance after moving from `LinearRemainder` to `PrimeComparison`. The five former endpoints `six_split`, `binary_both`, `moment_graph`, `local_six` and `standard_six` are replaced. Forty-two entries are new in the 213-entry list. Proof and dependency checks are distinct from digest comparisons.
 
 See the [formalization map](FORMALIZATION.md) for differences between the written and machine-checked arguments and for the external literature inputs.
+
+## Final typesetting
+
+Corollary 3 and Section 10 use the same cutoff `B_a` in (2). The overview states the zero-cost convention at zero marginal and includes the factor `1/ln 2` in the scale diagram. Theorem 2 also uses larger outer floor delimiters. Sections 4.2 and 5.1 and Appendix A.1 clarify the notation for block sizes, rounding and summation indices.
+
+All 27 equation numbers and their page locations are unchanged. The Lean sources, scripts and verification transcripts are identical to those of the preceding 43-page version. This typesetting update did not rerun Lean.

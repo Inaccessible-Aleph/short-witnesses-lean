@@ -268,14 +268,14 @@ satisfies
 These estimates are useful when \(N/U_a\) exceeds the space cost.
 For \(a(x)=\ln\ln x\) at large \(x\), they give
 \begin{equation}\label{newcut}
- B=B_N(N)/4,\qquad U_a=\exp\!\big((\ln N)^{1/4}\big)=N^{o(1)}.
+ B_a=B_N(N)/4,\qquad U_a=\exp\!\big((\ln N)^{1/4}\big)=N^{o(1)}.
 \end{equation}
 At this cutoff the absolute probability is less than
 \(2^{S+2-N^\gamma}\) for every fixed \(0<\gamma<1\) eventually.
 For \(V\le N^C\) and fixed \(0<\alpha<1\), the conditional fraction
 is less than \(2^{-N^\alpha}\) for all sufficiently large \(N\).
 In every exact polynomial-size program, all but this fraction of
-positives are accepted and require at least \(B\) tests on
+positives are accepted and require at least \(B_a\) tests on
 \emph{every} compatible accepting path.
 \end{corollary}
 
@@ -296,7 +296,7 @@ every positive is accepted. Otherwise a rejected positive has
 The exceptional inputs can depend on the program. For each target,
 Proposition~\ref{unit} gives an exact polynomial-size graph in which
 more than a \(2^{-N/5}\) fraction of positives take at most \(N\)
-tests. Thus \(2^{-cN}\) fails as a uniform upper bound at \(B\)
+tests. Thus \(2^{-cN}\) fails as a uniform upper bound at \(B_a\)
 for every \(c\ge1/5\). The range \(0<c<1/5\) remains open.
 
 \subsection{Information in the state of an adaptive program}
@@ -318,7 +318,7 @@ best choice of sign can be made separately in each summand.
 Let \(N,B\ge1\) and \(S,T\ge0\) be integers. Suppose there are at most
 \(2^S\) states in total. Put
 \[
- L=\fl{\log\fl{N/(S+B)}},\qquad j=\fl{\log L},
+ L=\bigl\lfloor\log\fl{N/(S+B)}\bigr\rfloor,\qquad j=\fl{\log L},
 \]
 with the integer logarithm of zero defined to be zero. Then
 \[
@@ -648,9 +648,9 @@ at most \(h'r'\). For \(d_v>r'\) put \(A=sr'\). The average mass
 with no hit is at most \(e^{-A}\). It can concentrate in histories
 where the symbol itself is rare. For either symbol, write \(q'\)
 for its posterior probability and \(u'\) for its heavy, unhit mass.
-The tangent estimate
+With zero cost at \(q'=0\), the tangent estimate
 \[
- u'\frac{h_2(q')}{q'}\le(Au'+e^{-A})/\ln2
+ u'\,\frac{h_2(q')}{q'}\le(Au'+e^{-A})/\ln2
 \]
 charges two constants but only one total mass when summed over both
 symbols. For \(2h'r'\le1\), \(0<z\le1/2\) and \(g_s\le z^2\),
@@ -680,11 +680,11 @@ forces a large value of
 \(B_0\). Lemma~\ref{selectdistance} now gives a useful \(j\)
 with \(\pi_j(B_0)\ge2^{-pj}\). At \(J=pj\) the signed mass is
 at least \(2^{-7J-1}\), too large for four-input cancellation.
-The dependence on time is
+The following diagram summarizes the choice of scales.
 \[
- (2+A)e^{-A}\ \Longrightarrow\ f_{s_i}\ge e^{-v_i^2}
- \ \Longrightarrow\ \ln p=O(H^2\ln^2(2H))
- \ \Longrightarrow\ \ln\ln R=O(H^2\ln^2(2H)).
+ (2+A)e^{-A}/\ln 2\ \leadsto\ f_{s_i}\ge e^{-v_i^2}
+ \ \leadsto\ \ln p=O(H^2\ln^2(2H))
+ \ \leadsto\ \ln\ln R=O(H^2\ln^2(2H)).
 \]
 
 \subsection{Keeping a signed average through the cuts}
@@ -908,12 +908,12 @@ Apply Lemma~\ref{pair}, calling the indices in \(B_0\) blue and the rest red.
 Fix \(B_0,j\) with probability in \eqref{many} at least \(2^{-C_1j}\).
 Take
 \[
- t=\ce{j/2},\qquad s=\fl{j/2},\qquad l=\ce{L_0 j},\qquad
+ t=\ce{j/2},\qquad s=\fl{j/2},\qquad L=\ce{L_0 j},\qquad
  L_0\ge \max\{16,64(C_1+1)/\gamma\}.
 \]
 Here \(L_0\) is fixed. Draw independent uniform subsets
 \(A,B\subset U\) of sizes \(t,s\) and \(J_Y\subset Y,J_Z\subset Z\)
-of size \(l\) each. Write \(J=J_Y\cup J_Z\).
+of size \(L\) each. Write \(J=J_Y\cup J_Z\).
 For \(x\in\Omega\) let \(R_x(A)\) indicate that the red certificates
 of \(x\) miss all of \(A\). Set it to zero outside \(\Omega\),
 and define \(R_x(B)\) in the same way. Let \(G_J(y)\) indicate that
@@ -941,16 +941,16 @@ to two inputs cannot be on a changed coordinate. Hence the red tests
 miss \(A\cup B\) on these pairs. The first matching blue paths of
 \(y\in\Omega\) test at most \(\delta pa\le2\delta KN\) bits altogether.
 During sampling without replacement, each block has at least
-\(n-l+1\ge N/6\) choices left, for large \(N\). Each draw has conditional
+\(n-L+1\ge N/6\) choices left, for large \(N\). Each draw has conditional
 probability at least \(1-12\delta K\) of avoiding the tests. Thus
 \begin{equation}\label{pos}
-\Lambda\ge 2^{-\Delta-C_1 j-o(j)}(1-12\delta K)^{2l}
-      \ge 2^{-(C_1+1)j-\gamma l/64}
-      \ge 2^{-\gamma l/32}.
+\Lambda\ge 2^{-\Delta-C_1 j-o(j)}(1-12\delta K)^{2L}
+      \ge 2^{-(C_1+1)j-\gamma L/64}
+      \ge 2^{-\gamma L/32}.
 \end{equation}
 Here \(\Delta=o(j)\) and \(-\log(1-z)\le3z\) for \(0\le z\le1/2\).
 In particular the cost of avoiding the blue tests in both blocks
-is at most \(72\delta K l\le \gamma l/64\) bits.
+is at most \(72\delta K L\le \gamma L/64\) bits.
 
 Whenever the three indicators equal one, the red paths for \(x\)
 still match \(y\), and the blue paths witnessing \(G_J(y)\) complete
@@ -965,9 +965,9 @@ Here we dropped the indicators and used a uniform \(x\) on the
 Each such error costs twice its probability, hence
 \begin{equation}\label{signed}
 C=\E R_x(A)R_x(B)G_J(y)(-1)^{F(y)+b}
-          \ge\Lambda-2^{1-\eta N}\ge2^{-\gamma l/16}
+          \ge\Lambda-2^{1-\eta N}\ge2^{-\gamma L/16}
 \end{equation}
-for large \(N\), using \(l=o(N)\).
+for large \(N\), using \(L=o(N)\).
 
 \pp{The four corners}
 Apply \eqref{box} at fixed \(x,J\) with red factors of norm at most one and
@@ -976,16 +976,16 @@ It bounds \(|C|^4\) by the mean of the four kernel values multiplied together.
 In particular the restriction \(x\in\Omega\) has disappeared before any
 averaging over the free coordinates. Fix the four sets, \(J\) and all bits outside \(J\). The four blue indicators
 are constant on this cube, regardless of how many matching paths they encode.
-For a regular quadruple, \(l\ge16t\) and \(l/\sqrt q\to\infty\), so
-Lemma~\ref{free} gives absolute mean at most \(2^{-\gamma l}\).
+For a regular quadruple, \(L\ge16t\) and \(L/\sqrt q\to\infty\), so
+Lemma~\ref{free} gives absolute mean at most \(2^{-\gamma L}\).
 Consequently
 \[
-   |C|^4\le 2^{-\gamma l}+\binom{|U|}t^{-1}
+   |C|^4\le 2^{-\gamma L}+\binom{|U|}t^{-1}
                     +2\binom{|U|}s^{-1}
-            \le 2^{-\gamma l}+2^{-\omega(l)}.
+            \le 2^{-\gamma L}+2^{-\omega(L)}.
 \]
-Indeed \(\log\binom us\ge s\log(u/s)=\omega(l)\), and similarly for \(t\).
-But \eqref{signed} gives \(|C|^4\ge 2^{-\gamma l/4}\), a contradiction.
+Indeed \(\log\binom us\ge s\log(u/s)=\omega(L)\), and similarly for \(t\).
+But \eqref{signed} gives \(|C|^4\ge 2^{-\gamma L/4}\), a contradiction.
 \end{proof}
 
 \section{Prediction without a visit table}\label{query}
@@ -1012,8 +1012,8 @@ for the total number of tests in block \(D\), charging each repetition.
 Let \(H_U\) be the coordinates of \(U\) missed by all red segments. In \(Y,Z\)
 define \(H_D\) using misses of blue segments. Set
 \[
- e_U=2\left(\fl{\frac{t_U}{3n}}+1\right),\qquad
- e_D=5\left(\fl{\frac{t_D}{12n}}+1\right)\quad (D=Y,Z).
+ e_U=2\left(\left\lfloor\frac{t_U}{3n}\right\rfloor+1\right),\qquad
+ e_D=5\left(\left\lfloor\frac{t_D}{12n}\right\rfloor+1\right)\quad (D=Y,Z).
 \]
 The definitions charge repetitions to their own block and give
 \[
@@ -2491,7 +2491,7 @@ Each such component has at least \(2^{N-n-3}\) fast positives.
 The nine slices are disjoint and together give a conditional fraction
 at least \(9\cdot2^{-n-3}>2^{-N/5}\).
 
-Eventually \(B>N\) in~\eqref{newcut}. Thus \(2^{-cN}\) fails
+Eventually \(B_a>N\) in~\eqref{newcut}. Thus \(2^{-cN}\) fails
 for every \(c\ge1/5\) and both targets. The case \(0<c<1/5\)
 remains open.
 
@@ -2531,14 +2531,14 @@ both lower bounds of this paper simultaneously?
 \sectionmark{Auxiliary estimates}
 \subsection{Interpolation for the weighted trace matrix}\label{appRank}
 \begin{proof}[Proof of Lemma~\ref{rank}]
-Extension of scalars to \(\F_q\) preserves rank, as witnessed by nonzero minors. Let \(d=2^l\) be the largest power of two strictly below
+Extension of scalars to \(\F_q\) preserves rank, as witnessed by nonzero minors. Let \(d=2^\ell\) be the largest power of two strictly below
 \(w\), and let \(e=q/d\). Since \(d\ge w/2\ge4\sqrt q\),
 we have \(e\le d/16\). Entrywise multiplication by
 \((a+b)^{d+1}=(a^d+b^d)(a+b)\) increases rank by a factor of at most four,
 by expanding into four separable terms. The product is
 \[
- \sum_{0\le j<l} c_a^{2^j}(a+b)^{d+1-2^j}
-  +\sum_{l\le j<m} c_a^{2^j}(a^d+b^d)^{e+1-2^{j-l}}.
+ \sum_{0\le j<\ell} c_a^{2^j}(a+b)^{d+1-2^j}
+  +\sum_{\ell\le j<m} c_a^{2^j}(a^d+b^d)^{e+1-2^{j-\ell}}.
 \]
 For the latter terms we added \(q-1\) to the exponent of \(a+b\).
 Treat the second sum as a polynomial in \(b^d\) of degree at most \(e\),
