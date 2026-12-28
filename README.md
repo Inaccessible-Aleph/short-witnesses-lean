@@ -1,5 +1,7 @@
 # Short Witnesses and State Prediction in Boolean Branching Programs
 
+Jiale Tang · Southern University of Science and Technology
+
 [Read the paper](output/pdf/short-witnesses-revised.pdf) · [LaTeX source](short-witnesses-revised.tex) · [Formalization map](FORMALIZATION.md) · [Revision notes](REVISION.md) · [Contribution record](PROVENANCE.md)
 
 This 43-page full version proves two bounds for a single explicit Boolean quartic. For either target and every fixed K ≥ 1, an exact nondeterministic program needs exponential size if each positive has even one accepting path of at most KN bit tests. The time bound also controls the fraction of positives with a short path. On uniform inputs, prediction with constant advantage from polynomially many states requires Ω(N log N) adaptive bit queries.
@@ -40,4 +42,4 @@ To audit an existing successful core build, use `python -B -X utf8 validation/au
 * [SHA256SUMS](SHA256SUMS) covers distributed files except the manifest itself. On systems with GNU coreutils, use `sha256sum -c SHA256SUMS` from the root before building.
 * [FORMALIZATION.md](FORMALIZATION.md) states the scope of each claim. The short-interval assertions in analytic number theory are explicit inputs. The main Boolean results, finite charges and exact isolation criterion are independent of them.
 
-To typeset the standalone source, run `pdflatex -no-shell-escape short-witnesses-revised.tex` three times. All bibliography entries are embedded. The author fields are intentionally blank.
+To typeset the standalone source, run `pdflatex -no-shell-escape short-witnesses-revised.tex` three times. All bibliography entries are embedded. The signed preprint is dated December 28, 2026. The [single TeX file](short-witnesses-revised.tex) contains the complete paper, including its references. Section 9 links back to this repository.

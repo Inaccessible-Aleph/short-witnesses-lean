@@ -1,4 +1,4 @@
-% Full version. Compile with pdfLaTeX (three passes) from this directory.
+% arXiv preprint. Compile with pdfLaTeX (three passes) from this directory.
 % Only this file is needed to typeset the paper. All references are embedded.
 \documentclass[letterpaper,11pt]{article}
 \usepackage[margin=1in,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
@@ -18,16 +18,28 @@
 \usepackage[unicode,colorlinks=true,allcolors=accent,
   bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
 \hypersetup{pdftitle={Short Witnesses and State Prediction in Boolean Branching Programs},
+ pdfauthor={Jiale Tang},
  pdfsubject={Exponential size lower bounds and a time-space tradeoff for a Boolean quartic},
  pdfkeywords={branching programs, nondeterminism, semantic read-once, time-space lower bounds, entropy, finite fields}}
-% Author block. Enter the names and affiliations between the last braces.
-% For multiple authors, separate lines with \\ and give an affiliation on each line.
-\newcommand{\PaperAuthors}{}
-\newcommand{\PaperAffiliations}{}
-% Defining \AnonymousReview suppresses the repository link in the PDF.
-\newif\ifShowRepository
-\ifdefined\AnonymousReview\ShowRepositoryfalse\else\ShowRepositorytrue\fi
-\newcommand{\PaperDate}{December 2026}
+\title{Short Witnesses and State Prediction\\[3pt]in Boolean Branching Programs}
+\author{Jiale Tang\\[3pt]
+  \normalsize Southern University of Science and Technology\\[1pt]
+  \small\href{mailto:12611255@mail.sustech.edu.cn}{\texttt{12611255@mail.sustech.edu.cn}}}
+\date{December 28, 2026}
+% Compact title block for the proof guide on page one.
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begingroup\centering
+    {\LARGE\bfseries\@title\par}
+    \vspace{.8em}
+    {\large\@author\par}
+    \vspace{.55em}
+    {\normalsize\@date\par}
+  \endgroup}
+\makeatother
+\renewenvironment{abstract}
+  {\par\bigskip\centerline{\bfseries\abstractname}\medskip\noindent}
+  {\par\medskip}
 \setlength{\emergencystretch}{1.6em}
 \setlength{\textfloatsep}{13pt plus 3pt minus 3pt}
 \setlength{\intextsep}{12pt plus 2pt minus 2pt}
@@ -68,26 +80,9 @@
 \setlength{\abovedisplayshortskip}{3pt plus 2pt}
 \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}
 \pagenumbering{roman}
+\maketitle
 \thispagestyle{empty}
-\begin{center}
-  \vspace*{.18in}
-  {\LARGE\bfseries\color{ink}Short Witnesses and State Prediction\\[5pt]
-  in Boolean Branching Programs\par}
-  \ifx\PaperAuthors\empty\relax\else
-    \vspace{1.3em}{\large \PaperAuthors\par}
-    \vspace{.35em}{\PaperAffiliations\par}
-  \fi
-  \vspace{1em}
-  {\sffamily Revised full version \quad\textperiodcentered\quad \PaperDate%
-  \ifShowRepository
-    \quad\textperiodcentered\quad
-    \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{Code and logs (access required)}%
-  \fi\par}
-\end{center}
-\vspace{.2em}
-\begin{center}\textbf{Abstract}\end{center}
-\vspace{-.35em}
-\noindent
+\begin{abstract}
 We prove two time--space lower bounds for branching programs on the
 same explicit Boolean quartic \(F_N\), computable in polynomial time.
 
@@ -120,6 +115,7 @@ For the Beame--Jayram--Saks quadratic with dyadic \(n\) and ordinary
 binary digits, we characterize zero-error coverage. Switching from the
 least to the greatest prime in \((n,2n)\) reduces it exponentially
 at every fixed time fraction in \((21/40,1)\), even at unrestricted size.
+\end{abstract}
 \vfill
 \noindent{\large\sffamily\bfseries\color{ink}Guide to the proofs}\par
 \medskip
@@ -2125,7 +2121,7 @@ The additional threshold involving \(c_\eta\) still applies.
 
 The Lean statements use one canonical family for both theorems.
 We give the finite conventions needed to compare them with the paper.
-The supplement's \code{FORMALIZATION.md} maps proofs to source files.
+In the \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{Lean supplement}, \code{FORMALIZATION.md} maps proofs to files.
 Names below are relative to \code{Branching.Program}.
 
 \subsection{The common function and the models}
@@ -3374,7 +3370,7 @@ entropy estimates, state prediction, counterexamples, coverage and
 encoding proofs, and comparisons with prior work.
 Undermind assisted with literature discovery and citation tracing.
 Section~\ref{formal} describes the machine checks.
-The authors are responsible for the mathematics, originality,
+The author is responsible for the mathematics, originality,
 software and references.
 
 \begin{thebibliography}{99}
