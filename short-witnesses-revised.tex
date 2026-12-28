@@ -13,9 +13,9 @@
   \usepackage[protrusion=true,expansion=false]{microtype}
 \fi
 \usepackage{xcolor,fancyhdr,enumitem}
-\definecolor{ink}{HTML}{153347}
-\definecolor{accent}{HTML}{005C64}
-\usepackage[unicode,colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+\definecolor{ink}{HTML}{000000}
+\definecolor{accent}{HTML}{0000FF}
+\usepackage[unicode,colorlinks=true,allcolors=accent,
   bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
 \hypersetup{pdftitle={Short Witnesses and State Prediction in Boolean Branching Programs},
  pdfsubject={Exponential size lower bounds and a time-space tradeoff for a Boolean quartic},
@@ -81,46 +81,45 @@
   {\sffamily Revised full version \quad\textperiodcentered\quad \PaperDate%
   \ifShowRepository
     \quad\textperiodcentered\quad
-    \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{Code and verification logs}%
+    \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{Code and logs (access required)}%
   \fi\par}
 \end{center}
 \vspace{.2em}
 \begin{center}\textbf{Abstract}\end{center}
 \vspace{-.35em}
 \noindent
-We give a polynomial-time Boolean quartic \(F_N\) that is hard both
-to certify and to predict with a small branching program.
+We prove two time--space lower bounds for branching programs on the
+same explicit Boolean quartic \(F_N\), computable in polynomial time.
 
-\emph{Short witnesses.} Consider either fiber of \(F_N\). If every
-member has one compatible accepting path of at most \(KN\) bit tests
-and no nonmember is accepted, the graph has \(2^{\Omega_K(N)}\)
-vertices for every fixed \(K\). This answers Jukna's Research
-Problems 16.12 and 17.5 and includes the ordinary strong read-once
-model of Jukna and Razborov. Our partial-coverage bound charges only
-negatives with a witness at the same cutoff. In every exact
-polynomial-size program, for each fixed \(0<\alpha<1\), all but a
-\(2^{-N^\alpha}\) fraction of positives need
-\(\Omega(N\sqrt{\ln\ln N}/\ln\ln\ln N)\) tests on every compatible
-accepting path.
+\emph{Short witnesses.} Fix any constant \(K\ge1\) and either bit
+\(b\). An exact nondeterministic program for \(F_N^{-1}(b)\) needs
+\(2^{\Omega_K(N)}\) vertices if each positive has an accepting
+path of at most \(KN\) bit tests, with arbitrary repetitions.
+Our partial-coverage bound charges only false positives witnessed
+by the same deadline. In every exact polynomial-size
+program, for each fixed \(0<\alpha<1\), all but a \(2^{-N^\alpha}\)
+fraction of positives require
+\(\Omega(N\sqrt{\ln\ln N}/\ln\ln\ln N)\) tests on
+\emph{every} accepting path.
 
-\emph{State prediction.} On uniform inputs, advantage
-\(\delta=2\Pr[\mathrm{correct}]-1>0\) from \(2^S\) states requires
+\emph{State prediction.} On a uniform input, predicting \(F_N\) from
+the state after \(T\) adaptive bit queries with advantage
+\(\delta=2\Pr[\mathrm{correct}]-1>0\) requires
 \[
-       T\ge (3/50-o(1))N\log_2 R_\delta,\qquad
-       R_\delta=N/(S+\log_2(2/\delta))\longrightarrow\infty .
+ T\ge (3/50-o(1))N\log_2 R_\delta,\qquad
+ R_\delta=\frac{N}{S+\log_2(2/\delta)}\longrightarrow\infty .
 \]
-This includes independent random seeds under common resource bounds.
-At polynomial size, constant advantage costs \(\Omega(N\log N)\) queries.
+An independent seed may select any deterministic program with at most
+\(2^S\) states. At polynomial size, constant advantage costs \(\Omega(N\log N)\) queries.
 
-Two sparse changes expose a bilinear form. Ordering certificates
-preserves a witness. Replaying paths on four related inputs preserves
+Two sparse changes expose a bilinear form. Ordered certificates
+preserve an accepting path, while replaying four trajectories controls
 a signed average. Lean checks both arguments.
 
-For the quadratic of Beame, Jayram and Saks on \(n\) field elements
-with \(n\) dyadic, we characterize short, error-free certificates.
-With ordinary digits, switching from the least to the greatest prime
-in \((n,2n)\) reduces optimal error-free coverage exponentially at every
-fixed time fraction in \((21/40,1)\), even with unrestricted size.
+For the Beame--Jayram--Saks quadratic with dyadic \(n\) and ordinary
+binary digits, we characterize zero-error coverage. Switching from the
+least to the greatest prime in \((n,2n)\) reduces it exponentially
+at every fixed time fraction in \((21/40,1)\), even at unrestricted size.
 \vfill
 \noindent{\large\sffamily\bfseries\color{ink}Guide to the proofs}\par
 \medskip
@@ -128,13 +127,13 @@ fixed time fraction in \((21/40,1)\), even with unrestricted size.
 \toprule
 \textbf{Question} & \textbf{Argument} & \textbf{Page}\\
 \midrule
-What do the bounds cover? & \hyperref[intro]{Models and prior work} & \pageref{intro}\\
+What does a test budget allow? & \hyperref[intro]{Short witnesses} & \pageref{intro}\\
 How many inputs are fast? & \hyperref[clockintro]{Time and short errors} & \pageref{clockintro}\\
-Where is the finite estimate? & \hyperref[errproof]{Growing time and the finite bound} & \pageref{errproof}\\
+How do the budgets differ? & \hyperref[xhcompare]{Comparison with Xiao and Huang} & \pageref{xhcompare}\\
 Why a quartic? & \hyperref[function]{Construction and proof overview} & \pageref{function}\\
  & \hyperref[corners]{Cancellation on four inputs} & \pageref{corners}\\[3pt]
 How can a witness change? & \hyperref[nbp]{The short-witness bound} & \pageref{nbp}\\
- & \hyperref[entropy]{Entropy of ordered certificates} & \pageref{entropy}\\[3pt]
+ & \hyperref[entropy]{Entropy and the finite time bound} & \pageref{entropy}\\[3pt]
 What can the state predict? & \hyperref[query]{Proof without a visit table} & \pageref{query}\\
  & \hyperref[sampleproof]{High precision and sparse tables} & \pageref{sampleproof}\\
  & \hyperref[recordproof]{Cancellation for one record} & \pageref{recordproof}\\[3pt]
@@ -147,33 +146,36 @@ How much does the code matter? & \hyperref[bjsbits]{Bit tests on the BJS quadrat
 
 \section{Introduction}\label{intro}
 
-Suppose an accepting computation reads \(2N\) bits of an
-\(N\)-bit input. It can read every bit once and spend the remaining
-\(N\) tests wherever the input suggests. In a nondeterministic graph,
-even the choice of computation can depend on the entire input.
-How many positive inputs can a small graph certify this way?
+With \(2N\) tests a path can read every bit twice. It can also
+spend half its budget on one bit. A nondeterministic program can
+choose a different path for each input. How many inputs can a small
+program certify with this freedom?
 
-For one explicit Boolean quartic \(F_N\), every exact polynomial-size
-graph certifies at most an exponentially small fraction. The same
-holds with any fixed constant in place of two. Even guessing the
-value of this quartic on \(51\%\) of uniform inputs takes
-\(\Omega(N\log N)\) queries in a deterministic polynomial-size graph.
+Fix either target bit of our explicit Boolean quartic \(F_N\).
+In any exact polynomial-size program, only an exponentially small
+fraction of positives admit such a path. This holds with \(2\)
+replaced by \emph{any fixed} \(K\ge1\). In fact, for each fixed
+\(0<\alpha<1\) and all large \(N\), the shortest accepting path needs
+at least \(2^{-47}N\sqrt{\ln\ln N}/\ln\ln\ln N\) tests on all but a
+\(2^{-N^\alpha}\) fraction of positives (Corollary~\ref{early}).
 
-Cut a path at a few states. To bound coverage, we must preserve
-\emph{one} compatible path when we exchange pieces between inputs.
-To bound prediction, we must control the \emph{sign} of the sum
-over all records of these states. Section~\ref{function} explains
-how one four-input identity handles both tasks. Programs may be
-nonuniform. Logs are binary except \(\ln\).
+What if the program only needs to guess \(F_N\)? On uniform inputs,
+even \(51\%\) accuracy requires \(\Omega(N\log N)\) adaptive bit queries
+in a polynomial-size deterministic program (Corollary~\ref{rand}).
 
-\subsection{One short accepting path}
+Both proofs cut paths into segments. For witnesses we must preserve
+one accepting path when we exchange pieces. For prediction we must
+control a signed sum over all the records of the cuts. Section~\ref{function}
+gives the common algebraic argument. Logs are binary except \(\ln\).
 
-A nondeterministic branching program is a directed acyclic graph with
-a source and an accepting sink. Edges are silent or carry literals
-\(x_i=e\), \(e\in\{0,1\}\). A path is \emph{consistent} if some input
-satisfies all its literals. The program accepts \(x\) if a source-to-sink
-path agrees with \(x\). Let \(V\) count all vertices. Silent edges
-permit arbitrary guesses. Each test reads one bit. Repetitions count.
+\subsection{One accepting path within a total test budget}
+
+A nondeterministic program is a directed acyclic graph with a source
+and an accepting sink. Edges are silent or test literals \(x_i=e\).
+The program accepts if some source-to-sink path agrees with the
+input. A path is \emph{consistent} if some input satisfies all its
+literals. We count all \(V\) vertices and charge for each test, including
+repetitions. Silent guesses are free. Programs may be nonuniform.
 
 \begin{theorem}[Short witnesses]\label{thmb}
 Fix \(K\ge1\), \(0<\eta\le1\) and \(b\in\{0,1\}\).
@@ -187,9 +189,11 @@ path consistent with \(x\) using at most \(KN\) tests. Then
 \]
 \end{theorem}
 
-Both fibers have density at least \(1/16\) for large \(N\)
-(Lemma~\ref{degree}). In the exact case the entire positive fiber
-therefore has deficit \(d=N-\log|L_+|\le4\).
+For target \(b\), a positive input satisfies \(F_N(x)=b\). Either fiber
+has density at least \(1/16\) for large \(N\) (Lemma~\ref{degree}).
+Under the error hypothesis, for \(S=o(N)\) at most a
+\(2^{-\Omega_{K,\eta}(N)}\) fraction of positives have a witness within
+\(KN\) tests. Covering the whole fiber gives \(N-\log|L_+|\le4\).
 
 \begin{corollary}[Consistent paths and ordinary strong read-once]\label{jukna}
 Exact recognition of either fiber of \(F_N\) requires \(2^{\Omega(N)}\)
@@ -203,26 +207,29 @@ In \textup{(iii)} any fixed read bound \(k\ge1\) suffices, with the
 constant in the exponent depending on \(k\).
 \end{corollary}
 \begin{proof}
-Condition (i) implies (ii). Each of (ii) and (iii) supplies one
-path of length at most \(N\) per positive. With quota \(k\) sum
-the occurrence counts on that same path to get \(kN\).
-Use Theorem~\ref{thmb} with \(\eta=1\) and zero errors.
+Each condition supplies a path of at most \(N\) tests per positive.
+For quota \(k\), sum all occurrence counts on the same path to
+obtain \(kN\). Apply Theorem~\ref{thmb} with zero errors and \(\eta=1\).
 \end{proof}
 
-Parts (i) and (ii) answer the nested Research Problems 16.12
-\cite[p.~464]{jukbook} and 17.5 \cite[p.~477]{jukweb} of Jukna on
-Boolean inputs~\cite{juknote}. The latter allows repeated reads.
-Counting silent edges toward the length only strengthens its hypothesis.
-Neither problem restricts inconsistent paths. Part (iii) requires
-just one qualifying path per accepted input, as in the ordinary strong
-model of Jukna and Razborov~\cite[\S4]{jr}.
+Parts (i) and (ii) correspond to Jukna's Research Problems
+16.12~\cite[p.~464]{jukbook} and 17.5~\cite[p.~477]{jukweb}.
+Neither restricts inconsistent paths~\cite{juknote}.
+Both questions have a prior public solution for a different family.
+Xiao and Huang~\cite[Theorem~3]{xh} prove (i) and even (iii) at quota one.
+Every positive input of their function has even Hamming weight.
+If an accepting path skipped a bit, flipping it would produce an
+accepted negative. Thus \(N\) tests force one read per bit, giving
+(ii) by Jukna's observation~\cite[p.~477]{jukweb}.
+Our independent proof allows any fixed \(K\) (Section~\ref{prior}).
 \newpage
-\phantomsection\pp{Time and short errors}\label{clockintro}
-Let \(\tau(x)\) be the minimum number of tests on an accepting path
-compatible with \(x\), or \(+\infty\) on rejection. Let
+\phantomsection\pp{From fixed multiples to superlinear time}\label{clockintro}
+Let \(\tau(x)\) be the least number of tests on a path accepting
+\(x\), or \(+\infty\) on rejection. Write
 \(\mathsf{Short}_T(x)=[\tau(x)\le T]\) and
-\(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\). Count each such negative
-once, regardless of longer witnesses. For \(y>1,\ \ln\ln z>1\) put
+\(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\).
+Only negatives in \(E_T\) will be charged, once each.
+For \(y>1,\ \ln\ln z>1\) set
 \[
    \psi(y)=\frac{\sqrt y}{\ln y},
    \qquad B_N(z)=2^{-45}N\psi(\ln\ln z).
@@ -240,15 +247,15 @@ depending only on \(\eta\). In particular, for fixed \(K\ge1\) and
 \(T=\fl{KN}\), we have \(S+d=\Omega_{K,\eta}(N)\).
 \end{corollary}
 
-Cutting before truncation could produce \(p\ce{T/p}>T\) tests when
-we replace segments. First store the remaining budget, initially
-\(\min(T,V-1)\) by acyclicity. Section~\ref{errproof} applies the
-finite bound to this graph of at most \(V^2\) vertices. Its false
-positives are exactly \(E_T\). For \(\eta=1\) one is allowed,
-and for \(\eta>1\) none.
+Theorem~\ref{thmb} charges all accepted negatives. To charge only
+\(E_T\), first store the remaining budget, initially \(\min(T,V-1)\)
+by acyclicity. The graph has at most \(V^2\) vertices. Truncation
+must precede cutting since recombined segments could use
+\(p\ce{T/p}>T\) tests (Section~\ref{errproof}).
+For \(\eta=1\) one short error is allowed. For \(\eta>1\) none is.
 
 \pp{The distribution of witness lengths}
-Choose \(L_+\) after seeing the graph, taking all early positives.
+Let \(X\) be uniform. Take all positives meeting the deadline as \(L_+\).
 \begin{corollary}[Time and the fraction of early positives]\label{early}
 Fix \(\eta>0\) and a function \(a\colon\mathbb R\to\mathbb R\)
 with \(a(x)\to\infty\) as \(x\to\infty\). Write
@@ -270,13 +277,12 @@ For \(a(x)=\ln\ln x\) at large \(x\), they give
 \begin{equation}\label{newcut}
  B_a=B_N(N)/4,\qquad U_a=\exp\!\big((\ln N)^{1/4}\big)=N^{o(1)}.
 \end{equation}
-At this cutoff the absolute probability is less than
-\(2^{S+2-N^\gamma}\) for every fixed \(0<\gamma<1\) eventually.
-For \(V\le N^C\) and fixed \(0<\alpha<1\), the conditional fraction
-is less than \(2^{-N^\alpha}\) for all sufficiently large \(N\).
-In every exact polynomial-size program, all but this fraction of
-positives are accepted and require at least \(B_a\) tests on
-\emph{every} compatible accepting path.
+For \(T<B_a\) the joint probability is then below \(2^{S+2-N^\gamma}\)
+eventually for each fixed \(0<\gamma<1\). If \(V\le N^C\), for each
+fixed \(0<\alpha<1\) the conditional fraction is below \(2^{-N^\alpha}\)
+for all sufficiently large \(N\). Thus in an exact polynomial-size
+program all but this fraction of positives require at least \(B_a\)
+tests on \emph{every} accepting path.
 \end{corollary}
 
 \begin{proof}
@@ -301,18 +307,15 @@ for every \(c\ge1/5\). The range \(0<c<1/5\) remains open.
 
 \subsection{Information in the state of an adaptive program}
 
-Each nonterminal state specifies an input index and two successors.
-A halted state stays fixed. Queries may repeat and cycles are allowed.
-The budget includes terminals. On a uniform input \(X\), let
-\(Y_T\) be the state after
-\(T\) steps. Define its optimal prediction advantage by
+Each deterministic state either queries one bit and branches on its
+value or is terminal and stays fixed. All states count. Cycles and
+repeated queries are allowed. Let \(Y_T\) be the state after \(T\)
+steps on uniform \(X\). Reporting the more likely bit in each state
+maximizes \(2\Pr[\mathrm{correct}]-1\), giving advantage
 \[
  A_T=\sum_y\left|\Pr[Y_T=y,F_N(X)=0]-\Pr[Y_T=y,F_N(X)=1]\right|.
 \]
-In each state, report the more likely output. This realizes \(A_T\) as
-the maximum of \(2\Pr[\mathrm{correct}]-1\) over all output tables.
-Equivalently \(A_T=\max_{|h|\le1}|\E[(-1)^{F_N(X)}h(Y_T)]|\), since the
-best choice of sign can be made separately in each summand.
+Choosing each sign separately gives \(A_T=\max_{|h|\le1}|\E[(-1)^{F_N(X)}h(Y_T)]|\).
 
 \begin{theorem}[State prediction]\label{thma}
 Let \(N,B\ge1\) and \(S,T\ge0\) be integers. Suppose there are at most
@@ -328,8 +331,7 @@ with the integer logarithm of zero defined to be zero. Then
 \]
 \end{theorem}
 
-This is an asymptotic application of a finite bound. The real lower bound
-on \(T\) first becomes positive at \(L=576\). We make no optimality claim.
+The resulting real lower bound on \(T\) first becomes positive at \(L=576\).
 
 \begin{corollary}[Prediction and randomization]\label{rand}
 Suppose a program predicts \(F_N\) on uniform inputs with advantage
@@ -353,93 +355,105 @@ Now \(L=\log R_\delta+O(1)\) and \(512+7j=o(L)\).
 
 For \(S=N^{o(1)}\) and \(\delta=2^{-N^\theta}\), \(0<\theta<1\) fixed,
 the coefficient of \(N\log N\) is at least \(3(1-\theta)/50-o(1)\).
-For always-correct early stopping, give a halted state its output sign
-and every other state zero. Then \(A_T\) bounds the probability of
-halting by \(T\).
+For always-correct early stopping, read out the output sign on halted
+states and zero elsewhere. Then \(A_T\) bounds the chance of halting
+by \(T\). Disjoint layers of width \(W\) including terminals give
+\(S=\ce{\log((T+1)W)}\). For polynomial width we may assume
+\(T\le N\log N\), preserving the leading term. The time cap is per seed.
 
-A width-\(W\) layered program can use the disjoint union of its
-layers, including terminals, with \(S=\ce{\log((T+1)W)}\). For
-polynomial width the leading term survives, since we may assume
-\(T\le N\log N\). The time cap applies to each seed. Expected time
-alone requires a separate argument.
+\subsection{Which restrictions matter?}\label{prior}
 
-\subsection{Earlier bounds and the source of the improvement}\label{prior}
+\phantomsection\pp{Reread coordinates and total tests}\label{xhcompare}
+Xiao and Huang~\cite[Theorem~3]{xh} combine binary shift interpolation
+with an eight-segment count. Write \(g_N\) for their function and
+\(u=\fl{(N-1)/M_0}\ge2\), with their constants denoted by \(M_0,C_0\).
+In a graph with no false positives and at most \(2^{4u}\) states,
+at most a \(2^{-16u}\) fraction of positives have at least one accepting
+walk reading each of the \(m=64C_0u\) data bits at most once.
+Cycles, silent edges and unrestricted auxiliary reads are allowed.
+
+Their Corollary~17 allows \(\kappa m\) distinct data bits to be
+reread arbitrarily often when \(0<\kappa<1/2\) and
+\(h_2(\kappa)+\kappa<1/(8C_0)\), with \(h_2\) binary entropy.
+Every bit is read, so \(T\) tests can reread at most \(T-N\) distinct
+bits. Since \(m=\Theta(N)\), this covers \((1+c)N\) tests for some \(c>0\).
+The companion manuscript~\cite[Theorem~1]{xiao} gives this
+conclusion explicitly for a separate finite-field construction.
+
+Two complete scans exceed the small reread allowance but fit
+Theorem~\ref{thmb} at \(K=2\). Conversely, their rule permits arbitrarily
+many tests of a single auxiliary bit.
+
+\pp{A parity counterexample}
+Parity also makes many zeros easy.
+For \(g_N(X)=1\) the shift equation fixes the first \(4u\) bits of
+row \(a_0\) and parity then fixes the check bit, given all other bits.
+Thus \(\rho=\Pr[g_N(X)=1]=2^{-4u-1}\)~\cite[Eq.~(4)]{xh}.
+A width-two program reads each bit once and accepts exactly the odd
+strings, all of which have \(g_N=0\). Hence
+\[
+ \Pr[\text{odd parity}\mid g_N(X)=0]=\frac{1}{2(1-\rho)}>\frac12,
+ \qquad 2\Pr[g_N(X)=0]-1=1-2^{-4u}.
+\]
+A constant zero prediction thus has advantage \(1-2^{-4u}\).
+For exact recognition of the zeros, silently choose between the
+parity branch and a branch for \(1-g_N\). Reverse the outputs of the
+logspace decider of~\cite[Proposition~4]{xh} and unroll its configuration
+graph to obtain the latter in polynomial size. More than half the
+zeros still have \(N\)-test witnesses.
 
 \pp{Two meanings of strong}
-Jukna and Razborov~\cite[\S4, pp.~236--237]{jr} distinguish two
-strong variants. In the ordinary one, some computation on each
-positive obeys the read quota, and no computation consistent with a
-negative accepts. Replace guesses by silent edges, label the test
-edges and join accepting sinks to a fresh sink by silent edges.
-Deleting the last edge recovers the original tests. This gives
-Corollary~\ref{jukna}(iii) at a cost of one extra vertex.
+In the ordinary strong model of Jukna and Razborov~\cite[\S4,
+pp.~236--237]{jr}, each positive needs one computation obeying
+the quota and no negative may be accepted. Make guesses silent,
+label the tests and join accepting sinks to a fresh sink.
+This preserves test sequences and gives Corollary~\ref{jukna}(iii)
+with one extra vertex. Section~9.2 treats other size conventions.
 
 In the semantic game~\cite[Definition~10]{jr} a corrupter answers
-over-quota reads. A positive needs a winning strategy. Cooperation
-can realize \(x_i=0\) followed by \(x_i=1\) at quota one on \(x_i=0\).
-The game requires rejection even with cooperation. The strong
-\emph{game} variant relaxes rejection to a passive corrupter but
-retains the strategy requirement on positives. We leave both games
-aside. For perfect matching compare the \(1\)-RS upper bound
-\cite[Proposition~6]{juk95} with~\cite[Theorem~15]{jr}.
+over-quota reads. Positives require a winning strategy. On negatives
+even cooperation must fail, except in the strong game where rejection
+need only hold against a passive corrupter. We leave both games aside.
+For perfect matching compare~\cite[Proposition~6]{juk95}
+with~\cite[Theorem~15]{jr}. Other models restrict inconsistent
+paths~\cite{brs}, occurrence patterns~\cite{razgon} or spans of earlier
+queries~\cite{gpt,lizhong}.
 
-Borodin, Razborov and Smolensky~\cite{brs} impose quotas even on
-inconsistent paths. Other models constrain the sequence of
-vertex-variable reads~\cite{razgon} or insist on linear queries
-outside the span of all queries leading to a node~\cite{gpt,lizhong}.
-Corollary~\ref{jukna} needs none of these restrictions.
+\pp{The alphabet and the cost of a query}
+Jukna~\cite[Theorem~1 and Lemma~1]{jukcode} selects one computation
+per positive and groups by segment endpoints. In his linear-code
+problem only the \(n\) word coordinates count toward \(kn\).
+The \(n^2\) matrix entries are free and \(q\ge2^{3k+10}\).
+Cook, Edmonds, Medabalimi and Pitassi~\cite{cemp} prove a ternary
+semantic read-once bound. Encoding a symbol as bits can separate its
+reads by many steps. The composition problem
+of~\cite[pp.~15:4, 15:17]{emp} remains outside our results.
 
-We count vertices. The \hyperref[sizesN]{conversions in Section~9.2} preserve
-exponential bounds for edge size and test-vertex size.
-
-\pp{What a symbol query can hide}
 For dyadic \(n\), Beame, Jayram and Saks (BJS)~\cite[Theorem~6 and
-Corollary~7]{bjs} study a quadratic equation over \(\F_q^n\).
-They take the least prime \(q_-\ge n\). At length \(c_\xi n\log\log n\)
-in \emph{symbols} their bound gives
-\(\log V=\Omega(n(\log n)^{1-\xi})\), for fixed \(0<\xi<1\).
-Their Boolean Theorem~9 concerns deterministic length \(1.0178n\).
-At polynomial size and zero short errors, their decomposition already
-bounds partial coverage at a suitable symbol cutoff by
-\(2^{-\Omega(n\sqrt{\log n})}\) (Appendix~\ref{bjsapp}).
-Simulating one bit by one symbol preserves only an \(o(M)\) cutoff
-in the \(M=n\ell\) bits of \(\ell=\ce{\log q}\)-bit words.
+Corollary~7]{bjs} use a quadratic over \(\F_{q_-}\) for the least prime \(q_-\ge n\).
+At \(c_\xi n\log\log n\) \emph{symbol} queries their bound gives
+\(\log V=\Omega(n(\log n)^{1-\xi})\) for fixed \(0<\xi<1\).
+Their Boolean Theorem~9 treats deterministic length \(1.0178n\).
+At polynomial size with no short errors their decomposition bounds
+partial coverage by \(2^{-\Omega(n\sqrt{\log n})}\) at a suitable
+symbol cutoff. One symbol query per bit yields only \(o(M)\) tests
+for \(M=n\ce{\log q}\) bits.
 
-Even the choice of prime can change how much a graph of
-\emph{unrestricted size} can certify. Use ordinary binary digits,
-allow \(3M/5\) bit tests and forbid short errors. At \(q_-\) the
-optimal fraction of legal positives covered is \(2^{-(2/5+o(1))M}\).
-At the greatest prime \(q_+<2n\) it is at most
-\(2^{-(16/21)M+O(n)}\). Both encodings have the same length.
-At \(q_-\) the high bit selects a small set of cheap words.
-At \(q_+\) even the cheapest word is expensive enough to preclude
-\emph{any} coverage at each fixed time fraction below \(19/40\)
-for large \(n\). Appendix~\ref{bjsapp} gives an exact
-criterion, allows short errors in the rate comparison and isolates
-the prime-interval input~\cite{bhp}. These estimates count legal
-field vectors. Theorem~\ref{thmb} concerns the full Boolean cube.
-
-\pp{Choosing a witness}
-Jukna~\cite[Theorem~1 and Lemma~1]{jukcode} already selects a computation
-per positive input and groups paths by segment endpoints. His linear-code
-problem has \(n\) word coordinates and \(n^2\) input matrix entries over
-a field of order \(q\ge2^{3k+10}\). Only tests of the word count towards
-\(kn\) on the chosen path. Matrix entries can be queried without limit.
-Here all queries cost one bit test. Cook, Edmonds, Medabalimi and
-Pitassi~\cite{cemp} prove a semantic read-once bound over three symbols.
-A binary encoding may separate two reads of the same symbol by many
-steps, forcing a reverse simulation to remember it or read it again.
-We answer the question for an explicit Boolean function, leaving the
-specific composition problem of Edmonds, Medabalimi and Pitassi
-\cite[pp.~15:4, 15:17]{emp} open.
+Even at unrestricted size, changing the prime changes coverage.
+With ordinary digits, \(3M/5\) tests and no short errors, the optimal
+fraction of legal positives is \(2^{-(2/5+o(1))M}\) at \(q_-\), but
+at most \(2^{-(16/21)M+O(n)}\) at the greatest prime \(q_+<2n\).
+The lengths agree. At \(q_-\) a high bit identifies cheap words.
+At \(q_+\) no coverage is possible at any fixed time fraction
+below \(19/40\) for large \(n\). Appendix~\ref{bjsapp} gives the exact
+criterion, treats errors and isolates the prime-interval input~\cite{bhp}.
+These bounds concern legal vectors. Theorem~\ref{thmb} uses the full cube.
 
 \pp{Adaptive prediction}
 Ajtai~\cite{ajtai} proved exponential size lower bounds for linear-time
-deterministic Boolean programs. Beame, Saks, Sun and Vee
-(BSSV)~\cite{bssv} obtained quantitative bounds for randomized programs.
-Table~\ref{baselines} compares single-output results, writing \(N\) for
-total input length. BSSV's \(G_n\) takes \(n\) vector bits and \(2n-1\)
-Hankel bits. Our function has fixed coefficients.
+deterministic Boolean programs. Table~\ref{baselines} compares our
+bound with Beame, Saks, Sun and Vee (BSSV)~\cite{bssv}. Their
+\(G_n\) has \(n\) vector bits and \(2n-1\) Hankel bits.
 
 \begin{table}[ht]
 \centering
@@ -462,32 +476,27 @@ This paper, Cor.~\ref{rand} & \(N\) & Average advantage & \(\Omega(\log R)\)\\
 \end{tabular*}
 \end{table}
 
-In BSSV~\cite[\S2]{bssv} a seed selects a program under common size
-and time bounds. Theorem~6.6 assumes small pointwise error, though
-its proof needs only small uniform error after fixing the seed.
-Corollary~6.7 amplifies by repeating on the \emph{same} input.
-A program with average advantage could always err on a fixed set,
-so this amplification alone would fail. Their logarithmic bound
-(Theorem~6.9) uses queries returning field elements from a domain
-of size at least \(n\).
-For oblivious Boolean programs the address at each time is fixed in
-advance and stronger bounds are known~\cite{bm}. Viola's
-Challenge~2.7~\cite{viola} asks to exclude the entire
-\(N\log^{O(1)}N\) range at polynomial width. Our bound leaves, for
-example, \(O(N\log^2 N)\) open.
+BSSV~\cite[\S2]{bssv} use common resource bounds across seeds.
+Their Theorem~6.6 assumes small pointwise error, though its proof
+uses only small uniform error after fixing a seed. Corollary~6.7
+amplifies on the same input. Average advantage permits failure on a
+fixed set, so repetition need give no improvement. Their logarithmic
+bound (Theorem~6.9) uses an alphabet of size at least \(n\).
 
-\newpage
-\pp{The matrix input and the contribution here}
-The internal manuscript \emph{Explicit Binary Matrices with Robust
+For oblivious programs the addresses are fixed in advance and
+stronger bounds hold~\cite{bm}. Viola's Challenge~2.7~\cite{viola}
+asks to rule out \(N\log^{O(1)}N\) time at polynomial width.
+Our bound leaves \(O(N\log^2N)\) open.
+
+\pp{The matrix input}
+An internal draft, \emph{Explicit Binary Matrices with Robust
 Submatrix Rank and Applications to Boolean Branching Programs}
-(15 December 2026, source SHA-256 prefix \code{6893bad014a0bc16})
-has no public posting, submission or publication. The date and digest
-identify a copy and establish no public priority. Its Lemma 2.1
-supplies the simple-pole estimate in Lemma~\ref{rank}, including the
-weights, constants and interpolation proof. Appendix~\ref{quadratic}
-specializes its Theorem 3.1. Neither main proof uses that comparison
-or the edge lower bound of its Theorem 8.1, which limits reads even
-on inconsistent paths.
+(15 December 2026, source SHA-256 prefix \code{6893bad014a0bc16}),
+has no public posting, submission or publication. Its date establishes no
+public priority. Its Lemma 2.1 supplies Lemma~\ref{rank}, including
+weights, constants and proof. Appendix~\ref{quadratic} specializes its
+Theorem 3.1. Neither main proof uses that comparison or its Theorem
+8.1, an edge bound restricting even inconsistent paths.
 
 Zhou and Li~\cite[\S4.2, Theorem B.2(a)]{zhou} publicly described
 Cauchy--Trace matrices before that date. Their full matrix in
@@ -499,11 +508,11 @@ choice \(c\colon A\to\F_q^\times\), even after seeing \(B\),
 \[
   \rank_{\F_2}\big(\Tr(c(a)/(a+b))\big)_{a\in A,b\in B}\ge w/32.
 \]
-These row weights act before the trace. The full rank formula alone
-does not control such submatrices. The new arguments produce usable
-rows and columns from ordered certificates or from signed simulation
-records. Both force the weights to depend on the computation.
-Appendix~\ref{appRank} includes the rank proof.
+The weights act before the trace. The full-matrix rank gives no such
+submatrix guarantee. Our proofs extract the rows and columns from
+ordered certificates and signed records, respectively. In both,
+the computation determines the weights. See Appendix~\ref{appRank}
+for the rank proof.
 
 \section{How the two proofs use the same quartic}\label{function}
 \sectionmark{The function and the two proofs}
@@ -533,20 +542,20 @@ In particular there is one polynomial-time algorithm for the whole family.
 \subsection{What to fix before changing the input}
 
 Cut the computation into \(p\) segments and record their end states.
-Color some segments red and the rest blue. Red should leave bits of \(U\) free for the two changes. Blue
-should leave bits of \(Y,Z\) free for the final rank argument.
+In the read-once argument of~\cite{xh}, the segments partition the
+data bits. Here one bit can occur in every segment. We seek a coloring
+in which red leaves enough of \(U\) free for two changes and blue
+leaves enough of \(Y,Z\) free for rank.
 
 \begin{itemize}
-\item \emph{Witnesses.} We may keep one large class of inputs with
-common endpoints. We need a single small set of blue segments for
-which many pairs in the class agree on the red paths. We first
-maximize a sum over \emph{all} distances with one blue set. Only
-then do we choose the distance.
+\item \emph{Witnesses.} Keep a large class with common endpoints.
+We need a single small set of blue segments for which many pairs
+in the class agree on the red paths. We first maximize a sum over
+\emph{all} distances with one blue set. Then we choose the distance.
 \item \emph{Prediction.} One class can have the wrong sign. We must
 sum over records, and different inputs favor different colorings.
-At high precision we sample addresses once per execution and use
-the \emph{same sample for every recoloring}. This makes the retention
-probability recoverable from a record.
+At high precision we use the \emph{same sample of addresses for every
+recoloring} of a run. The record then determines the retention probability.
 \end{itemize}
 
 \pp{A common sign calculation}
@@ -2255,10 +2264,10 @@ For Appendix~\ref{bjsapp}, \code{Meshulam} counts subcovers,
 identifies the optimal zero-error set, and \code{IntervalTransfer}
 takes the stated prime-interval hypothesis as input. The finite
 bounds, including the subcube estimate, need no such hypothesis.
-The cited prime-interval theorems and the separate prime number
-theorem application in Appendix~\ref{quadratic} are external.
-The supplement maps statements to Lean types. Identifying historical
-models and assessing priority require separate review.
+The prime-interval results, the prime number theorem in
+Appendix~\ref{quadratic} and the historical comparisons are external.
+The parity counterexample in Section~\ref{prior} is a paper argument.
+Neither main theorem uses the results of~\cite{xh,xiao}.
 
 \subsection{The discrete proof of Lemma~\ref{pair} in Lean}\label{discrete}
 
@@ -3357,19 +3366,16 @@ For all errors charged, one can omit \(\log(T+1)\).
 
 \section*{AI Disclosure}
 \markboth{AI disclosure}{}
-OpenAI Codex contributed to the early research, the internal matrix
-manuscript, the derivation and review of proofs, English drafting and
-revision, and the development and testing of the Lean formalization.
-This work affected Sections~1--10 and Appendices~A--B, including the two
-clock arguments, the estimates for rare symbols, the general mask law,
-state prediction, the counterexamples, the digit moments, error
-charges, the subcube bound, the zero-error criterion, prime-interval
-transfers and both encoding constructions. Codex also
-assisted with model and literature comparisons, the verification
-scripts and the numerical tests. Undermind assisted
-with literature discovery and citation tracing. Section~\ref{formal}
-describes the machine checks. The authors are responsible for the
-mathematics, originality, software and references.
+OpenAI Codex assisted with the early research, the internal matrix
+manuscript, proof development and review, drafting and revision,
+and the Lean proofs, verification scripts and numerical tests.
+Its use spans Sections~1--10 and Appendices~A--B, including the
+clock arguments, entropy estimates, state prediction, counterexamples,
+coverage and encoding proofs, and comparisons with prior work.
+Undermind assisted with literature discovery and citation tracing.
+Section~\ref{formal} describes the machine checks.
+The authors are responsible for the mathematics, originality,
+software and references.
 
 \begin{thebibliography}{99}
 \markboth{References}{}
@@ -3529,6 +3535,18 @@ Innovations in Theoretical Computer Science (ITCS), LIPIcs 185, article 70, 2021
 Emanuele Viola.
 \src{https://arxiv.org/abs/1311.5467}{Challenges in computational lower bounds}.
 arXiv:1311.5467, 2013.
+
+\bibitem{xh}
+Chengyao Xiao and Leyu Huang.
+\src{https://arxiv.org/abs/2612.38952v1}{An explicit exponential lower bound for Boolean semantic read-once nondeterministic branching programs}.
+arXiv:2612.38952v1, 2026.
+
+\bibitem{xiao}
+SCPmath.
+\src{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/phase6/source/BOOLEAN_ONCE_PAPER.md}{A Boolean branching program lower bound with a linear allowance of reread variables}.
+Working paper, 22 December 2026. See also the
+\href{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/phase6/source/BOOLEAN_EXPLICIT.md}{shift construction} and
+\href{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/research/phase7b/TRANSFER.md}{reread reduction}.
 
 \bibitem{zhou}
 Hanchao Zhou and Jialei Li.

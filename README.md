@@ -2,7 +2,11 @@
 
 [Read the paper](output/pdf/short-witnesses-revised.pdf) · [LaTeX source](short-witnesses-revised.tex) · [Formalization map](FORMALIZATION.md) · [Revision notes](REVISION.md) · [Contribution record](PROVENANCE.md)
 
-This distribution accompanies the 43-page full version. It contains the proof sources, dependency lock, indexed Lean statements, scripts and transcripts. There are no compiled project objects. The two Boolean results concern existential accepting paths and prediction from a bounded number of states. Appendix A.4 studies a different problem on legal field inputs for the Beame–Jayram–Saks quadratic.
+This 43-page full version proves two bounds for a single explicit Boolean quartic. For either target and every fixed K ≥ 1, an exact nondeterministic program needs exponential size if each positive has even one accepting path of at most KN bit tests. The time bound also controls the fraction of positives with a short path. On uniform inputs, prediction with constant advantage from polynomially many states requires Ω(N log N) adaptive bit queries.
+
+[Section 1](output/pdf/short-witnesses-revised.pdf#page=2) credits Xiao and Huang for the earlier Boolean read-once result and explains its consequence for the length-N problem. [The comparison](output/pdf/short-witnesses-revised.pdf#page=4) distinguishes total tests from distinct reread coordinates and gives a parity counterexample. The comparison is a written argument. The proof sources, indexed statements, dependency lock and verification transcripts are unchanged from the preceding edition. This revision did not rerun Lean.
+
+Appendix A.4 studies the Beame–Jayram–Saks quadratic on legal field inputs. The distribution contains no compiled project objects.
 
 ## Reproduce the full check
 

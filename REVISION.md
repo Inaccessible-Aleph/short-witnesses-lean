@@ -1,6 +1,14 @@
 # Revision record
 
-The predecessor was a 42-page manuscript. In this version the two Boolean results retain their hypotheses, theorem numbers and models. The introduction illustrates the change in coverage when only the prime is changed. The two new propositions are in Appendix A.4.
+## Total test budgets and the related read-once bounds
+
+This revision keeps the 43-page length, the theorem and equation numbers, and the two main proofs. The opening now starts with two scans of an N-bit input. It distinguishes a bound for every fixed multiple of N from the growing lower bound on the shortest path, and separates both from the question of predicting an output from an adaptive state.
+
+Sections 1.1 and 1.3 credit Xiao and Huang, explain the consequence for Jukna’s second question by sensitivity and compare the shift and finite-field constructions. The parity example on printed page 4 shows how their function can enforce a full scan and still admit short witnesses for over half of its zeros. Section 2.2 explains why the cuts in our witness argument may overlap. The [contribution record](PROVENANCE.md) gives the references. The [formalization map](FORMALIZATION.md) identifies the limits of the unchanged Lean evidence. No Lean compilation was performed for this edition.
+
+In both PDFs link text is blue (`#0000FF`). Other text, formulas, headings and rules are black (`#000000`).
+
+## Earlier changes from the 42-page manuscript
 
 ## Correction to the subcube comparison
 
@@ -23,7 +31,7 @@ Of the initial 176 indexed declarations, 170 retained the same raw type digest. 
 
 See the [formalization map](FORMALIZATION.md) for differences between the written and machine-checked arguments and for the external literature inputs.
 
-## Final typesetting
+## Earlier typesetting corrections
 
 Corollary 3 and Section 10 use the same cutoff `B_a` in (2). The overview states the zero-cost convention at zero marginal and includes the factor `1/ln 2` in the scale diagram. Theorem 2 also uses larger outer floor delimiters. Sections 4.2 and 5.1 and Appendix A.1 clarify the notation for block sizes, rounding and summation indices.
 

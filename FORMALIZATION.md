@@ -2,6 +2,12 @@
 
 The table follows the revised version of *Short Witnesses and State Prediction in Boolean Branching Programs*. Names below are short names. [results.tsv](lean/results.tsv) gives the fully qualified Lean statements and modules for all selected endpoints. [Paper.lean](lean/Paper.lean) loads them together. The list includes formal proofs of statements and chains of consequences. A chain can use an equivalent normalization or a stronger intermediate claim. The six graph-level applications in [Applications.lean](validation/Applications.lean) assemble the Appendix A.4 conclusions at the paper’s quantifiers. The three labels P7, P10 and P12 share the same conventions for coverage and errors.
 
+## Scope of the literature revision
+
+Theorem 1, Corollaries 1–4 and Theorem 2 retain their earlier hypotheses, constants and quantifier order. In Theorem 1 the error assumption counts all accepted negatives. Corollaries 2 and 3 count negatives with an accepting path by the specified deadline. Theorem 2 and Corollary 4 concern prediction under the uniform law. The earlier Lean sources, manifests of Lean types, scripts and transcripts are preserved byte for byte. Lean was not rerun for this revision.
+
+The comparison in Sections 1.1 and 1.3 uses a separate function from [Xiao and Huang](https://arxiv.org/abs/2612.38952v1). The implication for Jukna’s length-N problem, the deduction for some (1+c)N, and the odd-parity branch with its exact completion are arguments on paper. The count of zero inputs and the zero-query advantage use their equation (4). No Lean declaration in this distribution asserts these claims about their function. Their work supplies no hypothesis to either main proof here. See [the contribution record](PROVENANCE.md) for sources and a comparison of the two models.
+
 ## Two models
 
 An accepting witness is a walk whose tested literals fit the input. Silent choices are free. The vertex budget counts all vertices. The walk formulation allows cycles. Deleting loops preserves compatibility and cannot increase the query count. A layering argument must include the clock in the state when layer-specific transition functions are used.
