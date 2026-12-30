@@ -1,4 +1,4 @@
-import BranchingProofs
+import FiniteAverages
 import WeightedRank
 
 /-!

@@ -3,7 +3,7 @@ import LogRoom
 
 /-! Both upper bounds with quantifiers uniform in the field and the graph. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -19,5 +19,5 @@ theorem binary_injective {q w : ℕ} [Fact q.Prime] (room : q ≤ 2^w) :
   rw [Nat.testBit_lt_two_pow ((ZMod.val_lt x).trans_le u),
       Nat.testBit_lt_two_pow ((ZMod.val_lt y).trans_le u)]
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

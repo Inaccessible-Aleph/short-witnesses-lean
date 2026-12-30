@@ -3,7 +3,7 @@ import FixedStep
 /-! Remove the upper tail of the number of undisclosed labels before fixing
 the mask. A pointwise majorant avoids any conditioning on the mask. -/
 noncomputable section
-namespace Branching.Program.Paper.ClockProof
+namespace Branching.Program.ClockEntropy
 open Real Finset
 open scoped Classical
 
@@ -70,5 +70,5 @@ theorem fix_blue {s y : ℝ} (hs : 0 ≤ s)
   linarith [mul_le_mul_of_nonneg_left f pos.le, mul_pos h0 pos]
 
 end Model
-end Branching.Program.Paper.ClockProof
+end Branching.Program.ClockEntropy
 end

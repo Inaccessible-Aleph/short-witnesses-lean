@@ -1,0 +1,43 @@
+{
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "build": "One clean project build with locked upstream libraries. Each check sees only the object files in its import closure.",
+  "results": {
+    "main": {
+      "scope": "main",
+      "modules": 278,
+      "declarations": 131,
+      "matching_types": 131,
+      "axiom_reports": 131,
+      "module_owners": 131,
+      "applications": 0,
+      "dependency_chains": 8,
+      "upstream_revisions": 9,
+      "initial_project_objects": 0
+    },
+    "bjs": {
+      "scope": "bjs",
+      "modules": 68,
+      "declarations": 82,
+      "matching_types": 82,
+      "axiom_reports": 82,
+      "module_owners": 82,
+      "applications": 6,
+      "dependency_chains": 13,
+      "upstream_revisions": 9,
+      "initial_project_objects": 0
+    },
+    "all": {
+      "scope": "all",
+      "modules": 333,
+      "declarations": 213,
+      "matching_types": 213,
+      "axiom_reports": 213,
+      "module_owners": 213,
+      "applications": 6,
+      "dependency_chains": 21,
+      "upstream_revisions": 9,
+      "initial_project_objects": 0
+    }
+  }
+}

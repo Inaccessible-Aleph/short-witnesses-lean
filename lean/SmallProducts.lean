@@ -1,7 +1,7 @@
 import SplitMass
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -43,5 +43,5 @@ theorem small_count (B : ℕ) :
 
 def cutoff (n q : ℕ) := q*2^n
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

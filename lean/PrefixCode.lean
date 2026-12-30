@@ -2,7 +2,7 @@ import PrefixDAG
 import QuarticExpansion
 
 /-! Compile a prefix comparison and an exact polynomial fallback into a DAG. -/
-namespace Branching.Program.Paper.Example
+namespace Branching.Program.Example
 open TraceBias Family.Formula Witness
 open scoped Classical
 
@@ -89,4 +89,4 @@ theorem quick (w : Word I) (i : I) (l : List (Term I)) (ok : Fits x w) :
     (graph (compile w i l) b).Short w.length x :=
   hit x b ok (own (compile w i l))
 
-end Branching.Program.Paper.Example
+end Branching.Program.Example

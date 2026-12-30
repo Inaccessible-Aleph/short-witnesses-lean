@@ -1,62 +1,60 @@
-import Canonical
-import RateTargets
+import QuarticPrediction
+import VertexGrowth
 
-/-! Read this file first for the two goals. The input is Fin N → Bool.
-No finite-field hypotheses or layout choices occur in these statements. -/
-namespace Branching.Program.Family.Canonical
+/- SamplingBounds corollaries for the two public questions and the uniform-state bound.
+   No asymptotic notation or bound on the number of arcs occurs in the conclusions. -/
+namespace Branching.Program.MainTheorems
+open TraceBias Witness Information Family Family.Canonical
+open scoped Classical
 
-open TraceBias Witness Information Branching.Program.Dyadic
+variable {N t S B T : ℕ} {Q : Type} [Fintype Q] {b : Bool}
 
-variable {N C D T M t d : ℕ} {Q I : Type} {b : Bool}
+/-- The finite graph can use every distinct possible labelled or silent edge. -/
+theorem one_short (hN : 5 ≤ N)
+    (large : (4*shortConstant t)*(8*shortConstant t+4) ≤ N)
+    (G : Graph (Fin N) Q) (exact_on : ∀ x, G.Accepts x ↔ quartic N x = b)
+    (one : ∀ x, quartic N x = b →
+      ∃ v, G.Walk G.source v G.sink ∧ Fits x v ∧ v.length ≤ t*N) :
+    2^(N/(4*shortConstant t)) ≤ Fintype.card Q := by
+  let es := (Finset.univ : Finset (Edge (Fin N) Q)).toList
+  have cover : Covers G es := by
+    intro q l r _
+    simp [es]
+  have e := edge_bound (b:=b) (t:=t) hN G exact_on one es cover
+  apply vertex_growth (shortConstant_pos t) large
+  simpa [es, Edge, Fintype.card_prod, Fintype.card_option] using e
 
-/-- For each C and D the coefficient is (3 - 1/D)/50. -/
-theorem query_bound (hN : 5 ≤ N) (c : 1 ≤ C) (hd : 1 ≤ D)
-    (h : afterTime C D 0 ≤ N)
-    (A : Machine (Fin N) Q) (qs : List Q) (all : ∀ q, q ∈ qs) (size : qs.length ≤ N^C)
-    (sol : Computes A (quartic N) T) : (3*D-1)*N*N.log2 < 50*D*T :=
-  (bounds N hN).rational c hd h A qs all size sol
+/-- Jukna 17.5. Count literal tests, ignoring silent edges, on compatible walks. -/
+theorem consistent_length (hN : 5 ≤ N)
+    (large : (4*shortConstant 1)*(8*shortConstant 1+4) ≤ N)
+    (G : Graph (Fin N) Q) (exact_on : ∀ x, G.Accepts x ↔ quartic N x = b)
+    (limit : ∀ x v, G.Walk G.source v G.sink → Fits x v → v.length ≤ N) :
+    2^(N/(4*shortConstant 1)) ≤ Fintype.card Q := by
+  apply one_short (t:=1) hN large G exact_on
+  intro x hx
+  obtain ⟨v, w, f⟩ := (exact_on x).mpr hx
+  exact ⟨v, w, f, by simpa only [Nat.one_mul] using limit x v w f⟩
 
-/-- The ratio to N sqrt(floor(log₂ N)) exceeds every prescribed natural M. -/
-theorem target_A (C M : ℕ) (c : 1 ≤ C) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {Q : Type} {T : ℕ} (A : Machine (Fin N) Q) (qs : List Q),
-      (∀ q, q ∈ qs) → qs.length ≤ N^C → Computes A (quartic N) T →
-      (M*N)^2*N.log2 < T^2 := by
-  refine ⟨max 5 (afterRoot C M),?_⟩
-  intro N h Q T A qs all size sol
-  obtain ⟨base,threshold⟩ := Nat.max_le.mp h
-  exact (bounds N base).square_root c threshold A qs all size sol
+/-- Jukna 16.12. There is no condition whatsoever on incompatible walks. -/
+theorem weak_once (hN : 5 ≤ N)
+    (large : (4*shortConstant 1)*(8*shortConstant 1+4) ≤ N)
+    (G : Graph (Fin N) Q) (exact_on : ∀ x, G.Accepts x ↔ quartic N x = b)
+    (once : ∀ x v, G.Walk G.source v G.sink → Fits x v → (v.map Prod.fst).Nodup) :
+    2^(N/(4*shortConstant 1)) ≤ Fintype.card Q := by
+  apply consistent_length hN large G exact_on
+  intro x v w f
+  have le := (v.map Prod.fst).toFinset.card_le_univ
+  simpa only [List.toFinset_card_of_nodup (once x v w f), List.length_map, Fintype.card_fin] using le
 
-/-- Only one short witness per positive input. Other accepting walks are unrestricted. -/
-theorem edge_bound (hN : 5 ≤ N) (G : Graph (Fin N) Q)
-    (ex : Correct G (quartic N) b) (br : Witnesses G (quartic N) b t)
-    (es : List (Edge (Fin N) Q)) (cov : Covers G es) :
-    2^(N/shortConstant t) ≤ es.length+1 :=
-  (bounds N hN).edge_bound G ex br es cov
+/-- Eliminate the abstract precision predicate, state cover, and 'tiny' notation. -/
+theorem finite_bias (hn : 0 < N) (hb : 0 < B)
+    (A : Machine (Fin N) Q) (size : Fintype.card Q ≤ 2^S)
+    (adv : 10*((2 : Rat)^B)⁻¹ < Readout.stateBias A (quartic N) T Finset.univ.toList) :
+    let L := (N/(S+B)).log2
+    3*N*L < 50*T + 3*N*(512+7*L.log2) := by
+  refine Quartic.Direct.lower (S:=S) (B:=B) (T:=T) (f:=quartic N) ?_ hn hb A
+    Finset.univ.toList (by simp) (by simpa using size) adv
+  rw [←Family.Uniform.output_eq]
+  exact Family.Uniform.direct_precision N
 
-theorem existential_read (hN : 5 ≤ N) (G : Graph (Fin N) Q)
-    (ex : Correct G (quartic N) b) (br : HasReadWitness G (quartic N) b t)
-    (es : List (Edge (Fin N) Q)) (cov : Covers G es) :
-    2^(N/shortConstant t) ≤ es.length+1 :=
-  (bounds N hN).read_edges ex br es cov
-
-/-- Uniform in the graph and in the choice of the accepted output value. -/
-theorem target_B_short (C t : ℕ) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {Q : Type} {b : Bool} (G : Graph (Fin N) Q),
-      Correct G (quartic N) b → Witnesses G (quartic N) b t →
-      ∀ es, Covers G es → N^C < es.length := by
-  refine ⟨max 5 (afterEdges C t),?_⟩
-  intro N h Q b G ex br es cov
-  obtain ⟨base,threshold⟩ := Nat.max_le.mp h
-  exact (bounds N base).short_after threshold G ex br es cov
-
-/-- The semantic read-twice model from the handoff. -/
-theorem target_B (C : ℕ) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {Q : Type} {b : Bool} (G : Graph (Fin N) Q),
-      Correct G (quartic N) b → SemanticTwo G →
-      ∀ es, Covers G es → N^C < es.length := by
-  refine ⟨max 5 (afterEdges C 2),?_⟩
-  intro N h Q b G ex sem es cov
-  obtain ⟨base,threshold⟩ := Nat.max_le.mp h
-  exact (bounds N base).twice_after threshold G ex sem es cov
-
-end Branching.Program.Family.Canonical
+end Branching.Program.MainTheorems

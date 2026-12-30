@@ -1,10 +1,10 @@
 import EncodedRate
-import OctaveGrid
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-! Restrict short bit patterns to any finite domain. A greedy span argument
 counts the union using one monomial per set of queried bits. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded
+namespace Branching.Program.Encoded
 open Finset Module Submodule
 open scoped Classical
 
@@ -109,5 +109,5 @@ theorem pattern_mem (v : J → Bool) (s t : Finset J) {T : ℕ} (h : s.card+t.ca
       rw [eq]
       exact (polys b T).sub_mem a c
 
-end Branching.Program.Paper.Encoded
+end Branching.Program.Encoded
 end

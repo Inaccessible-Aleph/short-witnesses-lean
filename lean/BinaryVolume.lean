@@ -1,8 +1,8 @@
 import WeightedVolume
-import CombinedBounds
+import MatchingErrorRate
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -23,5 +23,5 @@ theorem small_binary (room : q ≤ 2^w) (B : ℕ) (bp : 0 < B) :
       (1*logb 2 B + (↑(1:ℕ):ℝ)*n) = logb 2 B + (↑(T+n:ℕ):ℝ) := by push_cast; ring
   rw [e,rpow_add (by norm_num : (0:ℝ)<2),eq,rpow_natCast]
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

@@ -1,8 +1,8 @@
-import FineGrid
+import VariableClockGrid
 /-! The grid envelope for every input-independent mask law with equal
     positive inclusion probabilities, without a product or fixed-size assumption. -/
 noncomputable section
-namespace Branching.Program.Paper.ClockProof.EqualMarginal
+namespace Branching.Program.ClockEntropy.EqualMarginal
 open Finset Real Ordered History Model
 open scoped Classical
 open Clock
@@ -91,7 +91,7 @@ theorem step (hs : 0 ≤ s) (hr : 0 ≤ r) (hh : 0 ≤ h) (ha : 1/2 ≤ a)
   linarith
 
 variable (P : Mesh K δ)
-theorem advanceFine
+theorem advance_grid
     (hq : 0 < q) (qu : q ≤ 1/2) (small : (2+32/log 2)*q ≤ P.w/128)
     (i : ℕ) (hi : i < P.m) (g : μ.G (instant K i) ≤ q^2)
     (prev : exp (-((speed i)^2)) ≤ μ.F (instant K i)) :
@@ -125,7 +125,7 @@ theorem advanceFine
   dsimp only [s] at e ⊢
   linarith [Slack.heavy big]
 
-theorem envelopeFine
+theorem grid_envelope
     (hq : 0 < q) (qu : q ≤ 1/2) (small : (2+32/log 2)*q ≤ P.w/128)
     (bu : M.Budget K) (low : 8*M.delta ≤ μ.size)
     (g : ∀ i ∈ P.grid, μ.G (instant K i) ≤ q^2) :
@@ -139,7 +139,7 @@ theorem envelopeFine
     induction j with
     | zero => exact le_trans (exp_le_exp.mpr (by rw [speed]; norm_num : -((speed 0)^2) ≤ -64)) (small_start.trans b)
     | succ i ih =>
-      exact μ.advanceFine P hq qu small i hj
+      exact μ.advance_grid P hq qu small i hj
         (g i (mem_range.mpr (by omega))) (ih (by omega))
   refine ⟨each,?_⟩
   have h := P.cap P.m le_rfl
@@ -147,13 +147,13 @@ theorem envelopeFine
   exact le_trans (exp_le_exp.mpr (by linarith [_root_.sq_nonneg (P.B:ℝ)] :
     -(8*(P.B:ℝ)^2) ≤ -((speed P.m)^2))) (each P.m le_rfl)
 
-theorem paper_grid (hq : 0 < q) (qu : q ≤ 1/2) (small : 66*q ≤ P.w/128)
+theorem entropy_grid (hq : 0 < q) (qu : q ≤ 1/2) (small : 66*q ≤ P.w/128)
     (bu : M.Budget K) (low : 8*M.delta ≤ μ.size) (g : ∀ i ∈ P.grid, μ.G (instant K i) ≤ q^2) :
     (∀ j ≤ P.m, exp (-((speed j)^2)) ≤ μ.F (instant K j)) ∧ P.w ≤ μ.F (instant K P.m) := by
   have z := Strong.half_two
   have c : 32/log 2 ≤ 64 := (div_le_iff₀ (by linarith : 0 < log 2)).mpr (by linarith)
-  exact μ.envelopeFine P hq qu ((mul_le_mul_of_nonneg_right (by linarith : 2+32/log 2 ≤ 66)
+  exact μ.grid_envelope P hq qu ((mul_le_mul_of_nonneg_right (by linarith : 2+32/log 2 ≤ 66)
     hq.le).trans small) bu low g
 end Law
-end Branching.Program.Paper.ClockProof.EqualMarginal
+end Branching.Program.ClockEntropy.EqualMarginal
 end

@@ -1,10 +1,10 @@
-import FiniteTower
-import PaperGrowth
+import CutoffParameters
+import PredictionGrowth
 
 /-! Uniform inversion of the finite bounds. All three logarithms have base two. -/
 noncomputable section
-namespace Branching.Program.Paper.Time
-open Real Filter AnonymousAudit
+namespace Branching.Program.Time
+open Real Filter CutoffEstimates
 open scoped Topology
 
 def third (x : ℝ) := logb 2 (logb 2 (logb 2 x))
@@ -59,4 +59,4 @@ theorem threshold (e : ℕ) :
   have h := Real.sqrt_le_sqrt (hr x ((le_max_right _ _).trans hx))
   rwa [sqrt_sq (by positivity)] at h
 
-end Branching.Program.Paper.Time
+end Branching.Program.Time

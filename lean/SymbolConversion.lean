@@ -1,4 +1,10 @@
-import TimeDistribution
+import CycleDeletion
+import Mathlib.Tactic.Ring
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Sets
 
 /-! Conversion of the cutoff predicate to a nondeterministic symbol program.
 A bit position specifies a symbol address and a Boolean function of that symbol.
@@ -166,7 +172,7 @@ theorem restrict {v : Node Q M k} (h : Live C G v) :
 
 theorem capped [Fintype Q] (x : Fin n → A) (T : ℕ) :
     Restricted (k:=min T (Fintype.card Q - 1)) C G x none ↔ G.Short T (encode C x) := by
-  rw [restrict C G .source,simulation,Paper.Time.cap]
+  rw [restrict C G .source,simulation,Time.cap]
 
 end Branching.Program.Symbol
 end

@@ -1,10 +1,10 @@
 import ChargeRecovery
-import CellAPI
+import CellEstimates
 
 /-! A single-symbol certificate of length s in the ordinary binary code
     puts the value among the last 2^s residues. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -17,5 +17,5 @@ abbrev tests (s : Finset (Fin n × Fin w)) (i : Fin n) := s.filter fun j ↦ j.1
 
 abbrev Rest (i : Fin n) := ↥((univ : Finset (Fin n)).erase i)
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

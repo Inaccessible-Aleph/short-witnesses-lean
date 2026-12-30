@@ -1,8 +1,8 @@
-import MixedFirst
-import Equality
+import MixedBitBudgets
+import BoundaryRate
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -16,8 +16,8 @@ theorem error_closed (δ η ε : ℝ) (hp : 0 < η) (small : δ < 1) (gap : η �
       BinaryAchieved q (2^d) δ η (η+ε) False := by
   rcases gap.eq_or_lt with h|h
   · subst η
-    exact Referee40.error_equal δ ε hp small ep
+    exact PrimeWindows.error_equal δ ε hp small ep
   · exact error_digits δ η ε hp (h.trans small) h ep
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

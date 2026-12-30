@@ -4,7 +4,7 @@ import LinearRemainder
 /- Conditional prime transfer. No number-theoretic hypotheses are declared as axioms.
    Numerical exponents can be specialized without adding a prime theorem to Lean. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer
+namespace Branching.Program.Encoded.HarmonicBound.Separation.Transfer
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 set_option maxHeartbeats 1600000
@@ -103,7 +103,7 @@ theorem least (half : 1/2 ≤ θ) (interval : LeftInterval θ) (δ η ε : ℝ)
       omega
     have v := (pr.pow_eq_iff.mp z).2
     omega
-  have ex := Referee40.from_upper (η:=η) (d:=d) rfl (by omega) bot high kd du size fee
+  have ex := PrimeWindows.from_upper (η:=η) (d:=d) rfl (by omega) bot high kd du size fee
   refine ⟨inferInstanceAs (Fact q.Prime),by omega,bot,top,fun _ h h' ↦ first_le h h',ex,?_⟩
   by_cases l : 1-δ ≤ η
   · rw [min_eq_left l,eq_true l]; exact ex
@@ -267,5 +267,5 @@ theorem at_boundary {c η : ℝ} (pos : 0 < c) (input : LeftInterval (13/25-c))
   have l : t < 13/25 := max_lt (by norm_num) (by linarith)
   exact separate (le_max_left _ _) (widen input (le_max_right _ _)) _ _ l (by norm_num) sep
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation.Transfer
+end Branching.Program.Encoded.HarmonicBound.Separation.Transfer
 end

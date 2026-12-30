@@ -1,9 +1,9 @@
-import FineClock
+import VariableClockBounds
 
 noncomputable section
 namespace Branching.Program.Strong
 open Branching.TraceBias Branching.TraceBias.Cube Branching.Program.Dyadic
-open Certificate Sample Information Witness Witness.Graph Paper Paper.ClockProof
+open Certificate Sample Information Witness Witness.Graph Branching.Program ClockEntropy
 open scoped Classical
 open Real
 
@@ -56,7 +56,7 @@ theorem far_nn (B : List (Fin p)) (t : ℕ) (x : Bits K) (xs : List K) :
 theorem fixed_point (B : List (Fin p)) {x} (hx : x ∈ D.ls)
     {C : Finset (Fin D.all.length)} (hc : C ∈ D.rows.powersetCard j)
     (bound : j ≤ 2*spacing (p+7)*t) :
-    ClockProof.bits (D.model.Y C.toList B (D.word x)) ≤
+    ClockEntropy.bits (D.model.Y C.toList B (D.word x)) ≤
       (radiusCost (p+7) t:ℝ) + 2*(D.farMass B t x (D.pull C):ℝ) := by
   have m := mem_choices.mp (D.chosen hc)
   have u : (D.pull C).length ≤ 2*spacing (p+7)*t := m.2.trans_le bound

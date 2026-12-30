@@ -3,7 +3,7 @@ import OctaveGrid
 /-! Uniform layers. Removing one uniformly chosen member lands uniformly on
 the preceding layer. The same double count gives the mean retained load. -/
 noncomputable section
-namespace Branching.Program.Paper.ClockProof.Fixed
+namespace Branching.Program.ClockEntropy.Fixed
 open Finset
 open scoped Classical
 
@@ -90,5 +90,5 @@ theorem retained (h : i ≤ U.card) (w : Fin n → ℝ) :
     rw [← mul_assoc,← r,mul_assoc,ih]
     ring
 
-end Branching.Program.Paper.ClockProof.Fixed
+end Branching.Program.ClockEntropy.Fixed
 end

@@ -1,9 +1,9 @@
 import WitnessGraph
 
-/- A fresh referee check on the short-path error convention. The second
+/- Short-path errors at a common cutoff. The second
    coordinate is a test budget. Silent moves are allowed to discard any
    strictly positive remainder. This uses no bound on the number of guesses. -/
-namespace AnonymousAudit
+namespace CutoffEstimates
 open Branching.Program Branching.Program.Witness
 variable {I Q : Type} (G : Graph I Q) (m : Nat)
 
@@ -69,4 +69,14 @@ theorem filter_short (x : I → Bool) :
   · rintro ⟨v,h,f,le⟩
     exact ⟨v,up G m h ⟨m,Nat.lt_succ_self _⟩ le,f,le⟩
 
-end AnonymousAudit
+end CutoffEstimates
+
+namespace Branching.Program.ShortWitness
+open Branching.Program.Witness
+variable {I V : Type}
+
+def short (G : Graph I V) (T : Nat) (z : I → Bool) :=
+  ∃ l : List (I × Bool), G.Walk G.source l G.sink ∧
+    (∀ d ∈ l, z d.1 = d.2) ∧ l.length ≤ T
+
+end Branching.Program.ShortWitness

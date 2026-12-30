@@ -3,7 +3,7 @@ import BitEntropy
 /-! Storing the old j-coordinate and one bit suffices to invert the
     two-coordinate completion used here. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -69,5 +69,5 @@ theorem width_bound {q : ℕ} (hq : 1 < q) : 2^Nat.clog 2 q ≤ 2*q := by
       rw [mul_comm,← pow_succ,show (Nat.clog 2 q).pred + 1 = Nat.clog 2 q from Nat.succ_pred_eq_of_pos w]
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_pred_clog_lt_self (by decide) hq).le
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

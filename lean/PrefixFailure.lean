@@ -1,11 +1,11 @@
 import DenseFiber
 import PrefixCode
 import PrefixCount
-import PaperDegree
+import QuarticDegree
 
 /-! Why a short positive subset does not suffice at subexponential error. -/
 noncomputable section
-namespace Branching.Program.Paper.Example
+namespace Branching.Program.Example
 open TraceBias Family Family.Canonical Family.Formula Witness Filter Real
 open scoped Classical Topology
 attribute [local instance] Canonical.irr Canonical.charTwo
@@ -62,4 +62,4 @@ def violates (N : ℕ) (b : Bool) (ε c : ℝ) : Prop :=
       (∀ x ∈ L, quartic N x = b ∧ G.Short N x) ∧
       logb 2 (Fintype.card Q) + deficit N L.card < c*N
 
-end Branching.Program.Paper.Example
+end Branching.Program.Example

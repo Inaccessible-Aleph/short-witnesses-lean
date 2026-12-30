@@ -1,9 +1,9 @@
-import Strengthening
+import QuadraticErrorBounds
 
 /- Meshulam's subcube bound, via the local set-pairs inequality (Ellis).
    The last-coordinate recursion avoids any distribution on permutations. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes
+namespace Branching.Program.Encoded.HarmonicBound.Separation.Subcubes
 open Finset Witness TraceBias Reconstruction
 open scoped Classical
 
@@ -294,5 +294,5 @@ theorem meshulam (zero : ∀ i, A i i = 0) (mix : ∀ i j, i ≠ j → A i j + A
     push_cast at c
     exact c
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation.Subcubes
+end Branching.Program.Encoded.HarmonicBound.Separation.Subcubes
 end

@@ -2,7 +2,7 @@ import FixedLaw
 
 /-! Conditional entropy on a single uniform layer. -/
 noncomputable section
-namespace Branching.Program.Paper.ClockProof.Model
+namespace Branching.Program.ClockEntropy.Model
 open Finset Real Ordered History
 open scoped Classical
 variable {n p i : ℕ} (M : Model n p) {K s h r a : ℝ}
@@ -73,5 +73,5 @@ theorem layer_step (hs : 0 ≤ s) (hr : 0 ≤ r) (hh : 0 ≤ h) (ha : 1/2 ≤ a)
       div_mul_cancel₀ _ hz.ne',div_mul_cancel₀ _ hz.ne']
   linarith
 
-end Branching.Program.Paper.ClockProof.Model
+end Branching.Program.ClockEntropy.Model
 end

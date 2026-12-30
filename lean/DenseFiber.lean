@@ -1,10 +1,10 @@
-import PaperAlternatives
-import PaperGrowth
+import PredictionTradeoffs
+import PredictionGrowth
 
 /-! Turn the uniform density into a simultaneous bound on the real deficit
 of either fiber. No graph, hard input or choice of b precedes the threshold. -/
 noncomputable section
-namespace Branching.Program.Paper
+namespace Branching.Program
 open Filter Real Family.Canonical
 open scoped Classical
 
@@ -16,7 +16,7 @@ theorem in_fiber {N : ℕ} {b : Bool} {x : Fin N → Bool} :
 theorem dense_fibers : ∀ᶠ N : ℕ in atTop, ∀ b : Bool,
     (fiber N b).Nonempty ∧ deficit N (fiber N b).card ≤ 4 ∧
     (2:ℝ)^N/16 ≤ ((fiber N b).card:ℝ) := by
-  let q : ℕ := 2^(10*48)*(0+Quartic.Thin.surcharge 48*4)
+  let q : ℕ := 2^(10*48)*(0+Quartic.SparseTable.surcharge 48*4)
   filter_upwards [eventually_ge_atTop (5*q)] with N hn
   intro b
   have a : (2:ℝ)^N/16 ≤ (fiber N b).card :=
@@ -31,4 +31,4 @@ theorem dense_fibers : ∀ᶠ N : ℕ in atTop, ∀ b : Bool,
   push_cast at u
   linarith
 
-end Branching.Program.Paper
+end Branching.Program

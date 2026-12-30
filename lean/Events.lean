@@ -1,12 +1,12 @@
-import PaperTrajectories
-import PaperAccuracy
+import TrajectoryTests
+import ColoringAccuracy
 
 /-! Two direct tests of the event definitions in §§5.1–5.2. -/
 noncomputable section
 namespace Events
 open Branching
-open Branching.Program Branching.Program.Paper Branching.Program.Paper.Transcript
-open TraceBias TraceBias.Cube Family Branching.Program.Finite Quartic.Thin
+open Branching.Program Branching.Program.Transcript
+open TraceBias TraceBias.Cube Family Branching.Program.Finite Quartic.SparseTable
 open Branching.Program.Dyadic
 open scoped Classical
 

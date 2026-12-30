@@ -2,7 +2,7 @@ import PrefixFailure
 
 /- Test Y = 0, then use the full exact evaluation as fallback. -/
 noncomputable section
-namespace Branching.Program.Paper.ZeroSlice
+namespace Branching.Program.ZeroSlice
 open Family Family.Formula Family.Canonical Example Witness TraceBias Real Filter
 open scoped Classical
 attribute [local instance] Canonical.irr Canonical.charTwo
@@ -54,5 +54,5 @@ theorem cover (E : Finset (Bits (Fin N))) (h : ∀ x, Fits x (zeros N) → x ∈
   rw [Fintype.card_prod,Fintype.card_coe] at card
   simpa [Bits,size] using card
 
-end Branching.Program.Paper.ZeroSlice
+end Branching.Program.ZeroSlice
 end

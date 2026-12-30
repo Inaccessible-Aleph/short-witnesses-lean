@@ -1,7 +1,7 @@
 import IntervalTransfer
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -54,5 +54,5 @@ theorem strict_exponent (bhp : PrimeInterval) (δ η : ℝ)
         Ceiling q n (d+1) δ η (1-δ+2*a) 0 := by
   exact Transfer.separate (θ:=21/40) (by norm_num) bhp δ η dl du sep
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

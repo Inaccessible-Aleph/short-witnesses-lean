@@ -1,7 +1,7 @@
 import EncodedCount
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded
+namespace Branching.Program.Encoded
 open Real Finset Witness Filter
 open scoped Classical
 
@@ -25,5 +25,5 @@ theorem sylvester_mix {q n : ℕ} [Fact q.Prime] (hq : 2 < q)
   · simp only [sylvester,ne,ne.symm,↓reduceIte,Nat.and_comm i.val j.val]
   · simp [sylvester,ne]
 
-end Branching.Program.Paper.Encoded
+end Branching.Program.Encoded
 end

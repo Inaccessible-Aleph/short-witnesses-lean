@@ -1,0 +1,28 @@
+334 modules, 6729 theorem entries, 9350 distinct constants
+80 unsafe or partial entries excluded. 27 repeated theorems.
+PASS kernel replay of safe nonpartial declarations, no project axioms
+theorem roots 6729, visited 56946
+axiom Quot.sound
+axiom Classical.choice
+axiom propext
+PASS Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid, 3 required dependencies
+PASS Branching.Program.WitnessTimeBounds.time_lower_bound, 21 required dependencies
+PASS Branching.Program.WitnessTimeBounds.joint_tail_bounds, 6 required dependencies
+PASS Branching.Program.SuperlinearTime.joint_exact, 5 required dependencies
+PASS Branching.Program.SuperlinearTime.power_every, 4 required dependencies
+PASS Branching.Program.WitnessTimeBounds.finite_time_bound, 4 required dependencies
+PASS Branching.Program.LinearSlice.unit_vector_threshold, 13 required dependencies
+PASS Branching.Program.FiniteInterval.fixed_error, 19 required dependencies
+PASS Branching.Program.Encoded.Applications.subcubes, 9 required dependencies
+PASS Branching.Program.Encoded.Applications.least_log, 7 required dependencies
+PASS Branching.Program.Encoded.Applications.common_rate, 5 required dependencies
+PASS Branching.Program.Encoded.Applications.edge_zero, 6 required dependencies
+PASS Branching.Program.Encoded.Applications.optimum, 3 required dependencies
+PASS Branching.Program.Encoded.Applications.empty, 8 required dependencies
+PASS Branching.Program.Encoded.Optimum.optimal, 4 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.strict_exponent, 3 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.Transfer.at_boundary, 2 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.local_sharp, 2 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.standard_sharp, 2 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.last_zero, 3 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.first_rate, 3 required dependencies

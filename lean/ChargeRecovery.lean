@@ -3,7 +3,7 @@ import BitEntropy
 /-! A negative input and one or two changed coordinates determine the
     original positive point. The zero diagonal is essential to the decoder. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Reconstruction
+namespace Branching.Program.Encoded.Reconstruction
 open Finset Witness TraceBias
 open scoped Classical
 variable {I J K Q : Type} [Fintype I] [Fintype J] [Field K] [Fintype K]
@@ -204,5 +204,5 @@ theorem sharp (zero : ∀ i, A i i = 0) (mix : ∀ i j, i ≠ j → A i j + A j 
   exact (card_le_card sub).trans ((card_union_le _ _).trans
     (Nat.add_le_add (remote A owner code G T zero mix) (charges_le A E)))
 
-end Branching.Program.Paper.Encoded.Reconstruction
+end Branching.Program.Encoded.Reconstruction
 end

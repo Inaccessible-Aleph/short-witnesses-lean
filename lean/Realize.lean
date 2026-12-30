@@ -1,10 +1,10 @@
 import Book
 import WordDAG
-import CellAPI
+import CellEstimates
 
 /-! Realization on the legal symbol cube, with a finite ranked graph. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -106,5 +106,5 @@ theorem sound [Fintype B] (b : Book K L B d) (i j : I) (ne : i ≠ j)
     apply card_eq_zero.mpr
     exact eq_empty_of_forall_notMem (fun x h ↦ (wrong.mp h).1 ((ok x).mp (wrong.mp h).2).1)
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

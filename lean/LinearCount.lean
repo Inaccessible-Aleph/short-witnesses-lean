@@ -1,7 +1,7 @@
 import LinearRow
 
 noncomputable section
-namespace Branching.Program.Paper.LinearSlice
+namespace Branching.Program.LinearSlice
 open Family Family.Formula Family.Canonical TraceBias Witness UnitRow Real
 open scoped Classical
 attribute [local instance] Canonical.irr Canonical.charTwo
@@ -84,5 +84,5 @@ theorem one (hn : 4096 ≤ N/5) :
     simpa only [Time.quick,events,Finset.mem_filter,Finset.mem_univ,true_and] using
       And.intro hx.2 sh
 
-end Branching.Program.Paper.LinearSlice
+end Branching.Program.LinearSlice
 end

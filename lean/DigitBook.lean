@@ -2,7 +2,7 @@ import FixedCode
 import UniformRates
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding
 open scoped Classical Topology
 
@@ -64,5 +64,5 @@ theorem tailBook (nq : 2^d < q) (upper : q ≤ 2^d+2^k) (kd : k ≤ d) :
     change x.val = (g b).val
     rw [eq,ab,gv]
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

@@ -1,7 +1,7 @@
 import LogRoom
 /-! The maximal term in the tilted binomial expansion. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -82,5 +82,5 @@ theorem interior {δ a : ℝ} (dl : 0 < δ) (du : δ ≤ 1/2) (ap : 0 < a) :
     self_mem_nhdsWithin)).exists
   exact ⟨b,l,r,by linarith⟩
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

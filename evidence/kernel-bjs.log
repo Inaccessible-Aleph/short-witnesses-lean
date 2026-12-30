@@ -1,0 +1,20 @@
+69 modules, 1871 theorem entries, 2656 distinct constants
+26 unsafe or partial entries excluded. 0 repeated theorems.
+PASS kernel replay of safe nonpartial declarations, no project axioms
+theorem roots 1871, visited 29383
+axiom Quot.sound
+axiom Classical.choice
+axiom propext
+PASS Branching.Program.Encoded.Applications.subcubes, 9 required dependencies
+PASS Branching.Program.Encoded.Applications.least_log, 7 required dependencies
+PASS Branching.Program.Encoded.Applications.common_rate, 5 required dependencies
+PASS Branching.Program.Encoded.Applications.edge_zero, 6 required dependencies
+PASS Branching.Program.Encoded.Applications.optimum, 3 required dependencies
+PASS Branching.Program.Encoded.Applications.empty, 8 required dependencies
+PASS Branching.Program.Encoded.Optimum.optimal, 4 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.strict_exponent, 3 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.Transfer.at_boundary, 2 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.local_sharp, 2 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.standard_sharp, 2 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.last_zero, 3 required dependencies
+PASS Branching.Program.Encoded.HarmonicBound.Separation.first_rate, 3 required dependencies

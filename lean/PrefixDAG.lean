@@ -6,7 +6,7 @@ import Mathlib.Data.Finset.Card
 
 /-! A width-four deterministic acyclic program, with early acceptance.
 The remaining instruction list is a suffix of a fixed public list. -/
-namespace Branching.Program.Paper.Example
+namespace Branching.Program.Example
 open TraceBias Witness Witness.Graph
 open scoped Classical
 
@@ -120,4 +120,4 @@ theorem accepts : (graph c b).Accepts x ↔ yes b x c (false,true) := by
     obtain ⟨w,p,f,_⟩ := forward c (own c) (false,true) h
     exact ⟨w,p,f⟩
 
-end Branching.Program.Paper.Example
+end Branching.Program.Example

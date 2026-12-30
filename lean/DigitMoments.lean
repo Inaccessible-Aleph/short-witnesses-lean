@@ -1,7 +1,7 @@
 import PrefixCubes
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -128,5 +128,5 @@ theorem profile (w q : ℕ) (cap : q ≤ 2^w) : ∃ b, Profile w q b := by
       linarith [more s t sl su g0,
         mul_le_mul_of_nonneg_left (two_power_le s su) (show 0 ≤ (2:ℝ)^w by positivity)]
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

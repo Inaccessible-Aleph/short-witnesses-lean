@@ -1,7 +1,7 @@
 import CellSplit
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -143,5 +143,5 @@ theorem double_mass (zero : ∀ i, A i i = 0) (mix : ∀ i j, i ≠ j → A i j 
     exact Prod.ext (by simpa [f,spike,ne] using congrFun e i)
       (by simpa [f,spike,ne.symm] using congrFun e j)
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

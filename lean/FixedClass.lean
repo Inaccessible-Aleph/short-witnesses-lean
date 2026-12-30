@@ -1,11 +1,11 @@
-import OldSlots
+import LayerInterval
 import FixedBlue
-import FineClock
+import VariableClockBounds
 
 noncomputable section
 namespace Branching.Program.Strong
 open Branching.TraceBias Branching.TraceBias.Cube Branching.Program.Dyadic
-open Certificate Sample Information Witness Witness.Graph Paper Paper.ClockProof
+open Certificate Sample Information Witness Witness.Graph Branching.Program ClockEntropy
 open scoped Classical
 open Real
 
@@ -24,7 +24,7 @@ theorem interval_entropy (M : Model n p) (hh : 2^18 ≤ h)
   have step : H^150 = (m:ℝ) := by simp [H,m]
   have slot : p = 1024*h^2*2^(4*(1024*h^2)) := by
     rw [hp,slotCount,batchSize,blockIndex,Nat.mul_assoc 1024 h h,← pow_two]
-  have sm : 16*h*(66+m) ≤ p := Model.old_slots hh slot rfl
+  have sm : 16*h*(66+m) ≤ p := Model.fixed_slots hh slot rfl
   have h0 : 0 < h := by omega
   have live : 16*(66+m) ≤ b := by
     apply Nat.le_of_mul_le_mul_left _ h0
@@ -47,7 +47,7 @@ theorem interval_entropy (M : Model n p) (hh : 2^18 ≤ h)
   have w : (2:ℝ)^(-(p:ℝ)) ≤ exp (-y) := by
     unfold y
     rw [step]
-    refine le_trans ?_ (Model.old_reserve hh sm).2
+    refine le_trans ?_ (Model.fixed_reserve hh sm).2
     exact rpow_le_rpow_of_exponent_le (by norm_num) (by linarith [Nat.cast_nonneg (α:=ℝ) p])
   rw [rpow_neg (by norm_num : (0:ℝ) ≤ 2),rpow_natCast] at w
   have v := (mul_le_mul_of_nonneg_right w (Nat.cast_nonneg (α:=ℝ) j)).trans

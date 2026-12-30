@@ -2,7 +2,7 @@ import UnitRow
 
 /-! Count fast positives by recording the erased positions of a repair map. -/
 noncomputable section
-namespace Branching.Program.Paper.UnitRow
+namespace Branching.Program.UnitRow
 open TraceBias TraceBias.Block Family Family.Formula Lean.Grind
 open scoped Classical
 variable {N : ℕ} {I : Type}
@@ -129,5 +129,5 @@ theorem cardinality (hn : 4096 ≤ N/5) :
     omega
   simpa [len] using packing _ _ (repair hn hi hj ha hb nonzero v)
 
-end Branching.Program.Paper.UnitRow
+end Branching.Program.UnitRow
 end

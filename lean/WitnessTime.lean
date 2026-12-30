@@ -1,12 +1,12 @@
 import TripleLog
 import GrowingWitness
-import PaperWitnesses
+import WitnessLowerBound
 
 /-! T counts actual literal tests, including repetitions. L may be any
 nonempty set of good inputs. The threshold precedes all graph parameters. -/
 noncomputable section
-namespace Branching.Program.Paper.Time
-open TraceBias Witness Witness.Graph Information Family.Canonical AnonymousAudit
+namespace Branching.Program.Time
+open TraceBias Witness Witness.Graph Information Family.Canonical CutoffEstimates
 open Real Filter
 open scoped Classical
 
@@ -79,4 +79,4 @@ theorem invert_time (hn : 5 ≤ N) {x : ℝ} (hx : 4 ≤ x)
 
 def scale (N : ℕ) (S : ℝ) (a : ℕ) := (N:ℝ)/(S + deficit N a + 2)
 
-end Branching.Program.Paper.Time
+end Branching.Program.Time

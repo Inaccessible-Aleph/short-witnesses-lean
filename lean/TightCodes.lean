@@ -1,8 +1,8 @@
-import Attainment
+import CoverageAttainment
 
 /-! Matching rates, including the half-bit-budget endpoint. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -61,5 +61,5 @@ theorem Hnonneg (dl : 0 < δ) (du : δ ≤ 1/2) : 0 ≤ Hbits δ := by
       (log_nonpos a.le u) (log_nonneg (by norm_num)))).trans
       (logb_nonneg (by norm_num) (by linarith)))
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

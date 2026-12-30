@@ -2,7 +2,7 @@ import LayerChain
 
 /-! A single mask size works at every time, before propagating the entropy. -/
 noncomputable section
-namespace Branching.Program.Paper.ClockProof
+namespace Branching.Program.ClockEntropy
 open Finset Real
 open scoped Classical
 
@@ -51,5 +51,5 @@ theorem common_layer {a b m : ℕ} (s : ℕ → ℝ) (ps : ∀ j, 0 ≤ s j)
   linarith [log_telescopes pa ab f ε ep jump]
 
 end Model
-end Branching.Program.Paper.ClockProof
+end Branching.Program.ClockEntropy
 end

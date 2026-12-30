@@ -2,7 +2,7 @@ import Realize
 
 /-! The independent short-error obstruction uses a single partial assignment. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -69,5 +69,5 @@ theorem leak (b : Book K L B d) (u : B) (i j : I) (ne : i ≠ j)
       · exact congrFun e ⟨j,mem_compl.mpr h⟩
     simpa [Fintype.card_fun,card_compl,szU] using Fintype.card_le_of_injective F inj
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

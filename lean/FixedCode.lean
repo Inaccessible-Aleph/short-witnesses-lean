@@ -2,7 +2,7 @@ import TightCodes
 import BinaryCells
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding
 open scoped Classical Topology
 
@@ -73,5 +73,5 @@ theorem leak_on (b : Book K L B d) (u : B) (i j : I) (ne : i ≠ j)
       · exact congrFun e ⟨j,mem_compl.mpr h⟩
     simpa [Fintype.card_fun,card_compl,szU] using Fintype.card_le_of_injective F inj
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

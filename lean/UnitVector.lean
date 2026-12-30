@@ -4,7 +4,7 @@ import EarlyPowers
 
 /-! An exact acyclic graph with a linear-time subfamily on each target fiber. -/
 noncomputable section
-namespace Branching.Program.Paper.Fast
+namespace Branching.Program.Fast
 open TraceBias Family Family.Formula UnitRow Witness
 open scoped Classical
 variable {I A : Type} [Field A] {N : ℕ}
@@ -148,5 +148,5 @@ theorem exact_dag (hn : 4096 ≤ N/5) :
   refine ⟨i,hi,fun b ↦ ⟨Node (program i b),inferInstance,graph (program i b) b,rank,
     fun _ _ _ e ↦ dag e,size (by omega) i b,exact_iff hn hi b,short hn hi b,h b⟩⟩
 
-end Branching.Program.Paper.Fast
+end Branching.Program.Fast
 end

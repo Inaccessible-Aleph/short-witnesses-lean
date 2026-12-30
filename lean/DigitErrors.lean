@@ -1,7 +1,7 @@
 import DigitGraphs
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding
 open scoped Classical Topology
 
@@ -71,5 +71,5 @@ theorem error_digits (δ η ε : ℝ) (hp : 0 < η) (small : η < 1) (gap : η <
     exact leak_rate (w:=w) big (by rfl : n = 2^(w-1)) lo (by unfold w; omega) s
       (scale w (by unfold w; omega)).1 er v
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

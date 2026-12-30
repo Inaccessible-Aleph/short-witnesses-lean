@@ -1,9 +1,10 @@
-import JointTime
+import CycleDeletion
+import EarlyPowers
 import UnitDAG
 
 /- Disjoint union of finite witness DAGs with one silent choice and exit. -/
 noncomputable section
-namespace Branching.Program.Paper.ChoiceDAG
+namespace Branching.Program.ChoiceDAG
 open TraceBias Witness
 open scoped Classical
 variable {I K : Type} {Q : I → Type} (G : ∀ i, Graph K (Q i))
@@ -104,5 +105,5 @@ theorem capacity [∀ i, Fintype (Q i)] {s : ℕ} (sz : ∀ i, Fintype.card (Q i
   rw [Fintype.card_option,Fintype.card_option,Fintype.card_sigma]
   omega
 
-end Branching.Program.Paper.ChoiceDAG
+end Branching.Program.ChoiceDAG
 end

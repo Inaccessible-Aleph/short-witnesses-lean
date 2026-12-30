@@ -1,10 +1,10 @@
-import Endpoint
-import ReviewZero
+import NineRowThreshold
+import ZeroFibers
 
 /-! Recover a positive Y word by storing all but one of its bits.
 The selected position is visible in the image unit vector. -/
 noncomputable section
-namespace Branching.Program.Paper.LinearSlice
+namespace Branching.Program.LinearSlice
 open Family Family.Formula Family.Canonical TraceBias TraceBias.Block Witness UnitRow
 open scoped Classical
 attribute [local instance] Canonical.irr Canonical.charTwo
@@ -89,5 +89,5 @@ theorem unique (hn : 4096 ≤ N/5) {x y : Bits (Fin N)} (i : Fin N) (hi : i ∈ 
     simpa [← eq i,pivot] using e
   exact off k a
 
-end Branching.Program.Paper.LinearSlice
+end Branching.Program.LinearSlice
 end

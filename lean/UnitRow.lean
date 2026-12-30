@@ -1,9 +1,9 @@
-import PaperExactDegree
+import ExactDegree
 
 /-! On a unit Y-block one trace suffices. Three independent toggles in U,U,Z
 take both values on every translate of their eight-point cube. -/
 noncomputable section
-namespace Branching.Program.Paper.UnitRow
+namespace Branching.Program.UnitRow
 open TraceBias TraceBias.Block Family Family.Formula Lean.Grind
 open scoped Classical
 variable {N m : ℕ} {I A : Type} [Lean.Grind.Field A] [IsCharP A 2]
@@ -93,5 +93,5 @@ theorem mixed (per : ∀ z : A, z^(2^m) = z) (z u a b c : A) (v : Bool)
     e _ (by simp),e _ (by simp)]
   rfl
 
-end Branching.Program.Paper.UnitRow
+end Branching.Program.UnitRow
 end

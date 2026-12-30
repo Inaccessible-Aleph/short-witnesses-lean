@@ -1,7 +1,7 @@
-import PaperLemmaFour
+import CertificateSeparation
 
 /-!
-# Independent check of the statement and sampling law of Lemma 4
+# SamplingBounds check of the statement and sampling law of Lemma 4
 
 The last theorem exposes the hypotheses as predicates on words and
 literal masks. Its conclusion uses Mathlib subsets and binomial coefficients.
@@ -9,7 +9,7 @@ literal masks. Its conclusion uses Mathlib subsets and binomial coefficients.
 open Branching Branching.Program Branching.Program.Sample Branching.Program.Information
 open Branching.Program.Information.Invisible Branching.TraceBias
 open scoped Classical
-namespace Independent
+namespace SamplingBounds
 variable {n p : ℕ}
 
 private theorem waysChoose (n s : ℕ) : ways n s = (n.choose s : Rat) := by
@@ -140,4 +140,4 @@ theorem many_changes (K₀ δ : ℝ) (_min : 1 ≤ K₀) (pos : 0 < δ) (_max : 
   rw [sampling _ _ _ _ _ ju] at ok
   exact ⟨cap,jp,ju,ok⟩
 
-end Independent
+end SamplingBounds

@@ -1,7 +1,7 @@
 import ZeroBits
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -97,5 +97,5 @@ theorem join_fits (hg : g ≤ 2^w) {b : ℕ → ℕ} (fit : FitsBits g b) :
   have f := high_half hg hu S
   rwa [show 2^w + u = x by unfold u; omega] at f
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

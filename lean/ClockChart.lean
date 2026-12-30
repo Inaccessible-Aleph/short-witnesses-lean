@@ -1,9 +1,11 @@
-import PaperContinuous
-import TimeDistribution
+import ContinuousClock
+import CycleDeletion
+import EarlyAcceptance
+import PrefixErrorRates
 noncomputable section
 namespace Branching.Program.Strong
 open Branching.TraceBias Branching.TraceBias.Cube Branching.Program.Dyadic
-open Certificate Sample Information Witness Witness.Graph Paper Paper.ClockProof
+open Certificate Sample Information Witness Witness.Graph Branching.Program ClockEntropy
 open scoped Classical
 
 variable {K : Type} {n p : ℕ}
@@ -260,12 +262,12 @@ theorem binom (u j : ℕ) : (u.choose j : Rat) = ways u j := by
     cases j <;> simp [ways,Nat.choose,ih,add_comm]
 
 theorem bulk {B : List (Fin p)} {j : ℕ} (hj : j ≤ D.us.length)
-    (v : tiny (p*j) ≤ ClockProof.chance D.words D.rows D.label B.toFinset j) :
+    (v : tiny (p*j) ≤ ClockEntropy.chance D.words D.rows D.label B.toFinset j) :
     tiny (p*j)*card D.ls ≤ separated D.us D.T (reds B) D.ls j (j/2) := by
   have cp : 0 < (D.words.card:Rat) := by
     rw [D.wc]
     exact_mod_cast List.length_pos_of_ne_nil D.ne
-  unfold ClockProof.chance at v
+  unfold ClockEntropy.chance at v
   have b := (le_div_iff₀ cp).mp v
   rw [D.wc,D.rc,binom,words,Finset.sum_image D.winj] at b
   let f := fun x ↦ (ways D.us.length j)⁻¹ * Mass.count (choices D.us j) (D.tally B j x)

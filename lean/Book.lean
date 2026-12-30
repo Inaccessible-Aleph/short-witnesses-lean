@@ -1,7 +1,7 @@
 import BitEntropy
 /-! A reserved all-one prefix followed by a constant-weight word. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -81,5 +81,5 @@ theorem reserve [Fintype K] (lo : 2^m ≤ Fintype.card K)
     exact f.injective (Subtype.ext (by simpa only [enc,dite_eq_right a,dite_eq_right b] using e))
   exact ⟨⟨enc,inj,v,just,fun b ↦ (size b).le,recoverWord⟩⟩
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

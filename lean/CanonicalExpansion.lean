@@ -1,4 +1,4 @@
-import MainResults
+import CanonicalBounds
 import FormulaMachine
 
 /-! The same explicit function is also easy with a polynomial budget. -/

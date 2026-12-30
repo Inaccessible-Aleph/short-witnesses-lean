@@ -2,7 +2,7 @@ import CellSplit
 import BinaryCells
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -109,5 +109,5 @@ theorem side_bound (s : Finset (Fin n × Fin w)) (x : Fin n → ZMod q) (i : Fin
     rw [ZMod.val_natCast_of_lt (val j hj),ZMod.val_natCast_of_lt (val k hk)] at m
     simpa [← Nat.xor_assoc] using congrArg (fun r ↦ u ^^^ r) m
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

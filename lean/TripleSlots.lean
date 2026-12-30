@@ -1,7 +1,7 @@
 import FiniteMachine
 
 /-!
-# Independent sampling of input positions with replacement
+# SamplingBounds sampling of input positions with replacement
 
 Every slot must avoid the other two logs, including a repeated slot whose
 effect on the input cancels. The two tests use the same sampled list.

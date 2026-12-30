@@ -1,7 +1,7 @@
 import PairWeight
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -110,5 +110,5 @@ theorem pair_count (zero : ∀ i, A i i = 0) (mix : ∀ i j, i ≠ j → A i j +
     exact Prod.ext (by simpa [f,spike,ne] using congrFun e i)
       (by simpa [f,spike,ne.symm] using congrFun e j)
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

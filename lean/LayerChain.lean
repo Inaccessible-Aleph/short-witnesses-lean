@@ -1,7 +1,7 @@
 import FixedStep
 
 noncomputable section
-namespace Branching.Program.Paper.ClockProof.Model
+namespace Branching.Program.ClockEntropy.Model
 open Finset Real Ordered History
 open scoped Classical
 variable {n p i : ℕ} (M : Model n p)
@@ -63,5 +63,5 @@ theorem layer_identity (lo : 0 < i) (hi : i < M.U.card) (s : ℝ) :
   field_simp
   ring
 
-end Branching.Program.Paper.ClockProof.Model
+end Branching.Program.ClockEntropy.Model
 end

@@ -1973,14 +1973,14 @@ preserving the leading term. The same cap applies to every seed.
 \pp{Reproduction}
 With Git, Python 3.10 or later and elan, clone the repository
 \par\centerline{\url{https://github.com/Inaccessible-Aleph/short-witnesses-lean}}
-\noindent and check out branch \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/paper/arxiv-v2-refactor}{\code{paper/arxiv-v2-refactor}}. From the project root run
+\noindent and check out branch \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/short-witnesses}{\code{short-witnesses}}. From the project root run
 \begin{quote}
-\verb|python -B -X utf8 validation/audit.py --fetch|
+\verb|python -B -X utf8 scripts/verify.py main --fetch|
 \end{quote}
-The shared development uses Lean 4.34.1 and pins Mathlib in the
-manifest. Of the 213 declarations indexed across 330 modules,
-131 correspond to this paper. The audit checks types and axioms,
-then replays proof terms in the kernel. The permitted axioms are
+The manifest pins Mathlib for Lean 4.34.1. This command builds the
+278 modules used here, checks the types, defining modules and axioms
+of 131 indexed declarations, and replays their proofs in the kernel.
+The permitted axioms are
 \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 The prime number theorem in Appendix~\ref{quadratic} and the historical
 comparisons are external. The parity example in Section~\ref{prior}

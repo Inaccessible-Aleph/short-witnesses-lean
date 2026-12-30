@@ -1,7 +1,7 @@
 import DigitBook
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding
 open scoped Classical Topology
 
@@ -70,5 +70,5 @@ theorem error_finite [Fact q.Prime] (big : 3 ≤ n) (lo : n < q)
     (sylvester_mix (by omega) i j e) (r:=r) (by simpa using er)
   simpa only [h,Fintype.card_fin,ZMod.card] using v
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

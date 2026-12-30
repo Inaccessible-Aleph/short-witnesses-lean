@@ -3,7 +3,7 @@ import Mathlib.Data.Fintype.Card
 
 /- A new corollary of the finite graph tradeoff. The two probabilities are
    computed on all N bits. No soundness or completeness outside them is assumed. -/
-namespace Branching.Program.Review
+namespace Branching.Program.MainTheorems
 open TraceBias TraceBias.Cube Witness Witness.Graph Information Family Family.Canonical
 open Branching.Program.Dyadic
 open scoped Classical
@@ -113,4 +113,4 @@ theorem exponential_error (hn : 5 ≤ N) (G : Graph (Fin N) Q) (value : Bool)
       Nat.mul_le_mul_left 80 (Nat.mul_le_mul_right _ u)
     _ = _ := by simp only [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm]
 
-end Branching.Program.Review
+end Branching.Program.MainTheorems

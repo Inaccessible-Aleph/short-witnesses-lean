@@ -1,7 +1,7 @@
 import EncodedQuadratic
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded
+namespace Branching.Program.Encoded
 open Finset
 open scoped Classical
 variable {I K : Type}
@@ -121,5 +121,5 @@ theorem cylinder [Nonempty I] [Fintype K] (mix : ∀ i j, i ≠ j → A i j + A 
   · subst j; exact eq
   · exact (card_le_one.mp (h j e)) _ (mem_image_of_mem _ hx) _ (mem_image_of_mem _ hy)
 
-end Branching.Program.Paper.Encoded
+end Branching.Program.Encoded
 end

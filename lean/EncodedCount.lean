@@ -1,7 +1,7 @@
 import Cylinder
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded
+namespace Branching.Program.Encoded
 open Finset TraceBias Witness
 open scoped Classical
 variable {I J K Q : Type} [Fintype I] [Fintype J] [Field K] [Fintype K]
@@ -90,5 +90,5 @@ theorem count [Nonempty I] (mix : ∀ i j, i ≠ j → A i j + A j i ≠ 0) :
     simp only [F, h, ↓reduceIte]
     exact mem_filter.mpr ⟨mem_univ _,fun _ ↦ rfl⟩
 
-end Branching.Program.Paper.Encoded
+end Branching.Program.Encoded
 end

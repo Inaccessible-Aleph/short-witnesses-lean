@@ -3,7 +3,7 @@ import BitEntropy
 /-! Finite unions of partial assignments, with a decreasing natural rank.
     The construction also bounds every accepting path, consistent or not. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -82,5 +82,5 @@ theorem accepts {T : ℕ} (budget : ∀ b, (S b).card ≤ T) (x : Bits J) :
     obtain ⟨w,path,fit,len⟩ := finish S v x b _ ok
     exact ⟨w,.silent (Link.start b) path,fit,len.le.trans (budget b)⟩
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

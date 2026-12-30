@@ -3,7 +3,7 @@ import PrefixCode
 /-! Acyclic register programs for evaluating a selected row. The program counter is
 a suffix of a fixed instruction list. The two field registers and the two control
 bits are charged in the vertex count. -/
-namespace Branching.Program.Paper.Fast
+namespace Branching.Program.Fast
 open TraceBias Witness Witness.Graph
 open scoped Classical
 
@@ -166,4 +166,4 @@ theorem fallback (u : Example.Code I) (v : Reg A) :
     rw [List.map_cons,yes,Example.yes,ih]
     rfl
 
-end Branching.Program.Paper.Fast
+end Branching.Program.Fast

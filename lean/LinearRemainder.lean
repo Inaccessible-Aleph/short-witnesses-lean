@@ -1,7 +1,7 @@
-import Strengthening
+import QuadraticErrorBounds
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -63,5 +63,5 @@ theorem ordinary_rate (δ η : ℝ) (big : 2 ≤ n) (hq : 2 < q) (width : w = Na
   rw [show (2:ℝ)*w+3*n+2 = w+(n:ℝ)+n+w+n+2 by ring]
   exact r
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

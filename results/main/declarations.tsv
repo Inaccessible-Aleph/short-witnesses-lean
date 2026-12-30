@@ -1,0 +1,132 @@
+location	module	declaration
+§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.edge_bound
+§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.target_B_short
+§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.existential_read
+§1 T1 C1	VertexGrowth	Branching.Program.MainTheorems.vertex_growth
+§1 T1 C1	MainResults	Branching.Program.MainTheorems.one_short
+§1 T1 C1	MainResults	Branching.Program.MainTheorems.consistent_length
+§1 T1 C1	MainResults	Branching.Program.MainTheorems.weak_once
+§1 T1 C1	RareErrors	Branching.Program.MainTheorems.few_errors
+§1 T1 C1	RareErrors	Branching.Program.MainTheorems.exponential_error
+§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.oneWitness
+§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.compatibleReadOnce
+§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.compatibleLength
+§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.rareFalsePositives
+§1 T1 C1	WitnessLowerBound	Branching.Program.short_witnesses
+§1 T1 C1	StrongModel	Branching.Program.StrongModel.ordinaryReadOnce
+§1 T1 C1	ShortWitness	Branching.Program.ShortWitness.readKVertices
+§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.target_B
+§1 C2–3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.time_lower_bound
+§1 C2–3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.joint_tail_bounds
+§1 C2–3	PowerLowerBound	Branching.Program.WitnessTimeBounds.power_lower_bound
+§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_bound
+§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_exact
+§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_count
+§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_fraction
+§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_every
+§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
+§1 C2–3	ShortFilter	CutoffEstimates.filter_iff
+§1 C2–3	ShortFilter	CutoffEstimates.filter_short
+§1 C2–3	WitnessBounds	Branching.Program.WitnessBounds.atCutoff
+§1 C2–3	WitnessBounds	Branching.Program.WitnessBounds.bothTails
+§1 T2 C4	MainResults	Branching.Program.MainTheorems.finite_bias
+§1 T2 C4	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.predictionTime
+§1 T2 C4	ShortWitness	Branching.Program.ShortWitness.jointCounts
+§1 T2 C4	RandomizedPrediction	Branching.Program.randomized_prediction
+§1 T2 C4	RandomizedPrediction	Branching.Program.prediction_limit
+§1 T2 C4	PredictionGrowth	Branching.Program.logarithmic_space
+§1 T2 C4	PredictionGrowth	Branching.Program.power_advantage
+§1 T2 C4	CanonicalBounds	Branching.Program.Family.Canonical.query_bound
+§1 T2 C4	StatePrediction	Branching.Program.Quartic.Direct.fast
+§1 T2 C4	WitnessBounds	Branching.Program.WitnessBounds.state
+§2–§3 A.1	Canonical	Branching.Program.Family.Canonical.formula
+§2–§3 A.1	UniformMain	Branching.Program.Family.Uniform.output_eq
+§2–§3 A.1	BooleanCube	Branching.Program.count_inputs
+§2–§3 A.1	BooleanCube	Branching.Program.cube_all
+§2–§3 A.1	PredictionTradeoffs	Branching.Program.fiber_density
+§2–§3 A.1	FourCorners	Branching.Program.four_corners
+§2–§3 A.1	QuarticDegree	Branching.Program.quartic_degree
+§2–§3 A.1	ExactDegree	Branching.Program.ANF.exact_degree
+§2–§3 A.1	BinaryTraceRank	Branching.Program.BinaryRank.binary_rank
+§2–§3 A.1	BinaryTraceRank	Branching.Program.BinaryRank.factor
+§4 §8.1–2 C.1 §9.4	OrderedEntropy	Branching.Program.Ordered.certificate_cost
+§4 §8.1–2 C.1 §9.4	UniformEntropy	Branching.Program.Ordered.uniform_cost
+§4 §8.1–2 C.1 §9.4	CertificateSeparation	Branching.Program.Information.Invisible.lemma4
+§4 §8.1–2 C.1 §9.4	ContinuousClock	Branching.Program.ClockEntropy.clock_lemma4
+§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.step
+§4 §8.1–2 C.1 §9.4	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.step
+§4 §8.1–2 C.1 §9.4	EntropyCurve	Branching.Program.ClockEntropy.Model.step
+§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.entropy_sqrt
+§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.jensen
+§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.reverse_experiment
+§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.truncate
+§4 §8.1–2 C.1 §9.4	TruncatedEntropy	Branching.Program.ClockEntropy.Model.truncate
+§4 §8.1–2 C.1 §9.4	Sampling	SamplingBounds.sampling
+§4 §8.1–2 C.1 §9.4	Sampling	SamplingBounds.many_changes
+§4 §8.1–2 C.1 §9.4	ClockLemma	ClockEstimates.clockSeparation
+§5–7 §9.4 A.2	TrajectoryTests	Branching.Program.Transcript.one_record
+§5–7 §9.4 A.2	SamplingTables	Branching.Program.Quartic.SparseTable.Menu.normalize
+§5–7 §9.4 A.2	TableCosts	Branching.Program.unsampled_bias
+§5–7 §9.4 A.2	PredictionTradeoffs	Branching.Program.unsampled_time
+§5–7 §9.4 A.2	TableCosts	Branching.Program.dense_bias
+§5–7 §9.4 A.2	PredictionTradeoffs	Branching.Program.dense_time
+§5–7 §9.4 A.2	TableCosts	Branching.Program.sparse_bias
+§5–7 §9.4 A.2	SeedAveraging	Branching.Program.real_observer
+§5–7 §9.4 A.2	SeedAveraging	Branching.Program.rational_score
+§5–7 §9.4 A.2	SeedAveraging	Branching.Program.mix_bound
+§5–7 §9.4 A.2	RandomizedPrediction	Branching.Program.seeded_time
+§5–7 §9.4 A.2	PredictionTail	Branching.Program.no_table
+§5–7 §9.4 A.2	StateMenu	Branching.Program.menu_state
+§5–7 §9.4 A.2	Events	Events.both
+§5–7 §9.4 A.2	ProductLaw	Branching.Program.Read.holder
+§5–7 §9.4 A.2	ReadTail	Branching.Program.Read.lower_tail
+§5–7 §9.4 A.2	ReadColoring	Branching.Program.Read.coloring
+§5–7 §9.4 A.2	ColoringAccuracy	Branching.Program.Read.accuracy
+§5–7 §9.4 A.2	PredictionLimits	Branching.Program.dense_limit
+§5–7 §9.4 A.2	PredictionLimits	Branching.Program.unsampled_limit
+§5–7 §9.4 A.2	BlockCancellation	Branching.Program.Parts.block_both_signs
+§8.3 §9.3 B	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.finite_time_bound
+§8.3 §9.3 B	ExceptionalFraction	Branching.Program.SuperlinearTime.time_bound
+§8.3 §9.3 B	ExceptionalFraction	Branching.Program.SuperlinearTime.rate_bound
+§8.3 §9.3 B	WitnessBounds	Branching.Program.WitnessBounds.mesh
+§8.3 §9.3 B	WitnessBounds	Branching.Program.WitnessBounds.correlated
+§8.3 §9.3 B	LocalEntropyBound	Branching.Program.ClockEntropy.local_entropy_step
+§8.3 §9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_interval
+§8.3 §9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_error
+§8.3 §9.3 B	CutoffBounds	CutoffBounds.finite_count
+§8.3 §9.3 B	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.advance_grid
+§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Model.advance_grid
+§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Model.select_layer
+§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Model.obtain_layer_size
+C.2	QuarticPrediction	Branching.Program.Family.Uniform.full_scale
+C.2	BitComplexity	Branching.Program.Unary.polynomial_bits
+C.2	TuringSimulation	Branching.Program.TuringSimulation.instruction
+C.2	TuringSimulation	Branching.Program.TuringSimulation.exact_time
+C.2	TuringSimulation	Branching.Program.TuringSimulation.polynomial_time
+C.2	FieldOperations	Branching.Program.FieldOperations.direct_eq
+C.2	FieldOperations	Branching.Program.FieldOperations.exact_cost
+C.2	FieldOperations	Branching.Program.FieldOperations.quadratic
+C.2	PolynomialTime	MachineComplexity.complexity
+C.2	LocalTransition	Branching.Program.TuringSimulation.localTransition
+§10 P5–6	PrefixErrorRates	Branching.Program.Example.subexponential_explicit
+§10 P5–6	ZeroFibers	Branching.Program.ZeroSlice.finite_zero
+§10 P5–6	UnitVectorThreshold	Branching.Program.LinearSlice.unit_vector_threshold
+§10 P5–6	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.excluded_exponent
+§10 P5–6	LinearCount	Branching.Program.LinearSlice.one
+§5–7 §9.4 A.2	LayeredPrediction	Branching.Program.Layers.simulation
+§5–7 §9.4 A.2	ColoringAccuracy	Branching.Program.Read.quarter
+§5–7 §9.4 A.2	ColoringAccuracy	Branching.Program.Read.floor_room
+§5–7 §9.4 A.2	TrajectoryTests	Branching.Program.Transcript.two_trees
+§5–7 §9.4 A.2	TrajectoryTests	Branching.Program.Transcript.see
+§5–7 §9.4 A.2	LayeredPrediction	Branching.Program.Layers.polynomial_space
+§5–7 §9.4 A.2	LayeredPrediction	Branching.Program.Layers.polynomial_width
+§4 §8.1–2 C.1 §9.4	InvisibleChanges	Branching.Program.Information.Invisible.uniform_formula
+§4 §8.1–2 C.1 §9.4	ClockEntropy	Branching.Program.ClockEntropy.Model.ordered
+§4 §8.1–2 C.1 §9.4	DisclosureTime	Branching.Program.Clock.retention_derivative
+§4 §8.1–2 C.1 §9.4	DisclosureTime	Branching.Program.Clock.common_scale
+§8.3 §9.3 B	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid
+§8.3 §9.3 B	FixedSizeMasks	Branching.Program.ClockEntropy.Model.fixed_grid
+§8.3 §9.3 B	LayerInterval	Branching.Program.ClockEntropy.Model.fixed_slots
+§8.3 §9.3 B	SuperlinearTime	Branching.Program.SuperlinearTime.finite_clock_bound
+§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
+C.2	TuringMachine	Branching.Program.TuringSimulation.finite_control

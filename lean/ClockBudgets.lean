@@ -3,7 +3,7 @@ import ClockCounts
 noncomputable section
 namespace Branching.Program.Strong
 open Branching.TraceBias Branching.TraceBias.Cube Branching.Program.Dyadic
-open Certificate Sample Information Witness Witness.Graph Paper Paper.ClockProof
+open Certificate Sample Information Witness Witness.Graph Branching.Program ClockEntropy
 open scoped Classical
 
 open Logarithm

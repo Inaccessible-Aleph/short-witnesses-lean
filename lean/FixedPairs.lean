@@ -4,7 +4,7 @@ import FixedBlue
 noncomputable section
 namespace Branching.Program.Strong
 open Branching.TraceBias Branching.TraceBias.Cube Branching.Program.Dyadic
-open Certificate Sample Information Witness Witness.Graph Paper Paper.ClockProof
+open Certificate Sample Information Witness Witness.Graph Branching.Program ClockEntropy
 open scoped Classical
 open Real
 
@@ -45,7 +45,7 @@ theorem fixed_price (B : List (Fin p)) (hj : j ≤ D.us.length)
     intro C hc
     have e : D.model.raw C.toList B ≤ av D.ls.toFinset (fun x ↦ cost+2*f C x) := by
       unfold Model.raw av
-      change (∑ x ∈ D.words, ClockProof.bits (D.model.Y C.toList B x)) / (D.words.card:ℝ) ≤ _
+      change (∑ x ∈ D.words, ClockEntropy.bits (D.model.Y C.toList B x)) / (D.words.card:ℝ) ≤ _
       rw [D.wc,words,Finset.sum_image D.winj,List.toFinset_card_of_nodup D.nx]
       exact div_le_div_of_nonneg_right (Finset.sum_le_sum (fun x h ↦
         D.fixed_point B (List.mem_toFinset.mp h) hc bound)) pl.le

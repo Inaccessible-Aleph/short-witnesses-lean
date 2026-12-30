@@ -2,7 +2,7 @@ import ClockGrid
 
 /- A second clock schedule. All differential and extraction estimates are shared. -/
 noncomputable section
-namespace Branching.Program.Paper.ClockProof
+namespace Branching.Program.ClockEntropy
 open Finset Real Ordered History
 open scoped Classical
 open Clock
@@ -76,6 +76,6 @@ theorem errs8 {g q : ℝ} (hq : 0 < q) (qu : q ≤ 1/2) (hs : g ≤ q^2) :
   rw [l]
   nlinarith
 
-end Branching.Program.Paper.ClockProof
+end Branching.Program.ClockEntropy
 
 end

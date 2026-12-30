@@ -3,7 +3,7 @@ import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.List
 
-namespace Branching.Program.Review
+namespace Branching.Program.MainTheorems
 
 private theorem square_le_two_pow {k : ℕ} (h : 4 ≤ k) : k*k ≤ 2^k := by
   induction k, h using Nat.le_induction with
@@ -43,4 +43,4 @@ theorem vertex_growth {N c V : ℕ} (pos : 0 < c) (large : (4*c)*(8*c+4) ≤ N)
   rw [Nat.pow_succ] at d
   omega
 
-end Branching.Program.Review
+end Branching.Program.MainTheorems

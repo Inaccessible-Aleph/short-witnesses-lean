@@ -1,9 +1,18 @@
-import JointTime
-import UnitCount
+import SymbolSuccessors
+import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.GCongr
 
-/- Independent of the native-symbol decomposition. All counts are on field inputs. -/
+/- SamplingBounds of the native-symbol decomposition. All counts are on field inputs. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded
+namespace Branching.Program.Encoded
 open Finset
 open scoped Classical
 variable {I K : Type} [Fintype I] [Field K]
@@ -93,5 +102,5 @@ theorem dense (i j : I) (zero : A j j = 0) (ij : A i j + A j i ≠ 0) :
     exact congrArg (fun t ↦ t.1.val k) h
   simpa [Fintype.card_fun,pow_two] using Fintype.card_le_of_injective encode inj
 
-end Branching.Program.Paper.Encoded
+end Branching.Program.Encoded
 end

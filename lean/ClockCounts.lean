@@ -2,7 +2,7 @@ import ClockChart
 noncomputable section
 namespace Branching.Program.Strong
 open Branching.TraceBias Branching.TraceBias.Cube Branching.Program.Dyadic
-open Certificate Sample Information Witness Witness.Graph Paper Paper.ClockProof
+open Certificate Sample Information Witness Witness.Graph Branching.Program ClockEntropy
 open scoped Classical
 
 open Logarithm
@@ -43,7 +43,7 @@ theorem density_iff (D : Slice K p) :
   rw [aux, ← logb_le_logb (by norm_num : (1:ℝ)<2) (by positivity) (by positivity),
     logb_mul (by positivity) pos.ne',logb_pow,logb_pow]
   have two : logb 2 2 = 1 := div_self (log_pos (by norm_num : (1:ℝ)<2)).ne'
-  rw [two,mul_one,mul_one,Model.delta,ClockProof.bits,show D.model.X = D.words from rfl,
+  rw [two,mul_one,mul_one,Model.delta,ClockEntropy.bits,show D.model.X = D.words from rfl,
     D.wc,sub_le_iff_le_add]
 end Branching.Program.Strong
 end

@@ -1,10 +1,13 @@
 import UnitVector
-import JointTime
+import EarlyPowers
+import CycleDeletion
+import PrefixErrorRates
+import EarlyAcceptance
 
 /-! The unit-row example rules out a linear exponent above one fifth. -/
 noncomputable section
-namespace Branching.Program.Paper.Fast
-open Family Family.Formula Family.Canonical TraceBias Witness Real Filter Time Joint
+namespace Branching.Program.Fast
+open Family Family.Formula Family.Canonical TraceBias Witness Real Filter Time
 open scoped Classical
 
 variable {N : ℕ}
@@ -47,5 +50,5 @@ theorem finite_unit (hn : 4096 ≤ N/5) :
   simpa only [quick,events,Finset.mem_filter,Finset.mem_univ,true_and] using
     And.intro y.2 (sh x y)
 
-end Branching.Program.Paper.Fast
+end Branching.Program.Fast
 end

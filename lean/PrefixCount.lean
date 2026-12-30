@@ -1,9 +1,9 @@
-import PaperRounding
+import DensityRounding
 
 /-! Pick a prefix by averaging over the exact Boolean fiber, and bound the
 whole cylinder by injection into the set of remaining strings. -/
 noncomputable section
-namespace Branching.Program.Paper.Example
+namespace Branching.Program.Example
 open TraceBias Witness Real
 open scoped Classical
 
@@ -70,4 +70,4 @@ theorem heavy (h : r ≤ N) (s : Finset (Bits (Fin N)))
   push_cast at a
   linarith
 
-end Branching.Program.Paper.Example
+end Branching.Program.Example

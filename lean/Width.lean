@@ -4,7 +4,7 @@ import ModeCount
 /-! Arbitrarily large Sylvester orders with enough unused codewords.
     The parameter a bounds each of the three entropy losses. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -21,5 +21,5 @@ structure Window (δ a : ℝ) (n q t m k : ℕ) : Prop where
   time : ((n*(t+k)+2*(t+m):ℕ):ℝ) ≤ δ*((n*(t+m):ℕ):ℝ)
   rate : Hbits δ * (t+m) ≤ logb 2 (m.choose k) + 4*a*(t+m)
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

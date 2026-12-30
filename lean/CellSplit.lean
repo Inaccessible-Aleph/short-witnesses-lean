@@ -1,7 +1,7 @@
 import PairDecode
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -109,5 +109,5 @@ theorem all_codes (zero : ∀ i, A i i = 0) (mix : ∀ i j, i ≠ j → A i j + 
   (split_count A owner code G T zero mix).trans (add_le_add_left
     (by exact_mod_cast light_count A owner code G T) _)
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

@@ -2,7 +2,7 @@ import DigitMoments
 import SmallProducts
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound.Separation
+namespace Branching.Program.Encoded.HarmonicBound.Separation
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -85,5 +85,5 @@ theorem moment_count (L : Finset (Fin n → ZMod q)) {b : ℕ → ℕ} {s v : �
   push_cast
   ring
 
-end Branching.Program.Paper.Encoded.HarmonicBound.Separation
+end Branching.Program.Encoded.HarmonicBound.Separation
 end

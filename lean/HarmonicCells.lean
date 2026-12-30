@@ -1,7 +1,7 @@
 import ZeroBits
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -117,5 +117,5 @@ theorem factor_rate {n q : ℕ} (big : 4 ≤ n) (nq : n ≤ q) :
   unfold factor
   exact (add_le_add h₁ h₂).trans (by apply le_of_eq; ring)
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

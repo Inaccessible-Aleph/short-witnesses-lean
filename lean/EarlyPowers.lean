@@ -1,7 +1,7 @@
 import ClockBudgets
 noncomputable section
-namespace Branching.Program.Paper.Time
-open TraceBias Witness Witness.Graph Family.Canonical AnonymousAudit Strong
+namespace Branching.Program.Time
+open TraceBias Witness Witness.Graph Family.Canonical CutoffEstimates Strong
 open Real Filter
 open scoped Classical
 
@@ -35,5 +35,5 @@ theorem strict_integer {u : ℝ} (pos : 0 < u) :
   have h := Nat.ceil_pos.mpr pos
   exact ⟨Nat.lt_ceil.mp (by omega), fun _ ↦ by rw [← Nat.lt_ceil]; omega⟩
 
-end Branching.Program.Paper.Time
+end Branching.Program.Time
 end

@@ -2,7 +2,7 @@ import BitRank
 
 /-! A uniform entropy estimate for any fixed bit budget below one half. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded
+namespace Branching.Program.Encoded
 open Real Finset
 
 theorem generating (M T : ℕ) {z : ℝ} (lo : 0 ≤ z) (hi : z ≤ 1) :
@@ -65,5 +65,5 @@ theorem entropy_bound (M T : ℕ) {b : ℝ} (h : 0 < b) (u : b < 1/2)
   change _ ≤ (logb 2 (z+1) - b*logb 2 z)*M
   linarith [mul_le_mul_of_nonpos_left low non]
 
-end Branching.Program.Paper.Encoded
+end Branching.Program.Encoded
 end

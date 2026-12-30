@@ -5,7 +5,7 @@ import FixedPairs
 noncomputable section
 namespace Branching.Program.Strong
 open Branching.TraceBias Branching.TraceBias.Cube Branching.Program.Dyadic
-open Certificate Sample Information Witness Witness.Graph Paper
+open Certificate Sample Information Witness Witness.Graph Branching.Program
 open scoped Classical
 open Lean.Grind (IsCharP)
 variable {h p m n t a S d : ℕ}

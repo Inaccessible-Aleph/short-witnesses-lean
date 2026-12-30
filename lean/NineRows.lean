@@ -2,7 +2,7 @@ import UnitVector
 
 /- Use weighted rank again after excluding up to eight middle coordinates. -/
 noncomputable section
-namespace Branching.Program.Paper.Nine
+namespace Branching.Program.Nine
 open TraceBias TraceBias.Block Family Family.Formula Lean.Grind UnitRow
 open scoped Classical
 variable {K : Type} [Lean.Grind.Field K] [IsCharP K 2] {m n N : ℕ}
@@ -145,5 +145,5 @@ theorem many {s : Finset (Fin N)} (sz : s.card = 9) (ok : ∀ i ∈ s, rich i)
   have : 0 < 2^N := by positivity
   omega
 
-end Branching.Program.Paper.Nine
+end Branching.Program.Nine
 end

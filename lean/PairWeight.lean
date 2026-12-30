@@ -1,8 +1,8 @@
 import ChargeRecovery
-import CellAPI
+import CellEstimates
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.HarmonicBound
+namespace Branching.Program.Encoded.HarmonicBound
 open Finset Witness TraceBias Real Filter Coding Reconstruction
 open scoped Classical Topology
 
@@ -80,5 +80,5 @@ theorem pair_weight {q : ℕ} (hq : 1 < q) (m : I → ℕ)
     have r := single_le_sum (f:=fun k ↦ a k * b k) (fun k _ ↦ mul_nonneg (an k) (bn k)) hj
     nlinarith [mul_le_mul_of_nonneg_left (u.trans ij) (an i),mul_le_mul u ji (an i) (an j)]
 
-end Branching.Program.Paper.Encoded.HarmonicBound
+end Branching.Program.Encoded.HarmonicBound
 end

@@ -4,7 +4,7 @@ import DenseFiber
 /-! An actual hard positive input at each sufficiently large length.
 Polynomial size is measured in vertices, with arbitrary fixed exponent. -/
 noncomputable section
-namespace Branching.Program.Paper.Time
+namespace Branching.Program.Time
 open TraceBias Witness Witness.Graph Family.Canonical Real Filter
 open scoped Classical
 
@@ -26,4 +26,4 @@ theorem attain (G : Graph (Fin N) Q) {L : Finset (Bits (Fin N))} (ne : L.Nonempt
   · obtain ⟨x,hx⟩ := ne
     exact ⟨x,hx,fun _ _ _ ↦ (le_of_not_gt h).trans (Nat.cast_nonneg _)⟩
 
-end Branching.Program.Paper.Time
+end Branching.Program.Time

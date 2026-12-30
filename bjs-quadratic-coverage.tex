@@ -735,18 +735,18 @@ an exponential loss with fixed positive rate, but it gives no constant
 coverage guarantee. For ordinary digits the optimal exponent at the
 greatest prime in the strict separation range remains open.
 
-The \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/paper/arxiv-v2-refactor}{Lean supplement}
-indexes 82 declarations for this article among 213 in a shared
-development of 330 modules. Six additional graph-level applications
+The \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/short-witnesses}{Lean supplement}
+provides a separate entry point for this article. The check builds
+68 modules and verifies 82 indexed declarations. Six further applications
 cover Propositions~\ref{codeupper} and
 \ref{digittight}--\ref{emptyedge}. They concern the two subcube
 charges, the least-prime construction, a common error rate, the
 zero-error moment estimate, exact coverage and empty coverage.
-The declaration map in \code{FORMALIZATION.md} relates the numbering
-here to the original appendix. Run the complete check from the
+The index in \code{results/bjs/declarations.tsv} gives the module and
+theorem name for each result. Run the following command from the
 repository root with Git, Python 3.10 or later and elan.
 \begin{quote}
-\verb|python -B -X utf8 validation/audit.py --fetch|
+\verb|python -B -X utf8 scripts/verify.py bjs --fetch|
 \end{quote}
 The symbol-program simulation is checked separately from the external
 BJS decomposition theorem. The finite counting arguments use no

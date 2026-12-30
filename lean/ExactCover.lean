@@ -3,7 +3,7 @@ import IntervalTransfer
 /- Exact optimum for zero short errors. The word code is arbitrary and
    injective. Ordinary binary digits are one example. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Optimum
+namespace Branching.Program.Encoded.Optimum
 open Finset Witness TraceBias Coding
 open scoped Classical
 set_option maxHeartbeats 1200000
@@ -491,5 +491,5 @@ theorem optimal {n q w : ℕ} [Fact q.Prime] (odd : 2 < q) (room : q ≤ 2^w) (T
   · intro W D empty x hx
     exact (form x).mpr (u W D empty x (right.mp hx).2)
 
-end Branching.Program.Paper.Encoded.Optimum
+end Branching.Program.Encoded.Optimum
 end

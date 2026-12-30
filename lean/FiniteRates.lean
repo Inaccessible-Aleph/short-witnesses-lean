@@ -3,7 +3,7 @@ import BinaryCells
 
 /-! Uniform finite exponents. Errors count distinct field inputs. -/
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -82,5 +82,5 @@ theorem arbitrary_bound (η δ : ℝ) (dl : 0 < δ) (du : δ < 1/2)
   push_cast
   ring
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end

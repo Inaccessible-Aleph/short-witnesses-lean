@@ -1,7 +1,7 @@
 import BitEntropy
 
 noncomputable section
-namespace Branching.Program.Paper.Encoded.Coding
+namespace Branching.Program.Encoded.Coding
 open Finset Witness TraceBias Real Filter
 open scoped Classical Topology
 
@@ -21,5 +21,5 @@ theorem eventual_cost {a c : ℝ} (ha : 0 < a) :
   rw [mul_comm]
   exact (div_le_iff₀ ha).mp ((Nat.le_ceil _).trans (Nat.cast_le.mpr hk))
 
-end Branching.Program.Paper.Encoded.Coding
+end Branching.Program.Encoded.Coding
 end
