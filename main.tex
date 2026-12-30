@@ -237,7 +237,7 @@ program all but this fraction of positives require at least \(B_a\)
 tests on \emph{every} accepting path.
 \end{corollary}
 
-Section~\ref{interval} gives the proof. The exceptional set can depend on
+The \hyperref[proofearly]{proof} concludes Section~\ref{errproof}. The exceptional set can depend on
 the program (Proposition~\ref{unit}).
 
 \subsection{Prediction from an adaptive state}
@@ -282,8 +282,9 @@ at least \((3/50-o(1))N\log N\) queries.
 
 For \(S=N^{o(1)}\) and \(\delta=2^{-N^\theta}\) with fixed
 \(0<\theta<1\), the coefficient of \(N\log N\) is at least
-\(3(1-\theta)/50-o(1)\). Section~\ref{predrepro} gives the averaging
-argument and the implications for early stopping and layered programs.
+\(3(1-\theta)/50-o(1)\). The \hyperref[proofrand]{averaging argument} concludes
+Section~\ref{sampleproof}. Section~\ref{predrepro} treats early stopping
+and layered programs.
 
 \subsection{Comparison with earlier work}\label{prior}
 
@@ -298,8 +299,7 @@ multiplicities on at most \(\kappa m\) reread data bits if \(0<\kappa<1/2\)
 and \(h_2(\kappa)+\kappa<1/(8C_0)\), where \(h_2\) is binary entropy.
 Since each walk accepting a positive reads every bit, \(T\) tests
 can repeat at most \(T-N\) distinct bits. Thus \(m=\Theta(N)\)
-gives a bound at \((1+c)N\) for some \(c>0\), also explicit for
-a separate finite-field construction in~\cite[Theorem~1]{xiao}.
+gives a bound at \((1+c)N\) for some \(c>0\).
 Two scans exceed the reread allowance yet fit Theorem~\ref{thmb}
 at \(K=2\). Conversely the reread rule allows arbitrarily many tests
 of one auxiliary bit.
@@ -499,11 +499,11 @@ Since \(n\sim N/5\), the resulting coefficient is \(3/(5\cdot10)\).
 
 \section{Cancellation on four inputs}\label{corners}
 
-The four changes determine the row weights even after both index sets
-have been fixed. We use the simple-pole case of Lemma 2.1 of the
-matrix draft discussed in Section~\ref{prior}. Appendix~\ref{appRank}
-proves it here. The whole-matrix ranks of Zhou and Li~\cite[\S4.2]{zhou}
-do not imply this uniform submatrix bound.
+The four changes determine the row weights after both index sets
+have been fixed. We therefore need a submatrix bound uniform in
+these weights. Appendix~\ref{appRank} proves the following lemma
+by interpolation. The whole-matrix ranks of Zhou and
+Li~\cite[\S4.2]{zhou} alone do not give this bound.
 
 \begin{lemma}[Weighted trace matrix]\label{rank}
 Take disjoint sets of \(w\) field points \(a\) and \(b\), and arbitrary weights
@@ -1025,6 +1025,14 @@ In the middle inequality the rounding cost is at most
 \(L-503-7j\le10\ell-480-5j=10\ell-5k\).
 Thus \(2T+3kn\le6\ell n\), completing \eqref{choice}.
 Proposition~\ref{scale} gives \(A_T\le10\cdot 2^{-B}\) as required.
+\end{proof}
+
+\begin{proof}[\phantomsection\label{proofrand}Proof of Corollary~\ref{rand}]
+For each seed the absolute correlation is bounded by its own \(A_T\).
+If the time inequality in Theorem~\ref{thma} fails, the common bound
+\(10\cdot2^{-B}\) survives averaging over the seed.
+Set \(B=\ce{\log(20/\delta)}\), so this bound is at most \(\delta/2\).
+Now \(L=\log R_\delta+O(1)\) and \(512+7j=o(L)\).
 \end{proof}
 
 \section{Cancellation for one fixed record}\label{recordproof}
@@ -1790,8 +1798,7 @@ Since \(W\ge18p\),
 \]
 Also \(64q\le1024n\le(1024J)^2\) as \(J\ge\sqrt N\).
 All requirements of \eqref{room25} and~\eqref{hits25} hold, a
-contradiction. In this proof the split uses \(s=j/2\). Lean's
-\code{Strong.select\_size} instead maximizes a matching count over
+contradiction. In this proof the split uses \(s=j/2\). The formal proof maximizes a matching count over
 a window containing \(j/2\), giving \(2s\le J\) and \(j\le4s\).
 Then \(J=pj\le4ps\le2\sigma(r)s\). Its count allows agreement
 on some sampled coordinates, and the exact flips above form a subset
@@ -1843,10 +1850,25 @@ For instance \(y\ge2^{40}\) already gives
 \(\psi(y)\ge y^{1/4}/4\ge y^{1/5}\).
 The additional threshold involving \(c_\eta\) still applies.
 \end{proof}
+
+\begin{proof}[\phantomsection\label{proofearly}Proof of Corollary~\ref{early}]
+If the first bound fails, take the early positives as \(L_+\).
+Then \(S+d+2\le N/U_a\), so \(y=\ln\ln R\ge z/4\) for \(z=a(N)\).
+Eventually \(\psi\) is increasing and
+\(\psi(z/4)\ge\psi(z)/2\). Corollary~\ref{time} contradicts \(T<B_a\).
+The density bound costs at most four bits for the conditional
+estimate. In~\eqref{newcut}, \(\ln U_a/\ln N=(\ln N)^{-3/4}\).
+For \(S=C\log N\) take \(\gamma=(1+\alpha)/2\). Eventually
+\(N/U_a\ge N^\gamma\ge N^\alpha+C\log N+6\).
+Use \(T=\ce{B_a}-1\) for the strict cutoff. In the exact case
+every positive is accepted. Otherwise a rejected positive has
+\(\tau=+\infty\) and lies outside the early event.
+\end{proof}
+
 \section{Finite statements and formal verification}\label{formal}
 \sectionmark{Formal verification}
 
-The \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/paper/arxiv-v2-refactor}{Lean supplement}
+The Lean supplement
 uses the same polynomial basis and the same family for both theorems.
 The file \code{FORMALIZATION.md} maps the statements below to their
 declarations and records the scope of the checks.
@@ -1935,33 +1957,11 @@ test count at \(V-1\) on accepted inputs, so filtering also works with
 cycles. For the finer grid the formal argument uses the unpadded \(h\)
 in~\eqref{finiteclock} and verifies the time, tail and every-walk bounds.
 
-\begin{proof}[Proof of Corollary~\ref{early}]
-If the first bound fails, take the early positives as \(L_+\).
-Then \(S+d+2\le N/U_a\), so \(y=\ln\ln R\ge z/4\) for \(z=a(N)\).
-Eventually \(\psi\) is increasing and
-\(\psi(z/4)\ge\psi(z)/2\). Corollary~\ref{time} contradicts \(T<B_a\).
-The density bound costs at most four bits for the conditional
-estimate. In~\eqref{newcut}, \(\ln U_a/\ln N=(\ln N)^{-3/4}\).
-For \(S=C\log N\) take \(\gamma=(1+\alpha)/2\). Eventually
-\(N/U_a\ge N^\gamma\ge N^\alpha+C\log N+6\).
-Use \(T=\ce{B_a}-1\) for the strict cutoff. In the exact case
-every positive is accepted. Otherwise a rejected positive has
-\(\tau=+\infty\) and lies outside the early event.
-\end{proof}
-
 \subsection{Prediction and reproduction}\label{predrepro}
 Summing absolute differences of joint counts gives the integer
 inequality of Theorem~\ref{thma}, with unreachable states contributing
 zero. The proof of Corollary~\ref{rand} allows real readouts and an
 independent seed on a probability space.
-
-\begin{proof}[Proof of Corollary~\ref{rand}]
-For each seed the absolute correlation is bounded by its own \(A_T\).
-If the time inequality in Theorem~\ref{thma} fails, the common bound
-\(10\cdot2^{-B}\) survives averaging over the seed.
-Set \(B=\ce{\log(20/\delta)}\), so this bound is at most \(\delta/2\).
-Now \(L=\log R_\delta+O(1)\) and \(512+7j=o(L)\).
-\end{proof}
 
 For always-correct early stopping, read out the sign on halted states
 and zero elsewhere. The correlation then equals the probability of
@@ -1970,7 +1970,10 @@ of width \(W\) including terminals give \(S=\ce{\log((T+1)W)}\).
 For polynomial width it suffices to consider \(T\le N\log N\),
 preserving the leading term. The same cap applies to every seed.
 
-With Git, Python 3.10 or later and elan, run from the supplement root
+\pp{Reproduction}
+With Git, Python 3.10 or later and elan, clone the repository
+\par\centerline{\url{https://github.com/Inaccessible-Aleph/short-witnesses-lean}}
+\noindent and check out branch \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/paper/arxiv-v2-refactor}{\code{paper/arxiv-v2-refactor}}. From the project root run
 \begin{quote}
 \verb|python -B -X utf8 validation/audit.py --fetch|
 \end{quote}
@@ -2203,11 +2206,10 @@ the probability of failing its test for this block.
 
 \subsection{What the earlier quadratic bound gives}\label{quadratic}
 
-We derive row three of Table~\ref{baselines} for the member \(f=1,g=0\)
-of Theorem 3.1 of the internal draft in Section~\ref{prior}.
-This comparison uses BSSV's
-Theorem~6.3 as an external theorem. Neither the larger space of
-quadratics there nor its dimension is needed.
+We derive the third row of Table~\ref{baselines} for the quadratic
+from the unpublished matrix manuscript mentioned in
+Section~\ref{prior}. We give the construction here and apply the
+time--space tradeoff of Beame, Saks, Sun and Vee~\cite[Theorem~6.3]{bssv}.
 
 \pp{Fixed coefficients}
 Here only, let \(m\) be the least prime at least \(\max(5,\ce{\log N})\).
@@ -2219,8 +2221,7 @@ basis. For
 \]
 with \(M\) strictly upper triangular, every submatrix of \(P\) on
 disjoint index sets of equal size \(s\ge8\sqrt q\) has binary rank at
-least \(s/32\) by Lemma~\ref{rank}. This uses only the first kernel
-of the precursor on disjoint sets and with unit weights.
+least \(s/32\) by Lemma~\ref{rank} with unit row weights.
 
 \pp{Small uniform error}
 Put \(R=N/S\to\infty\), \(S\ge1\), and choose
@@ -2431,7 +2432,8 @@ those groups and in \(F\). This gives
 \(|B_0|\le (2p/q)(8192K+1)b=p/r\le\delta p\).
 
 \pp{Finding a layer}
-Put \(S=2^{q+8}(q+8)\), \(M=2^{H(q)}\), and
+With \(A_q=2^{2q+16}\) as in Section~\ref{integers}, put
+\(S=2^{q+8}(q+8)\), \(M=2^{A_q}\), and
 \[
  h=16(\Delta+1)+16q+16+S+\sqrt N,\qquad \ell=\ce{\sqrt{Nh}} .
 \]
@@ -2443,9 +2445,8 @@ the discrete interval and layer bounds give \(b\) blue slots,
 red slots covering the rest, and a layer \(\ell<t\le M\ell\).
 For independent uniform \(x\in L\) and \(W\in\binom Ut\), let
 \(Y\) be the class of \(x\) in \(L\) obtained by fixing all red
-tuples and the bits outside \(W\). Write \(v(Y)\) for the rational approximation
-to \(\log |Y|\) in \code{RationalLog.lean}, at the precision chosen
-for \(q\). The schedule gives \(\E v(Y)\ge t/(4\cdot 2^q)\).
+tuples and the bits outside \(W\). Let \(v(Y)\) be the rational approximation
+to \(\log |Y|\) at the precision chosen for \(q\). The schedule gives \(\E v(Y)\ge t/(4\cdot 2^q)\).
 Let \(Z\) count members
 of \(Y\) at distance at least \(2a\) from \(x\), where
 \(a=\fl{t/S}\ge 1\). The Hamming ball estimate in
@@ -2540,8 +2541,6 @@ Theory of Computing 1(8), 149--176, 2005.
 Paul Beame, T.~S. Jayram and Michael Saks.
 \src{https://doi.org/10.1006/jcss.2001.1778}{Time--space tradeoffs for branching programs}.
 Journal of Computer and System Sciences 63(4), 542--572, 2001.
-\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=6}{Section~2.2},
-\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=9}{Corollary~3},
 \href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=11}{Theorem~6 and Corollary~7},
 \href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=12}{Theorem~9}.
 
@@ -2658,13 +2657,6 @@ arXiv:1311.5467, 2013.
 Chengyao Xiao and Leyu Huang.
 \src{https://arxiv.org/abs/2612.38952v1}{An explicit exponential lower bound for Boolean semantic read-once nondeterministic branching programs}.
 arXiv:2612.38952v1, 2026.
-
-\bibitem{xiao}
-SCPmath.
-\src{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/phase6/source/BOOLEAN_ONCE_PAPER.md}{A Boolean branching program lower bound with a linear allowance of reread variables}.
-Working paper, 22 December 2026. See also the
-\href{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/phase6/source/BOOLEAN_EXPLICIT.md}{shift construction} and
-\href{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/research/phase7b/TRANSFER.md}{reread reduction}.
 
 \bibitem{zhou}
 Hanchao Zhou and Jialei Li.

@@ -13,6 +13,8 @@ The main paper proves two bounds for one explicit Boolean quartic. For either ta
 
 [Section 1](output/pdf/short-witnesses-revised.pdf#page=2) credits Xiao and Huang for the earlier read-once solution and explains its consequence for the length-N question. [Section 1.3](output/pdf/short-witnesses-revised.pdf#page=4) distinguishes total tests from distinct reread coordinates and gives the parity example. [Table 1](output/pdf/short-witnesses-revised.pdf#page=5) compares prediction guarantees. The companion studies partial coverage on legal encoded field inputs, with short errors measured at the same cutoff.
 
+The proofs of Corollaries 3 and 4 conclude [§8.3](output/pdf/short-witnesses-revised.pdf#page=22) and [§6.3](output/pdf/short-witnesses-revised.pdf#page=13), respectively. [Section 9.4](output/pdf/short-witnesses-revised.pdf#page=24) contains the checkout and reproduction instructions. [Appendix C.1](output/pdf/short-witnesses-revised.pdf#page=29) uses the height notation from §9.2.
+
 The papers share one Lean development. The [paper index](editorial/statement-map.tsv) assigns 131 of the 213 indexed declarations to the main paper and 82 to the companion. Six further applications concern the companion. The sources, toolchain, type digests and historical logs are byte-identical to the signed 43-page edition. No Lean build was run for this editorial revision. The distribution contains no compiled project objects.
 
 ## Read or typeset the revision

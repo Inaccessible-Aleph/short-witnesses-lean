@@ -5,8 +5,16 @@
 The [43-page signed source](https://github.com/Inaccessible-Aleph/short-witnesses-lean/blob/a865c8ce87da0ab56a47b5d1a85ab4c513b6f30e/short-witnesses-revised.tex) remains in the parent commit. The new main paper has 32 pages. The nine-page companion develops the bit-test results of Appendix A.4. Each has an independent title, abstract, bibliography and disclosure.
 
 * The two-paragraph main abstract introduces short witnesses and adaptive prediction. The first ten physical pages include the comparison table, the four-input cancellation, the witness reduction and the proof without a sampling table. The organization paragraph ends §1.
-* The proofs of Corollaries 3 and 4 now appear in §§9.3 and 9.4. The discrete proof of Lemma 4 and the Turing machine simulation occupy Appendix C. The paper gives mathematical descriptions of the formal statements. [FORMALIZATION.md](FORMALIZATION.md) retains the exact names and scopes.
+* The proofs of Corollaries 3 and 4 now close §§8.3 and 6.3 respectively. The discrete proof of Lemma 4 and the Turing machine simulation occupy Appendix C. The paper gives mathematical descriptions of the formal statements. [FORMALIZATION.md](FORMALIZATION.md) retains the exact names and scopes.
 * The [audit](MATHEMATICAL-AUDIT.md) records every statement, proof body and bibliography transfer. The unaltered Lean sources and archival verification evidence cover both papers. This revision has no new Lean run.
+
+### Final checks on the split edition
+
+* Appendix C.1 now writes M = 2^(A_q) with A_q = 2^(2q+16), matching §9.2 and the existing discrete proof. Both references in Appendix B already reached the square-root bound (23). Its label and number remain unchanged.
+* The introductory links now lead directly to the two corollary proofs. Section 9.4 gives the repository URL, branch and reproduction command. The review copy instead uses its enclosed supplement.
+* Section 3 points to the interpolation proof in A.1. Appendix A.3 defines the quadratic directly. The original attribution and the unpublished manuscript's precise internal numbering remain in the contribution record.
+* The main bibliography now has 24 items. The finite-field aside and SCPmath note have been removed. The Beame–Jayram–Saks entry points to Theorem 6, Corollary 7 and Theorem 9. The companion keeps its original references and PDF.
+* The original 27 statement environments are intact. The only change inside a proof body replaces the name of the matching lemma by a description. See the exact source checks in [the audit](MATHEMATICAL-AUDIT.md).
 
 ## Earlier signed edition
 

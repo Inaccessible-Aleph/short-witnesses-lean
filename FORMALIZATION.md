@@ -6,18 +6,22 @@ This edition has two papers and one unchanged proof development. The main paper 
 
 | Location in the main paper | Original location | Subject |
 | --- | --- | --- |
-| §9.3 | §§1.1, 9.3 | Finite interval and proof of Corollary 3 |
-| §9.4 | §§1.2, 9.4, 9.6–7 | Proof of Corollary 4, reproduction, clock proof and local tests |
+| §6.3 | §1.2 | Seed averaging and proof of Corollary 4 |
+| §8.3 | §1.1 | Time inversion and proof of Corollary 3 |
+| §9.3 | §9.3 | Fixed-layer interval and cutoff count |
+| §9.4 | §§9.4, 9.6–7 | Prediction, early stopping, reproduction, clock proof and local tests |
 | Appendix C.1 | §9.5 | Discrete proof of Lemma 4 |
 | Appendix C.2 | §9.8 | Turing machine simulation and field-operation count |
 
-The paper uses mathematical descriptions for three implementation names. Their original spelling is preserved here and in the index.
+The following table gives implementation details for mathematical descriptions in the text. Supporting definitions and lemmas can occur outside the selected endpoint index.
 
 | Argument | Module | Declaration |
 | --- | --- | --- |
 | Ordinary strong conversion in §9.2 | [RefereeOrdinary](lean/RefereeOrdinary.lean) | `Branching.Program.RefereeJR.ordinaryStrong` |
 | Per-coordinate bound and vertex count in §9.2 | [RefereeClaims](lean/RefereeClaims.lean) | `Branching.Program.Paper.Referee.readKVertices` |
 | Finite count in Appendix B | [TimeAudit](lean/TimeAudit.lean) | `TimeAudit.finite_count` |
+
+The matching window in §8.3 uses [`Branching.Program.Strong.select_size`](lean/ClockCounts.lean#L11) as applied in [FineClock](lean/FineClock.lean#L396). Appendix C.1 uses the rational approximation developed in [RationalLog](lean/RationalLog.lean). For its layer scale [`height p`](lean/SemanticScale.lean#L34) is 2^(2p+16) and the [upper endpoint](lean/SemanticScale.lean#L78) is 2^(height p) times the lower endpoint. Substituting q for the number of groups gives A_q = 2^(2q+16) and M = 2^(A_q), in agreement with §9.2. This check reads the existing sources.
 
 ## Main paper and scope of the comparison
 
