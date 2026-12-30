@@ -1,5 +1,17 @@
 # Revision record
 
+## Two papers, 30 December 2026
+
+The [43-page signed source](https://github.com/Inaccessible-Aleph/short-witnesses-lean/blob/a865c8ce87da0ab56a47b5d1a85ab4c513b6f30e/short-witnesses-revised.tex) remains in the parent commit. The new main paper has 32 pages. The nine-page companion develops the bit-test results of Appendix A.4. Each has an independent title, abstract, bibliography and disclosure.
+
+* The two-paragraph main abstract introduces short witnesses and adaptive prediction. The first ten physical pages include the comparison table, the four-input cancellation, the witness reduction and the proof without a sampling table. The organization paragraph ends §1.
+* The proofs of Corollaries 3 and 4 now appear in §§9.3 and 9.4. The discrete proof of Lemma 4 and the Turing machine simulation occupy Appendix C. The paper gives mathematical descriptions of the formal statements. [FORMALIZATION.md](FORMALIZATION.md) retains the exact names and scopes.
+* The [audit](MATHEMATICAL-AUDIT.md) records every statement, proof body and bibliography transfer. The unaltered Lean sources and archival verification evidence cover both papers. This revision has no new Lean run.
+
+## Earlier signed edition
+
+The following history uses the section, page and proposition numbers of the former combined manuscript.
+
 ## Total test budgets and the related read-once bounds
 
 This revision keeps the 43-page length, the theorem and equation numbers, and the two main proofs. The opening now starts with two scans of an N-bit input. It distinguishes a bound for every fixed multiple of N from the growing lower bound on the shortest path, and separates both from the question of predicting an output from an adaptive state.

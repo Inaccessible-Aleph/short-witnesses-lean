@@ -20,3 +20,6 @@ tmp/
 local-review-only/
 submission/
 *.zip
+main.log
+bjs-quadratic-coverage.log
+short-witnesses-anonymous.log

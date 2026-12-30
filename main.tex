@@ -1,0 +1,2675 @@
+% Standalone source. Run pdfLaTeX three times for cross-references.
+% The bibliography is embedded. No external graphics or style files are required.
+\documentclass[letterpaper,11pt]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+% No external graphics or conversion programs are needed.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[protrusion=true,expansion=true]{microtype}
+\else
+  \usepackage[protrusion=true,expansion=false]{microtype}
+\fi
+\usepackage{xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{000000}
+\definecolor{accent}{HTML}{0000FF}
+\usepackage[unicode,colorlinks=true,allcolors=accent,
+  bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={Short Witnesses and State Prediction in Boolean Branching Programs},
+ pdfauthor={Jiale Tang},
+ pdfsubject={Exponential size lower bounds and a time-space tradeoff for a Boolean quartic},
+ pdfkeywords={branching programs, nondeterminism, semantic read-once, time-space lower bounds, entropy, finite fields}}
+\title{Short Witnesses and State Prediction\\[3pt]in Boolean Branching Programs}
+\author{Jiale Tang\\[3pt]
+  \normalsize Southern University of Science and Technology\\[1pt]
+  \normalsize\href{mailto:12611255@mail.sustech.edu.cn}{\texttt{12611255@mail.sustech.edu.cn}}}
+\date{December 30, 2026}
+% Keep the printed text at the article class's 11pt size and normal leading.
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begingroup\centering\vspace*{2.4em}
+    {\LARGE\bfseries\@title\par}
+    \vspace{1.25em}
+    {\large\@author\par}
+    \vspace{.6em}
+    {\normalsize\@date\par}
+  \endgroup}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-2.15ex plus -.5ex minus -.25ex}{1.05ex plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-1.65ex plus -.5ex minus -.2ex}{.75ex plus .15ex}{\normalfont\large\bfseries}}
+\makeatother
+\renewenvironment{abstract}
+  {\par\vspace{2.2em}\centerline{\large\bfseries\abstractname}\medskip
+   \begin{list}{}{\setlength{\leftmargin}{1.4em}\setlength{\rightmargin}{1.4em}%
+   \setlength{\parsep}{.7em}\setlength{\topsep}{0pt}}\item\relax}
+  {\end{list}\par}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt plus .35pt}
+\setlength{\topsep}{4pt plus 1pt minus 1pt}
+\setlength{\partopsep}{0pt}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt,leftmargin=*}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\color{ink}Short witnesses and state prediction}
+\fancyhead[R]{\sffamily\color{ink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\renewcommand{\headrulewidth}{.3pt}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\fl}[1]{\lfloor#1\rfloor}
+\newcommand{\ce}[1]{\lceil#1\rceil}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pp}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\src}[2]{\href{#1}{\emph{#2}}}
+\setcounter{tocdepth}{1}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}
+\pagenumbering{roman}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We prove two time--space lower bounds for the same explicit Boolean
+quartic \(F_N\), computable in polynomial time. For either target \(b\) and every fixed \(K\ge1\), an exact nondeterministic program
+for \(F_N^{-1}(b)\) needs \(2^{\Omega_K(N)}\) vertices if each positive
+has a witness of at most \(KN\) bit tests, with arbitrary repetitions.
+A quantitative bound on partial coverage charges only false positives
+with witnesses by the same deadline. In particular, in every exact
+polynomial-size program and for each fixed \(0<\alpha<1\), all but a
+\(2^{-N^\alpha}\) fraction of positives require
+\(\Omega(N\sqrt{\ln\ln N}/\ln\ln\ln N)\) tests on every accepting path.
+
+We next ask how well a program can predict \(F_N\)
+from the state reached after \(T\) adaptive bit queries on a uniform
+input. With at most \(2^S\) states and advantage
+\(\delta=2\Pr[\mathrm{correct}]-1>0\), we prove
+\[
+ T\ge(3/50-o(1))N\log_2 R_\delta,\qquad
+ R_\delta=\frac{N}{S+\log_2(2/\delta)}\longrightarrow\infty .
+\]
+This holds even when an independent seed selects the program and the
+observer knows the seed. At polynomial size, constant advantage
+therefore costs \(\Omega(N\log N)\) queries. Both proofs use two
+sparse input changes to expose a bilinear form. Ordered certificates
+preserve an accepting path in the first proof, while replaying four
+trajectories controls a signed average in the second. We formalize
+both arguments in Lean.
+\end{abstract}
+
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introduction}\label{intro}
+
+A budget of \(2N\) tests allows two scans of the input, or \(N\)
+tests of one bit and \(N\) tests elsewhere. Even with a different
+path for each input, an exact program for either fiber of our quartic
+needs exponential size to give every positive a witness within any
+fixed multiple of \(N\). On uniform inputs, predicting the same function
+with \(51\%\) accuracy costs polynomial-size programs \(\Omega(N\log N)\)
+queries. Logarithms are binary except for \(\ln\).
+
+\subsection{Short witnesses}
+In a nonuniform directed acyclic graph with source and accepting sink, each
+edge is silent or tests \(x_i=e\). An input is accepted if it satisfies all tests
+on some source-to-sink path. A path is \emph{consistent} if some input does so. We count all \(V\) vertices and every test
+including repetitions, with silent guesses free. Positives for
+target \(b\) are the inputs with \(F_N(x)=b\).
+
+\begin{theorem}[Short witnesses]\label{thmb}
+Fix \(K\ge1\), \(0<\eta\le1\) and \(b\in\{0,1\}\).
+Suppose a program with \(V\le 2^S\) vertices accepts at most
+\(2^{(1-\eta)N}\) inputs with \(F_N(x)\ne b\).
+Let \(L_+\) be any nonempty set of distinct accepted inputs with \(F_N(x)=b\),
+and suppose that for each \(x\in L_+\) there is an accepting source-to-sink
+path consistent with \(x\) using at most \(KN\) tests. Then
+\[
+                 S+N-\log |L_+|=\Omega_{K,\eta}(N).
+\]
+\end{theorem}
+
+Each fiber has density at least \(1/16\) for large \(N\)
+(Lemma~\ref{degree}), so \(N-\log|L_+|\le4\) at full coverage.
+Under this error bound \(S=o(N)\) permits only a
+\(2^{-\Omega_{K,\eta}(N)}\) fraction of positives within \(KN\) tests.
+
+\begin{corollary}[Consistent paths and ordinary strong read-once]\label{jukna}
+Exact recognition of either fiber of \(F_N\) requires \(2^{\Omega(N)}\)
+vertices under any of the following conditions.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every consistent source-to-sink path reads each bit at most once.
+\item Every consistent source-to-sink path makes at most \(N\) tests.
+\item Each accepted input has an accepting path reading each bit at most once.
+\end{enumerate}
+In \textup{(iii)} any fixed read bound \(k\ge1\) suffices, with the
+constant in the exponent depending on \(k\).
+\end{corollary}
+\begin{proof}
+Each condition supplies a path of at most \(N\) tests per positive.
+For quota \(k\), sum all occurrence counts on the same path to
+obtain \(kN\). Apply Theorem~\ref{thmb} with zero errors and \(\eta=1\).
+\end{proof}
+
+Parts (i) and (ii) answer Jukna's Problems
+16.12~\cite[p.~464]{jukbook} and 17.5~\cite[p.~477]{jukweb}, which
+place no restriction on inconsistent paths~\cite{juknote}. Xiao and Huang~\cite[Theorem~3]{xh}
+give an earlier public solution on a different family, proving
+even (iii) at quota one. Since their positives have even weight, flipping a skipped bit
+would yield an accepted negative. Thus \(N\) tests force one read per
+bit, giving (ii) by Jukna's observation~\cite[p.~477]{jukweb}. Our independent proof
+allows arbitrary fixed \(K\) (Section~\ref{prior}).
+
+\phantomsection\pp{Superlinear time}\label{clockintro}
+Let \(\tau(x)\) be the fewest tests on a path accepting \(x\), or
+\(+\infty\) on rejection. Write \(\mathsf{Short}_T(x)=[\tau(x)\le T]\),
+\(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\). For \(y>1,\ \ln\ln z>1\) put
+\[
+   \psi(y)=\frac{\sqrt y}{\ln y},
+   \qquad B_N(z)=2^{-45}N\psi(\ln\ln z).
+\]
+\begin{corollary}[Time with errors charged at the same cutoff]\label{time}
+Fix \(\eta>0\). Let \(V\le2^S\) and let \(L_+\) be a nonempty
+subset of \(F_N^{-1}(b)\). Put \(d=N-\log|L_+|\) and \(R=N/(S+d+2)\).
+For any integer \(T\ge0\), suppose
+\[
+   \max_{x\in L_+}\tau(x)\le T
+   \qquad\text{and}\qquad |E_T|\le 2^{(1-\eta)N}.
+\]
+Then \(T\ge B_N(R)\) for all sufficiently large \(R\), with threshold
+depending only on \(\eta\). In particular, for fixed \(K\ge1\) and
+\(T=\fl{KN}\), we have \(S+d=\Omega_{K,\eta}(N)\).
+\end{corollary}
+
+Theorem~\ref{thmb} counts all accepted negatives. To charge only
+\(E_T\), store the remaining budget, initially \(\min(T,V-1)\)
+by acyclicity, using at most \(V^2\) vertices. Truncate before cutting,
+since recombination could use \(p\ce{T/p}>T\) tests
+(Section~\ref{errproof}). This allows one short error at \(\eta=1\) and
+none at \(\eta>1\). Take \(X\) uniform for the following consequence.
+\begin{corollary}[Time and the fraction of early positives]\label{early}
+Fix \(\eta>0\) and a function \(a\colon\mathbb R\to\mathbb R\)
+with \(a(x)\to\infty\) as \(x\to\infty\). Write
+\[
+ B_a=2^{-47}N\psi(a(N)),\qquad
+ U_a=\exp\!\left(\exp\!\left(a(N)/4\right)\right).
+\]
+For all sufficiently large \(N\) depending only on \(a,\eta\), any
+integer \(0\le T<B_a\) with \(|E_T|\le2^{(1-\eta)N}\) and \(V\le2^S\)
+satisfies
+\begin{equation}\label{jointtail}
+ \begin{aligned}
+ \Pr[F_N(X)=b,\ \tau(X)\le T]&<2^{S+2-N/U_a},\\
+ \Pr[\tau(X)\le T\mid F_N(X)=b]&<2^{S+6-N/U_a}.
+ \end{aligned}
+\end{equation}
+These estimates are useful when \(N/U_a\) exceeds the space cost.
+For \(a(x)=\ln\ln x\) at large \(x\), they give
+\begin{equation}\label{newcut}
+ B_a=B_N(N)/4,\qquad U_a=\exp\!\big((\ln N)^{1/4}\big)=N^{o(1)}.
+\end{equation}
+For \(T<B_a\) the joint probability is then below \(2^{S+2-N^\gamma}\)
+eventually for each fixed \(0<\gamma<1\). If \(V\le N^C\), for each
+fixed \(0<\alpha<1\) the conditional fraction is below \(2^{-N^\alpha}\)
+for all sufficiently large \(N\). Thus in an exact polynomial-size
+program all but this fraction of positives require at least \(B_a\)
+tests on \emph{every} accepting path.
+\end{corollary}
+
+Section~\ref{interval} gives the proof. The exceptional set can depend on
+the program (Proposition~\ref{unit}).
+
+\subsection{Prediction from an adaptive state}
+Each deterministic state queries a bit and branches on its value
+or is terminal and stays fixed. We count all states and allow both
+cycles and repeated tests. For uniform \(X\), let \(Y_T\) be the state
+at time \(T\). Choosing the majority bit in each state maximizes
+\(2\Pr[\mathrm{correct}]-1\), giving
+\[
+ A_T=\sum_y\left|\Pr[Y_T=y,F_N(X)=0]-\Pr[Y_T=y,F_N(X)=1]\right|
+     =\max_{|h|\le1}|\E[(-1)^{F_N(X)}h(Y_T)]|.
+\]
+
+\begin{theorem}[State prediction]\label{thma}
+Let \(N,B\ge1\) and \(S,T\ge0\) be integers. Suppose there are at most
+\(2^S\) states in total. Put
+\[
+ L=\bigl\lfloor\log\fl{N/(S+B)}\bigr\rfloor,\qquad j=\fl{\log L},
+\]
+with the integer logarithm of zero defined to be zero. Then
+\[
+ A_T>10\cdot 2^{-B}
+ \quad\Longrightarrow\quad
+ 3NL<50T+3N(512+7j).
+\]
+\end{theorem}
+
+The resulting real lower bound on \(T\) first becomes positive at \(L=576\).
+
+\begin{corollary}[Prediction and randomization]\label{rand}
+Suppose a program predicts \(F_N\) on uniform inputs with advantage
+at least \(\delta>0\) at time \(T\). It may use an independent random
+seed selecting a deterministic program, with at most \(2^S\) states
+for every seed. The observer may also see the seed. If
+\(R_\delta=N/(S+\log(2/\delta))\to\infty\), then
+\[
+              T\ge (3/50-o(1))N\log R_\delta .
+\]
+In particular, polynomial size and fixed positive advantage require
+at least \((3/50-o(1))N\log N\) queries.
+\end{corollary}
+
+For \(S=N^{o(1)}\) and \(\delta=2^{-N^\theta}\) with fixed
+\(0<\theta<1\), the coefficient of \(N\log N\) is at least
+\(3(1-\theta)/50-o(1)\). Section~\ref{predrepro} gives the averaging
+argument and the implications for early stopping and layered programs.
+
+\subsection{Comparison with earlier work}\label{prior}
+
+\phantomsection\pp{Distinct rereads and total tests}\label{xhcompare}
+For their shift construction \(g_N\), Xiao and Huang~\cite[Theorem~3]{xh}
+use \(u=\fl{(N-1)/M_0}\ge2\) and \(m=64C_0u\) data bits, writing
+\(M_0,C_0\) for their constants. In a sound graph with at most \(2^{4u}\)
+states, at most a \(2^{-16u}\) fraction of positives admit a walk
+reading each data bit at most once, even with cycles, silent edges
+and unrestricted auxiliary reads. Their Corollary~17 permits arbitrary
+multiplicities on at most \(\kappa m\) reread data bits if \(0<\kappa<1/2\)
+and \(h_2(\kappa)+\kappa<1/(8C_0)\), where \(h_2\) is binary entropy.
+Since each walk accepting a positive reads every bit, \(T\) tests
+can repeat at most \(T-N\) distinct bits. Thus \(m=\Theta(N)\)
+gives a bound at \((1+c)N\) for some \(c>0\), also explicit for
+a separate finite-field construction in~\cite[Theorem~1]{xiao}.
+Two scans exceed the reread allowance yet fit Theorem~\ref{thmb}
+at \(K=2\). Conversely the reread rule allows arbitrarily many tests
+of one auxiliary bit.
+
+\pp{A parity counterexample}
+Given the remaining bits, \(g_N=1\) fixes the first \(4u\) bits of
+row \(a_0\) by the shift equation and the check bit by parity, so
+\(\rho=\Pr[g_N(X)=1]=2^{-4u-1}\)~\cite[Eq.~(4)]{xh}. A width-two
+scan accepts exactly the odd strings, all zeros of \(g_N\). Thus
+\[
+ \Pr[\text{odd parity}\mid g_N(X)=0]=\frac{1}{2(1-\rho)}>\frac12,
+ \qquad 2\Pr[g_N(X)=0]-1=1-2^{-4u}.
+\]
+The second quantity is the advantage of guessing zero without queries.
+For exact zero recognition add a silent choice of a second branch
+that unrolls the logspace decider of~\cite[Proposition~4]{xh} with
+reversed outputs. Size remains polynomial and over half the zeros
+retain \(N\)-test witnesses.
+
+\pp{Read restrictions}
+In the ordinary strong model of Jukna and Razborov~\cite[\S4,
+pp.~236--237]{jr}, one run per positive must obey the quota, with
+no accepting run on a negative. Silent guesses, literal tests and one
+fresh sink joining the accepting halts preserve test sequences,
+giving Corollary~\ref{jukna}(iii) (Section~\ref{integers}). Their
+semantic games~\cite[Definition~10]{jr} require a winning strategy
+against a corrupter on over-quota reads. On negatives even cooperation
+must fail, except that the strong game requires rejection only against
+a passive corrupter. Our results concern the ordinary model.
+For perfect matching compare~\cite[Proposition~6]{juk95}
+and~\cite[Theorem~15]{jr}. Other restrictions concern inconsistent
+paths~\cite{brs}, occurrence patterns~\cite{razgon} or spans of earlier
+queries~\cite{gpt,lizhong}.
+
+\pp{Query alphabets}
+Jukna~\cite[Theorem~1 and Lemma~1]{jukcode} also groups chosen
+computations by endpoints. His linear-code problem charges only the
+\(n\) word coordinates toward \(kn\), with \(n^2\) free matrix entries
+and \(q\ge2^{3k+10}\). Cook, Edmonds, Medabalimi and Pitassi~\cite{cemp}
+obtain a ternary semantic read-once bound. Bits of an encoded symbol
+can be read far apart, and the composition problem
+of~\cite[pp.~15:4, 15:17]{emp} lies outside our results. The quadratic
+of Beame, Jayram and Saks~\cite[Theorem~6 and Corollary~7]{bjs}
+charges field-symbol queries. Their Boolean Theorem~9 treats
+deterministic length \(1.0178n\).
+
+\pp{Adaptive prediction}
+Ajtai~\cite{ajtai} proves exponential size bounds for linear-time
+deterministic Boolean programs. Table~\ref{baselines} compares our
+bound with Beame, Saks, Sun and Vee (BSSV)~\cite{bssv}, whose \(G_n\)
+uses \(n\) vector bits and \(2n-1\) Hankel bits.
+
+\begin{table}[ht]
+\centering
+\caption{Adaptive bit queries, \(R=N/S\to\infty\), \(S\ge1\).
+The first two rows give pointwise guarantees. In row one \(T\ge n\)
+specifies our comparison range, an additional restriction here.
+The last two rows use fixed positive advantage on uniform inputs
+for different functions with fixed coefficients.}
+\label{baselines}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Result & \(N\) & Guarantee & Lower bound on \(T/N\)\\
+\midrule
+BSSV, Thm.~6.6 & \(3n-1\) & \(T\ge n,\ \mathrm{err}\le c_0 n/T\) & \(\Omega(\sqrt{\log R/\log\log R})\)\\[3pt]
+BSSV, Cor.~6.7 & \(3n-1\) & Fixed error \(<1/2\) & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[3pt]
+Quadratic, App.~\ref{quadratic} & \(N\) & Average advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[3pt]
+This paper, Cor.~\ref{rand} & \(N\) & Average advantage & \(\Omega(\log R)\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+BSSV~\cite[\S2]{bssv} impose common resource bounds across seeds.
+Their Theorem~6.6 assumes small pointwise error, though the proof
+uses only small uniform error after fixing a seed. Corollary~6.7
+amplifies on each input, whereas average advantage permits persistent
+failure on a fixed set. Their logarithmic bound (Theorem~6.9) uses an
+alphabet of size at least \(n\). Stronger bounds hold for oblivious
+programs~\cite{bm}. Our result leaves \(O(N\log^2 N)\) time open
+in Viola's Challenge~2.7~\cite{viola} on \(N\log^{O(1)}N\) time at
+polynomial width.
+
+\begin{samepage}
+\pp{The matrix input}
+Lemma~\ref{rank} and its interpolation proof come from an unpublished
+matrix manuscript. Appendix~\ref{appRank} gives the complete proof,
+and Appendix~\ref{quadratic} records the earlier quadratic comparison.
+Zhou and Li~\cite[\S4.2, Theorem B.2(a)]{zhou} obtained rank \(D/2\)
+for the full binary \mbox{Cauchy--trace} matrix in dimension \(D>2\)
+and rank \(2\) at \(D=2\). Our application needs a submatrix bound
+uniform in row weights chosen after both index sets are known.
+\par\end{samepage}
+
+\pp{Organization of the paper}
+Sections~\ref{function} and~\ref{corners} introduce the quartic and
+its cancellation property. Section~\ref{nbp} reduces the witness
+bound to the entropy estimate proved in Section~\ref{entropy}.
+Sections~\ref{query}--\ref{recordproof} prove the prediction bound.
+Sections~\ref{formal} and~\ref{scope} describe verification and the
+limits of the results.
+
+\section{The quartic and the two proofs}\label{function}
+\sectionmark{The quartic and the two proofs}
+\pp{Construction}
+For \(N\ge5\) set \(n=\fl{N/5}\), \(m=\ce{\log N}\) and \(q=2^m\).
+Use the field \(\F_q\) given by the monic irreducible polynomial of
+degree \(m\) with smallest binary encoding (the coefficient of \(T^j\)
+has weight \(2^j\)). Label coordinates \(i=1,\ldots,N\) by the distinct
+field elements \(z_i\) whose coefficient vectors in the polynomial basis
+are the binary digits of \(i-1\), low bit first.
+Partition the coordinates into consecutive blocks \(U,Y,Z\) of sizes
+\(N-2n,n,n\). Define
+\begin{equation}\label{formula}
+ L_D(T;x)=\sum_{a\in D}\frac{x_a}{T+z_a},\qquad
+ F_N(x)=\Tr_{\F_q/\F_2}\sum_{i\in Y} x_i L_U(z_i;x)^3 L_Z(z_i;x).
+\end{equation}
+Write \(F=F_N\) and take \(F_N=0\) for \(N<5\).
+All evaluations use disjoint blocks, and squaring is binary linear,
+so \(F\) has multilinear degree at most four. Trial division by monic
+polynomials of degree at most \(\fl{m/2}\) suffices for the \(O(N)\)
+candidate moduli. Evaluation then takes \(O(N^2)\) field operations
+on \(O(\log N)\)-bit words, giving a uniform polynomial-time algorithm.
+
+\pp{Two differences of a cubic}
+Cut a computation into \(p\) segments and record the endpoints.
+In the eight-segment argument of~\cite{xh} the data bits partition
+among segments. A single bit here can occur in every segment. We color
+segments red and blue so that red misses many coordinates of \(U\)
+and blue misses many of \(Y,Z\). Write \(x+A\) for flipping \(A\),
+use symmetric difference for addition of sets, and put \(\chi(x)=(-1)^{F(x)}\).
+For independent sparse changes \(A,B\subset U\), the common expression,
+up to weights, is
+\[
+  \E_{x,A,B}\,r_x(A)r_x(B)\,g(x+A+B)\chi(x+A+B).
+\]
+Each red factor can depend on all of \(x\). Applying Cauchy--Schwarz
+twice removes both and leaves the four blue factors at
+\(\{A,A'\}\times\{B,B'\}\). In characteristic two,
+\(h^3+(h+u)^3+(h+v)^3+(h+u+v)^3=uv(u+v)\).
+In row \(i\), \(u,v\) are the contributions to \(L_U(z_i;x)\) of
+\(C=A+A'\) and \(E=B+B'\), independent of \(x\). When \(C,E,C+E\)
+are small and nonempty, the three rational functions have few zeros.
+The surviving \(x_i L_Z(z_i;x)\) terms give a bilinear form on \(Y,Z\)
+whose weights depend on all four changes.
+
+\pp{Preserving one witness}
+Fixing endpoints costs \(pS\) bits and allows paths to be spliced.
+Order the paths in each segment and label an input by its first
+match. This choice is delicate. If the test \(x_j=0\) precedes the
+empty path, a path avoiding \(j\) always exists, yet the first match
+avoids \(j\) exactly when \(x_j=1\). Red segments use equality of
+first matches to certify missed changes. On blue segments we first
+discard paths touching a specified set \(J\subseteq Y\cup Z\), then
+ask only whether a match exists. This test ignores \(J\), so we can
+translate the entire cube when bounding the contribution of errors.
+
+The main difficulty is to choose one small set of blue segments
+\emph{before} sampling the input and its perturbation. We reveal
+ordered labels at independent exponential times and retain a random
+mask of input bits. A single mask density makes the conditional
+entropy close to the sum of the bit entropies at every time on a
+grid. Comparing each history with the product of its own marginals
+extends Rossman's useful-index argument~\cite{ross} to correlated
+inputs. This pays for the certificate actually used, even when a
+single bit occurs many times. Summing over distances first gives
+one blue set, after which we select a distance. For a time multiplier
+of order \(H\), we choose \(\ln p=O(H^2\ln^2(2H))\). The
+range of mask densities costs a second exponential, leading to the
+inversion in Corollary~\ref{time}.
+
+\pp{Preserving a signed average}
+For prediction a single large class can have the wrong sign. We
+sum over all records of endpoints and six query counts, replaying
+each color separately. Red must miss \(A\cup B\), even at positions
+flipped twice. After the two Cauchy--Schwarz steps we replay all four
+blue trajectories to partition the remaining cube, then use rank on
+the free coordinates of each part. Weighting parts by volume avoids
+paying for the number of trajectories. Under the hypotheses of BSSV~\cite[Theorem~5.3]{bssv}, their
+rectangles of multiplicity at most \(2k-1\) cover at least half
+the accepting inputs at length \((k-2)n\). For \(q_1=2^{-40}k^{-8}\)
+the guaranteed free fraction is \(q_1^{2k^2}/2=2^{-\Theta(k^2\log k)}\).
+Here the free coordinates can vary with the four trajectories.
+
+At scale \(\ell\), nearly \(3\ell n\) queries give \(p=2^{2\ell}\)
+segments and \(b=\fl{n/2^{8\ell}}\) bits for the record. For constant
+advantage, concentration suffices. At high precision even a small bias in which inputs survive
+can change the sign. For example, among nine positive and eight
+negative signs, retaining positives with probability \(13/16\) and
+all negatives changes the mean from \(1/17\) to \(-11/(16\cdot17)\)
+if discarded signs contribute zero. We must therefore correct the
+success probability separately for each input. A common sample of addresses lets the record reconstruct this
+probability for every recoloring. Encoding the visits sparsely costs
+\(O(p\ell^2B)\) bits outside a rare event. Balancing this cost and
+\(pS\) against \(b\) gives \(10\ell=\log(N/(S+B))-O(\log\log(N/(S+B)))\).
+Since \(n\sim N/5\), the resulting coefficient is \(3/(5\cdot10)\).
+
+\section{Cancellation on four inputs}\label{corners}
+
+The four changes determine the row weights even after both index sets
+have been fixed. We use the simple-pole case of Lemma 2.1 of the
+matrix draft discussed in Section~\ref{prior}. Appendix~\ref{appRank}
+proves it here. The whole-matrix ranks of Zhou and Li~\cite[\S4.2]{zhou}
+do not imply this uniform submatrix bound.
+
+\begin{lemma}[Weighted trace matrix]\label{rank}
+Take disjoint sets of \(w\) field points \(a\) and \(b\), and arbitrary weights
+\(c_a\in\F_q^\times\). If \(w\ge 8\sqrt q\), then
+\(\rank_{\F_2}(\Tr(c_a/(a+b)))_{a,b}\ge w/32\).
+\end{lemma}
+We add sets by symmetric difference. Put \(r_C(T)=\sum_{a\in C}(T+z_a)^{-1}\) as a rational function of \(T\).
+For \(A,A',B,B'\subseteq U\), set \(C=A+A'\), \(E=B+B'\).
+Call the quadruple regular if \(C,E,C+E\) are nonempty. Then
+\begin{equation}\label{diff}
+ \prod_{a\in(A,A')}\prod_{d\in(B,B')}\chi(x+a+d)
+ =(-1)^{\Tr\sum_{i\in Y}x_i r_C(z_i)r_E(z_i)r_{C+E}(z_i)L_Z(z_i;x)} .
+\end{equation}
+Products use both entries of each pair, including repetitions. Indeed the four cubic terms
+are evaluated at \(h,h+u,h+v,h+u+v\), with \(u=r_C(z_i)\), \(v=r_E(z_i)\).
+Their sum in characteristic two is \(u^2v+uv^2=uv(u+v)\).
+Here \(u+v=r_{C+E}(z_i)\).
+For nonempty \(C\) the numerator of \(r_C\) over its common denominator
+is nonzero at each pole and has degree less than \(|C|\).
+For regular quadruples with set sizes at most \(s\), at most \(8s\)
+row weights in \eqref{diff} vanish, since the three sets have sizes at most
+\(2s,2s,4s\).
+
+\begin{lemma}[Free columns]\label{free}
+For a regular quadruple as above, suppose at least \(L\) bits each in \(Y,Z\)
+are free, \(L\ge16s\) and \(\fl{L/2}\ge8\sqrt q\).
+On fixing all other bits arbitrarily, the absolute mean of \eqref{diff} over
+the free bits is at most \(2^{-\fl{L/2}/32}\).
+\end{lemma}
+\begin{proof}
+Drop the at most \(8s\) zero rows and take a square of side
+\(w=\fl{L/2}\) among the remaining rows and free columns. Fix even the
+free bits outside this square. Its exponent now has the form
+\(y^\top Mz+\alpha^\top y+\beta^\top z+c\).
+Averaging over \(y\) gives zero unless \(Mz=\alpha\). By
+Lemma~\ref{rank} this occurs on at most a \(2^{-w/32}\) fraction of
+the \(z\)'s. The bound is uniform in all additional fixings.
+\end{proof}
+
+\begin{lemma}[Degree and density]\label{degree}
+For sufficiently large \(N\), \(F_N\) has degree four and
+\(\Pr[F_N(X)=b]\ge1/16\) for each \(b\in\{0,1\}\).
+\end{lemma}
+\begin{proof}
+Take four distinct singleton changes in \(U\). The preceding rank argument
+with \(L=n\) gives a nonzero bilinear term in the exponent of \eqref{diff}.
+Two Boolean differences lower degree by at least two, so \(\deg F\ge4\).
+Fix the bits outside a degree-four monomial arbitrarily. Its coefficient
+remains one, since no term strictly contains it. Both \(F\) and \(1+F\)
+are therefore nonzero on the remaining four-bit cube.
+\end{proof}
+
+\pp{The four-corner inequality}
+For independent random sets \(A,B\), real functions \(\phi(A),\psi(B)\) and a
+real kernel \(M(A,B)\), one has
+\begin{equation}\label{box}
+ \big|\E_{A,B}\phi(A)\psi(B)M(A,B)\big|^4
+  \le \|\phi\|_2^4\|\psi\|_2^4
+      \E_{A,A',B,B'}\prod_{a\in(A,A')}\prod_{d\in(B,B')} M(a,d).
+\end{equation}
+Primes denote independent copies. Apply Cauchy--Schwarz in \(A\),
+expand using \(B,B'\), then apply it in \((B,B')\). The last expectation
+equals \(\E_{B,B'}(\E_A M(A,B)M(A,B'))^2\ge0\).
+Nonnegativity holds after averaging, even though individual quadruples
+may have negative product. With uniform norm bounds we may average
+outer parameters by convexity of the fourth power.
+
+For independent uniform subsets of sizes \(s,t\) from a set of size \(u\),
+the probability of irregularity is at most
+\(\binom us^{-1}+2\binom ut^{-1}\).
+The first two events are equalities within a pair. Equality of the two
+differences determines \(B'\) once \(A,A',B\) are fixed.
+
+\section{From one witness to many nearby inputs}\label{nbp}
+\sectionmark{Short witnesses}
+
+\subsection{Ordered certificates}
+
+On a domain \(\Omega\subseteq\{0,1\}^N\), call a finite label \(T\)
+\emph{ordered} if its nonempty classes \(Y_1,\ldots,Y_m\) admit
+certificates \(A_1,\ldots,A_m\) with the following property. Every point
+of \(Y_i\) satisfies the conjunction of literals in \(A_i\), and every
+point of \(Y_j\) with \(j>i\) violates that conjunction. Each certificate
+is a set. Repeated copies of a literal are removed.
+
+The first satisfied term of a decision list is ordered on its domain
+of matches. Restrictions preserve this property. A tuple of ordered
+labels is ordered lexicographically with the union certificate, since
+the first differing component rules out every later tuple. Fixed
+literals can be deleted after restriction. Write \(u=|U|\).
+
+\begin{lemma}[Many changes invisible to most lists]\label{pair}
+Let \(\Omega\subseteq\{0,1\}^N\) have deficit \(\Delta=N-\log|\Omega|=o(N)\),
+and let \(U\) have size \(u\ge N/2\). Suppose there are \(p\to\infty\)
+ordered labels \(T_i\) on \(\Omega\) whose certificates have total length at
+most \(K_0 u\) at every input, with \(K_0\ge1\) fixed.
+For any fixed \(0<\delta<1\), there is a set \(B_0\) of at most \(\delta p\) label indices
+and an integer \(j=o(N)\) with \((\Delta+\sqrt N)/j\to0\), such that
+\begin{equation}\label{many}
+\Pr_{x\in\Omega,\ C\in\binom Uj}
+  [\,x+C\in\Omega,\ T_i(x+C)=T_i(x)\text{ for all }i\notin B_0\,]
+      \ge 2^{-O_{K_0,\delta}(j)} .
+\end{equation}
+The two choices are independent and uniform.
+\end{lemma}
+
+The set \(B_0\) must be fixed before either \(x\) or \(C\) is sampled.
+Section~\ref{entropy} and Appendix~\ref{discrete} give two proofs.
+For the growing multiplier in Corollary~\ref{time} we use the finite
+argument of Section~\ref{errproof}.
+
+\subsection{Fixing endpoints and retaining an existential test}
+
+\begin{proof}[Proof of Theorem~\ref{thmb}]
+Otherwise along a subsequence \(S+d=o(N)\), where \(d=N-\log |L_+|\).
+Lemma~\ref{pair} applies along subsequences. Equivalently, fill any
+missing lengths with the full cube, \(U=[N]\) and \(N\) constant labels
+with empty certificates.
+Take \(p=\fl{\sqrt{N/(S+d+1)}}\). For each \(x\in L_+\) choose one
+short accepting path and cut it into \(p\) segments, each with at most
+\(a=\ce{KN/p}\) tests. Empty segments are allowed. Assign untested
+edges to adjacent segments so the endpoints match. Keep the largest
+class \(\Omega\) of inputs with common segment endpoints. There are at most \(V^{p-1}\) possible internal endpoint records, so
+\(\Delta=N-\log|\Omega|\le d+pS=o(N)\).
+
+In each segment order the possible paths with at most \(a\) tests between
+its fixed endpoints. Label each input in \(\Omega\) by its first matching
+path in each list. The selected paths concatenate in the DAG after empty
+segments are omitted. They may differ from the original witnesses.
+Their tested literals are ordered certificates of total length at most
+\(pa\le KN+p\le (K+1)N\le(2K+2)|U|\).
+
+\pp{Keeping an existential blue test}
+Put \(\gamma=1/128\) and \(\delta=\gamma/(10000(K+1))\).
+Apply Lemma~\ref{pair}, calling the indices in \(B_0\) blue and the rest red.
+Fix \(B_0,j\) with probability in \eqref{many} at least \(2^{-C_1j}\).
+Take
+\[
+ t=\ce{j/2},\qquad s=\fl{j/2},\qquad L=\ce{L_0 j},\qquad
+ L_0\ge \max\{16,64(C_1+1)/\gamma\}.
+\]
+Here \(L_0\) is fixed. Draw independent uniform subsets
+\(A,B\subset U\) of sizes \(t,s\) and \(J_Y\subset Y,J_Z\subset Z\)
+of size \(L\) each. Write \(J=J_Y\cup J_Z\).
+For \(x\in\Omega\) let \(R_x(A)\) indicate that the red certificates
+of \(x\) miss all of \(A\). Set it to zero outside \(\Omega\),
+and define \(R_x(B)\) in the same way. Let \(G_J(y)\) indicate that
+every blue list has \emph{some} path matching \(y\) and missing all of \(J\).
+It depends only on \(y\) outside \(J\).
+
+Indeed, discarding all paths that touch \(J\) leaves a list of conjunctions
+on the complementary coordinates. Imposing avoidance on the first
+matching path of the original list would invalidate this argument,
+as the two-path example in Section~\ref{function} shows.
+
+For uniform \(x\) on the whole cube and \(y=x+A+B\), let
+\(\Lambda=\E R_x(A)R_x(B)G_J(y)\).
+The probability of disjointness is
+\[
+ \frac{\binom{u-t}{s}}{\binom us}
+ =\prod_{i=0}^{s-1}\left(1-\frac{t}{u-i}\right)
+ =2^{-O(j^2/N)}=2^{-o(j)}.
+\]
+This probability may tend to zero.
+On this event \(A+B\) is uniform among the \(j\)-subsets.
+The probability that \(x\in\Omega\) is \(2^{-\Delta}\).
+Now \eqref{many} gives many pairs with identical red labels. A literal common
+to two inputs cannot be on a changed coordinate. Hence the red tests
+miss \(A\cup B\) on these pairs. The first matching blue paths of
+\(y\in\Omega\) test at most \(\delta pa\le2\delta KN\) bits altogether.
+During sampling without replacement, each block has at least
+\(n-L+1\ge N/6\) choices left, for large \(N\). Each draw has conditional
+probability at least \(1-12\delta K\) of avoiding the tests. Thus
+\begin{equation}\label{pos}
+\Lambda\ge 2^{-\Delta-C_1 j-o(j)}(1-12\delta K)^{2L}
+      \ge 2^{-(C_1+1)j-\gamma L/64}
+      \ge 2^{-\gamma L/32}.
+\end{equation}
+Here \(\Delta=o(j)\) and \(-\log(1-z)\le3z\) for \(0\le z\le1/2\).
+In particular the cost of avoiding the blue tests in both blocks
+is at most \(72\delta K L\le \gamma L/64\) bits.
+
+Whenever the three indicators equal one, the red paths for \(x\)
+still match \(y\), and the blue paths witnessing \(G_J(y)\) complete
+an accepting path for \(y\). This implication uses neither disjointness
+of \(A,B\) nor \(y\in\Omega\). For each fixed \(A,B\) the change
+\(x\mapsto y\) is a bijection. Let \(D_{\rm err}\) be the set of erroneous acceptances.
+Even with both red factors present, the probability that all indicators
+are one and \(y\in D_{\rm err}\) is at most
+\(\Pr_{x}[x+A+B\in D_{\rm err}]\le2^{-\eta N}\).
+Here we dropped the indicators and used a uniform \(x\) on the
+\emph{whole} cube. This bound is uniform in the fixed changes and \(J\).
+Each such error costs twice its probability, hence
+\begin{equation}\label{signed}
+C=\E R_x(A)R_x(B)G_J(y)(-1)^{F(y)+b}
+          \ge\Lambda-2^{1-\eta N}\ge2^{-\gamma L/16}
+\end{equation}
+for large \(N\), using \(L=o(N)\).
+
+\pp{The four corners}
+Apply \eqref{box} at fixed \(x,J\) with red factors of norm at most one and
+\(M(a,d)=G_J(x+a+d)(-1)^{F(x+a+d)+b}\).
+It bounds \(|C|^4\) by the mean of the four kernel values multiplied together.
+In particular the restriction \(x\in\Omega\) has disappeared before any
+averaging over the free coordinates. Fix the four sets, \(J\) and all bits outside \(J\). The four blue indicators
+are constant on this cube, regardless of how many matching paths they encode.
+For a regular quadruple, \(L\ge16t\) and \(L/\sqrt q\to\infty\), so
+Lemma~\ref{free} gives absolute mean at most \(2^{-\gamma L}\).
+Consequently
+\[
+   |C|^4\le 2^{-\gamma L}+\binom{|U|}t^{-1}
+                    +2\binom{|U|}s^{-1}
+            \le 2^{-\gamma L}+2^{-\omega(L)}.
+\]
+Indeed \(\log\binom us\ge s\log(u/s)=\omega(L)\), and similarly for \(t\).
+But \eqref{signed} gives \(|C|^4\ge 2^{-\gamma L/4}\), a contradiction.
+\end{proof}
+
+\section{Prediction without a visit table}\label{query}
+\sectionmark{Prediction without a visit table}
+
+The proof for fixed advantage and its high-precision extension both
+use the estimate for a single record proved in Section~\ref{recordproof}.
+Write \(n=\fl{N/5}\). For positive integers \(k,\ell,B\) put
+\(p=2^{2\ell}\) and \(b=\fl{n/2^{8\ell}}\) throughout
+Sections~\ref{query}--\ref{recordproof}.
+We call the scale admissible if
+\begin{equation}\label{basic}
+ 96\le k\le2\ell,\quad 2^{28}\ell\le2^k,\quad
+ b\ge p(S+B),\quad 2T+3kn\le6\ell n .
+\end{equation}
+In particular \(\ell\ge48\) and \(b\ge p\). Fix a sign readout \(\rho\)
+of the state at time \(T\).
+
+\subsection{A coloring that misses many coordinates}\label{sampling}
+Partition the first \(T\) steps into \(p\) predetermined segments of length
+at most \(M=\fl{T/p}+1\), allowing empty segments. Color each independently
+red with probability \(3/4\) and blue otherwise. Fix the input. Write \(t_D\)
+for the total number of tests in block \(D\), charging each repetition.
+Let \(H_U\) be the coordinates of \(U\) missed by all red segments. In \(Y,Z\)
+define \(H_D\) using misses of blue segments. Set
+\[
+ e_U=2\left(\left\lfloor\frac{t_U}{3n}\right\rfloor+1\right),\qquad
+ e_D=5\left(\left\lfloor\frac{t_D}{12n}\right\rfloor+1\right)\quad (D=Y,Z).
+\]
+The definitions charge repetitions to their own block and give
+\[
+ 5e_U+8e_Y+8e_Z+5k\le10\ell+90,\quad e_D+k\le2\ell+18,\quad
+ 2^{e_D+8}M\le n .
+\]
+Use two events, each requiring its condition in all three blocks,
+\[
+ \mathcal H:\ |H_D|\ge\fl{|D|/2^{e_D+2}},\qquad
+ \mathcal V:\ |H_D|\ge\fl{|D|/2^{e_D+9}} .
+\]
+For fixed input, each color affects at most \(M\) survival indicators.
+The mean \(\mu_D=\E|H_D|\) satisfies
+\(\mu_D/M\ge2^{k-20}/\ell\).
+Appendix~\ref{appTail} verifies these estimates and derives the
+read-\(M\) tail bound~\cite{glss}.
+With \(c=1/2-e^{-1}\), a union bound gives
+\begin{equation}\label{colortail}
+ \Pr_{\rm color}[\mathcal V^c]\le\Pr_{\rm color}[\mathcal H^c]
+    \le 3\exp(-c\,2^{k-20}/\ell)<3/16 .
+\end{equation}
+
+\subsection{A record checked by two separate simulations}\label{localchecks}
+
+Fix the coloring. A record \(f\) specifies the \(p\) end states and
+six nonnegative counts of tests by color and block, with sum at most
+\(T\). Each segment starts at the preceding recorded end state, with
+the true initial state for segment one. The totals for each block
+determine \(e_D\) and the thresholds in \(\mathcal V\), even for
+inconsistent records. The bound
+\(5e_U+8e_Y+8e_Z+5k\le10\ell+90\) therefore applies to every record.
+
+Run every red segment from its prescribed start. Check the end states,
+the three red counts, and the low threshold in \(\mathcal V\) for the
+coordinates of \(U\) missed by the red simulations. Let \(g_f(x)\)
+indicate success. Define \(h_f(x)\) by checking the blue segments,
+the blue counts and the low thresholds for \(Y,Z\). Finish every
+simulation even after a failed check, so the missed sets are defined
+on the whole cube. A failed check sets the local indicator to zero.
+Continuing from that leaf only subdivides a zero contribution, which
+justifies the early exit in Section~\ref{checks-extra}.
+
+\begin{proposition}[Correlation for one record]\label{oneRecord}
+At an admissible scale, for every fixed coloring and record,
+\[
+   |C_f|\le 2^{-128b},\qquad C_f=\E_x g_f(x)h_f(x)\chi(x).
+\]
+The bound still holds if each side checks an additional predicate of
+its own full local trajectories, with all external parameters fixed.
+\end{proposition}
+
+Without extra predicates, two successes force the true computation
+by induction over segments. Conversely, on \(\mathcal V\) the true
+record passes both checks. For fixed colors and final signs \(\rho_f\),
+\[
+   \rho(Y_T(x))\ind_{\mathcal V}(x)=\sum_f\rho_f g_f(x)h_f(x).
+\]
+
+There are at most \(2^{pS}(T+1)^6\) records.
+Since \(b\ge2^{2\ell}\), \(n<2^{8\ell+1} b\) and \(T+1\le(3\ell+1)n\),
+we have \(\log(T+1)\le\log(3\ell+1)+8\ell+1+\log b\le10b\).
+Even with an extra label from a set of size \(D_*\), the count is at
+most \(2^{61b-B}\) provided
+\begin{equation}\label{recordspace}
+                   pS+\log D_*+B\le b .
+\end{equation}
+
+\subsection{The short proof for fixed advantage}
+
+\begin{proposition}[No sampled addresses]\label{without}
+At an admissible scale,
+\begin{equation}\label{simple}
+       A_T\le 3\exp(-c\,2^{k-20}/\ell)+2^{-67b-B}.
+\end{equation}
+Consequently the bound \(T\ge(3/50-o(1))N\log R_\delta\)
+holds when \(R_\delta\to\infty\) and
+\(\log\log(20/\delta)=o(\log R_\delta)\).
+\end{proposition}
+\begin{proof}
+Multiplying the sign by \(\ind_{\mathcal V}\) costs at most the first
+term of~\eqref{simple} by~\eqref{colortail}, averaged over inputs.
+For each coloring, the pointwise identity and
+Proposition~\ref{oneRecord} bound the remaining absolute correlation
+by \(2^{61b-B}2^{-128b}\). Average over colors and maximize over \(\rho\).
+
+Choose \(B=\ce{\log(20/\delta)}\) and take \(L,j\) from
+Theorem~\ref{thma}. Set
+\[
+ \ell=\fl{(L-3)/10},\qquad k=96+j+\ce{\log B}.
+\]
+Here \(L=\log R_\delta+O(1)\), so \(k=o(\ell)\) and
+\(96\le k\le2\ell\) eventually. Since \(\ell<2^{j+1}\),
+\(2^{k-20}/\ell\ge 2^{75}B\), giving both the second condition
+in~\eqref{basic} and a first term in~\eqref{simple} at most \(2^{-B}\).
+Also \(5\cdot2^{10\ell}(S+B)\le2^L(S+B)\le N\), whence
+\(b\ge p(S+B)\) by integrality. If \(T\le3\ell n-3kn/2\), all
+conditions hold and \(A_T\le2^{1-B}<\delta\). The same upper bound
+holds after averaging over any independent seed with the stated
+resource bounds. Thus \(T>3\ell n-3kn/2\), which gives the claim
+since \(n\sim N/5\).
+\end{proof}
+
+When \(\delta=2^{-N^\theta}\) and \(S=N^{o(1)}\) for fixed
+\(0<\theta<1\), the term \(\ce{\log B}\) is of order \(L\).
+The preceding proof then loses a leading term in the time bound.
+To avoid this loss we will use only the constant success guarantee
+\(\Pr_{\rm color}[\mathcal H]\ge13/16\) from~\eqref{colortail}.
+
+\section{Prediction at high precision}\label{sampleproof}
+\sectionmark{Prediction at high precision}
+
+Choosing a successful coloring separately for each input may destroy
+the correlation. We therefore average over colorings and compensate for
+the variation in success probability using information recoverable
+from a short record. We first allow an arbitrary collection of tables
+and then count those tables in two ways.
+
+\subsection{A common sample for all colorings}
+
+Independently choose \(pB\) triples of addresses, with one uniform address
+from each block, sampled with replacement. All \(3pB\) draws are independent.
+For each segment record which of these addresses it visited, as a row of bits.
+If several samples refer to the same address, include each occurrence.
+This \(p\)-by-\(3pB\) table is determined by the input and the sample,
+independently of the coloring. Fix a collection of allowed tables
+for each sample, chosen independently of the input and coloring.
+
+\begin{proposition}[Normalization from a visit table]\label{normalize}
+Suppose \eqref{basic} holds. Suppose there are at most \(D_*\) allowed
+tables for each sample, with \(pS+\log D_*+B\le b\), and on each
+input the probability of drawing a sample with a disallowed table
+is at most \(2^{-B}\). Then \(A_T\le10\cdot2^{-B}\).
+\end{proposition}
+\begin{proof}
+\pp{A single table and different prefix lengths}
+Let \(E\) denote the event that the table is allowed and that each block \(D\)
+has at least \(B\) samples in \(H_D\) among its first \(a_D=2^{e_D+5}B\) draws.
+Here \(a_D\le pB\). On fixing the input and coloring, all three prefix
+lengths are fixed independently of the samples.
+Write \(r_D=|H_D|/|D|\). On the high event for this block,
+\(r_D\ge 2^{-e_D-3}\), and on failure of its low event,
+\(r_D\le2^{-e_D-9}\). The floor in the first bound costs at most a
+factor of two by \eqref{basic}. For the binomial count \(X_D\) in the prefix,
+the two possible classification errors are bounded, respectively, by
+\[
+ \Pr[X_D<B]\le 2^B(1-r_D/2)^{a_D}\le2^{-B},\qquad
+ \Pr[X_D\ge B]\le4^{-B}(1+3r_D)^{a_D}\le2^{-B}.
+\]
+These are Markov bounds on \(2^{-X_D}\) and \(4^{X_D}\).
+The two estimates use \(a_Dr_D\ge4B\) and \(a_Dr_D\le B/16\),
+respectively. In particular \(2^Be^{-2B}\le2^{-B}\) and
+\(4^{-B}e^{3B/16}\le2^{-B}\).
+For a fixed input and coloring a given block can incur only one
+kind of error. Including a disallowed table,
+\(\Pr_{\rm sample}[(\mathcal H\cap E^c)\cup(E\cap\mathcal V^c)]\le4\cdot2^{-B}\).
+
+\pp{Normalizing over all colorings}
+Given the input and addresses, put
+\(g_0=\Pr_{\rm color}(E)\) and \(\omega=\ind_E/\max(1/2,g_0)\).
+For the union of errors \(J_0=(\mathcal H\cap E^c)\cup(E\cap\mathcal V^c)\), we have
+\[
+ \max(1/2,g_0)-\Pr_{\rm color}(J_0)
+          \le\Pr_{\rm color}(E\cap\mathcal V)\le\max(1/2,g_0).
+\]
+The lower bound follows both from \(\mathcal H\setminus J_0\) and from
+\(E\setminus J_0\). Dividing by the maximum costs at most a factor of two
+in the error. Averaging next over the samples, we obtain at every fixed input
+\begin{equation}\label{norm}
+0\le1-\E_{\rm color,sample}\omega\ind_{\mathcal V}
+                                      \le8\cdot2^{-B}.
+\end{equation}
+The normalization involves other colorings of the same execution.
+No union bound over colorings is needed.
+Since the sign has magnitude one, inserting
+\(\omega\ind_{\mathcal V}\) into the correlation and averaging over the
+colors and samples costs at most \(8\cdot2^{-B}\).
+
+\pp{Verifying the weight}
+Fix the sample and coloring. Attach the allowed table to the record in
+Section~\ref{localchecks}. There are at most \(2^{61b-B}\) records by
+\eqref{recordspace}. The red and blue checks now also verify their own
+table rows. These are predicates of their respective trajectories.
+For a proposed record, the table determines sampled misses for every
+recoloring. The sums of the two color counts within each block determine
+the prefix lengths, which are invariant under recoloring. Thus one can
+compute \(g_0\) and the weight \(\omega_f\) from the record even if
+one of the simulations fails.
+
+On a true computation with \(E\cap\mathcal V\), the unique successful
+record has weight \(\omega\). On every other input either there is no
+successful record or its weight is zero. Therefore
+\[
+  \E_x[\rho(Y_T(x))\chi(x)\,\omega\ind_{\mathcal V}]
+    =\sum_f\rho_f\omega_f C_f .
+\]
+Proposition~\ref{oneRecord} and \(\omega_f\le2\) bound the absolute
+value by \(2^{61b-B+1-128b}\). Averaging and restoring the cost
+in~\eqref{norm} proves the proposition.
+\end{proof}
+
+\subsection{Dense and sparse descriptions}
+
+\pp{All tables}
+Allow every table. The description uses \(3p^2B\) bits. If
+\(2^{12\ell}(S+4B)\le n\), then \(b\ge p^2(S+4B)\), so both the
+space requirement in~\eqref{basic} and \(pS+3p^2B+B\le b\) hold.
+For \(B=\ce{\log(20/\delta)}\), \(L,j\) as in Theorem~\ref{thma},
+take \(\ell=\fl{(L-6)/12}\) and \(k=96+j\). Indeed
+\(5\cdot 2^{12\ell}(S+4B)\le2^L(S+B)\le N\).
+As \(R_\delta\to\infty\), the first two conditions in~\eqref{basic}
+hold eventually. Proposition~\ref{normalize} therefore rules out
+\(T\le3\ell n-3kn/2\) at advantage \(\delta\), even after averaging
+over seeds. This gives \((1/20-o(1))N\log R_\delta\) throughout the
+precision range.
+
+\pp{Only light tables}
+A uniformly sampled address is visited in few segments on average.
+We use this fact to recover the coefficient \(3/50\).
+Put \(C_\ell=4+(2\ell+4)(18\ell+16)\).
+
+\begin{proposition}[A fixed sampling scale]\label{scale}
+For positive integers \(k,\ell\) we have \(A_T\le10\cdot2^{-B}\) whenever
+\begin{equation}\label{choice}
+\begin{gathered}
+  96\le k\le2\ell,\qquad 2^{28}\ell\le 2^k,\qquad
+  2^{10\ell}(S+C_\ell B)\le n,\qquad 2T+3kn\le6\ell n .
+ \end{gathered}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The hypotheses imply \(b\ge p(S+C_\ell B)\) and hence~\eqref{basic}.
+Let \(Z_*\) be the number of ones in the table and
+\(H_*=(18\ell+16)pB\). Call the table light if \(Z_*\le H_*\).
+Two estimates use the same generating function.
+\begin{itemize}
+\item At a fixed input, the chance over the samples that the table is heavy
+is at most \(2^{-B}\). Indeed set \(z=1/(16p)\) and \(a=1+z\), so
+\(a^p\le2\) and \(a^{16p}\ge2\). For a single sampled address, the number
+\(c\le p\) of segments visiting it has mean at most \(T/n\le3\ell\).
+Since \(a^c-1\le2cz\), we have \(\E a^c\le a^{6\ell}\).
+The last step uses \(1+6\ell z\le (1+z)^{6\ell}\).
+Then \(\E a^{Z_*}\le a^{18\ell pB}\), so the upper tail costs at most \(a^{-16pB}\le2^{-B}\).
+\item Once the addresses are fixed, at most \(2^{3pB+(2\ell+4)H_*}\)
+light tables are possible. The sum of \(z^{Z_*}\) over all binary tables
+equals \((1+z)^{3p^2B}\le2^{3pB}\), and a light table contributes at least
+\(2^{-(2\ell+4)H_*}\).
+\end{itemize}
+Allow exactly the light tables. The first estimate bounds the excluded
+mass. The second gives
+\[
+  pS+\log D_*+B\le pS+3pB+(2\ell+4)H_*+B
+                           \le p(S+C_\ell B)\le b .
+\]
+Proposition~\ref{normalize} applies.
+\end{proof}
+
+\subsection{Eliminating the sampling parameters}
+\begin{proof}[Proof of Theorem~\ref{thma}]
+Assume \(50T+3N(512+7j)\le3NL\). Then \(L\ge512+7j\), so take
+\[
+              \ell=\fl{(L-2j-14)/10},\qquad k=96+j .
+\]
+Since \(L\ge512+7j\), we have
+\(10\ell\ge L-2j-23\ge489+5j\ge5k\).
+Also \(\ell<2^{j+1}\) gives \(2^{28}\ell\le2^k\).
+From \(\ell+1\le2^{j+1}\) we get \(C_\ell\le2^8(\ell+1)^2\le2^{2j+10}\).
+In particular \(5\cdot 2^{10\ell}(S+C_\ell B)\le2^L(S+B)\le N\).
+Finally \(L\le N\le5n+4\le9n\) and \(L\le10\ell+2j+23\) give
+\[
+ 50T\le3(5n+4)(L-512-7j)
+        \le15n(L-503-7j)\le15n(10\ell-5k).
+\]
+In the middle inequality the rounding cost is at most
+\(12L\le108n\le 15n\cdot9\). For the last inequality use
+\(L-503-7j\le10\ell-480-5j=10\ell-5k\).
+Thus \(2T+3kn\le6\ell n\), completing \eqref{choice}.
+Proposition~\ref{scale} gives \(A_T\le10\cdot 2^{-B}\) as required.
+\end{proof}
+
+\section{Cancellation for one fixed record}\label{recordproof}
+\sectionmark{Cancellation for one fixed record}
+
+To prove Proposition~\ref{oneRecord}, fix an admissible scale
+satisfying~\eqref{basic}, a coloring, a record and any additional
+predicates on each side's trajectories. We suppress the subscript
+\(f\) on \(g_f,h_f\). Two changes invisible to red allow us to move the
+base input. Once the red tests are removed, the blue trajectories
+partition the cube. Their contribution is weighted by volume, so
+the number of trajectories never enters the bound.
+
+\subsection{Two changes invisible to red}
+Use \(s=5b\), \(r=8b\), and \(w_*=64\cdot2^{3\ell}b\).
+Write \(H_D(x)\) for the missed sets of the local simulations of this record.
+Draw independently uniform \(s\)-subsets \(A,B_0\) of \(U\) and uniform
+\(r\)-subsets \(J_Y,J_Z\) of \(Y,Z\). Write \(J=(J_Y,J_Z)\). For fixed \(x\)
+let \(\pi(x)=\Pr[A\subseteq H_U(x)]\),
+\(\sigma(x)=\Pr[J_D\subseteq H_D(x),\,D=Y,Z]\), and set
+\[
+  m_x(A)=\frac{\ind_{A\subseteq H_U(x)}}{\pi(x)},\qquad
+  w(x,J)=\frac{h(x)\ind_{J_Y\subseteq H_Y(x),\,J_Z\subseteq H_Z(x)}}{\sigma(x)}.
+\]
+In these definitions a zero denominator gives zero. On a pass of the respective checks,
+\[
+ \pi^{-1}\le 2^{s(e_U+11)},\qquad
+ \sigma^{-1}\le 2^{r(e_Y+e_Z+22)}=:W.
+\]
+Indeed \(e_D+9\le2\ell-69\) implies that every low threshold is at least
+\(16b\). Rounding down and then sampling without replacement each cost
+at most a factor of two in the available fraction.
+
+For instance, if \(H\) has size at least \(16b\) and \(a\le 8b\), then
+\(\binom{|H|}a/\binom{|D|}a\ge (|H|/(2|D|))^a\).
+In particular all denominators needed on a successful pair are positive.
+
+Insert the weights in the expression for \(C_f\) and substitute \(x+A+B_0\)
+for \(x\) at fixed \(A,B_0\). This gives
+\begin{equation}\label{transport}
+C_f=\E_{x,J}g(x)\E_{A,B_0}m_x(A)m_x(B_0)
+            w(x+A+B_0,J)\chi(x+A+B_0).
+\end{equation}
+To justify this substitution, if both \(A,B_0\) are missed by red at \(x\),
+the same red trajectories occur at \(x+A+B_0\). The missed set, both weights
+and the red check, including its extra predicate, stay unchanged. The converse follows by involution.
+The two indicators test the entire union even if some flips cancel.
+More precisely, before changing variables we insert
+\(\E_A m_x(A)=\E_{B_0}m_x(B_0)=1\) on a red pass
+and \(\E_J w(x,J)=h(x)\) everywhere. For a fixed pair of changes the
+map is a bijection. Until the first query in the union, the original
+and shifted red simulations agree. Thus either neither simulation
+hits the union, or both hit it at the same first query and both products
+of red weights vanish.
+Apply \eqref{box} to \eqref{transport} with \(M(a,d)=w(x+a+d,J)\chi(x+a+d)\).
+On a red pass \(\E_A m_x(A)^2=\pi(x)^{-1}\). On a red failure the left
+side is zero and the four-corner mean is nonnegative. By convexity,
+\begin{equation}\label{red}
+|C_f|^4\le 2^{4s(e_U+11)}
+   \E_{x,J,A,A',B_0,B_0'}\prod_{a\in(A,A')}\prod_{d\in(B_0,B_0')} M(a,d).
+\end{equation}
+All dependence on the red simulations has disappeared from this expectation.
+The fourth powers of the two norms give \(\pi(x)^{-4}\) on a pass.
+The nonnegativity argument on a failure is at fixed \(x,J\) after
+averaging over all four changes. In particular we never condition
+the input in \eqref{red} on passing the red check.
+
+\subsection{Cancellation after replaying the blue segments}\label{cancellation}
+
+Fix \(x_U\) and the four sets. Partition the remaining cube by the four
+complete blue query trajectories. Each trajectory records both the
+address \emph{and the answer} at every test, and the segment boundaries. Each nonempty part is a subcube because
+the queried values suffice to reproduce all four simulations, even when
+some endpoint checks fail. Let \(V_D\) be the common missed coordinates
+in \(D=Y,Z\). They are exactly the free coordinates in that block.
+For fixed \(J\) the product of the four weights is constant on the part,
+is at most \(W^4\), and vanishes unless \(J_D\subseteq V_D\) in both blocks.
+The partition is independent of \(J\). To verify this,
+replay each of the four runs from its prescribed segment starts.
+Agreement on the recorded answers determines the next address,
+the state, the visits to sampled addresses, all counts and the sets
+of missed coordinates. Any extra predicate of the recorded trajectories is constant on the part.
+The auxiliary sets \(J\) enter only the weights, after the runs.
+
+Irregular quadruples cost at most \(3W^4/\binom{|U|}s\).
+If \(|V_Y|<w_*+8s\) or \(|V_Z|<w_*\), the probability over \(J\) that
+the weights can all be nonzero is at most \(((w_*+8s)/n)^r\) for each failed test.
+On all other parts and for regular quadruples, \eqref{diff} loses at most \(8s\)
+rows to zero weights. Take a square of side \(w_*\) and use Lemma~\ref{rank}
+as in Lemma~\ref{free}. Indeed \(q\le16n\) and
+\(n<2^{8\ell+1}b,\ b\ge2^{2\ell}\) give \(w_*^2\ge64q\).
+The absolute signed average on each such part is at most \(2^{-w_*/32}\).
+Using the volumes of the parts to average, we obtain
+\[
+ \begin{aligned}
+ G&=s(e_U+11)+r(e_Y+e_Z+22),\\
+ |C_f|^4&\le 2^{4G}
+ \left(3\cdot2^{-(8\ell-3)s}+2\cdot2^{-(5\ell-7)r}
+                                       +2^{-w_*/32}\right).
+ \end{aligned}
+\]
+Here we used \(\binom{|U|}s\ge (|U|/s)^s\),
+\(2^{8\ell-3}s\le|U|\), and \(2^{5\ell-7}(w_*+8s)\le n\).
+
+\pp{The remaining constants}
+The inequality for \(5e_U+8e_Y+8e_Z\) gives
+\(G\le(10\ell+90-5k+231)b\le(10\ell-159)b\).
+Thus
+\[
+ 4G+512b+3\le
+          \min\{(8\ell-3)s,(5\ell-7)r,w_*/32\}.
+\]
+In detail, the first two exponents are \((40\ell-15)b\) and
+\((40\ell-56)b\). The third is \(2^{3\ell+1}b\), so the minimum
+exceeds \(4G\) by at least \(580b\). This covers \(512b\) and the
+factor \(3+2+1\) in the bound for the fourth moment.
+It follows that \(|C_f|\le2^{-128b}\).
+This proves Proposition~\ref{oneRecord}.\hfill\(\square\)
+
+\section{Entropy of ordered certificates}\label{entropy}
+\sectionmark{Ordered certificates}
+
+We prove Lemma~\ref{pair} by bounding the entropy of an ordered label
+after other labels have been revealed. Short certificates alone allow
+an enormous range. Work on random restrictions of decision lists
+includes compression by Lovett, Wu and Zhang~\cite{lwz} and shrinkage
+bounds by Rossman~\cite{ross}. To handle correlated inputs and charge
+only for the certificate actually used, we begin with a comparison to
+an arbitrary product law. All entropies are in bits.
+\subsection{A bound for a single ordered label}
+
+\begin{lemma}[Cost of ordered certificates]\label{cert}
+Let \(T\) be an ordered label of a random bit string \(X\), with classes \(Y_i\)
+and certificates \(A_i\). For any product measure \(\nu\) dominating the law
+of \(X\), write \(q_{v,e}=\nu_v(e)\). For \(0<\alpha<1\),
+\begin{equation}\label{cost}
+H(T)\le \frac{\alpha}{1-\alpha}D_{\rm KL}(P_X\Vert\nu)
+   +\E\sum_{(v,e)\in A_T} c_\alpha(q_{v,e}),\quad
+ c_\alpha(q)=\frac{\alpha\log q-\log(1-(1-q)^\alpha)}{1-\alpha}.
+\end{equation}
+As \(\alpha\uparrow1\), \(q c_\alpha(q)\to h_2(q)\) uniformly, where
+\(h_2\) denotes binary entropy and the product at zero is defined by continuity. Terms with a zero marginal are omitted in the expectation in~\eqref{cost}.
+\end{lemma}
+\begin{proof}
+Discard zero-mass points and empty classes. At each coordinate fixed
+by \(\nu\), domination fixes the same bit throughout the support.
+Projection to the remaining bits is injective there and preserves the
+reference mass of each support point. Hence label entropy and relative
+entropy are unchanged. Deleting the fixed literals preserves the order
+condition and costs \(c_\alpha(1)=0\) per literal. This gives precisely
+the positive-marginal setting of the formal proof. Form a random subcube \(C\)
+by independently fixing each coordinate to \(e\) with probability \(1-q_{v,1-e}^\alpha\)
+for each of the two symbols. Leave it free with probability
+\(q_{v,0}^{\alpha}+q_{v,1}^{\alpha}-1\), which is nonnegative.
+For any \(Y\) one has \(\Pr[C\cap Y\ne\varnothing]\ge \nu(Y)^\alpha\).
+Indeed, order the two sections of the first coordinate by their remaining
+measures \(u_0\ge u_1\), relabeling if needed. When this coordinate is free,
+use the larger section. By induction the lower bound is
+\(q_0^\alpha u_0^\alpha+(1-q_0^\alpha)u_1^\alpha\), at least
+\((q_0u_0+q_1u_1)^\alpha\) by comparing derivatives in \(u_0\) from \(u_0=u_1\).
+In fact, after cancelling \(\alpha\), the derivative on the left
+is \(q_0(q_0u_0)^{\alpha-1}\), at least
+\(q_0(q_0u_0+q_1u_1)^{\alpha-1}\) since \(\alpha-1<0\).
+The zero case follows by continuity.
+
+The events that \(C\) forces \(A_i\) and meets \(Y_i\) are disjoint.
+Otherwise a point of a later class would satisfy an earlier certificate.
+The probability of forcing \(A_i\) is the product of the fixing
+probabilities of its literals. Conditional on forcing, the other
+coordinates keep their independent subcube laws. The projection of \(Y_i\)
+onto them has product measure \(\nu(Y_i)/\prod_{(v,e)\in A_i}q_{v,e}\),
+since every point of \(Y_i\) agrees with the certificate.
+The hitting bound and disjointness give
+\[
+ \sum_i\nu(Y_i)^\alpha\prod_{(v,e)\in A_i}
+       \frac{1-(1-q_{v,e})^\alpha}{q_{v,e}^\alpha}\le1 .
+\]
+Write \(w_i\) for the summand on the left and set \(p_i=\Pr[T=i]\).
+The log-sum inequality gives
+\[
+ 0\le\sum_i p_i\log(p_i/w_i)
+   =-(1-\alpha)H(T)+\alpha\sum_i p_i\log\frac{p_i}{\nu(Y_i)}
+      +(1-\alpha)\E\sum_{(v,e)\in A_T}c_\alpha(q_{v,e}).
+\]
+The sum \(\sum_i p_i\log(p_i/\nu(Y_i))\) is at most \(\KL(P_X\Vert\nu)\) by data processing,
+using an extra class for points outside the support. Rearranging
+proves \eqref{cost}. For the limit, the mean value theorem writes
+\(q c_\alpha(q)\) as
+\[
+ q\log(1/q)+q\,\frac{(1-q)^a\log(1/(1-q))}{1-(1-q)^a},
+ \qquad \alpha\le a\le1.
+\]
+The second term is \(O(q)\) at zero and
+\(O(\sqrt{1-q}\log(1/(1-q)))\) at one, uniformly for
+\(1/2\le a\le1\). Thus the expression extends jointly continuously
+to the compact rectangle. Its value at \(a=1\) is \(h_2(q)\).
+\end{proof}
+
+\pp{Relation to useful indices in a decision list}
+We spell out the overlap with the restriction argument of Lovett, Wu
+and Zhang~\cite{lwz} and with Rossman's refinement
+\cite[proof of Theorem~3, Eq.~(5)]{ross}. Under the uniform reference
+law, put \(\beta=2^{1-\alpha}-1\). Our random subcube leaves each bit
+free with probability \(\beta\) and otherwise fixes it fairly. Each
+literal in the mass bound above contributes
+\[
+       \frac{1-2^{-\alpha}}{2^{-\alpha}}
+              =2^\alpha-1=\frac{1-\beta}{1+\beta}.
+\]
+Order the terms \(A_i\) as in the definition of the label and append
+a default term. Every point of \(Y_i\) first matches term \(i\), so
+meeting \(Y_i\) makes \(i\) a useful index in the restricted list.
+To see why the useful-index step applies even if our list is not
+minimal, let \(P_i\) be its full first-match region. For usefulness,
+the restriction must allow every literal of \(A_i\) and hit the projection
+of \(P_i\) on the other coordinates. Requiring it to force these literals
+instead changes the probability by a factor
+\(((1-\beta)/(1+\beta))^{|A_i|}\). Call this latter probability
+\(\mu_i\). These forcing-and-hitting events are disjoint, and a forced
+useful term is the last useful index. This is the step in Rossman's
+Eq.~(5), with unused mass left unassigned. Writing \(a_i=|A_i|\), we obtain
+\[
+ \nu(Y_i)^\alpha\left(\frac{1-\beta}{1+\beta}\right)^{a_i}
+ \le\Pr[i\text{ is useful}]\left(\frac{1-\beta}{1+\beta}\right)^{a_i}
+ \le\mu_i .
+\]
+An empty certificate, if present, is last and can serve as the
+default. Summing recovers exactly
+the uniform-reference mass bound. In the argument below the reference
+law changes with the history. A uniform reference could charge one
+bit of deficit for a nearly determined coordinate even when all
+coordinates are independent. Using the product of the current marginals
+charges only their total correlation. The uniform limit for
+\(q c_\alpha(q)\) controls the cost of rare symbols in this step.
+
+\subsection{Revealing random coordinates and labels}\label{clocks}
+
+\begin{proof}[Proof of Lemma~\ref{pair}]
+Let \(X\) be uniform on \(\Omega\). Reveal \(X_{U^c}\) throughout.
+Retain each bit of \(U\) independently with probability \(t\), giving \(F_t\),
+and reveal all other bits. Independently give each label a rate-one
+exponential clock. By time \(s\), disclose the set \(J_s\) of clocks that rang
+and the labels in that set. Define
+\[
+ Z_s=(F_t,X_{[N]\setminus F_t},J_s,T_{J_s}),\quad
+ f_s(t)=\frac{H(X\mid Z_s)}{ut},\quad
+ g_s(t)=\frac{\sum_{v\in U}H(X_v\mid Z_s)-H(X\mid Z_s)}{ut}.
+\]
+The total correlation in the numerator of \(g_s\) is the mean relative entropy
+to the product of the conditional marginals.
+
+\pp{One retention probability for all stages}
+We have \(0\le f_s(t)\le1\) by the expected number \(ut\) of unrevealed
+coordinates. We claim
+\[
+                   \frac{d f_s}{d\ln t}=g_s(t)\ge0.
+\]
+At fixed \(s\), the unnormalized derivative is the binary erasure
+EXIT identity from the general area theorem~\cite[Theorem~1, (3) and \S III]{exit}.
+The input \(X_U\) can have a correlated prior. Erase its bits
+independently with probability \(t\) and take
+\((X_{U^c},J_s,T_{J_s})\) as side information. Given \(X_U\),
+these observations are independent of the erasure noise. We include
+the short proof to track the normalization and later use one mask
+law at every disclosure time.
+
+Give the bits separate retention probabilities.
+For \(v\in U\) let \(W_v\) contain the mask and revealed bits for all
+other coordinates, and the index set and labels disclosed by time \(s\).
+It omits the retention decision and any direct disclosure of \(X_v\).
+The derivative of \(H(X\mid Z_s)\) in the retention probability of \(v\)
+is \(H(X\mid W_v)-H(X\mid W_v,X_v)=H(X_v\mid W_v)\).
+This uses independence of that mask bit from \((X,W_v)\).
+On the diagonal \(H(X_v\mid Z_s)=tH(X_v\mid W_v)\).
+Summing and differentiating the denominator \(ut\) proves the identity.
+Nonnegativity follows by conditional subadditivity.
+
+For any fixed finite grid of times, take
+\(a_N=(\Delta+\sqrt N)/u\).
+Integrating the sum of the \(g_s\)'s in \(\ln t\) over
+\([a_N^{1/2},a_N^{1/4}]\) bounds the integral by the grid size.
+The logarithmic length tends to infinity. Choose a common \(t\) there with
+\(g_s(t)=o(1)\) for every grid time. Thus \(n_0=ut=o(N)\) and
+\(\Delta+\sqrt N=o(n_0)\).
+
+\pp{Initial entropy}
+At \(s_0=1/(20K_0)\), the average deficit after revealing the exterior
+of \(F_t\) is at most \(\Delta\) by the chain rule. Indeed for a
+fixed mask \(D\), \(H(X_D\mid X_{D^c})\ge |D|-\Delta\).
+The average KL cost against the uniform law on retained bits is
+therefore at most \(\Delta\). Use \eqref{cost} for the disclosed
+tuple, with uniform reference on \(F_t\) and \(\alpha=1/2\).
+For each fixed input each certificate occurrence is retained
+with probability \(t\) and its label disclosed independently with probability
+\(1-e^{-s_0}\le s_0\). The expected number of retained literals disclosed
+is at most
+\(t s_0 K_0 u\), and \(c_{1/2}(1/2)<3\). Hence
+\[
+                   f_{s_0}\ge 1-2\Delta/n_0-3s_0K_0\ge1/2 .
+\]
+
+\pp{A step on the grid}
+For successive times \(s,s+h\) and any fixed \(r>0\), we claim
+\begin{equation}\label{step}
+f_{s+h}\ge(1-2hr)f_s-C_0 e^{-sr/2}-o(1),
+\end{equation}
+with \(C_0=3/\ln 2\). Given \(Z_s\), the new indices are sampled
+independently among remaining indices with probability \(1-e^{-h}\le h\),
+independently of \(X\). With \(I=J_{s+h}\setminus J_s\) the joint conditional
+entropy \(H(T_I\mid Z_s,I)\) equals \(n_0(f_s-f_{s+h})\).
+Indeed \(I\) conveys no further information on \(X\) given \(Z_s\).
+Once \(I\) is also given, \(T_I\) is a function of \(X\). Moreover
+\((Z_s,I,T_I)\) is equivalent to \((Z_{s+h},J_s)\).
+Conditional on \(J_{s+h}\), the earlier set \(J_s\) is sampled by
+independently generated clocks with no dependence on \(X\) or the mask.
+The additional disclosed label values are functions of \(X,J_{s+h}\),
+so this independence persists given \(Z_{s+h}\).
+
+Apply \eqref{cost} to the tuple of new labels conditionally, with the product
+of the current conditional marginals. Choose \(\alpha\uparrow1\) slowly
+enough that \(\max_s g_s/(1-\alpha)=o(1)\).
+For example take \(1-\alpha=\sqrt{\max_s g_s}+1/\log(N+2)\) for
+large \(N\), with the maximum over this fixed grid.
+For clarity, let \(\eps_\alpha=\sup_q|q c_\alpha(q)-h_2(q)|\).
+For a fixed history and new indices, a literal \((v,e)\) can appear in
+the tuple's certificate at most once, and only if \(X_v=e\). Its conditional
+probability of appearing is at most \(q_{v,e}\), unchanged as a marginal
+by the choice of \(I\). Replacing \(c_\alpha(q)\) by \(h_2(q)/q\)
+thus costs at most \(\eps_\alpha\) per possible symbol with positive
+marginal. Deterministic bits cost zero. Averaging gives total replacement
+error at most \(2n_0\eps_\alpha=o(n_0)\). This uses uniform convergence of
+the \emph{weighted} costs, even for vanishing marginals.
+
+Fix the original certificates before drawing the mask or the clocks.
+A disclosed label \emph{hits} \(v\) if its original certificate on the
+realized input contains \(v\). Delete determined literals only when
+evaluating a conditional certificate cost. In particular the count
+\(d_v(X)\) of certificates containing \(v\) among all \(p\) labels
+is a function of \(X\) alone.
+When \(d_v\le r\), the probability of a new hit given the input and
+current disclosures is at most \(hr\), by a union bound over the
+at most \(r\) relevant clocks. For each symbol \(e\),
+\[
+ \Pr[X_v=e,\ d_v\le r,\ v\text{ newly hit}\mid Z_s]
+       \le hr\,\Pr[X_v=e\mid Z_s]=hr q_{v,e}.
+\]
+Multiplying by the cost \(h_2(q_{v,e})/q_{v,e}\) and summing over
+both symbols gives at most \(2hr\,h_2(q_{v,1})\) per bit. The total
+after averaging is at most \(2hr\,n_0(f_s+g_s)\).
+
+When \(d_v>r\), a previously hit bit costs zero because the old
+label and its certificate already determine its value. Given a value of \(Z_s\)
+and \(v\in F_t\), let \(u_e\) be the probability that \(X_v=e\),
+\(d_v>r\) and no old certificate hit \(v\). Then \(u_e\le q_{v,e}\), so
+\[
+ \sum_e u_e h_2(q_{v,e})/q_{v,e}\le C\sum_e \sqrt{u_e}
+ \le C'\sqrt{u_0+u_1}.
+\]
+One may take \(C=2/\ln 2\) and \(C'=3/\ln 2\).
+Indeed \(-q\ln q\le(2/e)\sqrt q\) by maximizing
+\(-\sqrt q\ln q\), and \(-(1-q)\ln(1-q)\le q\).
+Thus \(h_2(q)\le C\sqrt q\), and \(u_e/\sqrt{q_{v,e}}\le\sqrt{u_e}\)
+for positive marginals. A zero marginal contributes zero. The second
+inequality uses \(\sqrt{u_0}+\sqrt{u_1}\le\sqrt{2(u_0+u_1)}\).
+Write \(u_{v,e}\) for \(u_e\) at coordinate \(v\).
+We now remove the conditioning. Given only \(X\), a coordinate with
+\(d_v(X)>r\) is missed by all disclosed certificates with probability
+\(e^{-s d_v(X)}\le e^{-sr}\), independently of its retention.
+Consequently
+\[
+ \E\sum_{v\in F_t}(u_{v,0}+u_{v,1})\le n_0 e^{-sr},\qquad
+ \E\sum_{v\in F_t}\sqrt{u_{v,0}+u_{v,1}}
+ \le \sqrt{\E|F_t|\cdot n_0 e^{-sr}}=n_0e^{-sr/2},
+\]
+where the second inequality is Cauchy--Schwarz on histories and coordinates.
+No independence conditional on the disclosed labels is needed here.
+The KL term divided by \(n_0\) is at most
+\(\alpha g_s/(1-\alpha)=o(1)\).
+Thus the entropy drop divided by \(n_0\) is at most
+\(2hr(f_s+g_s)+C'e^{-sr/2}+o(1)\), proving \eqref{step}.
+
+\pp{A finite grid}
+Start with a sufficiently large absolute constant \(y_0\) at \(s_0\).
+At current \((s,y)\), take \(r=4y/s\), \(h=s/(64y)\), then increment
+\(s\) by \(h\) and \(y\) by one. Stop when \(2e^{-s}\le\delta\).
+The grid is finite since \(\sum_{i\ge0}(y_0+i)^{-1}\) diverges, and
+independent of \(N\). Use this grid for the choice of \(t\) above.
+Since \(2hr=1/8\) and \(C_0e^{-2y}\le e^{-y}/8\), induction in \eqref{step}
+gives \(f_s\ge e^{-y}\) at every grid point for large \(N\).
+Indeed the grid has fixed finite size, so each error term can be
+made at most \(e^{-y}/8\) at its step. The remaining
+\(5e^{-y}/8\) exceeds \(e^{-(y+1)}\).
+In particular the final conditional entropy is at least \(\lambda n_0\)
+for some \(\lambda>0\) depending only on \(K_0,\delta\).
+
+\pp{Extracting a distance}
+Let \(B_0\) be the undisclosed set of labels at the last time.
+Let \(M\) count the points of \(\Omega\) giving the same disclosures
+as \(X\), at fixed choices of clocks and retained set. The conditional
+distribution is uniform on this class, so \(\E\log M\ge\lambda n_0\).
+Write \(G\) for \(|B_0|\le\delta p\) and \(|F_t|\le2n_0\).
+Since \(\log M\le |F_t|\), independence and the binomial tails give
+\(\E[\ind_G\log M]\ge\lambda n_0/2\) for large \(N\).
+Indeed \(|B_0|\) is binomial with mean at most \(\delta p/2\).
+Its upper tail beyond \(\delta p\) is \(o(1)\) as \(p\to\infty\),
+independently of \(|F_t|\). The other tail contributes
+\(\E[|F_t|\ind_{|F_t|>2n_0}]=o(n_0)\) by Cauchy--Schwarz,
+since \(\E|F_t|^2\le n_0^2+n_0\).
+
+Write \(\pi_j(B_0)\) for the probability in \eqref{many} at fixed \(j,B_0\).
+By Jensen's inequality applied to \(\ind_G\log M\),
+\[
+ 2^{\lambda n_0/2}\le \Pr[G^c]+\E[\ind_G M].
+\]
+Each point counted by \(M\) corresponds to a unique difference
+\(C\subseteq F_t\), and it must have identical disclosed labels.
+On \(G\) one has \(|C|\le 2n_0\). Keep this cutoff before discarding
+the event \(|F_t|\le2n_0\) from the upper bound.
+The clock set is independent of the mask and the input. Conditional on
+that set, a fixed \(C\) is retained with probability \(t^{|C|}\).
+Thus
+\[
+  2^{\lambda n_0/2}-1\le \E[\ind_G M]\le
+  \max_{|B_0|\le\delta p}\sum_{j\le2n_0}\binom uj t^j\pi_j(B_0).
+\]
+The coefficient for \(j\ge1\) is at most \((e n_0/j)^j\).
+Choose \(0<\zeta<1\) with \(\zeta\log(e/\zeta)<\lambda/4\).
+All \(j<\zeta n_0\) together contribute \(o(2^{\lambda n_0/2})\).
+There are \(O(n_0)\) remaining terms. For some fixed allowed \(B_0\)
+and \(j\in[\zeta n_0,2n_0]\) the corresponding term is at least one.
+It follows that \(\pi_j(B_0)\ge(\zeta/e)^j\). This is \eqref{many},
+including both scale requirements on \(j\).
+\end{proof}
+
+\subsection{Finite bounds for a growing time multiplier}\label{errproof}
+
+More slots let us omit a smaller fraction of the labels, at the cost
+of reducing the mass of the class with prescribed endpoints.
+For a growing multiplier we first derive a contradiction criterion
+at one distance, then use the clock to find that distance for a
+single set of omitted labels. No coordinate has an individual read budget.
+
+Let \(N\ge5\), \(n=\fl{N/5}\), \(u=N-2n\), and \(q=2^{\ce{\log N}}\),
+so \(3n\le u\), \(N\le9n\), and \(n\le q\le16n\).
+Use integers \(t,S,d\ge0\), with \(V\le2^S\). Write
+\[
+ P_{\rm short}=\Pr[\mathsf{Short}_{tN}(X)],\qquad
+ P_{\rm err}=\Pr[\text{accept }X,\ F_N(X)\ne b].
+\]
+The first probability includes erroneous acceptances. The second
+counts all false positives of the graph under consideration.
+
+\begin{lemma}[Finite clock bound]\label{clockfinite}
+For every integer \(h\ge2^{20}(t+1)\), set
+\[
+ H=h+2^{360},\quad L_H=2^{17}H\ce{\ln(2H)},\quad
+ r=64L_H^2,\quad p=2^r,\quad W=2^{p^4}.
+\]
+Then
+\begin{equation}\label{finiteclock}
+ P_{\rm short}\ge2^{-d},\quad P_{\rm err}\le2^{-\fl{N/h}}
+ \quad\Longrightarrow\quad N<W^{32}(S+d+2).
+\end{equation}
+\end{lemma}
+
+\pp{Endpoint classes}
+Choose \(p\) slots of capacity \(a\) with \(pa\ge tN\).
+Take one eligible walk per short input. Fix all slot endpoints and
+the parity of the bits in \(U\) on a largest class \(\Omega\).
+There are at most \(2V^p\) records, so
+\[
+ \Delta=N-\log|\Omega|\le d+Sp+1.
+\]
+Between successive endpoints order the \emph{words} of at most \(a\)
+tests that occur on walks. There are finitely many even with silent
+cycles. On \(\Omega\), the first matching words give ordered labels
+whose certificates have length at most \(a\) each, including literals
+outside \(U\). For a fixed blue set \(B_0\subseteq[p]\), define
+\[
+ \pi_j(B_0)=
+ \Pr_{X\sim{\rm Unif}(\Omega),\ D\sim{\rm Unif}(\binom Uj)}
+ \big[X+D\in\Omega,\ T_i(X+D)=T_i(X)\ \text{for all }i\notin B_0\big].
+\]
+The two draws are independent. We abbreviate this quantity to \(\pi_j\)
+only while \(B_0\) is fixed. Odd distances give zero by the parity bit.
+The factor \(2^{-\Delta}\) below converts this conditional law back
+to the uniform cube.
+
+\pp{A common finite contradiction}
+Write \(\sigma(r)=2^{r+8}(r+8)\), so \(D(r)=64\sigma(r)\).
+We claim that the following conditions on integers \(J\ge2,s\ge1\)
+are incompatible.
+\begin{align}
+ 2s\le J\le 2\sigma(r)s,\quad
+ 2^{D(r)}J\le u,\quad 4096J\le n,\quad
+ 64q\le (1024J)^2,                                      \label{room25}\\
+ \Delta\le J,\quad \pi_{2s}\ge2^{-3J},\quad
+ 8192|B_0|a\le n,\quad P_{\rm err}\le2^{-(7J+2)} .      \label{hits25}
+\end{align}
+Use the red tests and the existential blue test of
+Section~\ref{nbp}, with two independent \(s\)-sets \(A,B\) in \(U\).
+For a uniform input on the whole cube, the probability of
+\(x\in\Omega\), disjoint changes and a red-preserving return to
+\(\Omega\) is at least
+\[
+  2^{-\Delta}\,2^{-s}\pi_{2s}\ \ge\ 2^{-5J}.
+\]
+Indeed each draw of the second set avoids the first with conditional
+probability at least \(1/2\), and the union given disjointness is
+uniform. The common red certificates miss both changes.
+
+Choose \(2048J\) free positions without replacement in each of
+\(Y,Z\), independently. The blue words of the returned input touch
+at most \(n/8192\) positions. At least \(n/2\) positions remain
+available on each draw. Thus each block costs at most \(J\) bits,
+since \((1-1/4096)^{2048J}\ge 2^{-J}\) by Bernoulli's inequality
+in groups of 2048 draws. This gives \(\Lambda\ge2^{-7J}\).
+Whenever the indicators are one, the changed input is accepted.
+Dropping the indicators before bounding wrong signs, translation
+of the whole cube gives the signed mean
+\[
+ C\ge 2^{-7J}-2P_{\rm err}\ge2^{-7J-1}.
+\]
+For the upper bound, \eqref{box} removes the red tests before
+averaging over the free positions. In a regular quadruple
+Lemma~\ref{free} applies with \(L=2048J\), giving \(2^{-32J}\).
+The required square fits since \(1024J\le n\le q\).
+Each of the three degeneracies determines one of the four sets from
+the others and has probability at most
+\(\binom us^{-1}\le(s/u)^s\le 2^{-D(r)s}\le2^{-32J}\).
+This is impossible since
+\[
+        2^{-28J-4}\le |C|^4\le 4\cdot2^{-32J}<2^{-28J-4}.
+\]
+Only the scale and the common blue set remain to be found.
+\pp{Admissible mask laws}
+Let \(D\subseteq U\) have any law independent of \(X\) and the clocks,
+with common inclusion probability \(\rho>0\). Put \(n_0=u\rho\).
+For each fixed input and any charges \(b_i(X)\),
+\[
+ \E_D\sum_{i\in D} b_i(X)=\rho\sum_{i\in U} b_i(X),
+ \qquad \E|D|=n_0 .
+\]
+This is the only averaging identity about the mask needed for the
+initial budget. At later steps condition on the entire mask, apply
+the entropy inequality to each history, and average with the original
+mask weights. Define \(f_s,g_s\) by dividing the \emph{averaged} joint
+entropy and marginal gap by \(n_0\). An empty mask contributes zero.
+We never divide by a realized mask size. Independence of the individual
+inclusions enters the derivative in Section~\ref{clocks}, outside this
+grid estimate.
+
+\pp{Paying for a rare symbol}
+For a step \(h'\) at time \(s\) choose \(r'>0\), \(A=sr'\) and
+\(c=2h'r'\). Suppose \(c\le1,\ 0<z\le1/2,\ g_s\le z^2\). We claim
+\begin{equation}\label{fineStep}
+  f_{s+h'}\ge(1-c)f_s-\frac{2+A}{\ln2}e^{-A}-66z .
+\end{equation}
+
+Use \(\alpha=1-z\) in~\eqref{cost}. The weighted cost error per symbol
+is at most \(16z/\ln 2\). To verify this directly in the mean-value
+formula of Lemma~\ref{cert}, put \(v=-\ln(1-q')\) for a marginal
+\(0<q'<1\). The absolute derivative of its second term with respect
+to the intermediate exponent \(a'\ge1/2\) is
+\[
+ \frac{q'}{\ln 2}\frac{v^2 e^{-a'v}}{(1-e^{-a'v})^2}
+ \le \frac{1}{(a')^2\ln 2}
+\]
+by \(2\sinh(x/2)\ge x\) for \(x\ge0\). Endpoints follow by continuity.
+
+For a retained bit and one symbol let \(q'\) be its conditional
+probability and \(u'\le q'\) the conditional mass that also has
+more than \(r'\) original occurrences and no previous hit. The
+light contribution for this symbol is at most \(h'r'h_2(q')\).
+For the heavy contribution use
+\[
+ u'\,\frac{h_2(q')}{q'}\le
+ \frac{u'(1-\ln q')}{\ln2}
+ \le\frac{A u'+e^{-A}}{\ln2}.
+\]
+For \(q'>0\) this follows from \(-(1-q')\ln(1-q')\le q'\) and
+\(\ln(e^{-A}/q')\le e^{-A}/q'-1\). For \(q'=0\) use zero cost.
+
+Fix \(D\) and \(v\in D\). Let \(d_v(X)\) count the original labels
+marking \(v\). For \(e\in\{0,1\}\), write \(u_{v,e}\) for the mass
+given \(Z_s,D\) of the event that \(X_v=e\), \(d_v(X)>r'\), and
+no marking clock has rung by \(s\). A previous hit fixes the bit.
+By the tower property,
+\[
+ \E\!\left[\sum_{e=0}^1 u_{v,e}\,\middle|\,D\right]
+ =\E_X\!\left[\ind_{\{d_v(X)>r'\}} e^{-s d_v(X)}\right]\le e^{-A}.
+\]
+Indeed \(D\) is independent of \(X\), and given \(X,D\) the
+\(d_v(X)\) clocks are independent. Thus the two tangents cost
+\(2e^{-A}\) in constants and at most \(Ae^{-A}\) in total mass,
+before division by \(\ln2\). The light terms contribute at most
+\(c\) times the marginal entropy. Summing over \(v\in D\), averaging over
+\(D\) and dividing by \(n_0=\E|D|\) gives, with the divergence charge,
+\[
+ f_s-f_{s+h'}\le c f_s+
+ \frac{2+A}{\ln2}e^{-A}
+ +\left(c+\frac{1-z}{z}\right)g_s+\frac{32z}{\ln2}.
+\]
+The last two terms are at most \(66z\). This proves~\eqref{fineStep}.
+The same argument using the square-root charge of
+Section~\ref{clocks} gives the independent alternative
+\begin{equation}\label{oldStep}
+ f_{s+h'}\ge(1-c)f_s-\frac3{\ln2}e^{-A/2}-66z .
+\end{equation}
+Both inequalities are local. Neither requires a particular stopping time.
+
+\pp{The time grid}
+Take \(m=L_H^3\), and let
+\[
+ v_0=4096,\quad v_{i+1}=v_i+v_i^{-2},\quad
+ s_i=\frac{v_i+8}{2^{17}H},\qquad w=\exp(-8L_H^2).
+\]
+For \(v=v_i\), the cube increases by \(3+3/v^3+1/v^6\in[3,7]\).
+Since \(L_H\ge4096\), we have \(L_H\le v_m\le2L_H\).
+In particular \(3s_0H\le1/4\) and \(s_m\ge\ln(2H)\).
+The endpoint leaves at most \(p/(2H)\) undisclosed labels in expectation.
+
+\begin{lemma}[Equal inclusion probabilities and small marginal gaps]\label{gridlemma}
+Use the preceding grid and mask law with total certificate length
+at most \(Hu\) per input. If
+\[
+ 8\Delta\le n_0,\qquad \max_i g_{s_i}\le z^2,\qquad
+ 0<z\le1/2,\qquad 66z\le w/128,
+\]
+then \(f_{s_i}\ge e^{-v_i^2}\) for all \(0\le i\le m\).
+In particular \(f_{s_m}\ge w\).
+\end{lemma}
+\begin{proof}
+For each mask \(D\) the entropy averaged over the exterior values
+is \(H(X_D\mid X_{D^c})=H(X)-H(X_{D^c})\ge |D|-\Delta\).
+Apply the initial estimate of Section~\ref{clocks} at fixed \(D\)
+and average. The charge for retained occurrences is controlled by
+\(\rho Hu=Hn_0\) by the equal-marginal identity. Thus
+\(f_{s_0}\ge1-2\Delta/n_0-3s_0H\ge1/2\).
+Write \(s=s_i,\ v=v_i\). Use
+\[
+ h'=s_{i+1}-s=\frac{s}{v^2(v+8)},\quad
+ r'=\frac{v^2+v}{s},\quad
+ c=\frac{2(v+1)}{v(v+8)}\le\frac2v-\frac6{v^2}<1 .
+\]
+Put \(f_*=e^{-v^2}\). We allow each additive term in
+\eqref{fineStep} a budget of \(f_*/v^2\).
+For \(A=v^2+v\), the first term fits since
+\[
+ \frac{(2+A)v^2}{\ln 2}\le6v^4\le (v/6)^6\le e^v .
+\]
+For the second use \(v^2\le4L_H^2\), so
+\(v^2\le e^{8L_H^2-v^2}\) and \(66z\le w/128\le f_*/v^2\).
+Consequently
+\[
+ f_{s_{i+1}}\ge(1-2/v+4/v^2)f_*
+   \ge\frac{f_*}{1+2/v}
+   \ge e^{-(v+1/v^2)^2} .
+\]
+The middle inequality follows by multiplication by \(1+2/v\).
+The last uses \(1+2/v\le e^{2/v}\). This closes the induction.
+\end{proof}
+
+\begin{lemma}[Selecting a distance]\label{selectdistance}
+Let \(0<\theta\le1\), \(n_0=u\theta\), \(\rho>0\),
+\(\rho n_0\ge4\) and \(A=4/\rho\).
+If \(0\le\pi_j\le1\) and
+\[
+ e^{\rho n_0}-1\le\sum_{0\le j\le\min(u,2n_0)}\binom uj\theta^j\pi_j,
+\]
+then some \(j\) in the sum satisfies both
+\(j\ge\rho n_0/(4A)\) and \(\pi_j\ge e^{-Aj}\).
+\end{lemma}
+\begin{proof}
+If no such distance exists, \(e^{\rho n_0/4-Aj}\) majorizes
+\(\pi_j\) at every distance in the sum. For the smaller distances
+this follows from \(\pi_j\le1\). Extending the majorant to \(u\)
+bounds the sum by
+\[
+ e^{\rho n_0/4}(1+\theta e^{-A})^u\le e^{\rho n_0/2}
+ < e^{\rho n_0}-1
+\]
+since \(e^{-A}\le1/A=\rho/4\) and \(\rho n_0\ge4\).
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{clockfinite}]
+Assume \(N\ge W^{32}(S+d+2)\). We may use the weaker allowance
+\(P_{\rm err}\le2^{-\fl{N/H}}\) since \(H\ge h\). Set \(a=\fl{tN/p}+1\).
+Then \(tN\le pa\le(t+1)N\le Hu\), and for every set of at most
+\(p/H\) blue slots,
+\(8192|B_0|a\le8192(t+1)N/H\le n\).
+Use the endpoint class above. Write
+\[
+ b_*=\tfrac14\ln((\Delta+\sqrt N)/u).
+\]
+Since \(p\le W\), both \(\Delta W^{12}\le N\) and
+\(\sqrt N W^{12}\le N\). Thus \(e^{4b_*}\le18/W^{12}\le W^{-8}\),
+giving \(e^{b_*}\le W^{-2}\) and \(-b_*\ge p^4\).
+
+Retain bits independently with probability \(\theta\). By the
+derivative identity of Section~\ref{clocks}, the integral of
+\(\sum_{i=0}^m g_{s_i}\) in \(\ln\theta\) over \([2b_*,b_*]\)
+is at most \(m+1\). At one point of this interval all gaps are at most
+\((m+1)/(-b_*)\le p^{-2}\). For \(n_0=u\theta\) we have
+\[
+  \Delta+\sqrt N\le n_0 e^{b_*},\qquad
+  \sqrt N\le n_0\le N e^{b_*}.
+\]
+Since \(L_H^3\le2^{3L_H}<p\), we have \(m+1\le p\).
+Also \(\ln p\ge32L_H^2\), so \(pw\ge e^{24L_H^2}\ge16H^2\).
+With \(z=1/p\) we obtain \(8\Delta\le n_0\),
+\(66z\le w/128\) and \(wn_0\ge8\).
+Lemma~\ref{gridlemma} gives \(f_{s_m}\ge w\).
+
+\emph{One blue set and one distance.}
+At the last time keep only histories with at most \(p/H\) blue labels
+and a mask of size at most \(2n_0\). The discarded blue tail has
+probability at most \(4H^2/p\) by Chebyshev, independent of the mask.
+For the mask size \(Z\), on \(Z>2n_0\) we have
+\(Z\le 2(Z-n_0)^2/n_0\), hence its discarded first moment is at most
+two. As \(\log M\le Z\) for the remaining class size \(M\),
+its lost mean on the two discarded events is at most
+\(4H^2 n_0/p+2\le wn_0/2\). Conditional on a retained history
+the input is uniform over the remaining class. This leaves mean
+log class size at least \(wn_0/2\).
+Put \(\rho=w\ln(2)/2\), \(A=4/\rho\). Jensen's inequality with
+\(M\) set to one on discarded histories gives, for a fixed allowed
+\(B_0\),
+\[
+ e^{\rho n_0}-1\le\sum_{j\le\min(u,2n_0)}\binom uj\theta^j\pi_j.
+\]
+To see the order of choices, fix a surviving set of blue indices.
+It is independent of the mask and the input. Each nonempty difference
+set of size \(j\) must fit inside the mask, and this happens with
+probability \(\theta^j\) before truncation. Keep the distance cutoff
+\(j\le2n_0\) and drop the mask-size condition on each summand.
+Averaging over allowed blue sets with their original probabilities
+is bounded by the maximum of the \emph{whole sum} over those sets.
+Thus the same \(B_0\) works at every distance in this sum.
+
+We have \(\rho n_0\ge4\) since \(n_0\ge\sqrt N\ge p\) and
+\(pw\ge16H^2\). Apply Lemma~\ref{selectdistance} to this fixed set.
+It gives a \(j\ge\rho n_0/(4A)\) with \(\pi_j\ge e^{-Aj}\).
+In particular \(\rho p\ge256\), so
+\[
+ A\le p\ln 2,\qquad
+ \frac{\rho}{4A}=\frac{\rho^2}{16}\ge W^{-2}\ge e^{b_*}.
+\]
+We have proved the simultaneous estimates
+\[
+ \Delta+\sqrt N\le j,\qquad jW^2\le 2N,\qquad
+ \pi_j\ge 2^{-pj}.
+\]
+
+\emph{Checking the available rows and columns.}
+Take \(J=pj\) and \(s=j/2\), an integer by parity.
+We have \(2p\le\sigma(r)=256p(r+8)\) and
+\(D(r)\le32768p^2\le p^4\), hence \(2^{D(r)}\le W\).
+Since \(W\ge18p\),
+\[
+ WJ\le2Np/W\le n,\qquad
+ 4096J\le n,\qquad (7J+2)H\le WJ\le N.
+\]
+Also \(64q\le1024n\le(1024J)^2\) as \(J\ge\sqrt N\).
+All requirements of \eqref{room25} and~\eqref{hits25} hold, a
+contradiction. In this proof the split uses \(s=j/2\). Lean's
+\code{Strong.select\_size} instead maximizes a matching count over
+a window containing \(j/2\), giving \(2s\le J\) and \(j\le4s\).
+Then \(J=pj\le4ps\le2\sigma(r)s\). Its count allows agreement
+on some sampled coordinates, and the exact flips above form a subset
+of the counted pairs. Both arguments keep the same \(B_0\) when
+passing from a layer to a pair, before drawing either change.
+\end{proof}
+
+\phantomsection\label{invertclock}
+\begin{proof}[Time inversion. Proof of Theorem~\ref{thmb} and Corollary~\ref{time}]
+First filter the graph to enforce the exact test cutoff.
+A path in a DAG uses at most \(V-1\) edges. Put \(m=\min\{T,V-1\}\).
+Give vertex \(q\) a counter \(j\in\{0,\ldots,m\}\) of remaining
+tests. Start with \(m\), spend one on a test and none on a silent
+edge, and allow a silent decrease at the same vertex. Accept at
+the old sink with counter zero. Ordering vertices first by the original
+topological order and then by decreasing counter gives a DAG. Erasing the decreases
+at fixed vertices projects a witness to its original test word.
+Conversely, lift any eligible path and discard the balance at the
+sink. Thus acceptance is exactly \(\mathsf{Short}_T\), and the new
+graph has at most \(V(m+1)\le V^2\) vertices.
+
+Set \(t=\ce{T/N}\), \(e_\eta=\ce{1/\eta}\), and put
+\[
+  h=2^{20}(t+1)+e_\eta,\qquad H=h+2^{360},\qquad
+  L_H=2^{17}H\ce{\ln(2H)} .
+\]
+Use \(r=64L_H^2,\ p=2^r,\ W=2^{p^4}\). The clock argument in
+Lemma~\ref{clockfinite} gives \(N\le W^{32}(2S+d+4)\) after rounding
+\(2S,d\) up. Indeed every \(x\in L_+\) has a witness of length
+at most \(tN\) in the filter. Its accepted negatives form \(E_T\),
+of mass at most \(2^{-\eta N}\le2^{-\fl{N/h}}\).
+Hence \(R\le2W^{32}\). For \(T=\fl{KN}\), \(W\) is bounded in terms
+of \(K,\eta\). This gives \(S+d=\Omega_{K,\eta}(N)\) and proves
+Theorem~\ref{thmb}, since all short errors are errors.
+
+Here is the inversion, including the loss due to rounding. Write
+\(y=\ln\ln R\) and take \(y\ge e\), which also forces \(N\ge5\).
+Since \(\ln R\le33p^4\), we have
+\[
+ y\le\ln33+4r\ln2\le5r,\qquad \sqrt y\le20 L_H .
+\]
+If \(H\le y\), then \(\ce{\ln(2H)}\le 3\ln y\). If \(H>y\),
+then \(\psi(y)\le H\). In both cases
+\(\psi(y)\le2^{24}H\). Now \(H\le 2^{20}T/N+c_\eta\), with
+\(c_\eta=2^{21}+e_\eta+2^{360}\). For \(\psi(y)\ge2^{25}c_\eta\)
+the additive term costs at most half the left side, giving the claim.
+Both requirements hold eventually since \(\ln y\le4y^{1/4}\).
+For instance \(y\ge2^{40}\) already gives
+\(\psi(y)\ge y^{1/4}/4\ge y^{1/5}\).
+The additional threshold involving \(c_\eta\) still applies.
+\end{proof}
+\section{Finite statements and formal verification}\label{formal}
+\sectionmark{Formal verification}
+
+The \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/paper/arxiv-v2-refactor}{Lean supplement}
+uses the same polynomial basis and the same family for both theorems.
+The file \code{FORMALIZATION.md} maps the statements below to their
+declarations and records the scope of the checks.
+
+\subsection{The common function and the models}
+Index zero of a Boolean input on \code{Fin N} corresponds to \(z_1\)
+in~\eqref{formula}. Restricting the zero extension on unused coordinates
+recovers the input. One fixed register program computes \(F_N\)
+in at most \((2(2(N+1))^4+4)^{33}\) register steps.
+Appendix~\ref{tmcheck} gives the multitape simulation, the polynomial
+bit bound and the separate count of field operations after setup.
+
+A witness is a finite walk, possibly in a cyclic graph, whose test word
+agrees with the input at every occurrence. Each edge carries at most
+one literal. A deterministic state is terminal or specifies a query
+and two successors. Under independent fair flips every input has mass
+\(2^{-N}\).
+
+\subsection{Exact witnesses and vertex counts}\label{integers}
+
+For an integer \(t\ge0\) let \(a(t)=262144(t+1)\). To make explicit
+which constants depend on \(N\), write
+\[
+ \begin{aligned}
+ I(h)&=1024h^2,& p(h)&=I(h)\,2^{4I(h)},\\
+ D(p)&=64\cdot 2^{p+8}(p+8),& A_p&=2^{2p+16},\\
+ R_p&=2^{D(p)+A_p+700},& c(t)&=5R_{p(a(t))}^{\,2}.
+ \end{aligned}
+\]
+These constants are independent of \(N\). For \(N\ge5\), take an
+exact program for \(F_N^{-1}(b)\) in which each accepted input has a
+witness with at most \(tN\) tests. If a list of length \(E\) covers
+the edges, the finite bound is \(2^{\fl{N/c(t)}}\le E+1\).
+Taking all possible edge triples yields
+\(2^{\fl{N/c(t)}}\le(2N+1)V^2+1\). With \(c=c(t)\) this implies
+\begin{equation}\label{vertex}
+ N\ge\max\{5,4c(8c+4)\}\quad\Longrightarrow\quad
+ V\ge 2^{\fl{N/(4c)}} .
+\end{equation}
+To see this, \(r=\fl{N/(4c)}\ge8c+4\) gives
+\(2N+1\le r^2\le2^r\) and \(\fl{N/c}\ge4r\).
+If \(V<2^r\), then \((2N+1)V^2+1\le2^{3r}+1<2^{4r}\).
+At \(t=1\) this proves Corollary~\ref{jukna}(i)--(ii), with the
+universal restriction imposed only on compatible words.
+
+For (iii) take a finite vertex set \(Q\) with two-way guesses,
+tests and accepting and rejecting halts. Adding one sink preserves
+the ordered index lists of accepting runs in both directions.
+Exactness means that a finite accepting run exists precisely when
+\(F_N(x)=b\), with the quota required on one run per positive.
+Thus \(|Q|+1\) bounds the right side of~\eqref{vertex} at \(t=1\).
+On literal edges, counting occurrences in the chosen witness gives
+\eqref{vertex} with \(t=k\) for general \(k\).
+
+\phantomsection\label{sizesN}\pp{Size conventions}
+A pruned graph has at most one more vertex than edges. Merging duplicate
+edge triples leaves at most \((2N+1)V^2\) edges and preserves all test
+sequences. Thus the exponential bounds apply to either size convention.
+If only test vertices are charged, replace paths through pure guesses by
+silent reachability to the next test or sink. Keeping the source and sink
+costs at most two extra vertices. These conversions may change path counts.
+
+\subsection{A finite interval for the earlier bound}\label{interval}
+With \(A_p\) as in Section~\ref{integers}, take an integer \(h\ge a(t)\),
+\(p=p(h)\), \(k_*=\fl{n/R_p}\) and \(J_*=2^{A_p}k_*\).
+Use \(P_{\rm short},P_{\rm err}\) and the endpoint classes of
+Section~\ref{errproof}. The next lemma has both fixed-mask-size
+and discrete proofs. Corollaries~\ref{time}--\ref{early} use the finer
+time grid of Section~\ref{errproof}.
+\begin{lemma}[Finite interval]\label{finiteinterval}
+Suppose \(n\ge R_p^2\). Then
+\[
+ P_{\rm short}\ge2^{-d},\qquad P_{\rm err}\le2^{-(7J_*+2)}
+ \quad\Longrightarrow\quad k_*<16(d+Sp+1)+16 .
+\]
+Consequently, under the same size condition,
+\begin{equation}\label{finiteerror}
+ P_{\rm short}\ge 2^{-d},\quad P_{\rm err}\le 2^{-\fl{N/h}}
+ \quad\Longrightarrow\quad N<80(p+1)R_p(d+S+2).
+\end{equation}
+\end{lemma}
+Appendix~\ref{fixedappendix} proves the fixed-layer estimate using
+Section~\ref{errproof} and gives the finite count for every cutoff,
+including an empty short-positive set. Cycle deletion caps the minimum
+test count at \(V-1\) on accepted inputs, so filtering also works with
+cycles. For the finer grid the formal argument uses the unpadded \(h\)
+in~\eqref{finiteclock} and verifies the time, tail and every-walk bounds.
+
+\begin{proof}[Proof of Corollary~\ref{early}]
+If the first bound fails, take the early positives as \(L_+\).
+Then \(S+d+2\le N/U_a\), so \(y=\ln\ln R\ge z/4\) for \(z=a(N)\).
+Eventually \(\psi\) is increasing and
+\(\psi(z/4)\ge\psi(z)/2\). Corollary~\ref{time} contradicts \(T<B_a\).
+The density bound costs at most four bits for the conditional
+estimate. In~\eqref{newcut}, \(\ln U_a/\ln N=(\ln N)^{-3/4}\).
+For \(S=C\log N\) take \(\gamma=(1+\alpha)/2\). Eventually
+\(N/U_a\ge N^\gamma\ge N^\alpha+C\log N+6\).
+Use \(T=\ce{B_a}-1\) for the strict cutoff. In the exact case
+every positive is accepted. Otherwise a rejected positive has
+\(\tau=+\infty\) and lies outside the early event.
+\end{proof}
+
+\subsection{Prediction and reproduction}\label{predrepro}
+Summing absolute differences of joint counts gives the integer
+inequality of Theorem~\ref{thma}, with unreachable states contributing
+zero. The proof of Corollary~\ref{rand} allows real readouts and an
+independent seed on a probability space.
+
+\begin{proof}[Proof of Corollary~\ref{rand}]
+For each seed the absolute correlation is bounded by its own \(A_T\).
+If the time inequality in Theorem~\ref{thma} fails, the common bound
+\(10\cdot2^{-B}\) survives averaging over the seed.
+Set \(B=\ce{\log(20/\delta)}\), so this bound is at most \(\delta/2\).
+Now \(L=\log R_\delta+O(1)\) and \(512+7j=o(L)\).
+\end{proof}
+
+For always-correct early stopping, read out the sign on halted states
+and zero elsewhere. The correlation then equals the probability of
+halting by \(T\), so this probability is at most \(A_T\). Disjoint layers
+of width \(W\) including terminals give \(S=\ce{\log((T+1)W)}\).
+For polynomial width it suffices to consider \(T\le N\log N\),
+preserving the leading term. The same cap applies to every seed.
+
+With Git, Python 3.10 or later and elan, run from the supplement root
+\begin{quote}
+\verb|python -B -X utf8 validation/audit.py --fetch|
+\end{quote}
+The shared development uses Lean 4.34.1 and pins Mathlib in the
+manifest. Of the 213 declarations indexed across 330 modules,
+131 correspond to this paper. The audit checks types and axioms,
+then replays proof terms in the kernel. The permitted axioms are
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The prime number theorem in Appendix~\ref{quadratic} and the historical
+comparisons are external. The parity example in Section~\ref{prior}
+is a paper argument independent of both main proofs.
+
+\phantomsection\label{clockcheck}\pp{Two proofs of Lemma~\ref{pair}}
+The clock proof starts from the total certificate budget, represents
+histories by finite partitions and chooses one retention density, then
+one omitted set before a distance. Appendix~\ref{discrete} gives the
+alternative discrete argument, which ends with the same sum over inputs
+and independent uniform flips. Lemma~\ref{gridlemma} allows any
+equal-marginal law of mass one on \(\mathcal P(U)\), including mass
+at \(\varnothing\), under the stated entropy gaps. The time argument
+gets those gaps from an independent mask.
+
+\phantomsection\label{checks-extra}\pp{Local checks}
+Each color uses only its replies and the record. A failed check
+returns zero even if we complete its trajectory, whereas joint
+success reconstructs the unique run. The proof verifies the record
+bound and normalization pointwise before averaging, using the
+concentration estimate in Appendix~\ref{appTail}. Codex assisted with the derivations, formal proofs and
+verification scripts.
+
+\section{Scope and further questions}\label{scope}
+\sectionmark{Further questions}
+
+\pp{The error scale}
+How small must the false-positive budget be to force a linear bound
+on \(S+d\)? A program can confine all errors to one prefix cylinder
+and still accept many positives there.
+
+\begin{proposition}[Early acceptance on a prefix]\label{prefix}
+Let \(0<\eps_N\le1\) and \(\log(1/\eps_N)=o(N)\). For either target
+bit \(b\), at every sufficiently large length there is an acyclic
+program with \(V\le32N^4\) that accepts every positive and at most
+\(\eps_N2^N\) negatives. Some nonempty set \(L_+\) of positives has
+witnesses of at most \(N\) tests and
+\(\log V+N-\log|L_+|=o(N)\).
+\end{proposition}
+\begin{proof}
+Take \(r=\ce{\log(1/\eps_N)}=o(N)\), allowing \(r=0\).
+By Lemma~\ref{degree}, averaging over the \(2^r\) prefixes gives
+a cylinder \(C\) with \(|C\cap F_N^{-1}(b)|\ge 2^{N-r}/16\).
+Take this intersection for \(L_+\). Accept after the first \(r\)
+tests if the prefix matches. Otherwise evaluate \(F_N\) exactly
+and accept precisely when it equals \(b\). Every false positive is
+in \(C\), whose size is \(2^{N-r}\le\eps_N2^N\).
+
+For a concrete graph, expand~\eqref{formula} into at most \(N^4\)
+ordered products of four bits with fixed binary coefficients,
+allowing repeated indices. Use two bits of state, one for the parity
+and the other first for the prefix comparison and then for the current
+product. A guard accepts a match silently or reads one ignored bit
+and continues. Four tests per product suffice. Unroll the instructions
+with one vertex per remaining suffix and state, plus a common accepting
+sink. Each step either reaches the sink or shortens the suffix. Thus
+\(V\le4(r+4N^4+2)+1\le32N^4\) eventually. The deficit of \(L_+\) is
+at most \(r+4\), proving the claim.
+\end{proof}
+
+Write \(\lambda_N=\log(1/\eps_N)\). The estimate
+\(\log V+d\le4\log N+10+\lambda_N\) yields, eventually and uniformly in \(b\),
+\[
+  \frac{\log V+d}{N}<\frac{1}{\sqrt N}+\frac{\lambda_N}{N}.
+\]
+Since all false positives lie in \(C\), the same error budget
+bounds short errors at every cutoff. For fixed \(K\ge1\) and any
+\(0<\eps_N\le1\), consider programs with
+\(|E_{\fl{KN}}|\le\eps_N2^N\) and any nonempty set \(L_+\) of positives
+with \(\tau(x)\le\fl{KN}\). A positive linear lower bound on \(S+d\)
+holds at all sufficiently large lengths exactly when
+\(\liminf_N \log(1/\eps_N)/N>0\). Sufficiency follows from
+Corollary~\ref{time}. If the ratio tends to zero along a subsequence,
+the finite construction above on that subsequence proves necessity.
+
+\pp{Fast positives in an exact graph}
+Linearity in \(Y\) locates simple slices with many positives. To turn
+them into short witnesses we evaluate one coefficient using two
+field accumulators.
+
+\begin{proposition}[An exact graph with fast positives]\label{unit}
+For \(n=\fl{N/5}\ge4096\) and each target \(b\), an exact DAG has
+\(\Pr[\tau(X)\le N\mid F_N(X)=b]>2^{-N/5}\).
+For zero, \(32N^4\) vertices and \(n\) tests on the fast inputs
+suffice. For one, \(8192nN^6+2\) vertices give conditional fraction
+at least \(2^{1-n}\).
+\end{proposition}
+\begin{proof}
+Write \(F_N=x_Y\cdot(G_i)_{i\in Y}\), where
+\(G_i=\Tr(L_U(z_i;x)^3 L_Z(z_i;x))\).
+Both fibers are nonempty by the rank argument below. To recognize
+zero, accept on \(x_Y=0\) and otherwise use the exact evaluator of
+Proposition~\ref{prefix}. This slice has size \(2^{N-n}\) while
+the zero fiber has size strictly below \(2^N\).
+
+For one, fix \(U,Z\). Either there are no positives or there are
+\(2^{n-1}\) and at least one is a unit vector in \(Y\). Sum these
+counts before dividing. It suffices to make all positive unit inputs
+fast. Guess \(i\in Y\) silently, check \(x_Y=e_i\), and scan \(U,Z\)
+once with the two accumulators. Accept immediately on a match with
+\(G_i=b\). Otherwise spend one ignored test and run the exact
+evaluator. This component is exact for either fixed target. Two
+control bits and two field elements per instruction give at most
+\((N+4N^4+2)4q^2+1\le8192N^6\) vertices. All tests advance the
+instruction counter. Parallel composition needs two extra vertices
+for the common source and accepting sink.
+\end{proof}
+
+\pp{A smaller graph using nine rows}
+For completeness \(73728N^6+2\) vertices suffice for either target.
+Fix distinct \(a,d\in U\). In their mixed difference each row weight
+is \(uv(u+v)\ne0\) for the distinct nonzero reciprocal contributions.
+After excluding any eight rows, a square of side \(n-12\) remains,
+with \((n-12)^2\ge64q\) since \(q\le16n\).
+Lemma~\ref{rank} gives a surviving \(x_i x_j x_a x_d\),
+\(i\in Y,\ j\in Z\). Repeat to obtain nine distinct rows.
+On \(x_Y=e_i\) the coefficient of \(x_j x_a x_d\) in \(G_i\)
+is one for every fixing of the remaining coordinates.
+The xor of the eight values is one, so both targets occur.
+Each such component has at least \(2^{N-n-3}\) fast positives.
+The nine slices are disjoint and together give a conditional fraction
+at least \(9\cdot2^{-n-3}>2^{-N/5}\).
+
+Since \(B_a>N\) eventually in~\eqref{newcut}, these graphs exclude
+the exceptional fraction \(2^{-cN}\) for both targets whenever
+\(c\ge1/5\). The range \(0<c<1/5\) remains open.
+
+\pp{Charging missed positives}
+For fixed \(K\ge1\), must every program of size \(2^{o(N)}\)
+eventually satisfy
+\[
+ \Pr_{X\ {\rm uniform}}\!
+ \left[\mathsf{Short}_{\fl{KN}}(X)\ne \ind_{\{F_N(X)=b\}}\right]
+ > 1/100\,?
+\]
+The fallback in Proposition~\ref{prefix} guarantees completeness
+only without a deadline. Padding it with \(\fl{KN}+1\) repeated tests
+confines all short acceptances to the chosen cylinder, so the
+truncated predicate misses every positive outside it. At
+\(\eps_N=2^{-\sqrt N}\) these missed positives account for at least
+\(1/16-2^{-\sqrt N}\) of all inputs.
+
+\pp{Time and degree}
+For exact recognition with \(1\le S=o(N)\), can the lower bound in
+Corollary~\ref{time} reach order \(N\log(N/S)\)? A change missed by
+a deterministic trajectory preserves that trajectory. For a
+nondeterministic path the same reasoning preserves a witness, yet
+an earlier match may appear. Quantifying this switch is where the
+present proof loses time.
+
+Can an explicit function of degree at most three satisfy both bounds?
+For a quadratic, taking the two differences in \(U\) leaves a constant
+in \(Y,Z\), so Section~\ref{corners} supplies no cancellation.
+
+\appendix
+\section{Auxiliary estimates and the quadratic comparison}\label{auxiliary}
+\sectionmark{Auxiliary estimates}
+\subsection{Interpolation for the weighted trace matrix}\label{appRank}
+\begin{proof}[Proof of Lemma~\ref{rank}]
+Extension of scalars to \(\F_q\) preserves rank, as witnessed by nonzero minors. Let \(d=2^\ell\) be the largest power of two strictly below
+\(w\), and let \(e=q/d\). Since \(d\ge w/2\ge4\sqrt q\),
+we have \(e\le d/16\). Entrywise multiplication by
+\((a+b)^{d+1}=(a^d+b^d)(a+b)\) increases rank by a factor of at most four,
+by expanding into four separable terms. The product is
+\[
+ \sum_{0\le j<\ell} c_a^{2^j}(a+b)^{d+1-2^j}
+  +\sum_{\ell\le j<m} c_a^{2^j}(a^d+b^d)^{e+1-2^{j-\ell}}.
+\]
+For the latter terms we added \(q-1\) to the exponent of \(a+b\).
+Treat the second sum as a polynomial in \(b^d\) of degree at most \(e\),
+hence of evaluation rank at most \(e+1\). We bound the first sum
+separately, without matching coefficient columns between the two sums.
+Its degree in \(b\) is at most \(d<w\), so evaluation preserves
+the rank of its coefficient matrix. At exponents \(0\le i<d\) congruent
+to \(2,3\bmod 4\), only \(j=1\) contributes. The \(j=0\) term is a multiple
+of \(a^d+b^d\), and the terms for \(j\ge2\) are \(a+b\) times fourth powers.
+The selected coefficients are \(c_a^2a^{d-1-i}\), since
+\((a+b)^{d-1}=\sum_{i<d}a^{d-1-i}b^i\).
+These \(d/2\) columns are independent by interpolation in \(a\).
+Thus the original rank is at least \((d/2-e-1)/4\ge w/32\),
+using \(d\ge w/2\) and \(e\le d/16\). Indeed \(2w\le q\) and
+\(w\ge8\sqrt q\) force \(q\ge256\) and \(d\ge64\).
+\end{proof}
+
+\subsection{Concentration under a random coloring}\label{appTail}
+Fix the input and the block \(D\) in Section~\ref{sampling}. The
+segment visits are fixed before the colors are drawn.
+If the numbers of distinct visiting segments are \(a_i\), then
+\(\sum_{i\in D}a_i\le t_D\). By convexity \(\mu_D=\E|H_D|\ge |D|2^{-e_D}\).
+In fact, a coordinate visited in \(a\) distinct segments survives with
+probability \(4^{-a}\) or \((3/4)^a\), and \((3/4)^{12}\ge 2^{-5}\).
+Here \(|U|\ge 3n\) and \(|Y|=|Z|=n\).
+Charging each test to its own block and using \eqref{basic} gives
+\[
+ 5e_U+8e_Y+8e_Z+5k\le10\ell+90,\qquad e_D+k\le2\ell+18 .
+\]
+Indeed the weighted sum before adding \(5k\) is at most
+\(90+10(t_U+t_Y+t_Z)/(3n)\). For each block the coefficient of \(e_D\)
+is at least five. In particular \(2^{e_D+8}M\le n\), since \(Mp\le4\ell n\).
+To check the last inequality, \(Mp\le T+p\le4\ell n\), while
+\(2^{e_D+8}4\ell\le 2^{2\ell+28-k}\ell\le p\).
+Furthermore,
+\[
+ \frac{\mu_D}{M}\ge\frac{n\,2^{-e_D}p}{4\ell n}
+          \ge\frac{2^{k-20}}{\ell}\ge256.
+\]
+Let \(I_i\) be the survival indicators. Each color affects
+at most \(M\) of them. For nonnegative \(g_i\) depending only on the colors
+for \(I_i\), the equal-exponent case of Finner's generalized
+H\"older inequality~\cite{finner} gives
+\(\E\prod_i g_i\le\prod_i(\E g_i^M)^{1/M}\).
+Integrate one color at a time, padding with ones to \(M\) factors.
+The \(M\)-th power in the next integration removes the preceding root.
+With \(g_i=\exp(-I_i/M)\), this gives
+\[
+ \Pr[|H_D|<\mu_D/2]\le\exp(-(1/2-e^{-1})\mu_D/M).
+\]
+Indeed \(\E e^{-I_i}=1-(1-e^{-1})\E I_i\).
+Multiply the resulting bounds, use \(1-z\le e^{-z}\), and apply
+Markov's inequality.
+Since the high threshold is at most \(\mu_D/4\), this also bounds
+the probability of failing its test for this block.
+
+\subsection{What the earlier quadratic bound gives}\label{quadratic}
+
+We derive row three of Table~\ref{baselines} for the member \(f=1,g=0\)
+of Theorem 3.1 of the internal draft in Section~\ref{prior}.
+This comparison uses BSSV's
+Theorem~6.3 as an external theorem. Neither the larger space of
+quadratics there nor its dimension is needed.
+
+\pp{Fixed coefficients}
+Here only, let \(m\) be the least prime at least \(\max(5,\ce{\log N})\).
+The prime number theorem gives \(q=2^m=N^{1+o(1)}\). Use the first
+\(N\) distinct field points \(z_i\) in binary order in a fixed polynomial
+basis. For
+\[
+ Q(x)=\sum_{i<j}x_i x_j\Tr(1/(z_i+z_j))=x^\top M x,\qquad P=M+M^\top
+\]
+with \(M\) strictly upper triangular, every submatrix of \(P\) on
+disjoint index sets of equal size \(s\ge8\sqrt q\) has binary rank at
+least \(s/32\) by Lemma~\ref{rank}. This uses only the first kernel
+of the precursor on disjoint sets and with unit weights.
+
+\pp{Small uniform error}
+Put \(R=N/S\to\infty\), \(S\ge1\), and choose
+\[
+ k=\fl{c\sqrt{\log R/\log\log R}},\qquad
+ \theta=2^{-40}k^{-8},\qquad r=\ce{\theta^{-5k^2}} .
+\]
+For small enough fixed \(c>0\), eventually \(k\ge8\) and
+\(\theta^{-7k^2}\le R^{1/2}\), since
+\(7k^2(40+8\log k)=(28c^2+o(1))\log R\). Thus \(r\le N\).
+Suppose a deterministic program of size at most \(2^S\) and length
+at most \((k-2)N\) errs on at most a \(1/(80k)\) fraction of inputs.
+By~\cite[Theorem~6.3]{bssv}, some disjoint \(s\)-by-\(s\) submatrix
+of \(P\), with \(s\ge\theta^{2k^2}N/2\), has rank at most
+\(2Sr+2\sqrt\theta\,s+10\). But
+\[
+ s\ge NR^{-1/7}/2\ge N^{6/7}/2\ge8\sqrt q,\qquad
+ \frac{2Sr}{s}\le \frac{8\theta^{-7k^2}}R\le 8R^{-1/2}.
+\]
+The upper bound divided by \(s\) tends to zero, a contradiction.
+
+\pp{Fixed average advantage}
+Suppose a program has advantage \(\delta>0\) on uniform inputs,
+averaging also over any independent seed. Evaluate it on \(x+v\)
+for uniform \(v\) and correct by \(Q(v)+x^\top Pv\). Since the latter
+linear term costs one parity pass, each trial costs at most \(T+N\)
+queries and succeeds with probability at least \((1+\delta)/2\)
+on \emph{each} input. Take a majority of \(h=O_\delta(\log\log R)\)
+independent trials, choosing \(h\) odd and large enough for error at
+most \(1/\log R\) by the binomial tail bound. Fix all shifts and seeds
+to attain this error on average.
+
+We may assume \(T\le N\log N\). Unrolling time, copying the trials
+for the possible partial vote counts and implementing the parity passes
+multiply size by at most a polynomial in \(N\). Take \(S'=S+O(\log N)\)
+with \(S'\ge S\). For \(R'=N/S'\), \(\log R'\sim\log R\), by considering
+\(S\ge\log^2N\) and \(S<\log^2N\) separately. The corresponding \(k'\)
+satisfies \(1/\log R\le1/(80k')\) eventually. Hence
+\(h(T+N)>(k'-2)N\), giving
+\[
+ T/N=\Omega_\delta\!\left(\frac{\sqrt{\log R}}{(\log\log R)^{3/2}}\right).
+\]
+The precursor's excess success probability is \(\delta/2\) in our
+notation. The parity correction uses the quadratic identity. We do
+not assume it for the quartic.
+
+\section{A fixed-size mask and the finite interval}\label{fixedappendix}
+\sectionmark{A fixed-size mask}
+Use the parameters in Section~\ref{interval}. Here \(p=p(h)\)
+is the number of slots. Its role in~\eqref{room25} is the index \(r\).
+The adjacent-layer identity selects one uniform layer for the whole grid.
+
+\begin{proof}[Proof of Lemma~\ref{finiteinterval}]
+Suppose \(k_*\ge16(d+Sp+1)+16\).
+Take \(b_0=p/h\), an integer, and \(a=\fl{n/(8192b_0)}\).
+Since \(R_p\ge 16p+64\), \(n\ge 8192b_0\), so
+\(n/2\le8192b_0 a\le n\).
+Hence \(tN\le9tn\le pa\) and any \(b_0\) blue slots meet the cost
+bound. Fix the endpoints and parity as in Section~\ref{errproof}. Then
+\(16\Delta+16\le k_*\).
+The inequalities
+\[
+ k_*\ge R_p\ge\sigma(p),\quad k_*\ge\sqrt n/2,\qquad
+ 2^{D(p)+700}J_*\le n
+\]
+follow from \(n/R_p\ge\sqrt n\ge1\) and the definition of \(R_p\).
+In particular the column and rank requirements of~\eqref{room25}
+hold for any \(k_*<J\le J_*\), with index \(r=p\).
+
+\emph{A single layer for every disclosure time.}
+Here the certificate budget is \(Hu\) with \(H=4h\ge2^{20}\).
+We use the local estimate~\eqref{oldStep} on a separate grid. Set
+\[
+ m=H^{150},\quad y_i=64+i,\quad w=e^{-(64+m)},\quad
+ s_0=1/(20H),\qquad s_{i+1}=s_i(1+2/(15y_i)).
+\]
+Concavity of \(\ln\) gives
+\(\ln(s_{i+1}/s_i)\ge(2/15)\ln(y_{i+1}/y_i)\). Hence
+\[
+ \ln s_m\ge -\ln(20H)+\tfrac2{15}\ln((64+m)/64)
+ \ge 19\ln H-\ln20-\tfrac2{15}\ln64\ge\ln\ln(2H).
+\]
+The last inequality uses \(\ln H\ge20\ln2\) and \(\ln x\le x-1\)
+at \(x=\ln(2H)\). The slot count satisfies
+\(p\ge16h(66+m)\), \(w\ge2^{-p/8}\), since
+\(\log(16h(66+m))\le5+\log h+150(2+\log h)\le4096h^2\le\log p\)
+and \(\ln2\ge1/2\).
+
+For a uniform mask of exactly \(i\) coordinates let \(H_s(i)\) be
+the conditional entropy of the input given the mask, its exterior
+and the labels disclosed by time \(s\). Write \(f_s(i)=H_s(i)/i\)
+and let \(g_s(i)\) be the normalized gap as above. Revealing one
+uniform member of the mask reduces its size to \(i-1\) and the
+expected entropy by the average of the \(i\) conditional marginal
+entropies. Write \(D'\) for the smaller mask and \(J\) temporarily
+for the extra member revealed. Conditional on \(D'=D\), we have
+\(\Pr[J=v\mid D'=D]=1/(u-i+1)\) for \(v\in U\setminus D\).
+This remains true given the exterior \(X_{D^c}\), the disclosed
+indices and the disclosed labels, since the original experiment on
+masks is independent of the input and clocks. Thus the identity of
+that member provides no additional information.
+In particular, for \(i\ge2\) the normalized marginal sum is
+\(H_s(i)-H_s(i-1)\). Subtracting \(H_s(i)/i\) gives
+\[
+ g_s(i)=(i-1)\big(f_s(i)-f_s(i-1)\big),\qquad i\ge2.
+\]
+Summing over \(k_*<i\le J_*\) with weights \(1/(i-1)\) gives at most
+one per time. The sum of the weights is at least
+\(\ln(J_*/k_*)=A_p\ln 2\). Hence there is a common \(J\) in
+this interval with all gaps at most
+\((m+1)/(A_p\ln2)\le2^{-p}\).
+Set \(z=2^{-p/2}\). As \(p\ge64\), we have \(66\cdot128\le2^{3p/8}\)
+and thus \(66z\le2^{-p/8}/128\le w/128\).
+
+For completeness, propagate directly with \(n_0=J\).
+The bound \(16\Delta+16\le k_*<J\) gives \(f_{s_0}\ge1/2\)
+by the initial disclosure estimate. Take
+\(h'=2s_i/(15y_i)\) and \(r'=9y_i/(4s_i)\).
+Then \(2h'r'=3/5\), \(s_i r'/2=9y_i/8\). For every \(y_i\ge64\),
+\((3/\ln2)e^{-9y_i/8}\le e^{-y_i}/128\) since
+\(e^8\ge(21/8)^8\ge768\), using \(e\ge(1+1/16)^{16}\ge21/8\).
+If \(f_{s_i}\ge e^{-y_i}\), \eqref{oldStep} gives
+\(f_{s_{i+1}}\ge(2/5-1/64)e^{-y_i}\ge e^{-y_i-1}\).
+This induction holds for any number of steps. The expected log
+class size at the last time is at least \(wJ\).
+
+The final blue count \(B'\) is binomial with mean at most \(p/(8h)\).
+Since \(\E 2^{B'}\le\exp(p/(8h))\), the probability of more
+than \(p/h\) blue slots is at most \(\exp(-p/(4h))\le w/2\).
+As log class size never exceeds \(J\), some fixed allowed blue
+set leaves mean log class size at least
+\(wJ/2\ge J/(4\cdot2^p)\).
+
+\emph{Extracting equal changes.}
+Let \(a'=\fl{J/\sigma(p)}\ge1\).
+The open ball of radius \(2a'\) about the sampled input contains at most
+\(\sum_{i\le 2a'}\binom Ji\le(eJ/(2a'))^{2a'}\)
+points. The sum bound follows by weighting the binomial expansion
+by \((2a'/J)^i\). Its logarithm is at most \(6(p+8)a'\), since
+\(J/(2a')\le\sigma(p)\). Let \(Z\) count members at distance \(\ge 2a'\), including equality.
+The log class size is at most \(6(p+8)a'+2Z\), using
+\(\ln(1+Z)\le Z\) and \(\ln2\ge1/2\). Since
+\[
+ \frac{J}{4\cdot2^p}\ge64(p+8)a'\ge6(p+8)a'+2,
+\]
+we have \(\E Z\ge1\).
+For each possible difference the chance of inclusion in the mask
+depends only on its size. Parity now gives
+\[
+ 1\le\E Z=\sum_{a'\le s\le J/2}\binom J{2s}\pi_{2s}
+       \le 2^J\max_{a'\le s\le J/2}\pi_{2s}.
+\]
+For a maximizing \(s\), \(J<\sigma(p)(a'+1)\le2\sigma(p)s\).
+This proves~\eqref{room25} and~\eqref{hits25} with \(r=p\),
+including \(P_{\rm err}\le2^{-(7J+2)}\) since \(J\le J_*\).
+This contradiction proves the first claim.
+
+For the second claim use \(9\cdot2^{A_p}h\le R_p\), giving
+\((7J_*+2)h\le R_pk_*\le N\).
+Indeed \(7J_*+2\le9J_*\) and \(h\le p\le 2^{D(p)}\).
+The floors give \(N<5R_p(k_*+1)\).
+Since \(k_*+1\le16(d+Sp+2)\), we obtain~\eqref{finiteerror}.
+\end{proof}
+
+\pp{A count at every cutoff}
+The integer interval also gives an estimate for every cutoff.
+Write \(t=\ce{T/N}\), \(h=\max\{a(t),\ce{1/\eta}\}\),
+\(I=1024h^2\), \(p=I2^{4I}\), and \(U_*=2^{\,2^{\,2^{5I+5}}}\).
+Use the counter graph with all \(T+1\) levels.
+For \(N\ge5\) under the short-error hypothesis, every set \(L_+\) of \(T\)-short
+positives, including the empty set, satisfies
+\[
+ \frac{|L_+|}{2^N}\le
+ 2^{-N/U_*+S+\log(T+1)+4}.
+\]
+Indeed for nonempty \(L_+\), round \(d\) and \(S+\log(T+1)\) up.
+Use~\eqref{finiteerror} if \(n\ge R_p^2\), and \(N<5R_p^2\) otherwise.
+The coefficient \(80(p+1)R_p^2\) is at most \(2^{2^{2p+25}}\)
+since \(D(p),A_p,700,p+8\le2^{2p+22}\) and \(80(p+1)\le2^{p+8}\).
+Now \(p\le2^{5I}\) gives the claimed coefficient. Rearrange for
+\(d=N-\log|L_+|\).
+For all errors charged, one can omit \(\log(T+1)\).
+
+\section{Two details of the formal proofs}\label{formalappendix}
+\sectionmark{Details of the formal proofs}
+\subsection{The discrete proof of Lemma~\ref{pair} in Lean}\label{discrete}
+
+The alternative proof groups
+labels before selecting a layer. We outline how it handles a total
+budget. Section~\ref{clocks} gives the direct clock proof.
+\pp{Fixing the expensive groups}
+Take integers \(K=\ce{K_0}\) and \(r>0\) with \(1/r\le\delta\).
+Set \(A=2r(8192K+1)\), \(q=1024A^2\,2^{4096A^2}\),
+and \(b=q/A\). For large \(N\), \(p\ge q\). Partition the \(p\) labels
+by index modulo \(q\), giving at most \(2p/q\) labels per group.
+Flag a group at \(x\) if its total certificate length exceeds
+\(m=\fl{u/(8192b)}\), counting even literals outside \(U\).
+The flag set \(F(x)\) satisfies
+\[
+ |F(x)|(m+1)\le Ku,\qquad |F(x)|\le8192Kb .
+\]
+There is an \(L\subseteq\Omega\) of size at least \(2^{-q}|\Omega|\)
+with a common flag set \(F\). On \(L\) use a constant label for each
+flagged group and the ordered tuple for every other group. Its union
+certificate uses at most \(m\) coordinates of \(U\). For \emph{any}
+choice of at most \(b\) blue groups, omit the original indices in
+those groups and in \(F\). This gives
+\(|B_0|\le (2p/q)(8192K+1)b=p/r\le\delta p\).
+
+\pp{Finding a layer}
+Put \(S=2^{q+8}(q+8)\), \(M=2^{H(q)}\), and
+\[
+ h=16(\Delta+1)+16q+16+S+\sqrt N,\qquad \ell=\ce{\sqrt{Nh}} .
+\]
+Since \(h=o(N)\), eventually \(\ell\ge h\) and \(M\ell\le N/2\le u\).
+Thus \(16(\ce{\Delta}+q)+16\le\ell\), the deficit of \(L\) is at most
+\(\ce{\Delta}+q\), and \(8192bm\le u\). These are the size, density
+and cost conditions for the discrete schedule. With \(q\) groups,
+the discrete interval and layer bounds give \(b\) blue slots,
+red slots covering the rest, and a layer \(\ell<t\le M\ell\).
+For independent uniform \(x\in L\) and \(W\in\binom Ut\), let
+\(Y\) be the class of \(x\) in \(L\) obtained by fixing all red
+tuples and the bits outside \(W\). Write \(v(Y)\) for the rational approximation
+to \(\log |Y|\) in \code{RationalLog.lean}, at the precision chosen
+for \(q\). The schedule gives \(\E v(Y)\ge t/(4\cdot 2^q)\).
+Let \(Z\) count members
+of \(Y\) at distance at least \(2a\) from \(x\), where
+\(a=\fl{t/S}\ge 1\). The Hamming ball estimate in
+the discrete proof gives \(v(Y)\le 6(q+8)a+1+Z\). Since \(4\cdot 2^q(6(q+8)a+2)\le t\),
+we have \(\E Z\ge1\), and \(2a\ge t/S\).
+
+\pp{Returning to the original law}
+Let \(\rho_s\) be the probability that a uniform independent \(s\)-set
+of flips in \(U\) takes a uniform \(x\in L\) into \(L\) with all red
+tuples unchanged. Each pair counted by \(Z\) has a unique difference set, and
+a fixed \(s\)-set lies in \(W\) with probability \(\binom ts/\binom us\).
+Thus
+\[
+ 1\le\sum_{t/S\le s\le t}\binom ts\rho_s
+   \le 2^{2t}\max_{t/S\le s\le t}\rho_s .
+\]
+Choose a maximizing \(j\). Every such success preserves the labels
+outside \(B_0\). Restoring the uniform input on \(\Omega\) gives
+\(\pi_j(B_0)\ge 2^{-q-2t}\ge 2^{-3Sj}\), since \(q\le t\le Sj\).
+Both \(B_0\) and \(j\) precede sampling. Finally \(j/N\le M\ell/N\to0\) and
+\((\Delta+\sqrt N)/j\le Sh/\ell\to0\), as required.
+
+\subsection{From the fixed program to a Turing machine}\label{tmcheck}
+
+\pp{Tapes and finite control}
+In the deterministic multitape machine the distance of a head from
+its marked left end represents a natural number. Heads start at the
+marks. Tape zero contains the input followed by blanks. All other
+tapes are blank beyond their marks. Each read-only step sees the
+current input symbol and the marker bit of one selected tape and
+moves that head by at most one, staying at the mark on an attempted
+left overrun. The control stores the command, continuation and output
+flag. The finite label set, tapes and transition table depend only
+on the program.
+
+\pp{Compiling an instruction}
+An expression uses a fresh result head and restores the other heads.
+To copy \(a\), move the source to its mark, advancing the result
+and a temporary head once per unit, then transfer the temporary count
+back. This costs at most \(10a+3\) steps. A bit read transfers the
+index to the input head, reads a blank as zero, and returns.
+Loops keep the accumulator, remaining count and index on three heads,
+clearing the old value before transferring its replacement.
+The step count includes continuations and guards.
+A loop of \(r\) iterations costing at most \(t\) each, including
+updates, costs at most \(r(t+1)+1\). The register cap bounds source
+accumulators and repetition counts. It is computed by halving and
+doubling. A legal shift multiplies by at most the cap, and an
+excessive shift returns zero. Composing the polynomial budgets gives a bound of \((N+2)^d\) for one
+fixed \(d\), including the reporting transition.
+
+\pp{Counting the field operations}
+The field and coordinate chart are now given. This count concerns
+direct evaluation of \eqref{formula} after setup. It is separate from
+the bound on bit operations above.
+Write \(n=\fl{N/5}\). For \(N\ge5\) each row visits \(N-n\) poles,
+with one addition, one inversion and one accumulation per pole.
+The disjoint blocks ensure that every denominator is nonzero.
+Cubing, multiplying and adding the row cost four operations.
+The trace takes \(m\) additions and \(m\) squarings,
+including the last squaring whose result is discarded. Since \(5n\le N\),
+\(3(N-n)+4\le 4N\) and \(m\le N\), the exact count satisfies
+\[
+ n(3(N-n)+4)+2m\le \tfrac45N^2+2N\le2N^2 .
+\]
+For \(N<5\) the count is zero. Bit selection and the final equality
+test cost no field operations.
+
+\clearpage
+\section*{AI Disclosure}
+\markboth{AI disclosure}{}
+The sole author used OpenAI Codex (GPT-6.3 Astra) for the early research
+and matrix draft, proof development and review, and writing and revision
+throughout Sections~1--10 and Appendices~A--C.
+Codex also assisted with the Lean proofs, verification scripts and
+numerical tests described in Section~\ref{formal} and the supplement.
+Undermind assisted with literature searches and citation tracing.
+The author takes full responsibility for the mathematics, originality,
+software and references.
+
+\begin{thebibliography}{99}
+\markboth{References}{}
+\interlinepenalty=10000
+\setlength{\itemsep}{1pt plus .5pt minus .5pt}
+
+\bibitem{ajtai}
+Mikl\'os Ajtai.
+\src{https://doi.org/10.4086/toc.2005.v001a008}{A non-linear time lower bound for Boolean branching programs}.
+Theory of Computing 1(8), 149--176, 2005.
+
+\bibitem{bjs}
+Paul Beame, T.~S. Jayram and Michael Saks.
+\src{https://doi.org/10.1006/jcss.2001.1778}{Time--space tradeoffs for branching programs}.
+Journal of Computer and System Sciences 63(4), 542--572, 2001.
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=6}{Section~2.2},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=9}{Corollary~3},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=11}{Theorem~6 and Corollary~7},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=12}{Theorem~9}.
+
+\bibitem{bm}
+Paul Beame and Widad Machmouchi.
+\src{https://homes.cs.washington.edu/~beame/papers/robp-ccc.pdf}{Making branching programs oblivious requires superlogarithmic overhead}.
+IEEE Conference on Computational Complexity (CCC), 2011.
+
+\bibitem{bssv}
+Paul Beame, Michael Saks, Xiaodong Sun and Erik Vee.
+\src{https://doi.org/10.1145/636865.636867}{Time-space trade-off lower bounds for randomized computation of decision problems}.
+Journal of the ACM 50(2), 154--195, 2003.
+\href{https://homes.cs.washington.edu/~beame/papers/randomts.pdf\#page=30}{Theorem 6.6 and Corollary 6.7}.
+
+\bibitem{brs}
+Allan Borodin, Alexander A.\ Razborov and Roman Smolensky.
+\src{https://www.cs.toronto.edu/~bor/Papers/lower-bounds-read-k-times-branching.pdf}{On lower bounds for read-\(k\)-times branching programs}.
+Computational Complexity 3, 1--18, 1993.
+
+\bibitem{cemp}
+Stephen Cook, Jeff Edmonds, Venkatesh Medabalimi and Toniann Pitassi.
+\src{https://doi.org/10.4230/LIPIcs.ICALP.2016.36}{Lower bounds for nondeterministic semantic read-once branching programs}.
+International Colloquium on Automata, Languages, and Programming (ICALP),
+LIPIcs 55, article 36, 2016.
+
+\bibitem{emp}
+Jeff Edmonds, Venkatesh Medabalimi and Toniann Pitassi.
+\src{https://doi.org/10.4230/LIPIcs.CCC.2018.15}{Hardness of function composition for semantic read once branching programs}.
+Computational Complexity Conference (CCC), LIPIcs 102, article 15, 2018.
+
+\bibitem{finner}
+Helmut Finner.
+\src{https://doi.org/10.1214/aop/1176989534}{A generalization of H\"older's inequality and some probability inequalities}.
+Annals of Probability 20(4), 1893--1901, 1992.
+
+\bibitem{glss}
+Dmytro Gavinsky, Shachar Lovett, Michael Saks and Srikanth Srinivasan.
+\src{https://arxiv.org/abs/1205.1478}{A tail bound for read-\(k\) families of functions}.
+arXiv:1205.1478, 2012.
+
+\bibitem{gpt}
+Svyatoslav Gryaznov, Pavel Pudl\'ak and Navid Talebanfard.
+\src{https://doi.org/10.4230/LIPIcs.CCC.2022.4}{Linear branching programs and directional affine extractors}.
+Computational Complexity Conference (CCC), LIPIcs 234, article 4, 2022.
+
+\bibitem{juk95}
+Stasys Jukna.
+\src{https://www.numdam.org/article/ITA_1995__29_1_75_0.pdf}{A note on read-\(k\) times branching programs}.
+RAIRO Informatique Th\'eorique et Applications 29(1), 75--83, 1995.
+
+\bibitem{jukcode}
+Stasys Jukna.
+\src{https://doi.org/10.1016/j.ipl.2008.11.001}{A nondeterministic space-time tradeoff for linear codes}.
+Information Processing Letters 109, 286--289, 2009.
+\href{https://web.vu.lt/mif/s.jukna/ftp/tradeoff-web.pdf}{Author's version}.
+
+\bibitem{jukbook}
+Stasys Jukna.
+\emph{Boolean Function Complexity: Advances and Frontiers}.
+Algorithms and Combinatorics 27, Springer, 2012.
+\href{https://web.vu.lt/mif/s.jukna/boolean/probl16-12.pdf}{Research Problem 16.12, p.~464}.
+
+\bibitem{jukweb}
+Stasys Jukna.
+\src{https://web.vu.lt/mif/s.jukna/boolean/bool-V7.pdf\#page=484}{Boolean Function Complexity}, online manuscript,
+Chapter 17, Bounded Time, Research Problem 17.5, printed p.~477.
+
+\bibitem{juknote}
+Stasys Jukna.
+\src{https://web.vu.lt/mif/s.jukna/boolean/1NBPa.html}{Exponential lower bound for semantic read-once branching programs}.
+Online note accompanying Research Problem 16.12.
+
+\bibitem{jr}
+Stasys Jukna and Alexander A.\ Razborov.
+\src{https://doi.org/10.1016/S0166-218X(98)00042-0}{Neither reading few bits twice nor reading illegally helps much}.
+Discrete Applied Mathematics 85(3), 223--238, 1998.
+\href{https://web.vu.lt/mif/s.jukna/ftp/few.pdf\#page=10}{Definition~10} (report Definition~3.4)
+and \href{https://web.vu.lt/mif/s.jukna/ftp/few.pdf\#page=14}{Section~4}.
+Theorem~15 corresponds to Theorem~3.9 of the
+\href{https://eccc.weizmann.ac.il/report/1996/037/}{ECCC report TR96-037, 1996}.
+
+\bibitem{lizhong}
+Xin Li and Yan Zhong.
+\src{https://arxiv.org/abs/2610.02407}{Non-malleable affine extractors with small error and complexity lower bounds}.
+arXiv:2610.02407, 2026.
+
+\bibitem{lwz}
+Shachar Lovett, Kewen Wu and Jiapeng Zhang.
+\src{https://arxiv.org/abs/1909.10658}{Decision list compression by mild random restrictions}.
+ACM Symposium on Theory of Computing (STOC), 247--254, 2020.
+
+\bibitem{exit}
+Cyril M\'easson, Andrea Montanari, Tom Richardson and R\"udiger Urbanke.
+\src{https://arxiv.org/abs/cs/0511039}{The generalized area theorem and some of its consequences}.
+arXiv:cs/0511039, 2005.
+\href{https://arxiv.org/pdf/cs/0511039\#page=3}{Theorem~1 and Section~III}.
+
+\bibitem{razgon}
+Igor Razgon.
+\src{https://arxiv.org/abs/1510.05486}{Two types of branching programs with bounded repetition that cannot efficiently compute monotone 3-CNFs}.
+arXiv:1510.05486, 2015.
+
+\bibitem{ross}
+Benjamin Rossman.
+\src{https://doi.org/10.4230/LIPIcs.ITCS.2021.70}{Shrinkage of decision lists and DNF formulas}.
+Innovations in Theoretical Computer Science (ITCS), LIPIcs 185, article 70, 2021.
+
+\bibitem{viola}
+Emanuele Viola.
+\src{https://arxiv.org/abs/1311.5467}{Challenges in computational lower bounds}.
+arXiv:1311.5467, 2013.
+
+\bibitem{xh}
+Chengyao Xiao and Leyu Huang.
+\src{https://arxiv.org/abs/2612.38952v1}{An explicit exponential lower bound for Boolean semantic read-once nondeterministic branching programs}.
+arXiv:2612.38952v1, 2026.
+
+\bibitem{xiao}
+SCPmath.
+\src{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/phase6/source/BOOLEAN_ONCE_PAPER.md}{A Boolean branching program lower bound with a linear allowance of reread variables}.
+Working paper, 22 December 2026. See also the
+\href{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/phase6/source/BOOLEAN_EXPLICIT.md}{shift construction} and
+\href{https://github.com/Science-Frontier-Organization/scpmath/blob/2d9c7734fd902ecf46f002144845257a6756ef6f4eebc6deef8de860875355f8/research/phase7b/TRANSFER.md}{reread reduction}.
+
+\bibitem{zhou}
+Hanchao Zhou and Jialei Li.
+\src{https://arxiv.org/abs/2612.18599v2}{CharRigid: Explicit superlogarithmic matrix rigidity over finite fields}.
+arXiv:2612.18599v2, 2026.
+
+\end{thebibliography}
+\end{document}

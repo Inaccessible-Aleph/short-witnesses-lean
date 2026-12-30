@@ -1,8 +1,25 @@
 # Scope of the machine checks
 
-The table follows the revised version of *Short Witnesses and State Prediction in Boolean Branching Programs*. Names below are short names. [results.tsv](lean/results.tsv) gives the fully qualified Lean statements and modules for all selected endpoints. [Paper.lean](lean/Paper.lean) loads them together. The list includes formal proofs of statements and chains of consequences. A chain can use an equivalent normalization or a stronger intermediate claim. The six graph-level applications in [Applications.lean](validation/Applications.lean) assemble the Appendix A.4 conclusions at the paper’s quantifiers. The three labels P7, P10 and P12 share the same conventions for coverage and errors.
+This edition has two papers and one unchanged proof development. The main paper retains Theorems 1–2, Corollaries 1–4, Lemmas 1–9 and Propositions 1–6. The companion numbers the former Appendix A.4 Propositions 7–12 as 1–6. Its displays (1)–(2) were (26)–(27).
 
-## Scope of the literature revision
+[The crosswalk](editorial/statement-map.tsv) gives the current location, original tag, module and fully qualified name of each entry in [results.tsv](lean/results.tsv). The first paper accounts for 131 entries and the companion for 82. This partitions the index by topic. Both use [Paper.lean](lean/Paper.lean) and the same 330-module dependency graph. The six additional applications at the end of this document belong to the companion. The map includes chains of consequences, sometimes through stronger intermediate results or equivalent normalizations.
+
+| Location in the main paper | Original location | Subject |
+| --- | --- | --- |
+| §9.3 | §§1.1, 9.3 | Finite interval and proof of Corollary 3 |
+| §9.4 | §§1.2, 9.4, 9.6–7 | Proof of Corollary 4, reproduction, clock proof and local tests |
+| Appendix C.1 | §9.5 | Discrete proof of Lemma 4 |
+| Appendix C.2 | §9.8 | Turing machine simulation and field-operation count |
+
+The paper uses mathematical descriptions for three implementation names. Their original spelling is preserved here and in the index.
+
+| Argument | Module | Declaration |
+| --- | --- | --- |
+| Ordinary strong conversion in §9.2 | [RefereeOrdinary](lean/RefereeOrdinary.lean) | `Branching.Program.RefereeJR.ordinaryStrong` |
+| Per-coordinate bound and vertex count in §9.2 | [RefereeClaims](lean/RefereeClaims.lean) | `Branching.Program.Paper.Referee.readKVertices` |
+| Finite count in Appendix B | [TimeAudit](lean/TimeAudit.lean) | `TimeAudit.finite_count` |
+
+## Main paper and scope of the comparison
 
 Theorem 1, Corollaries 1–4 and Theorem 2 retain their earlier hypotheses, constants and quantifier order. In Theorem 1 the error assumption counts all accepted negatives. Corollaries 2 and 3 count negatives with an accepting path by the specified deadline. Theorem 2 and Corollary 4 concern prediction under the uniform law. The earlier Lean sources, manifests of Lean types, scripts and transcripts are preserved byte for byte. Lean was not rerun for this revision.
 
@@ -43,22 +60,25 @@ An accepting witness is a walk whose tested literals fit the input. Silent choic
 
 The product inequality in Appendix A.2 uses `holder` and per-coordinate multiplicities. The register, tape and direct-evaluation witnesses include `instruction`, `localTransition`, `exact_time`, `polynomial_time`, `direct_eq` and `quadratic`. The quadratic count charges field operations. The bit-time statement has a polynomial upper bound.
 
-## Appendix A.4
+## Companion paper on bit-test coverage
+
+The numbers below are local to the companion. Original index tags P7–P12 stand for Propositions 1–6, in order. The six applications concern Propositions 1 and 3–6. The old simulation tag covers the conversion from bits to symbol queries.
+
 
 Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = nℓ. All counts are over legal **field vectors**. The numerator counts distinct zeros with a compatible accepting walk of at most T bit tests. E counts distinct nonzeros with such a walk at that very T. Long accepting walks on nonzeros are irrelevant. The upper bounds have no size condition. An address has one owner and returns a Boolean function of that symbol. The general upper bounds allow collisions. Ordinary digits encode the least nonnegative residue.
 
 | Claim | Core declarations | What is checked |
 | --- | --- | --- |
-| Proposition 7, (26)–(27) | `local_sharp`, `standard_sharp`, `golden_all_codes`, `golden_digits`, `pair_weight`, `harmonic_count` | Each minimum bounds one numerator on the same graph. The first branch uses q and the coefficient n + binom(n,2)/Lq. The second uses q·2ⁿ and κ = (3+√5)/2. The second-branch digit volume is q·2^(T+2n). |
+| Proposition 1, (1)–(2) | `local_sharp`, `standard_sharp`, `golden_all_codes`, `golden_digits`, `pair_weight`, `harmonic_count` | Each minimum bounds one numerator on the same graph. The first branch uses q and the coefficient n + binom(n,2)/Lq. The second uses q·2ⁿ and κ = (3+√5)/2. The second-branch digit volume is q·2^(T+2n). |
 | Joint error charge | [Strengthening](lean/Strengthening.lean) — `deletions`, `tangent`, `joint_charge`, `golden_split`, `golden_moment` | A chosen path supplies a large product. A deletion bound for every coordinate gives a pointwise tangent inequality. Single changes and ordered double changes are decoded from the same error vector. The proof includes E = 0. No disjointness of products is assumed. |
-| Meshulam refinement after Proposition 7 | [Meshulam](lean/Meshulam.lean) — `pairs_bound`, `mass_reflect`, `family`, `subcover`, `product_bound`, `meshulam` | A finite deletion induction proves the set-pair inequality used in the paper’s ordering argument. The shrunken subcubes bound the cardinality of the subcover. The volume charge is B per **original** product. Both B = q and B = q·2ⁿ occur in one graph theorem. |
+| Meshulam refinement after Proposition 1 | [Meshulam](lean/Meshulam.lean) — `pairs_bound`, `mass_reflect`, `family`, `subcover`, `product_bound`, `meshulam` | A finite deletion induction proves the set-pair inequality used in the paper’s ordering argument. The shrunken subcubes bound the cardinality of the subcover. The volume charge is B per **original** product. Both B = q and B = q·2ⁿ occur in one graph theorem. |
 | Normalized bounds | `arbitrary_bound`, `normalized`, `ordinary_rate`, `edge_rate`, `Transfer.at_edge` | Three additive remainders in the base-two exponent. The edge bound uses a finite distance-to-power-of-two hypothesis. Its use at the greatest prime is a separate implication. |
-| Proposition 8 | `first_windows`, `first_tight`, `error_matching` | The elementary binomial argument leaves room for a reserved prefix at the least prime. A construction uses a common injective word code. Different examples may use different codes. |
-| Proposition 9(i) | `last_book`, `error_equal`, `error_closed` | Every admissible prime works for 0 < η ≤ δ < 1, including equality. The paper gives the low-bit omission argument throughout. Lean separates equality from the easier strict inequality. |
-| Proposition 9(ii) | `budget_mix`, `mixed_on`, `numerator`, `finite_lower`, `Transfer.choose_scale`, `Transfer.choose_prime`, `Transfer.least_pair`, `first_rate` | At the least prime the logarithm of the zero-short-error numerator is at least δM − 2n − 3ℓ + 4 eventually. One graph suffices for each stated lower bound. In `BinaryAchieved` dropping the extra zero-error flag retains the full finite error constraint. |
-| Proposition 10 | [IntervalTransfer](lean/IntervalTransfer.lean) — `greatest`, `right_rate`, `separate`, `widen`, `at_boundary` and [PrimeComparison](lean/PrimeComparison.lean) — `last_rate`, `strict_exponent` | At the greatest prime, the rate is bounded using s = 1/θ with 1/2 ≤ θ < 1. A single positive separation constant is chosen before d at both primes when θ < δ < 1 and η > 1−δ. The greatest-prime exponent in that strict regime is an upper estimate on coverage. Its optimality is open. |
-| Proposition 11 | [ExactCover](lean/ExactCover.lean) — `criterion`, `attained`, `necessary`, `standard`, `cost_formula`, `top_forced`, `cheapest`, `optimal` | An injective common word code yields the exact eligible set. One finite DAG attains it. Any competing graph with E = 0 covers a subset. For ordinary digits `forced` counts precisely the legal XOR neighbours, and `ones` measures popcount. The minimum is attained at q−1. |
-| Proposition 12 | `no_short`, `gap_min`, `empty_edge`, `empty_transfer`, `empty_last` | T < (n−1) popcount(q−1) precludes every short acceptance at zero short errors. The greatest-prime transfer works for 0 ≤ θ < 1 and δ < 1−θ. The published specialization is strict at 19/40. There is no claim at equality. |
+| Proposition 2 | `first_windows`, `first_tight`, `error_matching` | The elementary binomial argument leaves room for a reserved prefix at the least prime. A construction uses a common injective word code. Different examples may use different codes. |
+| Proposition 3(i) | `last_book`, `error_equal`, `error_closed` | Every admissible prime works for 0 < η ≤ δ < 1, including equality. The paper gives the low-bit omission argument throughout. Lean separates equality from the easier strict inequality. |
+| Proposition 3(ii) | `budget_mix`, `mixed_on`, `numerator`, `finite_lower`, `Transfer.choose_scale`, `Transfer.choose_prime`, `Transfer.least_pair`, `first_rate` | At the least prime the logarithm of the zero-short-error numerator is at least δM − 2n − 3ℓ + 4 eventually. One graph suffices for each stated lower bound. In `BinaryAchieved` dropping the extra zero-error flag retains the full finite error constraint. |
+| Proposition 4 | [IntervalTransfer](lean/IntervalTransfer.lean) — `greatest`, `right_rate`, `separate`, `widen`, `at_boundary` and [PrimeComparison](lean/PrimeComparison.lean) — `last_rate`, `strict_exponent` | At the greatest prime, the rate is bounded using s = 1/θ with 1/2 ≤ θ < 1. A single positive separation constant is chosen before d at both primes when θ < δ < 1 and η > 1−δ. The greatest-prime exponent in that strict regime is an upper estimate on coverage. Its optimality is open. |
+| Proposition 5 | [ExactCover](lean/ExactCover.lean) — `criterion`, `attained`, `necessary`, `standard`, `cost_formula`, `top_forced`, `cheapest`, `optimal` | An injective common word code yields the exact eligible set. One finite DAG attains it. Any competing graph with E = 0 covers a subset. For ordinary digits `forced` counts precisely the legal XOR neighbours, and `ones` measures popcount. The minimum is attained at q−1. |
+| Proposition 6 | `no_short`, `gap_min`, `empty_edge`, `empty_transfer`, `empty_last` | T < (n−1) popcount(q−1) precludes every short acceptance at zero short errors. The greatest-prime transfer works for 0 ≤ θ < 1 and δ < 1−θ. The published specialization is strict at 19/40. There is no claim at equality. |
 
 ### Six direct applications
 
@@ -73,9 +93,9 @@ Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = n�
 | `optimum` | The arbitrary injective-code criterion on the paper's quadratic with explicit E = 0 on the realizing graph and every competitor. |
 | `empty` | At q₊ and δ < 19/40, the same T ≤ δM gives `err = 0 → win = 0`. This does not constrain longer walks. |
 
-### External inputs and scope
+### External inputs and scope across the two papers
 
-* `Transfer.LeftInterval θ` quantifies over all sufficiently large **real** X. It asks for a natural prime p with X−X^θ ≤ p ≤ X. It is an explicit premise. [PrimeTransfer.lean](lean/PrimeTransfer.lean) defines the 21/40 specialization used for [Baker, Harman and Pintz, Theorem 1](https://www.cs.umd.edu/~gasarch/BLOGPAPERS/BakerHarmanPintz.pdf#page=1). The finite inequalities, Proposition 8, Proposition 9(i), Proposition 11 and the two Boolean lower bounds require no such input.
+* `Transfer.LeftInterval θ` quantifies over all sufficiently large **real** X. It asks for a natural prime p with X−X^θ ≤ p ≤ X. It is an explicit premise. [PrimeTransfer.lean](lean/PrimeTransfer.lean) defines the 21/40 specialization used for [Baker, Harman and Pintz, Theorem 1](https://www.cs.umd.edu/~gasarch/BLOGPAPERS/BakerHarmanPintz.pdf#page=1). The finite inequalities, Proposition 2, Proposition 3(i), Proposition 5 and the two Boolean lower bounds require no such input.
 * The statements of [Li, Theorem 1](https://arxiv.org/pdf/2308.04458v8#page=2) and [Li, Theorem 3](https://arxiv.org/pdf/2610.18923v2#page=5) are discussed as preprint inputs. The latter implies the δ = 13/25 comparison via θ = max(1/2, 13/25−c). No prime-interval proof or numerical sieve certificate is supplied.
 * The symbol-query simulation uses `simulation`, `all_answers` and cutoff lemmas. The decomposition theorem of Beame, Jayram and Saks is an external citation. Its one-sided comparison uses g ≤ f. It does not supply the bit-test conclusions with short errors.
 * The historical papers, the internal manuscript, the prime number theorem and the BSSV theorem used in Appendix A.3, bibliographic priority and the match between the written models and Lean definitions require independent reading. The finite Meshulam bound itself is proved in the artifact.

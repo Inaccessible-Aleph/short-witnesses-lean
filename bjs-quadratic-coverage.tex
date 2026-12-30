@@ -1,0 +1,813 @@
+% Standalone source. Run pdfLaTeX three times for cross-references.
+% The bibliography is embedded. No external graphics or style files are required.
+\documentclass[letterpaper,11pt]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+% No external graphics or conversion programs are needed.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[protrusion=true,expansion=true]{microtype}
+\else
+  \usepackage[protrusion=true,expansion=false]{microtype}
+\fi
+\usepackage{xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{000000}
+\definecolor{accent}{HTML}{0000FF}
+\usepackage[unicode,colorlinks=true,allcolors=accent,
+  bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={Bit-Test Coverage for the Beame–Jayram–Saks Quadratic},
+ pdfauthor={Jiale Tang},pdfsubject={Short accepting witnesses for encoded field inputs},
+ pdfkeywords={branching programs, Boolean encoding, partial coverage, primes in short intervals}}
+\title{Bit-Test Coverage for the\\[3pt]Beame--Jayram--Saks Quadratic}
+\author{Jiale Tang\\[3pt]
+  \normalsize Southern University of Science and Technology\\[1pt]
+  \normalsize\href{mailto:12611255@mail.sustech.edu.cn}{\texttt{12611255@mail.sustech.edu.cn}}}
+\date{December 30, 2026}
+% Keep the printed text at the article class's 11pt size and normal leading.
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begingroup\centering
+    {\LARGE\bfseries\@title\par}
+    \vspace{1em}
+    {\large\@author\par}
+    \vspace{.6em}
+    {\normalsize\@date\par}
+  \endgroup}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-2.15ex plus -.5ex minus -.25ex}{1.05ex plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-1.65ex plus -.5ex minus -.2ex}{.75ex plus .15ex}{\normalfont\large\bfseries}}
+\makeatother
+\renewenvironment{abstract}
+  {\par\vspace{1.45em}\centerline{\large\bfseries\abstractname}\medskip
+   \begin{list}{}{\setlength{\leftmargin}{1em}\setlength{\rightmargin}{1em}%
+   \setlength{\parsep}{.7em}\setlength{\topsep}{0pt}}\item\relax}
+  {\end{list}\par}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt plus .35pt}
+\setlength{\topsep}{4pt plus 1pt minus 1pt}
+\setlength{\partopsep}{0pt}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt,leftmargin=*}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\color{ink}Bit-test coverage for a quadratic}
+\fancyhead[R]{\sffamily\color{ink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\renewcommand{\headrulewidth}{.3pt}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\fl}[1]{\lfloor#1\rfloor}
+\newcommand{\ce}[1]{\lceil#1\rceil}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pp}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\src}[2]{\href{#1}{\emph{#2}}}
+\setcounter{tocdepth}{1}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}
+\pagenumbering{arabic}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We study how many zeros of the Beame--Jayram--Saks quadratic over
+\(\F_q^n\) can have short accepting witnesses in a branching program
+that queries individual bits. We count legal field vectors and charge
+only false positives with witnesses by the same deadline. Without
+any size restriction, we give two bounds on coverage, one with a
+short-error coefficient of \((3+\sqrt5)/2\). For a common injective
+word code and no short errors we characterize the optimal set exactly
+in terms of the number of bits that isolate each symbol.
+
+For sufficiently large powers of two \(n\), the least and greatest primes in \((n,2n)\)
+give identical word lengths. With ordinary binary digits and no short
+errors, switching from the least to the greatest prime reduces optimal
+coverage exponentially at every fixed time fraction in \((21/40,1)\).
+Below \(19/40\) the greatest prime allows no coverage for all large \(n\).
+We make the dependence on primes in short intervals explicit and
+give matching exponents for freely chosen codes at the least prime
+up to time fraction \(1/2\).
+\end{abstract}
+
+\section{Introduction}
+\sectionmark{Introduction}
+A field query returns an entire symbol, whereas a bit query may reveal
+only a single digit. For the quadratic considered by Beame, Jayram
+and Saks (BJS)~\cite{bjs}, even the location of the field size between
+consecutive powers of two matters. Let \(n\) be a power of two and
+write \(q_-,q_+\) for the least and greatest primes in \((n,2n)\).
+Both choices give the same binary word length \(\ell=\log n+1\)
+and hence the same input length \(M=n\ell\). Yet with ordinary digits,
+\(3M/5\) tests and no short errors, the optimal fraction of legal
+positives covered is \(2^{-(2/5+o(1))M}\) at \(q_-\) and at most
+\(2^{-(16/21)M+O(n)}\) at \(q_+\). All logarithms are binary except
+\(\ln\).
+
+\pp{A witness cuts out a product}
+A graph has a source and an accepting sink. Each edge is silent or
+tests a literal at one bit address. On a legal input \(x\) define
+\(\mathsf{Short}_T(x)\) to mean that some finite source-to-sink walk
+agrees with \(x\) and uses at most \(T\) tests, counting repetitions.
+A short error is a negative input with such a walk. Longer walks do
+not enter either count. Each address depends on one field symbol,
+so fixing the tests of a walk leaves a product of symbol sets.
+This reduces the question to one about products, regardless of graph size.
+It also explains the role of the prime. Near \(n\) a single high
+bit can be unusually informative, while near \(2n\) even the cheapest
+words are hard to isolate.
+
+\pp{Results}
+Section~\ref{bjsapp} relates partial coverage to the original
+symbol-query bound. Proposition~\ref{codeupper} counts small products
+and charges the remaining positives to short errors with
+controlled multiplicity. Proposition~\ref{codetight} determines the
+exponent for freely chosen codes in its stated range.
+Propositions~\ref{digittight} and~\ref{digitsep} compare ordinary
+digits at the two primes, including the transition in the error
+allowance. Finally, Propositions~\ref{priced} and~\ref{emptyedge}
+identify exactly which positives a sound short witness can certify
+and give a regime in which there are none.
+
+This article develops the results of Appendix A.4 of the earlier
+43-page manuscript \emph{Short Witnesses and State Prediction in
+Boolean Branching Programs}. It includes the definitions and proofs
+needed here. The two Boolean lower bounds in that manuscript use
+no prime-interval theorem.
+
+\section{From bits to the symbol model}\label{bjsapp}
+\sectionmark{The symbol model}
+For dyadic \(n\) let \(M_{[0]}\) be the Sylvester matrix
+\(\big((-1)^{\langle i,j\rangle}\big)_{i,j\in\F_2^{\log n}}\)
+with the diagonal set to zero. BJS~\cite[before Corollary~7]{bjs}
+take the least prime \(q\ge n\) and
+\(f(x)=[x^\top M_{[0]}x=0]\) on \(\F_q^n\). We first recall what their
+symbol bound gives for bit paths on injectively encoded inputs.
+The comparison is with the field distribution, always restricted
+to legal words.
+
+For \(n\ge4\) encode each symbol by \(\ell=\ce{\log q}\) bits,
+using an injective code at each position. Put \(M=n\ell\) and let
+\(V\) count all vertices of the bit graph. By BJS Theorem~6 and
+Corollary~7, \(c_\xi n\log\log n\) symbol queries give a size bound
+\(\log V_{\rm sym}=\Omega(n(\log n)^{1-\xi})\) for fixed \(0<\xi<1\)
+in the exact symbol problem. Their Boolean Theorem~9 concerns
+deterministic length \(1.0178n\). Simulating a separate symbol query
+for each bit test reaches only \(o(M)\) tests.
+
+\pp{From bit paths to symbol programs}
+Cycle deletion preserves compatibility, so an accepted input has a
+witness of at most \(V-1\) tests whenever it has one at all.
+In the model of BJS~\cite[\S2.2]{bjs}, each nonsink names a symbol
+position, arcs carry individual values, and several arcs can answer
+the same value. Size counts vertices and length counts the longest
+path, including inconsistent paths. BJS also discuss the elimination
+of free edges. Here we track the cutoff through this elimination.
+
+Take \(m=\min(T,V-1)\). Use a source,
+two output sinks and states \((v,i,j)\) with \(i\in[M]\) the next bit
+and \(0\le j<m\) the remaining budget \emph{after} this test.
+A state queries the symbol containing \(i\). On answer \(a\), move
+to any vertex \(w\) reachable from \(v\) by a walk with exactly one
+literal, testing \(i\) with the bit specified by \(a\). Silent steps
+are allowed on either side. From that answer arc go directly to
+accept if \(w\) silently reaches the sink, or guess the next bit
+\(i'\) and enter \((w,i',j-1)\) if \(j>0\).
+A dummy query at the source offers the same initial choices for
+every answer, including silent acceptance, with budget \(m\).
+Allow a rejecting arc for every answer and delete unreachable nodes.
+
+Splitting a witness at its tests gives a run and concatenating
+the chosen walks recovers a witness. Thus on valid encodings this
+program computes precisely \(\mathsf{Short}_T\), with at most
+\(3+VMm\) vertices. Along any path the remaining budget drops at
+each transition between test states, even for inconsistent answers.
+The length is at most \(m+1\), including the initial query. For \(m=0\)
+only that query and the outputs are needed. If \(m+1\le kn\), the
+length-\(kn\) comparison applies, with idle queries to pad the
+program if desired.
+
+\pp{What follows for a positive subset}
+This is a deduction from the BJS decomposition. Let \(g\) be the
+truncated predicate on \(\F_q^n\) and suppose \(g\le f\). The empty
+case is immediate. For a nonempty predicate \(h\), set
+\(\delta_q(h)=1-n^{-1}\log_q|h^{-1}(1)|\). Let \(\Psi_h(\beta)\)
+be the largest \(\gamma\) for which each order-\(\beta n\)
+pseudo-rectangle contained in \(h^{-1}(1)\) has at most
+\(q^{(1-\gamma)n}\) elements, using the rounding of~\cite[\S4.1]{bjs}.
+A portion of \(g\) is a portion of \(f\). Thus
+\(\Psi_g(\beta)\ge\Psi_f(\beta)\ge\beta^2\) by BJS Lemma~5.
+The same lemma gives zero-certificate size at least \(n-1\) for \(f\).
+Every assignment to \(n-2\) coordinates extends to a positive,
+so \(\delta_q(f)\le2/n\).
+
+Write \(s\) for the number of vertices of a symbol program computing
+\(g\) in length at most \(kn\). Put \(\beta=2^{-(k+2)}\).
+BJS Corollary~3, obtained from their Theorem~1, gives
+\[
+ (\beta^2-\delta_q(g))\log q
+ \le 4(k+2)\beta+
+       \frac{k(k+1)2^{k+4}\log(2s)}{n}.
+\]
+Take \(k=\fl{(\log\log n)/4}\), so the simulation is eligible
+whenever \(m+1\le kn\). The size conditions of the decomposition
+hold eventually. With polynomial \(s\), the
+right side is \(o(\sqrt{\log n})\), while
+\(\beta^2\log q=\Theta(\sqrt{\log n})\). Consequently
+\[
+ \frac{|g^{-1}(1)|}{|f^{-1}(1)|}
+ =q^{-n(\delta_q(g)-\delta_q(f))}
+ \le 2^{-\Omega(n\sqrt{\log n})}.
+\]
+The inclusion \(g\le f\) is used only in comparing pseudo-rectangles.
+BJS also explain the small-alphabet obstruction after Corollary~3.
+
+\section{Bit tests with short errors}\label{bjsbits}
+\sectionmark{Bit tests with short errors}
+Let \(n=2^d\ge2\) and let \(q\) now be \emph{any} odd prime in
+\((n,2n)\). Write \(q_-\) and \(q_+\) for the least and greatest
+such primes. For \(n\ge4\), \(q_-\) is exactly the BJS choice.
+Put \(\ell=d+1=\ce{\log q}\), \(M=n\ell\), \(Q(x)=x^\top A x\),
+\(A=M_{[0]}\) and \(P=Q^{-1}(0)\). Each of the \(M\) bit addresses
+has one fixed owner and returns a Boolean function of that symbol.
+The functions can depend on the address. Ordinary digits use the
+\(\ell\)-bit expansion of the least nonnegative residue at each position.
+
+Count distinct \emph{field vectors}, even when their encodings collide.
+Let \(A_+\) consist of the points of \(P\) with a compatible accepting
+path using at most \(T\) tests. Let \(E\) count the points outside
+\(P\) with such a path. Upper bounds hold for every graph, without a
+size restriction, and every indicated encoding. For sharpness we
+may choose the code jointly with a finite acyclic graph in the
+arbitrary-code case. With ordinary digits only the graph and cutoff
+are chosen once the prime is fixed.
+
+\begin{proposition}[Small products and short errors]\label{codeupper}
+Let \(D_T=\sum_{i=0}^{\min(T,M)}\binom Mi\), \(H_q=\sum_{a=1}^q1/a\), and
+\[
+ L_q=\min\{(\log q)^2/4,\sqrt q-1\},\qquad
+ C_{n,q}=n+\binom n2/L_q,\qquad \kappa=(3+\sqrt5)/2 .
+\]
+Every graph and cutoff satisfy
+\begin{align}
+ |A_+| &\le \min\{qD_T+C_{n,q}E,\ q2^nD_T+\kappa E\},       \label{sharpboxes}\\
+ |A_+| &\le \min\{q2^T\min(H_q^{\,n-1},2^n)+C_{n,q}E,\
+                   q2^{T+2n}+\kappa E\}
+              \quad\text{for ordinary digits}.           \label{binaryboxes}
+\end{align}
+Here \(C_{n,q}\le32n^2/\ln^2 n\) for \(n\ge4\). Raising the
+small-product threshold from \(q\) to \(q2^n\) makes the coefficient
+of \(E\) independent of \(n\). We make no optimality claim for \(\kappa\).
+
+For \(E\le2^{(1-\eta)M}\), \(\eta>0\), and \(T\le\delta M\), write
+\(|A_+|/|P|\le 2^{-\lambda M+R}\). The following choices work,
+with \(h_2\) the binary entropy. The last row holds for all large
+\(n\) and is proved in Proposition~\ref{digitsep}.
+\[
+\begin{array}{@{}llll@{}}
+ \text{encoding and prime} & \text{range} & \lambda & R\\ \hline
+ \text{local, any }q & 0<\delta<1/2 & \min\{1-h_2(\delta),\eta\}&3\ell+n+2\\
+ \text{ordinary, any }q & 0<\delta<1 & \min\{1-\delta,\eta\}&2\ell+3n+2\\
+ \text{ordinary, }q_+ & 0<\delta<1 & \min\{\tfrac{40}{21}(1-\delta),\eta\}&3\ell+7n+2
+\end{array}
+\]
+All three remainders are \(O(n)=o(M)\). For \(E=0\) drop \(\eta\)
+from the minima.
+\end{proposition}
+\begin{proof}
+Every specification of at most \(T\) bit addresses at \(x\) defines
+a product \(\prod_i B_i\) of allowed symbol sets. Write \(m_i=|B_i|\).
+Let \(L_B\) be the set of points of \(A_+\) lying in \emph{some} such product
+of size at most \(B\). For \(x\in A_+\setminus L_B\), fix one short
+witness. Its distinct tests give a product of size \(>B\).
+Every point in it has the same witness.
+
+\emph{Charging above \(B=q\).}
+If a one-coordinate neighbor of \(x\) in the product is a nonzero
+of \(Q\), charge this error and the coordinate. In all other cases
+every change in two distinct coordinates \(i,j\) gives an error.
+Indeed, for increments \(u,v\ne0\) the mixed difference equals
+\(uv(A_{ij}+A_{ji})\ne0\), and the other three corners are zeros.
+Here \(A\) is symmetric with off-diagonal entries \(\pm1\) and
+the field has odd characteristic.
+
+In either case the error \(y\) and changed set \(S\) determine \(x\).
+For each \(i\in S\) the line through \(y\) varying \(i\) is affine
+since \(A_{ii}=0\). It is nonzero at \(y\) and vanishes on restoring
+\(x_i\), so the root is unique. Decode all coordinates from the
+\emph{original} \(y\). Overlapping products cause no ambiguity.
+
+The one-coordinate charges account for at most \(nE\) points.
+Every point in the second case contributes at least \(L_q\) different
+pairs \((y,S)\). To see this put \(a_i=m_i-1\ge\log m_i\).
+If every \(m_i\le\sqrt q\), then \(\sum_i a_i>\log q\) and
+\(\sum_{j\ne i}a_j>(\log q)/2\) for every \(i\), by deleting one
+factor. Hence
+\[
+  \sum_{i<j}a_i a_j=\tfrac12\sum_i a_i\sum_{j\ne i}a_j
+  \ge(\log q)^2/4.
+\]
+Otherwise \(a_i>\sqrt q-1\) for some \(i\), and another \(a_j\ge1\)
+since \(m_i\le q\). There are at most \(\binom n2 E\) pairs in all.
+This proves the common error term. For \(n\ge4\),
+\(\ln n\le4n^{1/4}\) and \(\sqrt q-1\ge\sqrt n/2\) give
+\(L_q\ge\ln^2 n/32\) and the displayed coefficient bound.
+
+\emph{Charging above \(B=q2^n\).}
+There is a gain from charging single and double changes together.
+For each of the \(H=|A_+\setminus L_B|\) remaining points \(x\),
+retain in \(B_i\) just the \(c_i\) values that preserve the zero when
+only \(x_i\) changes. Put \(a_i=c_i-1\), \(e_i=m_i-c_i\) and
+\[
+ S_x=\sum_i e_i,\qquad D_x=\sum_i a_i\sum_{j\ne i}a_j .
+\]
+Here \(S_x\) counts single changes to errors. Each ordered pair
+in \(D_x\) also produces an error by the mixed difference.
+Simultaneous decoding from the unchanged error vector gives
+\(\sum_x S_x\le nE\) and \(\sum_x D_x\le n(n-1)E\).
+
+For each \(i\), use \(m_j\le c_j2^{e_j}\), \(c_i\le q\) and
+\(c_j\le2^{a_j}\) for \(j\ne i\). This gives
+\(q2^n<\prod_j m_j\le q\,2^{S_x+\sum_{j\ne i}a_j}\).
+Thus every inner sum in \(D_x\), and also \(\sum_i a_i\), is at
+least \((n-S_x)_+\). For \(u=(\sqrt5-1)/2\), taking the tangent
+to the square at \(un\) gives
+\[
+ D_x\ge (n-S_x)_+^2\ge(2u-u^2)n^2-2unS_x .
+\]
+Summing yields \((2u-u^2)H\le(1+2u)E\), hence \(H\le\kappa E\).
+The argument also covers \(E=0\).
+
+\emph{Small products for arbitrary codes.}
+Their indicators are restrictions of products of at most \(T\)
+distinct bit literals. The rational span has dimension at most
+\(D_T\) by multilinear expansion. Greedily select a product through
+an uncovered point until the small part is covered. At each new
+point the current indicator is one and all previous ones are zero.
+There are at most \(D_T\) selections, each covering at most \(B\)
+points. Taking \(B=q\) and \(q2^n\) proves~\eqref{sharpboxes}.
+
+\emph{A finite alternative for ordinary digits, \(B=q\).}
+Suppose \(s_i\) bits of \(x_i\) were specified. Then
+\[
+                 q-x_i\le 2^{s_i}m_i .
+\]
+Indeed among \(0\le y<q-x_i\) at least a \(2^{-s_i}\) fraction
+have zeros at all specified positions. Impose zeros one at a time.
+Clearing a one injects the excluded integers into those retained,
+preserving earlier zeros and decreasing the integer. For each
+survivor \(x_i\mathbin{\mathrm{xor}}y\le x_i+y<q\), and these
+distinct residues all belong to \(B_i\). Thus every point of the
+small part satisfies \(\prod_i(q-x_i)\le q2^T\). For fixed first
+\(n-1\) symbols, at most \(q2^T/\prod_{i<n}(q-x_i)\) last symbols
+are possible. Summing this reciprocal product gives \(q2^T H_q^{n-1}\).
+
+\emph{Counting savings in ordinary digits.}
+The harmonic estimate loses a factor of order \(\log q\) per symbol.
+To avoid it, count the bits that can vary in a legal word. For
+\(0\le q\le2^w\), assign each integer \(x<q\) a nonnegative integer \(b(x)\)
+so that specifying any \(u\) bits leaves at least \(2^{b(x)-u}\)
+legal choices agreeing with \(x\). Define
+\[
+ W_s(w,q)=\sum_{0\le x<q}2^{s(w-b(x))}.
+\]
+One assignment works simultaneously for
+\begin{equation*}
+ W_1(w,q)\le2^{w+1},\qquad
+ W_s(w,q)\le 4\cdot2^w+8\cdot2^{st}
+ \quad(1\le s\le2,\ 2^w-q\le2^t).
+\end{equation*}
+
+At width zero take \(b=0\). For width \(w+1\), if \(q\le2^w\),
+reuse the width-\(w\) assignment. The top bit is constant and
+\(W_1\) doubles. Under the gap condition, \(2^w\le2^{w+1}-q\le2^t\), so
+\(W_s\le 2^{(s-1)(w+1)}W_1\le8\cdot2^{st}\) at the new width.
+Otherwise write \(q=2^w+g\). Use \(b(x)=w\) on the full lower
+half and \(b(2^w+y)=1+b_g(y)\) on the upper part, using the old
+assignment for \(g\). If the top bit is tested, that test pays
+for the extra unit. If it is free, every allowed upper completion
+also has a legal lower copy. Consequently
+\[
+ W_s(w+1,2^w+g)=2^{w+s}+W_s(w,g).
+\]
+The gap \(2^w-g\) is unchanged. Induction proves both estimates,
+using \(2^s\le4\) in the second.
+
+For \(w=\ell\), multiply \(2^{b(x_i)}\le2^{s_i}m_i\) across coordinates.
+Every \(x\in L_B\) has
+\(\sum_i b(x_i)\le T+\log B\). Sum the weights over all legal
+vectors once, regardless of how many products contain each point.
+For \(s\ge0\) this gives
+\begin{equation*}
+ |L_B|\,2^{s(M-T-\log B)}\le W_s(\ell,q)^n.
+\end{equation*}
+In particular \(|L_B|\le B2^{T+n}\). The two choices of \(B\)
+give the remaining bounds in~\eqref{binaryboxes}.
+
+\emph{Normalization.}
+Fix all but two coordinates. The polynomial \(a+bu+cv+duv\)
+has \(d\ne0\), so at least \(q-1\) values of \(u\) admit a root in
+\(v\). Thus \(|P|\ge q^{n-1}/2\ge2^{M-\ell-n-1}\).
+For arbitrary codes \(C_{n,q}\le n^2\le2^{2\ell}\) since \(L_q\ge1/2\).
+For \(z=\delta/(1-\delta)<1\), \(D_Tz^T\le(1+z)^M\) gives
+\(D_T\le2^{Mh_2(\delta)}\). This proves the first row by bounding a
+sum by twice its larger term. For the second row use
+\(q2^{T+2n}+\kappa E\le2^{\ell+2n}(2^{\delta M}+E)\).
+If \(T=o(M)\), letting \(\delta\downarrow0\) in the first row gives
+\(-\min(1,\eta)M+o(M)\) for an upper bound on the logarithm of the covered fraction.
+\end{proof}
+
+\pp{A refinement via irredundant subcubes}
+The dimension argument is the indicator method attributed to
+Aharoni and Holzman by Ellis~\cite[Proposition~2]{ellis}.
+Meshulam's estimate~\cite{mesh} permits replacing \(D_T\) in both
+terms of~\eqref{sharpboxes} by
+\[
+ R_d=\frac{2^M\binom Md}{\sum_{j=0}^{M-d}\binom Mj},
+ \qquad d=\min(T,M).
+\]
+Here is the counting argument, following Ellis~\cite[Theorems~3 and~4]{ellis}.
+Fix \(B\) and take a minimal subcover of \(L_B\) by the original
+small products. Each product has a private legal point. Its bit
+string \(v_i\) belongs to no other selected subcube, even if the
+code has collisions. Extend each set of fixed bits to a set \(S_i\)
+of size \(d\), keeping \(v_i\). This shrinking preserves privacy.
+
+At a cube vertex \(z\) consider the shrunken cubes containing \(z\).
+Let \(U_i\) be the coordinates where \(v_i\) differs from \(z\).
+Then \(U_i\cap S_i=\varnothing\), while \(U_i\cap S_j\ne\varnothing\)
+for \(i\ne j\) by privacy. In a random ordering of the coordinates,
+the events that all of \(U_i\) precedes all of \(S_i\) are pairwise
+disjoint. This proves the Bollob\'as inequality
+\(\sum_i\binom{|U_i|+d}{d}^{-1}\le1\) at \(z\).
+Summing over \(z\) charges each shrunken cube
+\[
+ \sum_{j=0}^{M-d}\frac{\binom{M-d}j}{\binom{j+d}d}
+ =\frac{\sum_{j=0}^{M-d}\binom Mj}{\binom Md},
+\]
+by cancelling factorials and reflecting the index. Thus the subcover
+has at most \(R_d\) members. To count field vectors return to the
+\emph{original} products. Each costs at most \(B\). Applying the argument
+separately with \(B=q\) and \(B=q2^n\) gives \(qR_d\) and \(q2^nR_d\),
+respectively. The shrunken cubes need not cover \(L_B\).
+For instance, at \(n=4,q=5\), fixing the last two words to zero
+leaves \(25\le q2^n\) legal vectors. The restriction is a nonzero
+multiple of \(x_1x_2\), so even the nine zeros alone exceed \(q\).
+
+\section{Choosing the word code}\label{choosing}
+\sectionmark{Choosing the word code}
+\begin{proposition}[Sharpness at the BJS prime]\label{codetight}
+Fix \(0<\delta\le1/2\), \(\eta>0\) and \(\varepsilon>0\).
+For every sufficiently large power of two \(n\), take the
+\emph{least} prime \(q\ge n\). There is an injective code and a
+finite acyclic graph with \(T\le\delta M\), \(E=0\) and
+\[
+   |A_+|/|P|\ge 2^{-(1-h_2(\delta)+\varepsilon)M}.
+\]
+Allowing \(E\le2^{(1-\eta)M}\), one can attain
+\(2^{-(\min\{1-h_2(\delta),\eta\}+\varepsilon)M}\).
+Each example uses one code at all positions. The two examples
+may use different codes. Size is unrestricted.
+\end{proposition}
+\begin{proof}
+\emph{Room for a reserved prefix.}
+Fix a large integer \(c\), put \(t=\fl{\ell/(c+1)}\),
+\(m=\ell-t\) and \(R=2^m\), where \(\ell=1+\log n\).
+We show \(q+R\le2n=2^\ell\) by the central binomial argument
+for Bertrand's postulate. Here \(t\le m\), \(ct\le m\) and
+\(12\ell\le2^t\) eventually. If \(q>2n-R\), then
+\[
+   \binom{2n}{n}\le
+      (2n)^{R+\fl{\sqrt{2n}}}\,4^{\fl{2n/3}}.
+\]
+Indeed each prime contributes a power at most \(2n\) by the
+factorial valuation formula. Charge the last \(R\) integer positions
+and the primes up to \(\sqrt{2n}\) separately. Larger primes have
+exponent at most one, and those in \((2n/3,n]\) have exponent zero.
+For the rest use \(\prod_{p\le x,\ p\ {\rm prime}}p\le4^x\).
+For completeness, induct on the integer \(x\). An even \(x>2\)
+adds no prime, and for \(x=2a+1\) the primes above \(a+1\)
+divide \(\binom{2a+1}{a}\le2^{2a}\). The cases \(x\le2\) are immediate.
+Now \(\sqrt{2n}\le R\) and
+\(\ell(1+R+\fl{\sqrt{2n}})\le3\ell R\le n/2\).
+Multiplication by \(n\) contradicts
+\(4^n<n\binom{2n}{n}\) for \(n\ge4\)
+(the ratio \(n\binom{2n}{n}/4^n\) increases from \(n=4\)).
+Since \(n\) is composite and \(q<2n\), this \(\ell\) is the true word length.
+
+\emph{Zero errors.}
+First choose \(0<b<\delta\) with \(h_2(b)>h_2(\delta)-\varepsilon/3\).
+For \(z=b/(1-b)\) let \(k\) maximize \(\binom mk z^k\).
+Adjacent ratios give \(|k-bm|\le1\). The maximum is at least
+\((1+z)^m/(m+1)\), whence
+\[
+ \log s\ge m h_2(b)+\log z-\log(m+1),\qquad s=\binom mk .
+\]
+Assign \(s\) symbols the all-one prefix of length \(t\) and all
+weight-\(k\) suffixes. Other symbols fit outside the prefix.
+Testing the prefix and the \(k\) ones identifies the symbol.
+Choose designated symbols freely on \(n-2\) coordinates, complete
+the remaining two to a zero, and test their full words.
+Use a silent guess to select one such conjunction. This gives at
+least \(s^{n-2}\) distinct zeros and no short errors.
+For fixed \(b\), choose \(c\) large and then \(n\) large.
+Since \(t\le m/c\), the cost is at most
+\(n(t+k)+2\ell\le\delta M\) and
+\((n-2)\log s\ge(h_2(\delta)-\varepsilon)M\).
+Divide by \(|P|\le2^M\).
+
+\emph{With short errors.}
+For \(\eta<1-h_2(\delta)\) use a separate code with a single
+symbol under the reserved prefix. Fix \(j=\ce{\eta n}\) symbols
+to that value by testing their prefixes. This costs at most
+\(nt\le\delta M\). The entire cylinder has
+\(q^{n-j}\le2^{(1-\eta)M}\) points, including at least \(q^{n-j-2}\)
+zeros by two-coordinate completion. Since \(\log q>\ell-1\),
+the covered fraction is at least \(2^{-(\eta+\varepsilon)M}\).
+For larger \(\eta\) reuse the zero-error construction.
+\end{proof}
+
+At \(\delta=1/2\) this rules out a uniform positive exponential
+rate over all codes. It gives no constant lower bound on coverage.
+
+\section{Ordinary digits at the two primes}\label{primecomparison}
+\sectionmark{Ordinary digits at the two primes}
+\pp{The prime-interval input}
+Write \(I_\theta\) for the assertion that for every sufficiently
+large real \(X\) there is a prime in \([X-X^\theta,X]\).
+Theorem~1 of Baker, Harman and Pintz~\cite{bhp} gives \(I_{21/40}\).
+We state the dependence on \(\theta\) explicitly. One application
+near \(n\) produces cheap words. A second, at \(2n\), limits how many
+cheap words can coexist. Both arguments use the same \(n\).
+
+\begin{proposition}[Ordinary digits at the BJS prime]\label{digittight}
+Fix \(0<\delta<1\) and \(\eta,\varepsilon>0\).
+For all sufficiently large powers of two \(n\), the following
+bounds are attainable with ordinary digits, finite acyclic graphs
+and \(T\le\delta M\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If \(\eta\le\delta\), at every admissible prime one can have
+\(E\le2^{(1-\eta)M}\) and
+\(|A_+|/|P|\ge2^{-(\eta+\varepsilon)M}\).
+This matches the second row when \(\eta\le1-\delta\).
+\item Under \(I_\theta\), if \(1/2\le\theta<\delta\), at \(q_-\)
+one can have \(E=0\) and \(\log|A_+|\ge\delta M-2n-3\ell+4\).
+With \(E\le2^{(1-\eta)M}\), the fraction
+\(2^{-(\min\{1-\delta,\eta\}+\varepsilon)M}\) is attainable or exceeded.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (i) take \(j=\ce{\eta n}\) prescribed positions. Test all but
+the low bit of \(q-1\) in each. Since \(q\) is odd the only alternative
+is the illegal word \(q\). Even at \(\eta=\delta\), eventually
+\(j\le n-2\) and
+\[
+ j(\ell-1)\le(\delta n+1)(\ell-1)\le\delta n\ell .
+\]
+This accepts \(q^{n-j}\le2^{(1-\eta)M}\) legal vectors, at least
+\(q^{n-j-2}\) of them zeros by two-coordinate completion.
+Use \(\log q>\ell-1\) and \(|P|\le2^M\).
+
+For (ii) put \(k=\fl{\delta\ell}-3\) and \(X=n+2^k\).
+Eventually \(0\le k\le d\) and \(k-1\ge\theta\ell\).
+As \(X\le2^\ell\), a prime in \([X-X^\theta,X]\) is at least
+\(n+2^{k-1}>n\). Thus \(1\le g=q_--n\le2^k\).
+We need no further lower bound on \(g\).
+
+Each of these \(g\) words is isolated by its top bit and
+\(\ce{\log g}\) low bits. The top bit forces the word into
+\([n,q_-)\) and the low bits determine its offset. Put
+\(a=1+\ce{\log g}\le\delta\ell-2\). Reserve two full words for
+completion. Among the others use this short test on a fixed set of
+\(r\) positions, with \(r\) minimal such that
+\[
+                 T(r)=ra+(n-r)\ell\le\delta M .
+\]
+Since \(T(0)>\delta M\) and \(T(n-2)\le n(\delta\ell-2)+2\ell\),
+we have \(1\le r\le n-2\) and \(T(r)>\delta M-\ell\).
+Choose the \(r\) words from the interval and the other \(n-r-2\)
+free words arbitrarily. Complete each tuple to a zero and use a
+silent choice among the resulting conjunctions. Each conjunction
+accepts just that legal vector. Consequently \(E=0\) and
+\[
+\begin{aligned}
+ \log|A_+| &\ge r\log g+(n-r-2)\log q_-\\
+ &\ge r(a-2)+(n-r-2)(\ell-1)\\
+ &=T(r)-2\ell-n-r+2>\delta M-2n-3\ell+4 .
+\end{aligned}
+\]
+Divide by \(|P|\le2^M\). If \(\eta<1-\delta\), then
+\(\eta<\delta\) and (i) applies. Otherwise keep this graph.
+\end{proof}
+
+\begin{proposition}[Strict separation at the greatest prime]\label{digitsep}
+Assume \(I_\theta\) with \(1/2\le\theta<1\). At \(q_+\) the
+third row of Proposition~\ref{codeupper} holds with \(1/\theta\)
+in place of \(40/21\). If \(\theta<\delta<1\) and \(\eta>1-\delta\),
+there is \(a>0\) such that for every sufficiently large dyadic \(n\),
+ordinary digits allow coverage at least \(2^{-(1-\delta+a)M}\)
+with \(E=0\) at \(q_-\). At \(q_+\) every graph with the same time
+budget \(T\le\delta M\) and even \(E\le2^{(1-\eta)M}\) covers at
+most \(2^{-(1-\delta+2a)M}\).
+\end{proposition}
+\begin{proof}
+Apply \(I_\theta\) at \(X=2^\ell=2n\). This endpoint is composite
+and \(X-X^\theta>n\) eventually, so \(2^\ell-q_+\le2^{\theta\ell}\).
+Take \(s=1/\theta\) and \(t=\theta\ell\) in the moment bound.
+Then \(W_s\le12\cdot2^\ell\le2^{\ell+4}\).
+With \(B=q_+2^n\) the joint charge gives
+\[
+ |A_+|\le 2^{M-s(M-T)+s(\ell+n)+4n}+\kappa E .
+\]
+Since \(s\le2\), dividing by \(|P|\ge2^{M-\ell-n-1}\) and bounding
+the sum by twice its larger term costs at most \(3\ell+7n+2\)
+in the logarithm. For the strict comparison take
+\(3a=\min\{s(1-\delta),\eta\}-(1-\delta)>0\). The remainder is
+eventually at most \(aM\). Use Proposition~\ref{digittight}(ii)
+with \(\varepsilon=a\) for the other direction.
+\end{proof}
+
+When \(\theta<\delta<1\) and \(0<\eta\le1-\delta\),
+Proposition~\ref{digittight}(i) applies at both primes. With this
+error allowance the optimal exponent is \(\eta\) at both, including
+equality. In the strict separation range the optimal exponent at
+\(q_+\) remains open.
+
+\section{The exact cost of a sound witness}\label{soundcost}
+\sectionmark{The exact cost of a sound witness}
+For the rest of this section consider a common injective
+word code with \(\ell\) bits per symbol. Write \(c(b)\) for the
+fewest bits of \(b\) that identify it among legal words. This cost
+determines the entire optimal set when \(E=0\).
+
+\begin{proposition}[Exact coverage without short errors]\label{priced}
+At each integer cutoff \(T\ge0\), every graph with \(E=0\) covers
+only those \(x\in P\) for which
+\[
+ \sum_i c(x_i)\le T
+ \quad\text{or}\quad
+ \exists i\ \left[Q(x+e_i)=0\ \text{ and }\ \sum_{j\ne i}c(x_j)\le T\right],
+\]
+where \(e_i\) is the \(i\)-th unit vector. One finite acyclic graph
+with \(E=0\) covers all these \(x\) simultaneously. For ordinary digits
+\[
+ c(b)=\#\{0\le j<\ell:\ b\mathbin{\mathrm{xor}}2^j<q\},
+ \qquad \min_{0\le b<q} c(b)=\operatorname{popcount}(q-1).
+\]
+\end{proposition}
+\begin{proof}
+The distinct tests of a short accepting path cut out a product
+contained in \(P\). Two nonsingleton sides would produce a rectangle
+of four zeros with nonzero mixed difference. Every singleton side
+costs at least \(c(x_j)\) tests. If side \(i\) is nonsingleton,
+the affine restriction along \(e_i\) has two roots and hence vanishes
+on the line. Conversely, isolate all words except a possible line
+direction. In the latter case \(Q(x)=Q(x+e_i)=0\) certifies the
+whole line. Take a silent choice among these conjunctions over all
+eligible points, using a rejecting graph if there are none.
+
+Every legal single-bit neighbor forces the corresponding test.
+Those tests fix all one-bits. Any untested zero-bit would on its
+own produce an illegal value if set, so the forced tests suffice.
+At \(b=q-1\) precisely its one-bits are forced. For \(b<q-1\), let
+\(j\) be the highest bit where they differ. Here \(b\) has a zero.
+Every lower bit is forced, since flipping it leaves the value below
+\(q-1\). The common one-bits above \(j\) are forced as well.
+Since \(q-1\) is even, \(j\ge1\) and the \(j\) lower positions pay
+for all one-bits of \(q-1\) at or below \(j\). This proves minimality.
+\end{proof}
+
+\begin{proposition}[Zero coverage at the greatest prime]\label{emptyedge}
+For ordinary digits and \(E=0\), no legal input has a short accepting
+path if \(T<(n-1)\operatorname{popcount}(q-1)\). Under \(I_\theta\)
+with \(0\le\theta<1\), at \(q_+\) the same conclusion holds for
+every fixed \(0\le\delta<1-\theta\), all sufficiently large dyadic
+\(n\) and every \(T\le\delta M\). In particular, the exponent of~\cite{bhp} gives
+\(\delta<19/40\).
+\end{proposition}
+\begin{proof}
+Proposition~\ref{priced} charges at least \(n-1\) words. Write
+\(g=2^\ell-q_+\le2^{\theta\ell}\) as above. The \(\ell\) digits of
+\(q_+-1\) complement those of \(g\), so
+\[
+ u=\operatorname{popcount}(q_+-1)
+ =\ell-\operatorname{popcount}(g)\ge(1-\theta)\ell-1 .
+\]
+Once \((1-\theta-\delta)\ell\ge3\), we have
+\((n-1)u\ge n((1-\theta)\ell-1)-\ell>\delta M\) since \(n\ge\ell\).
+\end{proof}
+
+\pp{Other short intervals}
+The numerical comparisons above use only~\cite{bhp}.
+For clarity we separate two further implications of preprint claims.
+Li~\cite[Theorem~1]{li52} states \(I_{13/25}\), which would give
+strict separation for \(\delta>13/25\) when \(\eta>1-\delta\), and
+zero coverage for \(\delta<12/25\) when \(E=0\).
+Li~\cite[Theorem~3]{listrict} states an exponent \(13/25-c\) for
+some computable \(c>0\). Taking
+\(\theta=\max\{1/2,13/25-c\}<13/25\) would include \(\delta=13/25\)
+in the separation as well. The Lean proofs take \(I_\theta\) as a
+hypothesis.
+
+\section{Scope and verification}
+\sectionmark{Scope and verification}
+At \(\delta=1/2\) the construction for freely chosen codes rules out
+an exponential loss with fixed positive rate, but it gives no constant
+coverage guarantee. For ordinary digits the optimal exponent at the
+greatest prime in the strict separation range remains open.
+
+The \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/paper/arxiv-v2-refactor}{Lean supplement}
+indexes 82 declarations for this article among 213 in a shared
+development of 330 modules. Six additional graph-level applications
+cover Propositions~\ref{codeupper} and
+\ref{digittight}--\ref{emptyedge}. They concern the two subcube
+charges, the least-prime construction, a common error rate, the
+zero-error moment estimate, exact coverage and empty coverage.
+The declaration map in \code{FORMALIZATION.md} relates the numbering
+here to the original appendix. Run the complete check from the
+repository root with Git, Python 3.10 or later and elan.
+\begin{quote}
+\verb|python -B -X utf8 validation/audit.py --fetch|
+\end{quote}
+The symbol-program simulation is checked separately from the external
+BJS decomposition theorem. The finite counting arguments use no
+prime-interval hypothesis. The transfer results accept \(I_\theta\)
+as a premise, leaving the analytic number theory outside Lean.
+
+\section*{AI Disclosure}
+\markboth{AI disclosure}{}
+The sole author used OpenAI Codex (GPT-6.3 Astra) in the research,
+development and review of the proofs, and writing and revision
+throughout this article. Codex also assisted with the Lean formalization,
+verification scripts and numerical checks described above.
+Undermind assisted with literature searches and citation tracing.
+The author takes full responsibility for the mathematics, originality,
+software and references.
+
+\begin{thebibliography}{99}
+\markboth{References}{}
+\interlinepenalty=10000
+\setlength{\itemsep}{1pt plus .5pt minus .5pt}
+
+\bibitem{bhp}
+R.~C. Baker, G. Harman and J. Pintz.
+\src{https://doi.org/10.1112/plms/83.3.532}{The difference between consecutive primes, II}.
+Proceedings of the London Mathematical Society (3) 83(3), 532--562, 2001.
+\href{https://www.cs.umd.edu/~gasarch/BLOGPAPERS/BakerHarmanPintz.pdf\#page=1}{Theorem~1} (left-hand interval).
+
+\bibitem{bjs}
+Paul Beame, T.~S. Jayram and Michael Saks.
+\src{https://doi.org/10.1006/jcss.2001.1778}{Time--space tradeoffs for branching programs}.
+Journal of Computer and System Sciences 63(4), 542--572, 2001.
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=6}{Section~2.2},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=9}{Corollary~3},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=11}{Theorem~6 and Corollary~7},
+\href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=12}{Theorem~9}.
+
+\bibitem{ellis}
+David Ellis.
+\src{https://doi.org/10.1017/S0305004110000678}{Irredundant families of subcubes}.
+Mathematical Proceedings of the Cambridge Philosophical Society
+150(2), 257--272, 2011.
+\href{https://arxiv.org/pdf/1003.2960\#page=4}{Proposition~2}
+(Aharoni--Holzman, Oberwolfach, 1991) and
+\href{https://arxiv.org/pdf/1003.2960\#page=6}{Theorem~4} (Meshulam).
+
+\bibitem{li52}
+Runbo Li.
+\src{https://arxiv.org/abs/2308.04458v8}{The number of primes in short intervals and numerical calculations for Harman's sieve}.
+arXiv:2308.04458v8, 2025.
+\href{https://arxiv.org/pdf/2308.04458v8\#page=2}{Theorem~1}.
+
+\bibitem{listrict}
+Runbo Li.
+\src{https://arxiv.org/abs/2610.18923v2}{Large value estimates for Dirichlet polynomials and trilinear sums over short intervals}.
+arXiv:2610.18923v2, 2026.
+\href{https://arxiv.org/pdf/2610.18923v2\#page=5}{Theorem~3}.
+
+\bibitem{mesh}
+Roy Meshulam.
+\src{https://doi.org/10.1007/BF02349965}{On families of faces in discrete cubes}.
+Graphs and Combinatorics 8(3), 287--289, 1992.
+
+\end{thebibliography}
+\end{document}

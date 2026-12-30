@@ -1,14 +1,25 @@
 # Short Witnesses and State Prediction in Boolean Branching Programs
 
-Jiale Tang · Southern University of Science and Technology
+Jiale Tang · Southern University of Science and Technology · 30 December 2026
 
-[Read the paper](output/pdf/short-witnesses-revised.pdf) · [LaTeX source](short-witnesses-revised.tex) · [Formalization map](FORMALIZATION.md) · [Revision notes](REVISION.md) · [Contribution record](PROVENANCE.md)
+| Paper | PDF | Standalone LaTeX |
+| --- | --- | --- |
+| Short Witnesses and State Prediction in Boolean Branching Programs | [32 pages](output/pdf/short-witnesses-revised.pdf) | [main.tex](main.tex) |
+| Bit-Test Coverage for the Beame–Jayram–Saks Quadratic | [9 pages](output/pdf/bjs-quadratic-coverage.pdf) | [bjs-quadratic-coverage.tex](bjs-quadratic-coverage.tex) |
 
-This 43-page full version proves two bounds for a single explicit Boolean quartic. For either target and every fixed K ≥ 1, an exact nondeterministic program needs exponential size if each positive has even one accepting path of at most KN bit tests. The time bound also controls the fraction of positives with a short path. On uniform inputs, prediction with constant advantage from polynomially many states requires Ω(N log N) adaptive bit queries.
+[Mathematical audit](MATHEMATICAL-AUDIT.md) · [Formalization map](FORMALIZATION.md) · [Revision notes](REVISION.md) · [Contribution record](PROVENANCE.md)
 
-[Section 1](output/pdf/short-witnesses-revised.pdf#page=2) credits Xiao and Huang for the earlier Boolean read-once result and explains its consequence for the length-N problem. [The comparison](output/pdf/short-witnesses-revised.pdf#page=4) distinguishes total tests from distinct reread coordinates and gives a parity counterexample. The comparison is a written argument. The proof sources, indexed statements, dependency lock and verification transcripts are unchanged from the preceding edition. This revision did not rerun Lean.
+The main paper proves two bounds for one explicit Boolean quartic. For either target and every fixed K ≥ 1, an exact nondeterministic program needs exponential size if each positive has an accepting path with at most KN bit tests. In a polynomial-size program almost every positive requires superlinear time on every accepting path. On uniform inputs, prediction with constant advantage from polynomially many states requires Ω(N log N) adaptive bit queries.
 
-Appendix A.4 studies the Beame–Jayram–Saks quadratic on legal field inputs. The distribution contains no compiled project objects.
+[Section 1](output/pdf/short-witnesses-revised.pdf#page=2) credits Xiao and Huang for the earlier read-once solution and explains its consequence for the length-N question. [Section 1.3](output/pdf/short-witnesses-revised.pdf#page=4) distinguishes total tests from distinct reread coordinates and gives the parity example. [Table 1](output/pdf/short-witnesses-revised.pdf#page=5) compares prediction guarantees. The companion studies partial coverage on legal encoded field inputs, with short errors measured at the same cutoff.
+
+The papers share one Lean development. The [paper index](editorial/statement-map.tsv) assigns 131 of the 213 indexed declarations to the main paper and 82 to the companion. Six further applications concern the companion. The sources, toolchain, type digests and historical logs are byte-identical to the signed 43-page edition. No Lean build was run for this editorial revision. The distribution contains no compiled project objects.
+
+## Read or typeset the revision
+
+Run `pdflatex -no-shell-escape main.tex` three times, and do the same with `bjs-quadratic-coverage.tex`. Each paper includes its references. The previous file name `short-witnesses-revised.tex` now loads `main.tex` for compatibility.
+
+Run `python -B -X utf8 editorial/paper_audit.py` from a clone with the original commit in its history. The [audit](MATHEMATICAL-AUDIT.md) gives the shallow-clone option and explains the checks. The command `python -B -X utf8 editorial/make_anonymous.py` writes the main paper's review source to standard output. Redirect the output to a UTF-8 file and compile it separately. The repository and its history identify the author.
 
 ## Reproduce the full check
 
@@ -29,7 +40,7 @@ Use a new path for `--build-dir`. Omit it to build in a fresh temporary director
 ### What to expect
 
 1. [The core verifier](lean/verify.py) checks that all 330 local proof modules are reachable from [Paper.lean](lean/Paper.lean), compiles them and checks [213 selected statements](lean/results.tsv). The last line of this stage reports **330 modules, 213 declarations, 213 axiom checks, 213 matching types**.
-2. [Six applications](validation/Applications.lean) import the completed root in a fresh directory. Each has its own type and axiom check. Their common graph-level statements cover Propositions 7 and 9–12.
+2. [Six applications](validation/Applications.lean) import the completed root in a fresh directory. Each has its own type and axiom check. Their graph-level statements cover companion Propositions 1 and 3–6.
 3. [A separate Lean diagnostic](validation/KernelAudit.lean) starts from upstream imports and replays safe nonpartial declarations in all 331 proof objects. It traverses the axiom closure of the theorem roots and tests 21 dependency chains. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The diagnostic uses the Lean object reader outside the proof graph.
 4. [Finite enumeration](validation/exact_test.py) must end the full check with **PASS finite enumeration and threshold regression**.
 
@@ -41,5 +52,3 @@ To audit an existing successful core build, use `python -B -X utf8 validation/au
 * [Core type digests](lean/types.sha256) and [application type digests](validation/applications.sha256) hash the JSON-quoted Lean representation of the universe parameters and type. These detect a changed declaration under an existing name. They depend on the Lean version and may change under generated binder renaming. They cannot by themselves detect changes hidden behind a definition.
 * [SHA256SUMS](SHA256SUMS) covers distributed files except the manifest itself. On systems with GNU coreutils, use `sha256sum -c SHA256SUMS` from the root before building.
 * [FORMALIZATION.md](FORMALIZATION.md) states the scope of each claim. The short-interval assertions in analytic number theory are explicit inputs. The main Boolean results, finite charges and exact isolation criterion are independent of them.
-
-To typeset the standalone source, run `pdflatex -no-shell-escape short-witnesses-revised.tex` three times. All bibliography entries are embedded. The signed preprint is dated December 28, 2026. The [single TeX file](short-witnesses-revised.tex) contains the complete paper, including its references. Section 9 links back to this repository.
