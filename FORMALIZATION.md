@@ -1,13 +1,13 @@
 # Guide to the Lean proofs
 
-The [short-witness index](results/main/declarations.tsv) records 131 declarations for [ShortWitnesses](lean/ShortWitnesses.lean). The [quadratic index](results/bjs/declarations.tsv) records 82 declarations for [QuadraticCoverage](lean/QuadraticCoverage.lean). Each row lists the location in that article, the defining module and the qualified name. T, C, L and P denote theorems, corollaries, lemmas and propositions. The six additional graph applications belong to the quadratic article.
+The [short-witness index](results/main/declarations.tsv) records 132 declarations for [ShortWitnesses](lean/ShortWitnesses.lean). The [quadratic index](results/bjs/declarations.tsv) records 94 declarations for [QuadraticCoverage](lean/QuadraticCoverage.lean). Each row lists the location in that article, the defining module and the qualified name. T, C, L and P denote theorems, corollaries, lemmas and propositions. The nine additional results for graphs belong to the quadratic article.
 
-The two import closures have 278 and 68 modules and share 13. Their union has 333 modules. Only the quadratic and combined commands import the graph applications during verification. The index includes intermediate results in stronger forms or equivalent normalizations. The table below gives some routes through the main paper.
+The two import closures have 278 and 70 modules and share 13. Their union has 335 modules. Only the quadratic and combined commands import the graph applications during verification. The index includes intermediate results in stronger forms or equivalent normalizations. The table below gives some routes through the main paper.
 
 | Location | Argument |
 | --- | --- |
 | §6.3 | Seed averaging and proof of Corollary 4 |
-| §8.3 | Time inversion and proof of Corollary 3 |
+| §8.3 | Theorem 1, including time inversion, followed by Corollary 3 |
 | §9.3 | Fixed-layer interval and cutoff count |
 | §9.4 | Prediction, early stopping, reproduction, clock proof and local tests |
 | Appendix C.1 | Discrete proof of Lemma 4 |
@@ -21,13 +21,13 @@ The following table gives implementation details for mathematical descriptions i
 | Per-coordinate bound and vertex count in §9.2 | [ShortWitness](lean/ShortWitness.lean) | `Branching.Program.ShortWitness.readKVertices` |
 | Finite count in Appendix B | [CutoffBounds](lean/CutoffBounds.lean) | `CutoffBounds.finite_count` |
 
-The matching window in §8.3 uses [`Branching.Program.Strong.select_size`](lean/ClockCounts.lean) as applied in [VariableClockBounds](lean/VariableClockBounds.lean). Appendix C.1 uses the rational approximation developed in [RationalLog](lean/RationalLog.lean). For its layer scale [`height p`](lean/SemanticScale.lean) is 2^(2p+16) and the [upper endpoint](lean/SemanticScale.lean) is 2^(height p) times the lower endpoint. Substituting q for the number of groups gives A_q = 2^(2q+16) and M = 2^(A_q), in agreement with §9.2.
+The matching window in §8.3 uses [`Branching.Program.Strong.select_size`](lean/ClockCounts.lean) as applied in [VariableClockBounds](lean/VariableClockBounds.lean). Appendix C.1 uses the rational approximation developed in [RationalLog](lean/RationalLog.lean). For its layer scale [`height p`](lean/SemanticScale.lean) is 2^(2p+16) and the [upper endpoint](lean/SemanticScale.lean) is 2^(height p) times the lower endpoint. Substituting q for the number of groups gives A_q = 2^(2q+16) and M = 2^(A_q), as defined at the beginning of Appendix B.
 
 ## Main paper and scope of the comparison
 
-Theorem 1, Corollaries 1–4 and Theorem 2 retain their earlier hypotheses, constants and quantifier order. In Theorem 1 the error assumption counts all accepted negatives. Corollaries 2 and 3 count negatives with an accepting path by the specified deadline. Theorem 2 and Corollary 4 concern prediction under the uniform law. The verifier compares each type and its universe parameters with a per-article manifest and independently checks the defining module.
+Theorem 1 is the same-deadline statement formerly numbered Corollary 2. It fixes η > 0 before the asymptotic threshold, the graph, the target and the cutoff. The bound uses only negatives accepted by T. Theorem 2 gives a finite prediction bound for total states. The prediction problem has its own proof, separate from the entropy argument for witnesses.
 
-The comparison in Sections 1.1 and 1.3 uses a separate function from [Xiao and Huang](https://arxiv.org/abs/2612.38952v1). The implication for Jukna’s length-N problem, the deduction for some (1+c)N, and the odd-parity branch with its exact completion are arguments on paper. The count of zero inputs and the zero-query advantage use their equation (4). No Lean declaration in this distribution asserts these claims about their function. Their work supplies no hypothesis to either main proof here. See [the contribution record](PROVENANCE.md) for sources and a comparison of the two models.
+The comparison in Sections 1.1 and 1.3 uses a separate function from [Xiao and Huang](https://arxiv.org/abs/2612.38952v1). The implication for Jukna’s length-N problem, the deduction for some (1+c)N, and the odd-parity branch with its exact completion are arguments on paper. The count of zero inputs and the zero-query advantage use their equation (4). No Lean declaration in this distribution asserts these claims about their function. The [SCPmath working paper](https://github.com/Science-Frontier-Organization/scpmath/blob/6f9c2f05a169ba9f690c067a4e722e284b3762e065a05646794332e94a127595/phase6/source/BOOLEAN_ONCE_PAPER.md) and its allowance for distinct rereads enter the comparison only. Neither main proof assumes a result from these sources. See [the contribution record](PROVENANCE.md) for sources and a comparison of the two models.
 
 ## Two models
 
@@ -35,12 +35,14 @@ An accepting witness is a walk whose tested literals fit the input. Silent choic
 
 | Paper | Lean entries | Interpretation checked |
 | --- | --- | --- |
-| Theorem 1 | `short_witnesses`, `rareFalsePositives`, `exponential_error`, `oneWitness` | Each positive in an arbitrary nonempty selected set has some short walk. The error condition concerns all accepted negatives. The constants and eventual cutoffs can be fixed before the graph. |
-| Corollary 1 | `weak_once`, `consistent_length`, `readKVertices`, `ordinaryReadOnce` | Distinguish universal bounds on consistent paths from a separate witness for each positive, with a simultaneous bound on every variable. The historical ordinary-model conversion accounts for a possible new vertex. The adversarial strategy game is outside this result. |
-| Corollary 2 | `filter_iff`, `filter_short`, `time_lower_bound`, `time_bound` | Truncate before pricing errors. Both sets of short witnesses use one cutoff. For R = N/(S+d+2) the constant in front of N √(ln ln R)/ln ln ln R is 2^(-45). |
+| Theorem 1 | `WitnessBounds.atCutoff`, `WitnessTimeBounds.time_lower_bound`, `filter_iff`, `filter_short` | Every selected positive has one eligible path. The same cutoff defines the negative count. The absolute constant in front of N √(ln ln R)/ln ln ln R is 2^(−45), with R = N/(S+d+2). |
+| Corollary 1 | [WitnessLowerBound](lean/WitnessLowerBound.lean) — `linearDeadline` | For fixed K and η > 0 one coefficient and starting length work for every integer T ≤ KN. The hypothesis charges only negatives with a witness by T. Cycle deletion and the exact counter filter permit the use of `short_witnesses`, which counts all accepted negatives of the filtered graph. |
+| Corollary 2 | `weak_once`, `consistent_length`, `readKVertices`, `ordinaryReadOnce` | Distinguish universal bounds on consistent paths from a separate witness for each positive, with a simultaneous bound on every variable. The historical ordinary-model conversion accounts for a possible new vertex. The adversarial strategy game is outside this result. |
 | Corollary 3 | `joint_tail_bounds`, `joint_bound`, `joint_exact`, `power_count`, `power_fraction`, `power_every` | Cube mass and mass conditional on the correct fiber have different constants. Fix 0 < α < 1 first. For the all-walk statement use exact recognition and the strict integer cutoff. |
 | Theorem 2 | `finite_bias`, `predictionTime`, `jointCounts` | The total absolute difference uses unconditioned joint masses. Verify both the factor 10 and the strict inequality. The program has at most 2^S total states. |
 | Corollary 4 | `real_observer`, `randomized_prediction`, `seeded_time`, `prediction_limit` | An independent seed can select a separate deterministic program. The reader may know that seed. The time and state caps hold seed by seed. |
+
+The two kernel checks for prediction follow the actual proof bodies. The finite theorem `MainTheorems.finite_bias` must reach `Quartic.SparseTable.sparse`, `table_count`, `cost_record`, `Dyadic.tail` and `Branching.Weighted.weighted_rank`. The limit theorem `prediction_limit` must reach `MainTheorems.finite_bias` and `seeded_time`. The zero-table argument for fixed advantage is indexed separately under Proposition 2. In an externally clocked width-W model, disjoint layers use at most (T+1)W states.
 
 ## Components of the arguments
 
@@ -66,16 +68,18 @@ The product inequality in Appendix A.2 uses `holder` and per-coordinate multipli
 
 ## Companion paper on bit-test coverage
 
-The tags P1–P6 refer to Propositions 1–6 in the quadratic paper. The six applications concern Propositions 1 and 3–6. The simulation tag covers the conversion from bits to symbol queries.
+The tags P1–P6 refer to the six propositions of the companion. The simulation tag covers the conversion from bits to symbol queries. The eight specialized results and the general promise lemma appear in the application module.
 
 
 Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = nℓ. All counts are over legal **field vectors**. The numerator counts distinct zeros with a compatible accepting walk of at most T bit tests. E counts distinct nonzeros with such a walk at that very T. Long accepting walks on nonzeros are irrelevant. The upper bounds have no size condition. An address has one owner and returns a Boolean function of that symbol. The general upper bounds allow collisions. Ordinary digits encode the least nonnegative residue.
 
 | Claim | Core declarations | What is checked |
 | --- | --- | --- |
-| Proposition 1, (1)–(2) | `local_sharp`, `standard_sharp`, `golden_all_codes`, `golden_digits`, `pair_weight`, `harmonic_count` | Each minimum bounds one numerator on the same graph. The first branch uses q and the coefficient n + binom(n,2)/Lq. The second uses q·2ⁿ and κ = (3+√5)/2. The second-branch digit volume is q·2^(T+2n). |
-| Joint error charge | [QuadraticErrorBounds](lean/QuadraticErrorBounds.lean) — `deletions`, `tangent`, `joint_charge`, `golden_split`, `golden_moment` | A chosen path supplies a large product. A deletion bound for every coordinate gives a pointwise tangent inequality. Single changes and ordered double changes are decoded from the same error vector. The proof includes E = 0. No disjointness of products is assumed. |
-| Meshulam refinement after Proposition 1 | [Meshulam](lean/Meshulam.lean) — `pairs_bound`, `mass_reflect`, `family`, `subcover`, `product_bound`, `meshulam` | A finite deletion induction proves the set-pair inequality used in the paper’s ordering argument. The shrunken subcubes bound the cardinality of the subcover. The volume charge is B per **original** product. Both B = q and B = q·2ⁿ occur in one graph theorem. |
+| Proposition 1, (1)–(2) | [SylvesterCharges](lean/SylvesterCharges.lean) — `arbitraryCode`, `ordinaryDigits`, `digitMoment` | Both alternatives concern one numerator, one graph and one deadline. For threshold q the coefficient is n + binom(n,2)/Lq. For q·2ⁿ it is 2 + 2/(3√n). The second digit volume is q·2^(T+2n). |
+| General quadratic estimate | [QuadraticErrorBounds](lean/QuadraticErrorBounds.lean) — `deletions`, `tangent`, `joint_charge`, `golden_split` | Zero diagonal and nonzero mixed coefficients give the coefficient (3+√5)/2. The more specialized bound below uses the actual dyadic Sylvester matrix. |
+| Sylvester counting | [SylvesterOrthogonality](lean/SylvesterOrthogonality.lean) — `orthogonality`, `sumSquares`, `correlation`, `matchingBound` | Binary inner-product signs give orthogonal columns before the diagonal is removed. Encode a field value by the difference of the two basis vectors for the value and its negative. Each error can contribute at most (n²+n√n)/2 ordered pairs. |
+| From pairs to a graph | [PairDecode](lean/PairDecode.lean), [SylvesterCharges](lean/SylvesterCharges.lean) — `restoration`, `pairSum`, `pairBound`, `largeProducts` | Restore the two axes from the same error. A zero slope returns the error itself and cannot contribute to a zero. Genuine charges automatically have the required roots. The tangent at n/2 works even for E = 0. No injectivity, acyclicity or disjointness condition is added. |
+| Meshulam refinement after Proposition 1 | [Meshulam](lean/Meshulam.lean) — `pairs_bound`, `mass_reflect`, `family`, `subcover`, `product_bound`, `meshulam`, `Sylvester.subcubeBound` | A finite deletion induction proves the set-pair inequality used in the paper’s ordering argument. The shrunken subcubes bound the cardinality of the subcover. The volume charge is B per **original** product. Both B = q and B = q·2ⁿ occur in one graph theorem. |
 | Normalized bounds | `arbitrary_bound`, `normalized`, `ordinary_rate`, `edge_rate`, `Transfer.at_edge` | Three additive remainders in the base-two exponent. The edge bound uses a finite distance-to-power-of-two hypothesis. Its use at the greatest prime is a separate implication. |
 | Proposition 2 | `first_windows`, `first_tight`, `error_matching` | The elementary binomial argument leaves room for a reserved prefix at the least prime. A construction uses a common injective word code. Different examples may use different codes. |
 | Proposition 3(i) | `last_book`, `error_equal`, `error_closed` | Every admissible prime works for 0 < η ≤ δ < 1, including equality. The paper gives the low-bit omission argument throughout. Lean separates equality from the easier strict inequality. |
@@ -84,9 +88,9 @@ Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = n�
 | Proposition 5 | [ExactCover](lean/ExactCover.lean) — `criterion`, `attained`, `necessary`, `standard`, `cost_formula`, `top_forced`, `cheapest`, `optimal` | An injective common word code yields the exact eligible set. One finite DAG attains it. Any competing graph with E = 0 covers a subset. For ordinary digits `forced` counts precisely the legal XOR neighbours, and `ones` measures popcount. The minimum is attained at q−1. |
 | Proposition 6 | `no_short`, `gap_min`, `empty_edge`, `empty_transfer`, `empty_last` | T < (n−1) popcount(q−1) precludes every short acceptance at zero short errors. The greatest-prime transfer works for 0 ≤ θ < 1 and δ < 1−θ. The published specialization is strict at 19/40. There is no claim at equality. |
 
-### Six direct applications
+### Nine graph results
 
-[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 213 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
+[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 226 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
 
 | Declaration | Output |
 | --- | --- |
@@ -96,6 +100,11 @@ Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = n�
 | `edge_zero` | Greatest-prime moment bound with E = 0 and no artificial η parameter. |
 | `optimum` | The arbitrary injective-code criterion on the paper's quadratic with explicit E = 0 on the realizing graph and every competitor. |
 | `empty` | At q₊ and δ < 19/40, the same T ≤ δM gives `err = 0 → win = 0`. This does not constrain longer walks. |
+| `sylvesterCoverage` | Takes the smaller of the dimension and Meshulam counts with both matching error terms. |
+| `promiseCertificates` | A single fixed exceptional set suffices in both directions. A finite DAG realizes the eligible positives simultaneously, even with collisions. Taking the maximum over exceptional sets of size at most E gives the paper’s formulation. |
+| `upperGap` | Derives the finite ordinary-digit moment inequality at s = 1/θ from the gap, without assuming a profile or moment estimate. The short-error coefficient is 2 + 2/(3√n). |
+
+The [finite regression](results/bjs/finite_cases.json) checks all 3,035 field vectors for (n,q) = (2,3), (4,5), (4,7). It tests the equation for ordered pairs using independent line-root enumeration. A separate three-bit example distinguishes individual errors from a shared exception set.
 
 ### External inputs and scope across the two papers
 
@@ -107,4 +116,4 @@ Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = n�
 
 ## Reading the combined replay
 
-The [combined report](evidence/kernel-all.log) includes 333 library modules and one application module. It records 6,729 theorem entries. The replay excludes 80 unsafe or partial entries and checks 27 repeated theorem entries under fresh names after comparing their types and universe parameters. The theorem closure uses only `propext`, `Classical.choice` and `Quot.sound`. The 21 dependency checks follow proof bodies to selected intermediate results. The manuscript comparison and the external facts listed above remain separate from replay.
+The [combined report](evidence/kernel-all.log) covers 335 library modules and one application module. It records counts of theorem entries, duplicate entries and excluded unsafe or partial declarations. Only `propext`, `Classical.choice` and `Quot.sound` occur in the theorem closure. The 28 dependency checks follow proof bodies to selected intermediate results. External inputs and manuscript correspondence require a separate reading.

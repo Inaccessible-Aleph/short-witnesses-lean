@@ -1,4 +1,4 @@
-"""Independent finite checks of the zero-error criterion, the isolation costs and both count thresholds. Standard library only."""
+"""Finite checks of certificates, error charges and coverage bounds."""
 from itertools import product
 from math import isqrt
 from collections import Counter
@@ -89,6 +89,66 @@ def example():
     return dict(n=n,q=q,tests=6,threshold=q*(1<<n),volume=len(points),
                 correct=len(zeros),errors=len(points)-len(zeros),positive_inputs=zeros)
 
+def ordered_pairs(n, q):
+    # i and j are bit vectors in F_2^d written as integers.
+    H = [[(-1) ** ((i & j).bit_count()) for j in range(n)] for i in range(n)]
+    assert all(sum(u * v for u, v in zip(H[i], H[j])) == n * (i == j)
+               for i in range(n) for j in range(n))
+    A = [[0 if i == j else H[i][j] for j in range(n)] for i in range(n)]
+
+    def gradient(x):
+        return tuple(2 * sum(xi * a for xi, a in zip(x, row)) % q for row in A)
+
+    def Q(x):
+        return sum(a * b for a, b in zip(x, gradient(x))) * pow(2, -1, q) % q
+
+    errors = pair_count = maximum = 0
+    for y in product(range(q), repeat=n):
+        value = Q(y)
+        if not value:
+            continue
+        errors += 1
+        g = gradient(y)
+        # Independent line-root enumeration, without solving via the gradient.
+        roots = []
+        for i in range(n):
+            r = [z for z in range(q) if Q(y[:i] + (z,) + y[i + 1:]) == 0]
+            assert len(r) <= 1
+            roots.append(r[0] if r else None)
+        count = 0
+        for i, j in product(range(n), repeat=2):
+            if i == j:
+                continue
+            ok = False
+            if roots[i] is not None and roots[j] is not None:
+                x = list(y)
+                x[i], x[j] = roots[i], roots[j]
+                ok = Q(x) == 0
+            assert ok == ((g[i] * g[j] - 2 * value * H[i][j]) % q == 0)
+            count += int(ok)
+        # 2 count <= n^2 + n^(3/2), with no floating point operations.
+        assert max(0, 2 * count - n * n) ** 2 <= n ** 3
+        pair_count += count
+        maximum = max(maximum, count)
+    return dict(n=n, q=q, vectors=q**n, errors=errors, pairs=pair_count, maximum=maximum)
+
+
+def shared_budget():
+    # On three bits each of the two positives has three one-test witnesses.
+    positives = {(0, 0, 0), (1, 1, 1)}
+    negatives = set(product(range(2), repeat=3)) - positives
+    def exceptions(x, i):
+        return {y for y in negatives if y[i] == x[i]}
+    a, b = sorted(positives)
+    per_word = min(len(exceptions(x, i)) for x in positives for i in range(3))
+    shared = min(len(exceptions(a, i) | exceptions(b, j))
+                 for i, j in product(range(3), repeat=2))
+    assert (per_word, shared) == (3, 4)
+    return dict(individual=per_word, shared=shared)
+
+
 if __name__=="__main__":
     if not __debug__:raise RuntimeError("Use Python without -O to run the finite checks")
-    print(json.dumps(dict(counterexample=example(),exhaustive=[tiny(2,3),tiny(4,5),tiny(4,7)],odd_levels=more(),examples=primes()),indent=2))
+    print(json.dumps(dict(counterexample=example(),exhaustive=[tiny(2,3),tiny(4,5),tiny(4,7)],odd_levels=more(),examples=primes(),
+                          spectral=[ordered_pairs(n, q) for n, q in [(2, 3), (4, 5), (4, 7)]],
+                          shared_budget=shared_budget()),indent=2))

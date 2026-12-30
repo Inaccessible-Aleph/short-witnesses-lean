@@ -8,24 +8,37 @@ open scoped Classical Topology
 variable {I J K V : Type} [Fintype I] [Fintype J] [Field K] [Fintype K]
 variable (A : I → I → K)
 
+/-- Slope of the quadratic on the line through an error vector. -/
+def slope (y : I → K) (i : I) := quad A (y + spike i 1) - quad A y
+
+/-- Decode only when each requested axis has a unique root. Otherwise
+return the error itself, so no zero receives a spurious double charge. -/
+def restore (y : I → K) (s : Finset I) : I → K :=
+  if ∀ i ∈ s, slope A y i ≠ 0 then recover A y s else y
+
 def mass (E : Finset (I → K)) (s : Finset I) (x : I → K) : ℝ :=
-  (E.filter fun y ↦ recover A y s = x).card
+  (E.filter fun y ↦ restore A y s = x).card
 
 omit [Fintype K] in
 theorem decoded (zero : ∀ i, A i i = 0) {x y : I → K}
     (bad : quad A y ≠ 0) (s : Finset I) (off : ∀ i ∉ s, y i = x i)
     (roots : ∀ i ∈ s, quad A (y + spike i (x i - y i)) = 0) :
-    recover A y s = x := by
+    restore A y s = x := by
+  have valid : ∀ i ∈ s, slope A y i ≠ 0 := by
+    intro i hi h
+    have r := roots i hi
+    rw [affine A y i (zero i)] at r
+    unfold slope at h
+    rw [h, mul_zero, add_zero] at r
+    exact bad r
+  rw [restore, ite_eq_left valid]
   funext i
   unfold recover
   by_cases hi : i ∈ s
   · simp only [hi, ↓reduceIte]
     have r := roots i hi
     rw [affine A y i (zero i)] at r
-    have h : quad A (y+spike i 1) - quad A y ≠ 0 := by
-      intro he
-      rw [he,mul_zero,add_zero] at r
-      exact bad r
+    have h : quad A (y+spike i 1) - quad A y ≠ 0 := valid i hi
     have b : -quad A y / (quad A (y+spike i 1) - quad A y) = x i - y i := by
       apply (div_eq_iff h).mpr
       linear_combination -r
@@ -61,12 +74,12 @@ theorem pair_count (zero : ∀ i, A i i = 0) (mix : ∀ i j, i ≠ j → A i j +
       by_cases d : k = i
       · subst k; simpa [y,spike] using h
       · rw [off k d]; exact hx k
-    have r : recover A y {i} = x := by
+    have r : restore A y {i} = x := by
       apply decoded A zero (y:=y) bad
       · simpa using off
       · intro k hk
         rw [mem_singleton.mp hk,undo x y i off,good]
-    have low : 1 ≤ (E.filter fun v ↦ recover A v {i} = x).card :=
+    have low : 1 ≤ (E.filter fun v ↦ restore A v {i} = x).card :=
       card_pos.mpr ⟨y,mem_filter.mpr ⟨ey,r⟩⟩
     have one : 1 ≤ mass A E {i} x := by unfold mass; exact_mod_cast low
     exact remote'.not_ge (one.trans (single_le_sum (f:=fun k ↦ mass A E {k} x)

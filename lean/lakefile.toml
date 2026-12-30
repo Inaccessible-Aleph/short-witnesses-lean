@@ -345,6 +345,8 @@ roots = [
   "Realize",
   "SmallProducts",
   "SplitMass",
+  "SylvesterCharges",
+  "SylvesterOrthogonality",
   "SymbolConversion",
   "SymbolSuccessors",
   "TightCodes",

@@ -758,3 +758,95 @@ Branching.Program.Encoded.Optimum.empty_last (bhp : Branching.Program.Encoded.Ha
                   ∀ (x : Fin n → ZMod q),
                     ¬G.Short T (Branching.Program.Encoded.bits Prod.fst Branching.Program.Encoded.Coding.binary x)
 'Branching.Program.Encoded.Optimum.empty_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.orthogonality {n : ℕ} (d : ℕ) (hn : n = 2 ^ d) (j k : Fin n) :
+  ∑ i, Branching.Program.Encoded.Sylvester.sign ↑i ↑j * Branching.Program.Encoded.Sylvester.sign ↑i ↑k =
+    if j = k then ↑n else 0
+'Branching.Program.Encoded.Sylvester.orthogonality' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.sumSquares {n : ℕ} (d : ℕ) (hn : n = 2 ^ d) (f : Fin n → ℝ) :
+  ∑ i, (∑ j, Branching.Program.Encoded.Sylvester.sign ↑i ↑j * f j) ^ 2 = ↑n * ∑ j, f j ^ 2
+'Branching.Program.Encoded.Sylvester.sumSquares' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.correlation {n : ℕ} (d : ℕ) (hn : n = 2 ^ d) (a b : Fin n → ℝ) :
+  2 * ∑ i, ∑ j, Branching.Program.Encoded.Sylvester.sign ↑i ↑j * (a i * b j) ≤ √↑n * (∑ i, a i ^ 2 + ∑ j, b j ^ 2)
+'Branching.Program.Encoded.Sylvester.correlation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.matchingBound {K : Type} [Field K] [Fintype K] {n : ℕ} (d : ℕ) (hn : n = 2 ^ d)
+  (two : 2 ≠ 0) (a b : Fin n → K) :
+  (∑ i, ∑ j, if a i ≠ 0 ∧ a i = (-1) ^ (Nat.digits 2 (↑i &&& ↑j)).sum * b j then 1 else 0) ≤ (↑n ^ 2 + ↑n * √↑n) / 2
+'Branching.Program.Encoded.Sylvester.matchingBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.restoration {n q : ℕ} [Fact (Nat.Prime q)] {y : Fin n → ZMod q}
+  (bad : Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) y ≠ 0) (i j : Fin n) (ne : i ≠ j)
+  (s : Finset (Fin n)) (hs : ∀ (k : Fin n), k ∈ s ↔ k = i ∨ k = j)
+  (good :
+    Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n)
+        (Branching.Program.Encoded.HarmonicBound.restore (Branching.Program.Encoded.sylvester q n) y s) =
+      0) :
+  have g := Branching.Program.Encoded.HarmonicBound.slope (Branching.Program.Encoded.sylvester q n) y;
+  g i ≠ 0 ∧
+    g i =
+      (-1) ^ (Nat.digits 2 (↑i &&& ↑j)).sum *
+        (2 * Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) y / g j)
+'Branching.Program.Encoded.Sylvester.restoration' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.pairSum {I K : Type} [Fintype I] [Field K] (A : I → I → K) (E P : Finset (I → K)) :
+  ∑ x ∈ P, Branching.Program.Encoded.HarmonicBound.pairs A E x =
+    ∑ y ∈ E, Branching.Program.Encoded.Sylvester.chargesAt A P y
+'Branching.Program.Encoded.Sylvester.pairSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.pairBound {n q : ℕ} [Fact (Nat.Prime q)] (d : ℕ) (hn : n = 2 ^ d) (p : 2 < q)
+  (E P : Finset (Fin n → ZMod q))
+  (bad : ∀ y ∈ E, Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) y ≠ 0)
+  (good : ∀ x ∈ P, Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) x = 0) :
+  ∑ x ∈ P, Branching.Program.Encoded.HarmonicBound.pairs (Branching.Program.Encoded.sylvester q n) E x ≤
+    (↑n ^ 2 + ↑n * √↑n) / 2 * ↑E.card
+'Branching.Program.Encoded.Sylvester.pairBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.largeProducts {n q : ℕ} [Fact (Nat.Prime q)] {J V : Type} [Fintype J] (d : ℕ)
+  (hn : n = 2 ^ d) (p : 2 < q) (owner : J → Fin n) (code : J → ZMod q → Bool) (G : Branching.Program.Witness.Graph J V)
+  (T : ℕ) :
+  ↑(Branching.Program.Encoded.correct (Branching.Program.Encoded.sylvester q n) owner code G T).card ≤
+    ↑(Branching.Program.Encoded.HarmonicBound.Separation.small (Branching.Program.Encoded.sylvester q n) owner code G T
+            (Branching.Program.Encoded.HarmonicBound.Separation.cutoff n q)).card +
+      Branching.Program.Encoded.Sylvester.errorCoefficient n *
+        ↑(Branching.Program.Encoded.errors (Branching.Program.Encoded.sylvester q n) owner code G T).card
+'Branching.Program.Encoded.Sylvester.largeProducts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.arbitraryCode {n q : ℕ} [Fact (Nat.Prime q)] {J V : Type} [Fintype J] (d : ℕ)
+  (hn : n = 2 ^ d) (owner : J → Fin n) (code : J → ZMod q → Bool) (G : Branching.Program.Witness.Graph J V) (T : ℕ)
+  (h : 2 ≤ n) (p : n < q) :
+  have enc := fun x j => code j (x (owner j));
+  ↑(Branching.Program.Encoded.Coverage.win G T enc) ≤
+    min
+      (↑q * ↑(Branching.Program.Encoded.monomials (Fintype.card J) T) +
+        Branching.Program.Encoded.HarmonicBound.factor n q * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+      (↑q * 2 ^ n * ↑(Branching.Program.Encoded.monomials (Fintype.card J) T) +
+        Branching.Program.Encoded.Sylvester.errorCoefficient n * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+'Branching.Program.Encoded.Sylvester.arbitraryCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.subcubeBound {n q : ℕ} [Fact (Nat.Prime q)] {J V : Type} [Fintype J] (d : ℕ)
+  (hn : n = 2 ^ d) (owner : J → Fin n) (code : J → ZMod q → Bool) (G : Branching.Program.Witness.Graph J V) (T : ℕ)
+  (h : 2 ≤ n) (p : n < q) :
+  have enc := fun x j => code j (x (owner j));
+  have R := Branching.Program.Encoded.HarmonicBound.Separation.Subcubes.bound (Fintype.card J) T;
+  ↑(Branching.Program.Encoded.Coverage.win G T enc) ≤
+    min
+      (↑q * R + Branching.Program.Encoded.HarmonicBound.factor n q * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+      (↑q * 2 ^ n * R +
+        Branching.Program.Encoded.Sylvester.errorCoefficient n * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+'Branching.Program.Encoded.Sylvester.subcubeBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.ordinaryDigits {n q : ℕ} [Fact (Nat.Prime q)] {V : Type} {w : ℕ} (d : ℕ)
+  (hn : n = 2 ^ d) (G : Branching.Program.Witness.Graph (Fin n × Fin w) V) (T : ℕ) (h : 2 ≤ n) (p : n < q)
+  (width : w = Nat.clog 2 q) :
+  ↑(Branching.Program.Encoded.Coverage.win G T Branching.Program.Encoded.Coverage.std) ≤
+    min
+      (↑q * 2 ^ T * min (Branching.Program.Encoded.HarmonicBound.harmonicSum q ^ (n - 1)) (2 ^ n) +
+        Branching.Program.Encoded.HarmonicBound.factor n q *
+          ↑(Branching.Program.Encoded.Coverage.err G T Branching.Program.Encoded.Coverage.std))
+      (↑q * 2 ^ (T + 2 * n) +
+        Branching.Program.Encoded.Sylvester.errorCoefficient n *
+          ↑(Branching.Program.Encoded.Coverage.err G T Branching.Program.Encoded.Coverage.std))
+'Branching.Program.Encoded.Sylvester.ordinaryDigits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.digitMoment {n q : ℕ} [Fact (Nat.Prime q)] {V : Type} {w : ℕ} (d : ℕ)
+  (hn : n = 2 ^ d) (p : 2 < q) (G : Branching.Program.Witness.Graph (Fin n × Fin w) V) (T : ℕ) (room : q ≤ 2 ^ w)
+  {b : ℕ → ℕ} {s : ℝ} {c : ℕ} (hs : 0 ≤ s) (fit : Branching.Program.Encoded.HarmonicBound.Separation.FitsBits q b)
+  (cap : Branching.Program.Encoded.HarmonicBound.Separation.moment w q b s ≤ 2 ^ (w + c)) :
+  ↑(Branching.Program.Encoded.correct (Branching.Program.Encoded.sylvester q n) Prod.fst
+          Branching.Program.Encoded.Coding.binary G T).card ≤
+    2 ^ (↑(n * w) - s * (↑(n * w) - ↑T) + (s * (↑w + ↑n) + ↑c * ↑n)) +
+      Branching.Program.Encoded.Sylvester.errorCoefficient n *
+        ↑(Branching.Program.Encoded.errors (Branching.Program.Encoded.sylvester q n) Prod.fst
+              Branching.Program.Encoded.Coding.binary G T).card
+'Branching.Program.Encoded.Sylvester.digitMoment' depends on axioms: [propext, Classical.choice, Quot.sound]

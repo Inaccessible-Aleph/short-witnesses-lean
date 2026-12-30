@@ -89,3 +89,32 @@ Branching.Program.Encoded.Applications.empty {δ : ℝ} (bhp : Branching.Program
                 Branching.Program.Encoded.Coverage.err G T Branching.Program.Encoded.Coverage.std = 0 →
                   Branching.Program.Encoded.Coverage.win G T Branching.Program.Encoded.Coverage.std = 0
 'Branching.Program.Encoded.Applications.empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Applications.sylvesterCoverage {n q : ℕ} [Fact (Nat.Prime q)] {J V : Type} [Fintype J] (d : ℕ)
+  (hn : n = 2 ^ d) (h : 2 ≤ n) (p : n < q) (owner : J → Fin n) (code : J → ZMod q → Bool)
+  (G : Branching.Program.Witness.Graph J V) (T : ℕ) :
+  have enc := fun x j => code j (x (owner j));
+  have D :=
+    min (↑(Branching.Program.Encoded.monomials (Fintype.card J) T))
+      (Branching.Program.Encoded.HarmonicBound.Separation.Subcubes.bound (Fintype.card J) T);
+  ↑(Branching.Program.Encoded.Coverage.win G T enc) ≤
+    min
+      (↑q * D + Branching.Program.Encoded.HarmonicBound.factor n q * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+      (↑q * 2 ^ n * D + (2 + 2 / (3 * √↑n)) * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+'Branching.Program.Encoded.Applications.sylvesterCoverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Applications.promiseCertificates {X J : Type} [Fintype X] [Fintype J] (enc : X → J → Bool)
+  (P D : Set X) (T : ℕ) :
+  have eligible := fun x => x ∈ P ∧ ∃ s, s.card ≤ T ∧ ∀ (y : X), (∀ j ∈ s, enc y j = enc x j) → y ∈ P ∨ y ∈ D;
+  (∀ (V : Type) (G : Branching.Program.Witness.Graph J V),
+      (∀ (y : X), G.Short T (enc y) → y ∈ P ∨ y ∈ D) → ∀ x ∈ P, G.Short T (enc x) → eligible x) ∧
+    ∃ V G,
+      Finite V ∧
+        Branching.Program.Encoded.Coding.DAG G ∧
+          (∀ (y : X), G.Short T (enc y) → y ∈ P ∨ y ∈ D) ∧ ∀ x ∈ P, G.Short T (enc x) ↔ eligible x
+'Branching.Program.Encoded.Applications.promiseCertificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Applications.upperGap {n q w : ℕ} [Fact (Nat.Prime q)] {V : Type} {θ : ℝ} (d : ℕ)
+  (hn : n = 2 ^ d) (p : 2 < q) (width : w = Nat.clog 2 q) (half : 1 / 2 ≤ θ) (less : θ < 1)
+  (near : 2 ^ w ≤ ↑q + 2 ^ (θ * ↑w)) (G : Branching.Program.Witness.Graph (Fin n × Fin w) V) (T : ℕ) :
+  ↑(Branching.Program.Encoded.Coverage.win G T Branching.Program.Encoded.Coverage.std) ≤
+    2 ^ (↑(n * w) - 1 / θ * (↑(n * w) - ↑T) + (1 / θ * (↑w + ↑n) + 4 * ↑n)) +
+      (2 + 2 / (3 * √↑n)) * ↑(Branching.Program.Encoded.Coverage.err G T Branching.Program.Encoded.Coverage.std)
+'Branching.Program.Encoded.Applications.upperGap' depends on axioms: [propext, Classical.choice, Quot.sound]

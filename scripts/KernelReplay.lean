@@ -43,8 +43,8 @@ unsafe def main (args : List String) : IO Unit := do
   let scope := args.headD ""
   let expected ← match scope with
     | "main" => pure 278
-    | "bjs" => pure 69
-    | "all" => pure 334
+    | "bjs" => pure 71
+    | "all" => pure 336
     | _ => throw (IO.userError "choose main, bjs or all")
   let path : System.FilePath := (args.drop 1).headD "objects"
   let mut project : NameSet := {}
@@ -109,6 +109,26 @@ unsafe def main (args : List String) : IO Unit := do
       if !c.isUnsafe && !c.isPartial then roots := roots.insert name
   checkAxioms checked roots
   let coverage := [
+    (`Branching.Program.Encoded.Applications.promiseCertificates,
+      [`Branching.Program.Encoded.Coding.acyclic,
+       `Branching.Program.Encoded.Coding.accepts]),
+    (`Branching.Program.Encoded.Applications.upperGap,
+      [`Branching.Program.Encoded.HarmonicBound.Separation.profile,
+       `Branching.Program.Encoded.Sylvester.digitMoment,
+       `Branching.Program.Encoded.Sylvester.pairBound]),
+    (`Branching.Program.Encoded.Applications.sylvesterCoverage,
+      [`Branching.Program.Encoded.Sylvester.arbitraryCode,
+       `Branching.Program.Encoded.Sylvester.subcubeBound,
+       `Branching.Program.Encoded.Sylvester.largeProducts,
+       `Branching.Program.Encoded.HarmonicBound.Separation.joint_charge,
+       `Branching.Program.Encoded.Sylvester.pairBound,
+       `Branching.Program.Encoded.Sylvester.restoration,
+       `Branching.Program.Encoded.Sylvester.matchingBound,
+       `Branching.Program.Encoded.Sylvester.orthogonality]),
+    (`Branching.Program.Encoded.Sylvester.ordinaryDigits,
+      [`Branching.Program.Encoded.Sylvester.largeProducts,
+       `Branching.Program.Encoded.Sylvester.pairSum,
+       `Branching.Program.Encoded.Sylvester.correlation]),
     (`Branching.Program.Encoded.Applications.subcubes,
       [`Branching.Program.Encoded.HarmonicBound.Separation.Subcubes.meshulam,
        `Branching.Program.Encoded.HarmonicBound.Separation.Subcubes.product_bound,
@@ -180,6 +200,20 @@ unsafe def main (args : List String) : IO Unit := do
        `Branching.Program.Encoded.HarmonicBound.Separation.Transfer.least,
        `Branching.Program.Encoded.HarmonicBound.PrimeWindows.from_upper])]
   let boolean := [
+    (`Branching.Program.linearDeadline,
+      [`Branching.Program.short_witnesses,
+       `Branching.Program.Time.cap,
+       `CutoffEstimates.filter_iff,
+       `CutoffEstimates.filter_short]),
+    (`Branching.Program.MainTheorems.finite_bias,
+      [`Branching.Program.Quartic.SparseTable.sparse,
+       `Branching.Program.Quartic.SparseTable.table_count,
+       `Branching.Program.Quartic.SparseTable.cost_record,
+       `Branching.Program.Dyadic.tail,
+       `Branching.Weighted.weighted_rank]),
+    (`Branching.Program.prediction_limit,
+      [`Branching.Program.MainTheorems.finite_bias,
+       `Branching.Program.seeded_time]),
     (`Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid,
       [`Branching.Program.ClockEntropy.EqualMarginal.Law.step,
        `Branching.Program.ClockEntropy.EqualMarginal.Law.retain,

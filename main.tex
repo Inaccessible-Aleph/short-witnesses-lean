@@ -25,7 +25,7 @@
 \author{Jiale Tang\\[3pt]
   \normalsize Southern University of Science and Technology\\[1pt]
   \normalsize\href{mailto:12611255@mail.sustech.edu.cn}{\texttt{12611255@mail.sustech.edu.cn}}}
-\date{December 30, 2026}
+\date{December 31, 2026}
 % Keep the printed text at the article class's 11pt size and normal leading.
 \makeatletter
 \renewcommand{\@maketitle}{%
@@ -91,31 +91,33 @@
 \maketitle
 \thispagestyle{empty}
 \begin{abstract}
-We prove two time--space lower bounds for the same explicit Boolean
-quartic \(F_N\), computable in polynomial time. For either target \(b\) and every fixed \(K\ge1\), an exact nondeterministic program
-for \(F_N^{-1}(b)\) needs \(2^{\Omega_K(N)}\) vertices if each positive
-has a witness of at most \(KN\) bit tests, with arbitrary repetitions.
-A quantitative bound on partial coverage charges only false positives
-with witnesses by the same deadline. In particular, in every exact
-polynomial-size program and for each fixed \(0<\alpha<1\), all but a
-\(2^{-N^\alpha}\) fraction of positives require
-\(\Omega(N\sqrt{\ln\ln N}/\ln\ln\ln N)\) tests on every accepting path.
+We study two ways to compute a fixed polynomial-time Boolean quartic
+\(F_N\) by adaptive bit tests. First, how quickly can a nondeterministic
+program certify many inputs in either fiber? Count both correct and
+incorrect acceptances by the same deadline \(T\), ignoring all later
+acceptances. If a program with \(2^S\) vertices covers \(2^{N-d}\)
+positives and at most \(2^{(1-\eta)N}\) negatives by that deadline,
+then for fixed \(\eta>0\) and \(R=N/(S+d+2)\to\infty\),
+\[
+       T=\Omega\!\left(N\frac{\sqrt{\ln\ln R}}{\ln\ln\ln R}\right).
+\]
+This permits arbitrary repetitions. At polynomial size and with exact
+recognition, all but a \(2^{-N^\alpha}\) fraction of positives require
+this order of time with \(R=N\), for every fixed \(0<\alpha<1\).
 
-We next ask how well a program can predict \(F_N\)
-from the state reached after \(T\) adaptive bit queries on a uniform
-input. With at most \(2^S\) states and advantage
-\(\delta=2\Pr[\mathrm{correct}]-1>0\), we prove
+Second, how much can an observer infer from a deterministic program's
+state after \(T\) queries on a uniform input? Even if the observer sees
+an independent seed selecting the program, advantage
+\(\delta=2\Pr[\mathrm{correct}]-1>0\) with at most \(2^S\) states
+per seed requires
 \[
  T\ge(3/50-o(1))N\log_2 R_\delta,\qquad
  R_\delta=\frac{N}{S+\log_2(2/\delta)}\longrightarrow\infty .
 \]
-This holds even when an independent seed selects the program and the
-observer knows the seed. At polynomial size, constant advantage
-therefore costs \(\Omega(N\log N)\) queries. Both proofs use two
-sparse input changes to expose a bilinear form. Ordered certificates
-preserve an accepting path in the first proof, while replaying four
-trajectories controls a signed average in the second. We formalize
-both arguments in Lean.
+Both proofs expose a bilinear form by two sparse input changes.
+The first uses ordered certificates to preserve a witness. The second
+replays four trajectories with weights that preserve a signed average.
+Both arguments are formalized in Lean.
 \end{abstract}
 
 \clearpage
@@ -123,37 +125,61 @@ both arguments in Lean.
 
 \section{Introduction}\label{intro}
 
-A budget of \(2N\) tests allows two scans of the input, or \(N\)
-tests of one bit and \(N\) tests elsewhere. Even with a different
-path for each input, an exact program for either fiber of our quartic
-needs exponential size to give every positive a witness within any
-fixed multiple of \(N\). On uniform inputs, predicting the same function
-with \(51\%\) accuracy costs polynomial-size programs \(\Omega(N\log N)\)
-queries. Logarithms are binary except for \(\ln\).
+A computation may spend \(2N\) tests on two complete scans or devote
+half its budget to a single bit. What can a small program do with this
+freedom? We ask first whether each positive input can have \emph{some}
+short accepting path. We then ask what the state of a deterministic
+program reveals about the answer on a random input. For the same
+explicit quartic \(F_N\) we obtain superlinear lower bounds in both
+settings. Logarithms are binary except for \(\ln\).
 
-\subsection{Short witnesses}
-In a nonuniform directed acyclic graph with source and accepting sink, each
-edge is silent or tests \(x_i=e\). An input is accepted if it satisfies all tests
-on some source-to-sink path. A path is \emph{consistent} if some input does so. We count all \(V\) vertices and every test
-including repetitions, with silent guesses free. Positives for
-target \(b\) are the inputs with \(F_N(x)=b\).
+\subsection{Acceptance by a common deadline}\label{clockintro}
+Consider a nonuniform directed acyclic graph with a source, an accepting
+sink and \(V\le 2^S\) vertices in total. An edge is silent or tests
+\(x_i=e\). A path is consistent with \(x\) if all its tests hold on
+\(x\), and consistent if such an input exists. Write \(\tau(x)\) for the
+fewest tests on a consistent source-to-sink path for \(x\), counting
+repetitions. Silent choices are free and \(\tau(x)=+\infty\) on rejection.
 
-\begin{theorem}[Short witnesses]\label{thmb}
-Fix \(K\ge1\), \(0<\eta\le1\) and \(b\in\{0,1\}\).
-Suppose a program with \(V\le 2^S\) vertices accepts at most
-\(2^{(1-\eta)N}\) inputs with \(F_N(x)\ne b\).
-Let \(L_+\) be any nonempty set of distinct accepted inputs with \(F_N(x)=b\),
-and suppose that for each \(x\in L_+\) there is an accepting source-to-sink
-path consistent with \(x\) using at most \(KN\) tests. Then
+Fix either target \(b\in\{0,1\}\). The positives are \(F_N^{-1}(b)\).
+At deadline \(T\) put \(\mathsf{Short}_T(x)=[\tau(x)\le T]\) and
+\(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\). For an absolute constant
+\(c_\star>0\) fixed in Section~\ref{errproof}, write
 \[
-                 S+N-\log |L_+|=\Omega_{K,\eta}(N).
+  \psi(y)=\sqrt y/\ln y,\qquad B_N(z)=c_\star N\psi(\ln\ln z)
+  \quad (y,\ln\ln z>1).
 \]
+
+\begin{theorem}[Acceptance by a common deadline]\label{time}
+Fix \(\eta>0\). Let \(L_+\) be any nonempty subset of \(F_N^{-1}(b)\).
+Put \(d=N-\log|L_+|\) and \(R=N/(S+d+2)\). For any integer \(T\ge0\),
+\[
+ \max_{x\in L_+}\tau(x)\le T
+ \quad\text{and}\quad |E_T|\le 2^{(1-\eta)N}
+ \qquad\Longrightarrow\qquad T\ge B_N(R)
+\]
+for all sufficiently large \(R\), with threshold depending only on \(\eta\).
 \end{theorem}
 
+Only one witness per covered positive needs to meet the deadline.
+Even a program that eventually accepts every input is subject to the
+bound. At \(\eta=1\) one early error is allowed, and at \(\eta>1\)
+none are. The deadline matters in the proof. Cutting a path into \(p\)
+pieces and splicing them can spend \(p\ce{T/p}>T\) tests. We first
+enforce the budget with a counter, at most doubling the space.
+
+\begin{corollary}[A linear test budget]\label{thmb}
+Fix \(K\ge1\), \(\eta>0\) and \(T=\fl{KN}\). If a nonempty set
+\(L_+\) of positives is covered by \(T\) and \(|E_T|\le2^{(1-\eta)N}\),
+\[
+                S+N-\log|L_+|=\Omega_{K,\eta}(N).
+\]
+\end{corollary}
+Indeed, if \(R\) were unbounded, \(B_N(R)/N\) would eventually exceed \(K\) along a subsequence.
 Each fiber has density at least \(1/16\) for large \(N\)
-(Lemma~\ref{degree}), so \(N-\log|L_+|\le4\) at full coverage.
-Under this error bound \(S=o(N)\) permits only a
-\(2^{-\Omega_{K,\eta}(N)}\) fraction of positives within \(KN\) tests.
+(Lemma~\ref{degree}). Thus \(S=o(N)\) permits only a
+\(2^{-\Omega_{K,\eta}(N)}\) fraction of positives by this deadline.
+The conclusion also holds when the error bound counts all accepted negatives.
 
 \begin{corollary}[Consistent paths and ordinary strong read-once]\label{jukna}
 Exact recognition of either fiber of \(F_N\) requires \(2^{\Omega(N)}\)
@@ -169,7 +195,7 @@ constant in the exponent depending on \(k\).
 \begin{proof}
 Each condition supplies a path of at most \(N\) tests per positive.
 For quota \(k\), sum all occurrence counts on the same path to
-obtain \(kN\). Apply Theorem~\ref{thmb} with zero errors and \(\eta=1\).
+obtain \(kN\). Apply Corollary~\ref{thmb} with zero errors and \(\eta=1\).
 \end{proof}
 
 Parts (i) and (ii) answer Jukna's Problems
@@ -181,38 +207,13 @@ would yield an accepted negative. Thus \(N\) tests force one read per
 bit, giving (ii) by Jukna's observation~\cite[p.~477]{jukweb}. Our independent proof
 allows arbitrary fixed \(K\) (Section~\ref{prior}).
 
-\phantomsection\pp{Superlinear time}\label{clockintro}
-Let \(\tau(x)\) be the fewest tests on a path accepting \(x\), or
-\(+\infty\) on rejection. Write \(\mathsf{Short}_T(x)=[\tau(x)\le T]\),
-\(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\). For \(y>1,\ \ln\ln z>1\) put
-\[
-   \psi(y)=\frac{\sqrt y}{\ln y},
-   \qquad B_N(z)=2^{-45}N\psi(\ln\ln z).
-\]
-\begin{corollary}[Time with errors charged at the same cutoff]\label{time}
-Fix \(\eta>0\). Let \(V\le2^S\) and let \(L_+\) be a nonempty
-subset of \(F_N^{-1}(b)\). Put \(d=N-\log|L_+|\) and \(R=N/(S+d+2)\).
-For any integer \(T\ge0\), suppose
-\[
-   \max_{x\in L_+}\tau(x)\le T
-   \qquad\text{and}\qquad |E_T|\le 2^{(1-\eta)N}.
-\]
-Then \(T\ge B_N(R)\) for all sufficiently large \(R\), with threshold
-depending only on \(\eta\). In particular, for fixed \(K\ge1\) and
-\(T=\fl{KN}\), we have \(S+d=\Omega_{K,\eta}(N)\).
-\end{corollary}
-
-Theorem~\ref{thmb} counts all accepted negatives. To charge only
-\(E_T\), store the remaining budget, initially \(\min(T,V-1)\)
-by acyclicity, using at most \(V^2\) vertices. Truncate before cutting,
-since recombination could use \(p\ce{T/p}>T\) tests
-(Section~\ref{errproof}). This allows one short error at \(\eta=1\) and
-none at \(\eta>1\). Take \(X\) uniform for the following consequence.
+\pp{How many positives can finish early?}
+Let \(X\) be uniform on the cube.
 \begin{corollary}[Time and the fraction of early positives]\label{early}
 Fix \(\eta>0\) and a function \(a\colon\mathbb R\to\mathbb R\)
 with \(a(x)\to\infty\) as \(x\to\infty\). Write
 \[
- B_a=2^{-47}N\psi(a(N)),\qquad
+ B_a=(c_\star/4)N\psi(a(N)),\qquad
  U_a=\exp\!\left(\exp\!\left(a(N)/4\right)\right).
 \]
 For all sufficiently large \(N\) depending only on \(a,\eta\), any
@@ -241,7 +242,11 @@ The \hyperref[proofearly]{proof} concludes Section~\ref{errproof}. The exception
 the program (Proposition~\ref{unit}).
 
 \subsection{Prediction from an adaptive state}
-Each deterministic state queries a bit and branches on its value
+A state can carry useful information even when it certifies neither
+answer. In this second problem there is no accepting path to choose.
+The observer sees the state at time \(T\) and, when present, the seed.
+The query history is available only to the extent that the state
+records it. Each deterministic state queries a bit and branches on its value
 or is terminal and stays fixed. We count all states and allow both
 cycles and repeated tests. For uniform \(X\), let \(Y_T\) be the state
 at time \(T\). Choosing the majority bit in each state maximizes
@@ -265,7 +270,9 @@ with the integer logarithm of zero defined to be zero. Then
 \]
 \end{theorem}
 
-The resulting real lower bound on \(T\) first becomes positive at \(L=576\).
+Thus \(T\ge(3/50)N(L-O(\log L))\) at this precision as \(L\to\infty\). A layered computation with an
+external clock and width \(W\) can use disjoint layers, charging
+\(S=\ce{\log((T+1)W)}\) including terminal states.
 
 \begin{corollary}[Prediction and randomization]\label{rand}
 Suppose a program predicts \(F_N\) on uniform inputs with advantage
@@ -282,9 +289,12 @@ at least \((3/50-o(1))N\log N\) queries.
 
 For \(S=N^{o(1)}\) and \(\delta=2^{-N^\theta}\) with fixed
 \(0<\theta<1\), the coefficient of \(N\log N\) is at least
-\(3(1-\theta)/50-o(1)\). The \hyperref[proofrand]{averaging argument} concludes
-Section~\ref{sampleproof}. Section~\ref{predrepro} treats early stopping
-and layered programs.
+\(3(1-\theta)/50-o(1)\). For fixed advantage the proof in
+Section~\ref{query} needs no table of sampled addresses. At small bias
+a rare failure can overwhelm the signal. Section~\ref{sampleproof}
+uses a sparse record of visits to normalize the contribution of
+\emph{each input} before taking the signed average. The
+\hyperref[proofrand]{proof of Corollary~\ref{rand}} follows there.
 
 \subsection{Comparison with earlier work}\label{prior}
 
@@ -300,9 +310,13 @@ and \(h_2(\kappa)+\kappa<1/(8C_0)\), where \(h_2\) is binary entropy.
 Since each walk accepting a positive reads every bit, \(T\) tests
 can repeat at most \(T-N\) distinct bits. Thus \(m=\Theta(N)\)
 gives a bound at \((1+c)N\) for some \(c>0\).
-Two scans exceed the reread allowance yet fit Theorem~\ref{thmb}
-at \(K=2\). Conversely the reread rule allows arbitrarily many tests
-of one auxiliary bit.
+The SCPmath working paper~\cite[Theorem~1]{scpmath} states a
+linear allowance for distinct rereads and this small increase in
+total time. Its accompanying note reduces \(k\) distinct rereads to
+read-once coverage by guessing the repeated addresses and their values.
+Two scans fit Corollary~\ref{thmb} at \(K=2\) and exceed the reread
+allowance. Conversely the reread rule allows arbitrarily many tests
+of one auxiliary bit. These examples compare restrictions on walks.
 
 \pp{A parity counterexample}
 Given the remaining bits, \(g_N=1\) fixes the first \(4u\) bits of
@@ -352,6 +366,12 @@ deterministic Boolean programs. Table~\ref{baselines} compares our
 bound with Beame, Saks, Sun and Vee (BSSV)~\cite{bssv}, whose \(G_n\)
 uses \(n\) vector bits and \(2n-1\) Hankel bits.
 
+Theorem~\ref{thma} bounds the best readout of an adaptive state on
+uniform inputs. At polynomial size it rules out even a fixed positive
+advantage in \(o(N\log N)\) queries. We bound signed correlation within each
+record, then sum the absolute bounds. A bound on certificates for
+one fiber alone would leave open how well a state predicts the more
+frequent answer in a mixed class.
 \begin{table}[ht]
 \centering
 \caption{Adaptive bit queries, \(R=N/S\to\infty\), \(S\ge1\).
@@ -391,7 +411,9 @@ and Appendix~\ref{quadratic} records the earlier quadratic comparison.
 Zhou and Li~\cite[\S4.2, Theorem B.2(a)]{zhou} obtained rank \(D/2\)
 for the full binary \mbox{Cauchy--trace} matrix in dimension \(D>2\)
 and rank \(2\) at \(D=2\). Our application needs a submatrix bound
-uniform in row weights chosen after both index sets are known.
+uniform in row weights chosen after both index sets are known. In the
+quartic, the four perturbations determine the weights, while the
+trajectories determine which rows and columns remain free.
 \par\end{samepage}
 
 \pp{Organization of the paper}
@@ -469,7 +491,7 @@ single bit occurs many times. Summing over distances first gives
 one blue set, after which we select a distance. For a time multiplier
 of order \(H\), we choose \(\ln p=O(H^2\ln^2(2H))\). The
 range of mask densities costs a second exponential, leading to the
-inversion in Corollary~\ref{time}.
+inversion in Theorem~\ref{time}.
 
 \pp{Preserving a signed average}
 For prediction a single large class can have the wrong sign. We
@@ -612,13 +634,29 @@ The two choices are independent and uniform.
 
 The set \(B_0\) must be fixed before either \(x\) or \(C\) is sampled.
 Section~\ref{entropy} and Appendix~\ref{discrete} give two proofs.
-For the growing multiplier in Corollary~\ref{time} we use the finite
+For the growing multiplier in Theorem~\ref{time} we use the finite
 argument of Section~\ref{errproof}.
 
 \subsection{Fixing endpoints and retaining an existential test}
 
-\begin{proof}[Proof of Theorem~\ref{thmb}]
-Otherwise along a subsequence \(S+d=o(N)\), where \(d=N-\log |L_+|\).
+\phantomsection\pp{Enforcing the deadline}\label{filter}
+A path in a DAG uses at most \(V-1\) edges. Put \(m=\min\{T,V-1\}\).
+Give vertex \(q\) a counter \(j\in\{0,\ldots,m\}\) of remaining
+tests. Start with \(m\), spend one on a test and none on a silent
+edge, and allow a silent decrease at the same vertex. Accept at
+the old sink with counter zero. Ordering vertices first by the original
+topological order and then by decreasing counter gives a DAG. Erasing the decreases
+at fixed vertices projects a witness to its original test word.
+Conversely, lift any eligible path and discard the balance at the
+sink. Thus acceptance is exactly \(\mathsf{Short}_T\), and the new
+graph has at most \(V(m+1)\le V^2\) vertices.
+Consequently all accepted negatives of this graph belong to \(E_T\).
+This observation will also be used in the quantitative proof.
+
+\begin{proof}[Direct proof of Corollary~\ref{thmb}]
+Apply the filter at \(T=\fl{KN}\) and use \(S\) for the resulting
+space bound. The change from \(S\) to at most \(2S\) preserves any
+counterexample sequence with \(S+d=o(N)\), where \(d=N-\log |L_+|\).
 Lemma~\ref{pair} applies along subsequences. Equivalently, fill any
 missing lengths with the full cube, \(U=[N]\) and \(N\) constant labels
 with empty certificates.
@@ -725,11 +763,15 @@ But \eqref{signed} gives \(|C|^4\ge 2^{-\gamma L/4}\), a contradiction.
 \section{Prediction without a visit table}\label{query}
 \sectionmark{Prediction without a visit table}
 
-The proof for fixed advantage and its high-precision extension both
-use the estimate for a single record proved in Section~\ref{recordproof}.
+For fixed advantage we may discard an exceptional set of colorings
+for each input, provided its probability is smaller than the advantage.
+We then sum over records of endpoints and query counts. This argument
+and its high-precision extension use the same estimate for a single
+record, proved in Section~\ref{recordproof}.
 Write \(n=\fl{N/5}\). For positive integers \(k,\ell,B\) put
 \(p=2^{2\ell}\) and \(b=\fl{n/2^{8\ell}}\) throughout
-Sections~\ref{query}--\ref{recordproof}.
+Sections~\ref{query}--\ref{recordproof}. Here \(p\) counts segments,
+\(b\) pays for their record, and \(k\) allows slack for concentration.
 We call the scale admissible if
 \begin{equation}\label{basic}
  96\le k\le2\ell,\quad 2^{28}\ell\le2^k,\quad
@@ -1006,6 +1048,8 @@ Proposition~\ref{normalize} applies.
 
 \subsection{Eliminating the sampling parameters}
 \begin{proof}[Proof of Theorem~\ref{thma}]
+The constants below give a uniform finite statement. The right side of the rearranged
+bound on \(T\) first becomes positive at \(L=576\).
 Assume \(50T+3N(512+7j)\le3NL\). Then \(L\ge512+7j\), so take
 \[
               \ell=\fl{(L-2j-14)/10},\qquad k=96+j .
@@ -1155,13 +1199,15 @@ This proves Proposition~\ref{oneRecord}.\hfill\(\square\)
 \section{Entropy of ordered certificates}\label{entropy}
 \sectionmark{Ordered certificates}
 
-We prove Lemma~\ref{pair} by bounding the entropy of an ordered label
-after other labels have been revealed. Short certificates alone allow
-an enormous range. Work on random restrictions of decision lists
-includes compression by Lovett, Wu and Zhang~\cite{lwz} and shrinkage
-bounds by Rossman~\cite{ross}. To handle correlated inputs and charge
-only for the certificate actually used, we begin with a comparison to
-an arbitrary product law. All entropies are in bits.
+For Lemma~\ref{pair} the inputs in an endpoint class can be highly
+correlated. We compare each conditional law to the product of its
+own marginals. The resulting total correlation pays for dependencies
+among the labels revealed together. We then use a single mask density
+to control this cost throughout the clock. This extends the useful-index
+argument of Rossman~\cite{ross} to a changing reference measure.
+For related compression under random restrictions see Lovett, Wu and
+Zhang~\cite{lwz}. All entropies are in bits.
+
 \subsection{A bound for a single ordered label}
 
 \begin{lemma}[Cost of ordered certificates]\label{cert}
@@ -1486,17 +1532,23 @@ The first probability includes erroneous acceptances. The second
 counts all false positives of the graph under consideration.
 
 \begin{lemma}[Finite clock bound]\label{clockfinite}
-For every integer \(h\ge2^{20}(t+1)\), set
+For each integer \(h\ge2^{20}(t+1)\), set \(H=h+2^{360}\)
+and \(L_H=2^{17}H\ce{\ln(2H)}\). Use
 \[
- H=h+2^{360},\quad L_H=2^{17}H\ce{\ln(2H)},\quad
- r=64L_H^2,\quad p=2^r,\quad W=2^{p^4}.
+ r=64L_H^2,\qquad p=2^r,\qquad W=2^{p^4}.
 \]
-Then
+Then \(\ln\ln W=O(h^2\ln^2(2h))\) and
 \begin{equation}\label{finiteclock}
  P_{\rm short}\ge2^{-d},\quad P_{\rm err}\le2^{-\fl{N/h}}
  \quad\Longrightarrow\quad N<W^{32}(S+d+2).
 \end{equation}
 \end{lemma}
+
+The parameter \(p\) pays for enough segments to leave few blue
+labels at the end of the clock. The larger scale \(W\) provides a
+range of mask densities from which one works at every grid time.
+We first isolate the properties of the distance and the blue set
+that give a contradiction. The rest of the proof constructs them.
 
 \pp{Endpoint classes}
 Choose \(p\) slots of capacity \(a\) with \(pa\ge tN\).
@@ -1807,34 +1859,19 @@ passing from a layer to a pair, before drawing either change.
 \end{proof}
 
 \phantomsection\label{invertclock}
-\begin{proof}[Time inversion. Proof of Theorem~\ref{thmb} and Corollary~\ref{time}]
-First filter the graph to enforce the exact test cutoff.
-A path in a DAG uses at most \(V-1\) edges. Put \(m=\min\{T,V-1\}\).
-Give vertex \(q\) a counter \(j\in\{0,\ldots,m\}\) of remaining
-tests. Start with \(m\), spend one on a test and none on a silent
-edge, and allow a silent decrease at the same vertex. Accept at
-the old sink with counter zero. Ordering vertices first by the original
-topological order and then by decreasing counter gives a DAG. Erasing the decreases
-at fixed vertices projects a witness to its original test word.
-Conversely, lift any eligible path and discard the balance at the
-sink. Thus acceptance is exactly \(\mathsf{Short}_T\), and the new
-graph has at most \(V(m+1)\le V^2\) vertices.
-
-Set \(t=\ce{T/N}\), \(e_\eta=\ce{1/\eta}\), and put
-\[
-  h=2^{20}(t+1)+e_\eta,\qquad H=h+2^{360},\qquad
-  L_H=2^{17}H\ce{\ln(2H)} .
-\]
-Use \(r=64L_H^2,\ p=2^r,\ W=2^{p^4}\). The clock argument in
-Lemma~\ref{clockfinite} gives \(N\le W^{32}(2S+d+4)\) after rounding
+\begin{proof}[Time inversion. Proof of Theorem~\ref{time}]
+Apply the \hyperref[filter]{deadline filter} of Section~\ref{nbp}.
+Set \(t=\ce{T/N}\), \(e_\eta=\ce{1/\eta}\) and
+\(h=2^{20}(t+1)+e_\eta\). Take \(H,L_H,r,p,W\) as in
+Lemma~\ref{clockfinite}. Its conclusion gives
+\(N\le W^{32}(2S+d+4)\) after rounding
 \(2S,d\) up. Indeed every \(x\in L_+\) has a witness of length
 at most \(tN\) in the filter. Its accepted negatives form \(E_T\),
 of mass at most \(2^{-\eta N}\le2^{-\fl{N/h}}\).
-Hence \(R\le2W^{32}\). For \(T=\fl{KN}\), \(W\) is bounded in terms
-of \(K,\eta\). This gives \(S+d=\Omega_{K,\eta}(N)\) and proves
-Theorem~\ref{thmb}, since all short errors are errors.
+Hence \(R\le2W^{32}\). Since \(\ln\ln W=O(h^2\ln^2(2h))\),
+inverting this scale costs one logarithm of \(\ln\ln R\).
 
-Here is the inversion, including the loss due to rounding. Write
+Write
 \(y=\ln\ln R\) and take \(y\ge e\), which also forces \(N\ge5\).
 Since \(\ln R\le33p^4\), we have
 \[
@@ -1844,7 +1881,8 @@ If \(H\le y\), then \(\ce{\ln(2H)}\le 3\ln y\). If \(H>y\),
 then \(\psi(y)\le H\). In both cases
 \(\psi(y)\le2^{24}H\). Now \(H\le 2^{20}T/N+c_\eta\), with
 \(c_\eta=2^{21}+e_\eta+2^{360}\). For \(\psi(y)\ge2^{25}c_\eta\)
-the additive term costs at most half the left side, giving the claim.
+the additive term costs at most half the left side. Thus
+\(\psi(y)\le 2^{45}T/N\), so we take \(c_\star=2^{-45}\).
 Both requirements hold eventually since \(\ln y\le4y^{1/4}\).
 For instance \(y\ge2^{40}\) already gives
 \(\psi(y)\ge y^{1/4}/4\ge y^{1/5}\).
@@ -1855,7 +1893,7 @@ The additional threshold involving \(c_\eta\) still applies.
 If the first bound fails, take the early positives as \(L_+\).
 Then \(S+d+2\le N/U_a\), so \(y=\ln\ln R\ge z/4\) for \(z=a(N)\).
 Eventually \(\psi\) is increasing and
-\(\psi(z/4)\ge\psi(z)/2\). Corollary~\ref{time} contradicts \(T<B_a\).
+\(\psi(z/4)\ge\psi(z)/2\). Theorem~\ref{time} contradicts \(T<B_a\).
 The density bound costs at most four bits for the conditional
 estimate. In~\eqref{newcut}, \(\ln U_a/\ln N=(\ln N)^{-3/4}\).
 For \(S=C\log N\) take \(\gamma=(1+\alpha)/2\). Eventually
@@ -1877,7 +1915,7 @@ declarations and records the scope of the checks.
 Index zero of a Boolean input on \code{Fin N} corresponds to \(z_1\)
 in~\eqref{formula}. Restricting the zero extension on unused coordinates
 recovers the input. One fixed register program computes \(F_N\)
-in at most \((2(2(N+1))^4+4)^{33}\) register steps.
+in \(O((N+1)^{132})\) register steps.
 Appendix~\ref{tmcheck} gives the multitape simulation, the polynomial
 bit bound and the separate count of field operations after setup.
 
@@ -1889,16 +1927,9 @@ and two successors. Under independent fair flips every input has mass
 
 \subsection{Exact witnesses and vertex counts}\label{integers}
 
-For an integer \(t\ge0\) let \(a(t)=262144(t+1)\). To make explicit
-which constants depend on \(N\), write
-\[
- \begin{aligned}
- I(h)&=1024h^2,& p(h)&=I(h)\,2^{4I(h)},\\
- D(p)&=64\cdot 2^{p+8}(p+8),& A_p&=2^{2p+16},\\
- R_p&=2^{D(p)+A_p+700},& c(t)&=5R_{p(a(t))}^{\,2}.
- \end{aligned}
-\]
-These constants are independent of \(N\). For \(N\ge5\), take an
+For each integer \(t\ge0\) the fixed-layer proof gives a constant
+\(c(t)\) independent of \(N\). Appendix~\ref{fixedappendix} specifies
+its value and the auxiliary scales. For \(N\ge5\), take an
 exact program for \(F_N^{-1}(b)\) in which each accepted input has a
 witness with at most \(tN\) tests. If a list of length \(E\) covers
 the edges, the finite bound is \(2^{\fl{N/c(t)}}\le E+1\).
@@ -1932,12 +1963,12 @@ silent reachability to the next test or sink. Keeping the source and sink
 costs at most two extra vertices. These conversions may change path counts.
 
 \subsection{A finite interval for the earlier bound}\label{interval}
-With \(A_p\) as in Section~\ref{integers}, take an integer \(h\ge a(t)\),
+With the scales of Appendix~\ref{fixedappendix}, take an integer \(h\ge a(t)\),
 \(p=p(h)\), \(k_*=\fl{n/R_p}\) and \(J_*=2^{A_p}k_*\).
 Use \(P_{\rm short},P_{\rm err}\) and the endpoint classes of
 Section~\ref{errproof}. The next lemma has both fixed-mask-size
-and discrete proofs. Corollaries~\ref{time}--\ref{early} use the finer
-time grid of Section~\ref{errproof}.
+and discrete proofs. Theorem~\ref{time} and Corollary~\ref{early}
+use the finer time grid of Section~\ref{errproof}.
 \begin{lemma}[Finite interval]\label{finiteinterval}
 Suppose \(n\ge R_p^2\). Then
 \[
@@ -1965,8 +1996,7 @@ independent seed on a probability space.
 
 For always-correct early stopping, read out the sign on halted states
 and zero elsewhere. The correlation then equals the probability of
-halting by \(T\), so this probability is at most \(A_T\). Disjoint layers
-of width \(W\) including terminals give \(S=\ce{\log((T+1)W)}\).
+halting by \(T\), so this probability is at most \(A_T\).
 For polynomial width it suffices to consider \(T\le N\log N\),
 preserving the leading term. The same cap applies to every seed.
 
@@ -1979,12 +2009,15 @@ With Git, Python 3.10 or later and elan, clone the repository
 \end{quote}
 The manifest pins Mathlib for Lean 4.34.1. This command builds the
 278 modules used here, checks the types, defining modules and axioms
-of 131 indexed declarations, and replays their proofs in the kernel.
+of 132 indexed declarations, and replays their proofs in the kernel.
 The permitted axioms are
 \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-The prime number theorem in Appendix~\ref{quadratic} and the historical
-comparisons are external. The parity example in Section~\ref{prior}
-is a paper argument independent of both main proofs.
+The checks trace eleven chains of proof dependencies, including the finite bias
+estimate through the sparse record and rank argument, and the
+randomized limit through that estimate and seed averaging. An endpoint
+can have a different intermediate proof in Lean. The historical
+comparisons, the parity example and the use of BSSV and the prime
+number theorem in Appendix~\ref{quadratic} are external to these checks.
 
 \phantomsection\label{clockcheck}\pp{Two proofs of Lemma~\ref{pair}}
 The clock proof starts from the total certificate budget, represents
@@ -2001,8 +2034,7 @@ Each color uses only its replies and the record. A failed check
 returns zero even if we complete its trajectory, whereas joint
 success reconstructs the unique run. The proof verifies the record
 bound and normalization pointwise before averaging, using the
-concentration estimate in Appendix~\ref{appTail}. Codex assisted with the derivations, formal proofs and
-verification scripts.
+concentration estimate in Appendix~\ref{appTail}.
 
 \section{Scope and further questions}\label{scope}
 \sectionmark{Further questions}
@@ -2053,7 +2085,7 @@ bounds short errors at every cutoff. For fixed \(K\ge1\) and any
 with \(\tau(x)\le\fl{KN}\). A positive linear lower bound on \(S+d\)
 holds at all sufficiently large lengths exactly when
 \(\liminf_N \log(1/\eps_N)/N>0\). Sufficiency follows from
-Corollary~\ref{time}. If the ratio tends to zero along a subsequence,
+Theorem~\ref{time}. If the ratio tends to zero along a subsequence,
 the finite construction above on that subsequence proves necessity.
 
 \pp{Fast positives in an exact graph}
@@ -2125,7 +2157,7 @@ truncated predicate misses every positive outside it. At
 
 \pp{Time and degree}
 For exact recognition with \(1\le S=o(N)\), can the lower bound in
-Corollary~\ref{time} reach order \(N\log(N/S)\)? A change missed by
+Theorem~\ref{time} reach order \(N\log(N/S)\)? A change missed by
 a deterministic trajectory preserves that trajectory. For a
 nondeterministic path the same reasoning preserves a witness, yet
 an earlier match may appear. Quantifying this switch is where the
@@ -2270,7 +2302,14 @@ not assume it for the quartic.
 
 \section{A fixed-size mask and the finite interval}\label{fixedappendix}
 \sectionmark{A fixed-size mask}
-Use the parameters in Section~\ref{interval}. Here \(p=p(h)\)
+For Sections~\ref{integers} and~\ref{interval}, put
+\(a(t)=2^{18}(t+1)\), \(I(h)=2^{10}h^2\) and define
+\[
+ p(h)=I(h)2^{4I(h)},\qquad D(p)=64\sigma(p),\qquad A_p=2^{2p+16}.
+\]
+Here \(\sigma(p)=2^{p+8}(p+8)\) as in Section~\ref{errproof}.
+Take \(R_p=2^{D(p)+A_p+700}\) and \(c(t)=5R_{p(a(t))}^2\).
+In Section~\ref{interval}, \(p=p(h)\)
 is the number of slots. Its role in~\eqref{room25} is the index \(r\).
 The adjacent-layer identity selects one uniform layer for the whole grid.
 
@@ -2432,7 +2471,7 @@ those groups and in \(F\). This gives
 \(|B_0|\le (2p/q)(8192K+1)b=p/r\le\delta p\).
 
 \pp{Finding a layer}
-With \(A_q=2^{2q+16}\) as in Section~\ref{integers}, put
+With \(A_q=2^{2q+16}\) as in Appendix~\ref{fixedappendix}, put
 \(S=2^{q+8}(q+8)\), \(M=2^{A_q}\), and
 \[
  h=16(\Delta+1)+16q+16+S+\sqrt N,\qquad \ell=\ce{\sqrt{Nh}} .
@@ -2470,6 +2509,10 @@ Both \(B_0\) and \(j\) precede sampling. Finally \(j/N\le M\ell/N\to0\) and
 \((\Delta+\sqrt N)/j\le Sh/\ell\to0\), as required.
 
 \subsection{From the fixed program to a Turing machine}\label{tmcheck}
+
+For the fixed evaluator in Section~\ref{formal}, the explicit bound
+on register steps is \((32(N+1)^4+4)^{33}\). To obtain a bit bound
+we account also for moving and restoring the heads.
 
 \pp{Tapes and finite control}
 In the deterministic multitape machine the distance of a head from
@@ -2515,7 +2558,6 @@ including the last squaring whose result is discarded. Since \(5n\le N\),
 For \(N<5\) the count is zero. Bit selection and the final equality
 test cost no field operations.
 
-\clearpage
 \section*{AI Disclosure}
 \markboth{AI disclosure}{}
 The sole author used OpenAI Codex (GPT-6.3 Astra) for the early research
@@ -2647,6 +2689,12 @@ arXiv:1510.05486, 2015.
 Benjamin Rossman.
 \src{https://doi.org/10.4230/LIPIcs.ITCS.2021.70}{Shrinkage of decision lists and DNF formulas}.
 Innovations in Theoretical Computer Science (ITCS), LIPIcs 185, article 70, 2021.
+
+\bibitem{scpmath}
+SCPmath.
+\src{https://github.com/Science-Frontier-Organization/scpmath/blob/6f9c2f05a169ba9f690c067a4e722e284b3762e065a05646794332e94a127595/phase6/source/BOOLEAN_ONCE_PAPER.md}{A Boolean branching program lower bound with a linear allowance of reread variables}.
+Project working paper, December 2026, Theorem~1.
+See also the \href{https://github.com/Science-Frontier-Organization/scpmath/blob/6f9c2f05a169ba9f690c067a4e722e284b3762e065a05646794332e94a127595/research/phase7b/TRANSFER.md}{note on the reduction to read-once coverage}.
 
 \bibitem{viola}
 Emanuele Viola.

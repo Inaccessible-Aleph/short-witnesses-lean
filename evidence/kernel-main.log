@@ -1,10 +1,13 @@
-278 modules, 6118 theorem entries, 8558 distinct constants
+278 modules, 6121 theorem entries, 8561 distinct constants
 80 unsafe or partial entries excluded. 27 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 6118, visited 55234
+theorem roots 6121, visited 55238
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.linearDeadline, 4 required dependencies
+PASS Branching.Program.MainTheorems.finite_bias, 5 required dependencies
+PASS Branching.Program.prediction_limit, 2 required dependencies
 PASS Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid, 3 required dependencies
 PASS Branching.Program.WitnessTimeBounds.time_lower_bound, 21 required dependencies
 PASS Branching.Program.WitnessTimeBounds.joint_tail_bounds, 6 required dependencies

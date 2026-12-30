@@ -228,5 +228,35 @@
       "umin": 30,
       "right_impossible": true
     }
-  ]
+  ],
+  "spectral": [
+    {
+      "n": 2,
+      "q": 3,
+      "vectors": 9,
+      "errors": 4,
+      "pairs": 8,
+      "maximum": 2
+    },
+    {
+      "n": 4,
+      "q": 5,
+      "vectors": 625,
+      "errors": 500,
+      "pairs": 960,
+      "maximum": 4
+    },
+    {
+      "n": 4,
+      "q": 7,
+      "vectors": 2401,
+      "errors": 2100,
+      "pairs": 432,
+      "maximum": 2
+    }
+  ],
+  "shared_budget": {
+    "individual": 3,
+    "shared": 4
+  }
 }

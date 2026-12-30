@@ -1220,3 +1220,19 @@ Branching.Program.ClockEntropy.Mesh.initial {K δ : ℝ} (P : Branching.Program.
 Branching.Program.TuringSimulation.finite_control (p : Branching.Program.TuringSimulation.Code) :
   ∃ qs, ∀ (q : Branching.Program.TuringSimulation.PC p), q ∈ qs
 'Branching.Program.TuringSimulation.finite_control' depends on axioms: [propext, Quot.sound]
+Branching.Program.linearDeadline (K η : ℝ) (pos : 0 < η) :
+  ∃ c,
+    0 < c ∧
+      ∃ N₀,
+        ∀ N ≥ N₀,
+          ∀ (Q : Type) [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (S : ℝ) (T : ℕ),
+            ↑(Fintype.card Q) ≤ 2 ^ S →
+              ↑T ≤ K * ↑N →
+                ↑(Branching.Program.events fun x =>
+                          G.Short T x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+                    2 ^ ((1 - η) * ↑N) →
+                  ∀ (L : Finset (Branching.TraceBias.Bits (Fin N))),
+                    L.Nonempty →
+                      (∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short T x) →
+                        c * ↑N ≤ S + (↑N - Real.logb 2 ↑L.card)
+'Branching.Program.linearDeadline' depends on axioms: [propext, Classical.choice, Quot.sound]

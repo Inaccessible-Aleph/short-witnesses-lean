@@ -1,34 +1,34 @@
 location	module	declaration
-§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.edge_bound
-§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.target_B_short
-§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.existential_read
-§1 T1 C1	VertexGrowth	Branching.Program.MainTheorems.vertex_growth
-§1 T1 C1	MainResults	Branching.Program.MainTheorems.one_short
-§1 T1 C1	MainResults	Branching.Program.MainTheorems.consistent_length
-§1 T1 C1	MainResults	Branching.Program.MainTheorems.weak_once
-§1 T1 C1	RareErrors	Branching.Program.MainTheorems.few_errors
-§1 T1 C1	RareErrors	Branching.Program.MainTheorems.exponential_error
-§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.oneWitness
-§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.compatibleReadOnce
-§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.compatibleLength
-§1 T1 C1	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.rareFalsePositives
-§1 T1 C1	WitnessLowerBound	Branching.Program.short_witnesses
-§1 T1 C1	StrongModel	Branching.Program.StrongModel.ordinaryReadOnce
-§1 T1 C1	ShortWitness	Branching.Program.ShortWitness.readKVertices
-§1 T1 C1	CanonicalBounds	Branching.Program.Family.Canonical.target_B
-§1 C2–3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.time_lower_bound
-§1 C2–3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.joint_tail_bounds
-§1 C2–3	PowerLowerBound	Branching.Program.WitnessTimeBounds.power_lower_bound
-§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_bound
-§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_exact
-§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_count
-§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_fraction
-§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_every
-§1 C2–3	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
-§1 C2–3	ShortFilter	CutoffEstimates.filter_iff
-§1 C2–3	ShortFilter	CutoffEstimates.filter_short
-§1 C2–3	WitnessBounds	Branching.Program.WitnessBounds.atCutoff
-§1 C2–3	WitnessBounds	Branching.Program.WitnessBounds.bothTails
+§1 C1–2	CanonicalBounds	Branching.Program.Family.Canonical.edge_bound
+§1 C1–2	CanonicalBounds	Branching.Program.Family.Canonical.target_B_short
+§1 C1–2	CanonicalBounds	Branching.Program.Family.Canonical.existential_read
+§1 C1–2	VertexGrowth	Branching.Program.MainTheorems.vertex_growth
+§1 C1–2	MainResults	Branching.Program.MainTheorems.one_short
+§1 C1–2	MainResults	Branching.Program.MainTheorems.consistent_length
+§1 C1–2	MainResults	Branching.Program.MainTheorems.weak_once
+§1 C1–2	RareErrors	Branching.Program.MainTheorems.few_errors
+§1 C1–2	RareErrors	Branching.Program.MainTheorems.exponential_error
+§1 C1–2	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.oneWitness
+§1 C1–2	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.compatibleReadOnce
+§1 C1–2	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.compatibleLength
+§1 C1–2	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.rareFalsePositives
+§1 C1–2	WitnessLowerBound	Branching.Program.short_witnesses
+§1 C1–2	StrongModel	Branching.Program.StrongModel.ordinaryReadOnce
+§1 C1–2	ShortWitness	Branching.Program.ShortWitness.readKVertices
+§1 C1–2	CanonicalBounds	Branching.Program.Family.Canonical.target_B
+§1 T1 C3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.time_lower_bound
+§1 T1 C3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.joint_tail_bounds
+§1 T1 C3	PowerLowerBound	Branching.Program.WitnessTimeBounds.power_lower_bound
+§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_bound
+§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_exact
+§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_count
+§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_fraction
+§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_every
+§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
+§1 T1 C3	ShortFilter	CutoffEstimates.filter_iff
+§1 T1 C3	ShortFilter	CutoffEstimates.filter_short
+§1 T1 C3	WitnessBounds	Branching.Program.WitnessBounds.atCutoff
+§1 T1 C3	WitnessBounds	Branching.Program.WitnessBounds.bothTails
 §1 T2 C4	MainResults	Branching.Program.MainTheorems.finite_bias
 §1 T2 C4	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.predictionTime
 §1 T2 C4	ShortWitness	Branching.Program.ShortWitness.jointCounts
@@ -130,3 +130,4 @@ C.2	LocalTransition	Branching.Program.TuringSimulation.localTransition
 §8.3 §9.3 B	SuperlinearTime	Branching.Program.SuperlinearTime.finite_clock_bound
 §8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
 C.2	TuringMachine	Branching.Program.TuringSimulation.finite_control
+§1 C1	WitnessLowerBound	Branching.Program.linearDeadline

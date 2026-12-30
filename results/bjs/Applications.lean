@@ -135,6 +135,90 @@ theorem empty {δ : ℝ} (bhp : PrimeInterval) (small : δ < 19/40) :
   exact h T V G (by simpa only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_assoc] using budget)
     e x (right.mp hx).2
 
+/-- Both finite covers of the small cells share the same spectral error term. -/
+theorem sylvesterCoverage {n q : ℕ} [Fact q.Prime] {J V : Type} [Fintype J]
+    (d : ℕ) (hn : n = 2^d) (h : 2 ≤ n) (p : n < q)
+    (owner : J → Fin n) (code : J → ZMod q → Bool)
+    (G : Graph J V) (T : ℕ) :
+    let enc := fun x : Vec n q ↦ fun j ↦ code j (x (owner j))
+    let D := min (monomials (Fintype.card J) T : ℝ) (Subcubes.bound (Fintype.card J) T)
+    (win G T enc:ℝ) ≤ min ((q:ℝ)*D + factor n q * (err G T enc:ℝ))
+      ((q:ℝ)*2^n*D + (2 + 2 / (3 * √(n:ℝ)))*(err G T enc:ℝ)) := by
+  have a := Sylvester.arbitraryCode d hn owner code G T h p
+  have b := Sylvester.subcubeBound d hn owner code G T h p
+  dsimp only
+  rcases le_total (monomials (Fintype.card J) T : ℝ) (Subcubes.bound (Fintype.card J) T) with h₁ | h₂
+  · rw [min_eq_left h₁]
+    exact a
+  · rw [min_eq_right h₂]
+    exact b
+
+/-- Fix a single exceptional set of negatives. Every short positive has
+a certificate on the remaining domain, and one finite DAG realizes all
+such certificates at once. The encoding may have collisions. -/
+lemma promiseCertificates {X J : Type} [Fintype X] [Fintype J]
+    (enc : X → J → Bool) (P D : Set X) (T : ℕ) :
+    let eligible := fun x ↦ x ∈ P ∧ ∃ s : Finset J, s.card ≤ T ∧
+      ∀ y, (∀ j ∈ s, enc y j = enc x j) → y ∈ P ∨ y ∈ D
+    (∀ (V : Type) (G : Graph J V),
+      (∀ y, G.Short T (enc y) → y ∈ P ∨ y ∈ D) →
+      ∀ x ∈ P, G.Short T (enc x) → eligible x) ∧
+    ∃ (V : Type) (G : Graph J V), Finite V ∧ DAG G ∧
+      (∀ y, G.Short T (enc y) → y ∈ P ∨ y ∈ D) ∧
+      ∀ x ∈ P, G.Short T (enc x) ↔ eligible x := by
+  intro eligible
+  constructor
+  · rintro V G valid x hx ⟨w, path, fit, len⟩
+    let s := (w.map Prod.fst).toFinset
+    refine ⟨hx, s, (List.toFinset_card_le _).trans (by simpa using len), ?_⟩
+    intro y agree
+    refine valid y ⟨w, path, ?_, len⟩
+    intro l hl
+    have hl' : l.1 ∈ s := List.mem_toFinset.mpr (List.mem_map_of_mem hl)
+    exact (agree _ hl').trans (fit _ hl)
+  · let B := {x // eligible x}
+    have cert (x : B) : ∃ s : Finset J, s.card ≤ T ∧
+        ∀ y, (∀ j ∈ s, enc y j = enc x.val j) → y ∈ P ∨ y ∈ D := x.property.2
+    choose S size ok using cert
+    let v (x : B) := enc x.val
+    have agree (y) := Coding.accepts S v size (enc y)
+    refine ⟨Coding.State B J, Coding.machine S v, inferInstance, Coding.acyclic S v, ?_, ?_⟩
+    · intro y h
+      obtain ⟨x, hit⟩ := (agree y).mp h
+      exact ok x y hit
+    · intro y hy
+      rw [agree]
+      constructor
+      · rintro ⟨x, hit⟩
+        refine ⟨hy, S x, size x, ?_⟩
+        intro z hz
+        exact ok x z fun j hj ↦ (hz j hj).trans (hit j hj)
+      · exact fun h ↦ ⟨⟨y,h⟩, fun _ _ ↦ rfl⟩
+
+/-- A gap at the upper end of the binary interval bounds the moment
+for every graph at the actual cutoff. -/
+lemma upperGap {n q w : ℕ} [Fact q.Prime] {V : Type} {θ : ℝ}
+    (d : ℕ) (hn : n = 2^d) (p : 2 < q) (width : w = Nat.clog 2 q)
+    (half : 1/2 ≤ θ) (less : θ < 1) (near : (2:ℝ)^w ≤ (q:ℝ) + 2^(θ*w))
+    (G : Graph (Fin n × Fin w) V) (T : ℕ) :
+    (win G T (std (q:=q)):ℝ) ≤
+      (2:ℝ)^(((n*w:ℕ):ℝ) - (1/θ)*(((n*w:ℕ):ℝ)-T) + ((1/θ)*(w+n:ℝ)+4*n)) +
+      (2 + 2 / (3 * √(n:ℝ)))*(err G T (std (q:=q)):ℝ) := by
+  obtain ⟨b,fit,_,higher⟩ := profile w q (by rw [width]; exact Nat.le_pow_clog (by decide) _)
+  have hp : 0 < θ := by linarith
+  have l : 1 ≤ 1/θ := (le_div_iff₀ hp).mpr (by linarith)
+  have u : 1/θ ≤ 2 := (div_le_iff₀ hp).mpr (by linarith)
+  have h := higher (1/θ) _ l u near
+  rw [show (1/θ)*(θ*w)=w by field_simp,rpow_natCast] at h
+  have cap : moment w q b (1/θ) ≤ (2:ℝ)^(w+4) := by
+    rw [pow_add]
+    linarith [show (0:ℝ) ≤ 2^w by positivity]
+  have room : q ≤ 2^w := by rw [width]; exact Nat.le_pow_clog (by decide) _
+  have r := Sylvester.digitMoment d hn p G T room (by positivity : 0 ≤ 1/θ) fit cap
+  rw [eWin, eErr] at r
+  norm_num only [Nat.cast_ofNat] at r
+  exact r
+
 end Applications
 end Branching.Program.Encoded
 end

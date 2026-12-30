@@ -81,3 +81,15 @@ P6	ExactCover	Branching.Program.Encoded.Optimum.gap_min
 P6	ExactCover	Branching.Program.Encoded.Optimum.empty_edge
 P6	ExactCover	Branching.Program.Encoded.Optimum.empty_transfer
 P6	ExactCover	Branching.Program.Encoded.Optimum.empty_last
+P1	SylvesterOrthogonality	Branching.Program.Encoded.Sylvester.orthogonality
+P1	SylvesterOrthogonality	Branching.Program.Encoded.Sylvester.sumSquares
+P1	SylvesterOrthogonality	Branching.Program.Encoded.Sylvester.correlation
+P1	SylvesterOrthogonality	Branching.Program.Encoded.Sylvester.matchingBound
+P1	SylvesterCharges	Branching.Program.Encoded.Sylvester.restoration
+P1	SylvesterCharges	Branching.Program.Encoded.Sylvester.pairSum
+P1	SylvesterCharges	Branching.Program.Encoded.Sylvester.pairBound
+P1	SylvesterCharges	Branching.Program.Encoded.Sylvester.largeProducts
+P1	SylvesterCharges	Branching.Program.Encoded.Sylvester.arbitraryCode
+P1	SylvesterCharges	Branching.Program.Encoded.Sylvester.subcubeBound
+P1	SylvesterCharges	Branching.Program.Encoded.Sylvester.ordinaryDigits
+P4	SylvesterCharges	Branching.Program.Encoded.Sylvester.digitMoment
