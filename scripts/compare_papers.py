@@ -9,10 +9,10 @@ import re
 import subprocess
 from anonymous import anonymous
 
-BASE = 'eaef1256cf73480d1f205b8ff4c59f7945184f4f'
+BASE = 'df1daad9a0eee522392d0569a7f657103af29124'
 ORIGINALS = {
-    'main.tex': '338f548be06eb94b695d6f4963d0f4a12951903f13e39d875009b86c4efed3fe',
-    'bjs-quadratic-coverage.tex': 'cf5863867b735f65d9a12a5deb38e8c6a41f3c64a8b5aeb62fe7455ca7349183',
+    'main.tex': 'd9e690dff2f05e64ae644e3a23f4ff87832d4939b26e0b3fbcc3d2e7c1e630bc',
+    'bjs-quadratic-coverage.tex': '78d1ebc88b34cf8b15a7588be4b277c2f953673a39e919cab7a5110460ba98d6',
 }
 ENVS = ('theorem', 'corollary', 'lemma', 'proposition')
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,37 +83,46 @@ def check_references(s):
 def compare(file, original, revised):
     check(sha(original) == ORIGINALS[file], 'Incorrect baseline for ' + file)
     main = file == 'main.tex'
-    allowed = {'time', 'thmb', 'early', 'clockfinite'} if main else {'codeupper'}
-    changed_proofs = {1, 4, 8, 15, 16} if main else {1, 2, 4}
+    allowed = {'without'} if main else {'codeupper'}
     a, b = statements(original), statements(revised)
-    check(a.keys() == b.keys() and len(b) == (21 if main else 6), 'Statement labels')
-    moved = {'time': ('theorem', 1), 'thmb': ('corollary', 1), 'jukna': ('corollary', 2)}
-    check({k for k in b if a[k][2] != b[k][2]} == allowed, 'Unexpected statement edit')
+    added = set() if main else {'volume'}
+    check(a.keys() | added == b.keys() and len(b) == (21 if main else 7), 'Statement labels')
+    check({k for k in a if a[k][2] != b[k][2]} == allowed, 'Unexpected statement edit')
     records = []
     for k, (env, n, text, at) in b.items():
-        prev, number, before, old_line = a[k]
-        check((env, n) == moved.get(k, (prev, number)), 'Unexpected renumbering of ' + k)
-        records.append(dict(label=k, before=[prev, number, old_line], after=[env, n, at],
-                            unchanged=before == text, sha256=sha(text)))
+        if k in added:
+            check((env,n) == ('theorem',1), 'Number of the codebook theorem')
+            prior, same = None, False
+        else:
+            prev, number, before, old_line = a[k]
+            check((env,n) == (prev,number), 'Unexpected renumbering of ' + k)
+            prior, same = [prev, number, old_line], before == text
+        records.append(dict(label=k, before=prior, after=[env, n, at],
+                            unchanged=same, sha256=sha(text)))
     old, new = proofs(original), proofs(revised)
-    check(len(old) == len(new) == (20 if main else 6), 'Proof count')
-    edited = {i for i, (x, y) in enumerate(zip(old, new), 1) if x[0] != y[0]}
-    check(edited == changed_proofs, f'Unexpected proof edits in {file} at {sorted(edited)}')
-    proof_data = [dict(position=i, line=at, unchanged=i not in edited, sha256=sha(body))
+    offset = 0 if main else 1
+    check(len(old) == (20 if main else 6) and len(new) == len(old)+offset, 'Proof count')
+    edited = {i for i, (x, y) in enumerate(zip(old, new[offset:]), 1) if x[0] != y[0]}
+    check(edited == (set() if main else {1}), f'Unexpected proof edits in {file} at {sorted(edited)}')
+    proof_data = [dict(position=i, line=at, previous=i-offset if i>offset else None,
+                       unchanged=i>offset and i-offset not in edited, sha256=sha(body))
                   for i, (body, at) in enumerate(new, 1)]
-    additions = {'scpmath'} if main else {'aaronson', 'klrs', 'crz'}
+    additions = {'kernel'} if main else set()
     check(citations(revised) == citations(original) | additions, 'References changed')
     for k, v in bibliography(original).items():
-        check(bibliography(revised)[k] == v, 'Changed reference ' + k)
+        if k == 'crz' and not main:
+            check('978-3-540-87448-5_5' in bibliography(revised)[k], 'Missing conference citation')
+        else:
+            check(bibliography(revised)[k] == v, 'Changed reference ' + k)
     labels, references = check_references(revised)
     before = collections.Counter(maths(original))
     after = collections.Counter(maths(revised))
     check(all(s in revised for s in (
-        (r'\label{filter}', r'c_\star=2^{-45}', r'B_a=(c_\star/4)', r'M=2^{A_q}',
+        (r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-45}', r'B_a=(c_\star/4)', r'M=2^{A_q}',
          r'\label{oldStep}', r'\psi(y)\le 2^{45}T/N', 'scripts/verify.py main --fetch')
         if main else
-        (r'\kappa_n=2+\frac{2}{3\sqrt n}', r'\label{charge-tangent}',
-         r'C_D(x)\le T', r'H^\top H=nI', r'3\ell+7n+2', 'scripts/verify.py bjs --fetch')
+        (r'\kappa_n=\frac74+\frac{2}{3\sqrt n}', r'\label{charge-tangent}',
+         r'C_D(x)\le T', r'H^\top H=nI', r'3\ell+7n+2', r'\label{discount}', r'\label{compatible}', r'\label{sandwich}', 'scripts/verify.py bjs --fetch')
     )), 'Missing mathematical or reproduction text')
     if main:
         check(revised.count(r'\eqref{oldStep}') == 2 and 'H(q)' not in revised,
@@ -148,7 +157,7 @@ def cli():
     if args.json:
         print(json.dumps(dict(base=BASE, documents=docs), indent=2))
     else:
-        print('PASS comparison of 27 statements, 26 proofs and both bibliographies')
+        print('PASS comparison of 28 statements, 27 proof environments and both bibliographies')
         if args.anonymous:
             print('PASS anonymous manuscript')
 

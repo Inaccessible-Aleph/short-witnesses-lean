@@ -4,8 +4,8 @@ Jiale Tang · Southern University of Science and Technology · 31 December 2026
 
 | Paper | PDF | Standalone LaTeX |
 | --- | --- | --- |
-| Short Witnesses and State Prediction in Boolean Branching Programs | [32 pages](output/pdf/short-witnesses.pdf) | [main.tex](main.tex) |
-| Bit-Test Coverage for the Beame–Jayram–Saks Quadratic | [10 pages](output/pdf/bjs-quadratic-coverage.pdf) | [bjs-quadratic-coverage.tex](bjs-quadratic-coverage.tex) |
+| Short Witnesses and State Prediction in Boolean Branching Programs | [33 pages](output/pdf/short-witnesses.pdf) | [main.tex](main.tex) |
+| Bit-Test Coverage for the Beame–Jayram–Saks Quadratic | [12 pages](output/pdf/bjs-quadratic-coverage.pdf) | [bjs-quadratic-coverage.tex](bjs-quadratic-coverage.tex) |
 
 [Statement comparison](COMPARISON.md) · [Formalization map](FORMALIZATION.md) · [Contribution record](PROVENANCE.md)
 
@@ -17,19 +17,19 @@ $$T=\Omega\left(N\frac{\sqrt{\ln\ln R}}{\ln\ln\ln R}\right).$$
 
 Any fixed linear test budget forces $S+d=\Omega(N)$. [Corollary 3](output/pdf/short-witnesses.pdf#page=3) gives the exceptional fraction for early positives. [Section 1.3](output/pdf/short-witnesses.pdf#page=4) discusses Xiao and Huang’s earlier solution to the two Jukna problems and the SCPmath working paper on distinct rereads.
 
-[Theorem 2](output/pdf/short-witnesses.pdf#page=3) bounds the best prediction from the final state under uniform inputs. Polynomial size and constant advantage require $\Omega(N\log N)$ adaptive queries, even with an independent seed known to the observer. [Table 1](output/pdf/short-witnesses.pdf#page=5) distinguishes the accuracy guarantees. The [fixed-advantage proof](output/pdf/short-witnesses.pdf#page=10) uses no sample of addresses.
+[Theorem 2](output/pdf/short-witnesses.pdf#page=3) bounds prediction from the final state on uniform inputs. The same polynomial has degree four in all its input variables and supports both results. [Kernel R](https://doi.org/10.5281/zenodo.25227544) obtained a logarithmic time–space bound on a different explicit family. [Table 1 and its discussion](output/pdf/short-witnesses.pdf#page=5) derive the small-advantage consequence of that preprint and explain the overlap in methods. [Proposition 2](output/pdf/short-witnesses.pdf#page=11) specifies the advantage required for the proof without a visit table.
 
-The [companion](output/pdf/bjs-quadratic-coverage.pdf#page=1) treats promises on legal field vectors. All short certificates share one set of exceptional negatives. The [Sylvester argument](output/pdf/bjs-quadratic-coverage.pdf#page=4) bounds the charge above volume $q2^n$ by $(2+2/(3\sqrt n))E$ for the original short-error count $E$. The [exact criterion](output/pdf/bjs-quadratic-coverage.pdf#page=9) connects minimum witness sets of codewords to directions on which the quadratic vanishes.
+[Theorem 1 of the companion](output/pdf/bjs-quadratic-coverage.pdf#page=2) estimates optimal zero-error coverage from the costs of isolating individual words in a fixed common injective code. At logarithmic word length the log-count gap is $O(\log^2 n)$ above the stated threshold and $O_\varepsilon(\log n)$ with constant fractional slack. There is no graph size constraint. [Proposition 1](output/pdf/bjs-quadratic-coverage.pdf#page=4) allows collisions and charges the part above volume $q2^n$ at most $(7/4+2/(3\sqrt n))E$, where $E$ counts all distinct false positives by the same deadline. [Proposition 5](output/pdf/bjs-quadratic-coverage.pdf#page=10) gives the exact soundness criterion.
 
 ## Choose a proof development
 
 | Command | Lean entry point | Modules | Indexed declarations | Graph applications | Dependency checks |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `main` | [ShortWitnesses](lean/ShortWitnesses.lean) | 278 | [132](results/main/declarations.tsv) | 0 | 11 |
-| `bjs` | [QuadraticCoverage](lean/QuadraticCoverage.lean) | 70 | [94](results/bjs/declarations.tsv) | [9](results/bjs/Applications.lean) | 17 |
-| `all` | Both | 335 | 226 | 9 | 28 |
+| `main` | [ShortWitnesses](lean/ShortWitnesses.lean) | 279 | [134](results/main/declarations.tsv) | 0 | 12 |
+| `bjs` | [QuadraticCoverage](lean/QuadraticCoverage.lean) | 79 | [117](results/bjs/declarations.tsv) | [12](results/bjs/Applications.lean) | 23 |
+| `all` | Both | 345 | 251 | 12 | 35 |
 
-The two entry points share 13 modules. The module counts above cover the libraries. The quadratic and combined kernel reports count one additional object for the nine proofs in `Applications.lean`, giving 71 and 336 objects respectively. Each index gives the section or proposition, the defining module and the fully qualified name of each result. [FORMALIZATION.md](FORMALIZATION.md) explains the mathematical scope, including the external inputs for the prime-interval results.
+The two entry points share 13 modules. The module counts above cover the libraries. The quadratic and combined kernel reports count one additional object for the twelve proofs in `Applications.lean`, giving 80 and 346 objects respectively. Each index gives the section or proposition, the defining module and the fully qualified name of each result. [FORMALIZATION.md](FORMALIZATION.md) explains the mathematical scope, including the external inputs for the prime-interval results.
 
 ## Reproduce the proofs
 
@@ -54,11 +54,11 @@ The [driver](scripts/verify.py) selects [Lean 4.34.1](lean/lean-toolchain) and o
 * Each normal run starts with an empty project object directory and defaults to two parallel processes. Use `--jobs 1` on a machine with limited memory. Use `--log-dir reports` to save the type and axiom transcripts, kernel output and a summary.
 * To keep a fresh build, pass `--build-dir PATH` with a new directory. A later `--objects PATH` run rechecks that same scope, including source and object hashes. This option requires a completed build and cannot be combined with `--fetch`.
 
-For each entry the driver checks the defining module, a digest of the Lean type including universe parameters, and the axioms. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. [KernelReplay.lean](scripts/KernelReplay.lean) replays project declarations against the upstream environment and checks selected proof dependencies. The quadratic and combined checks also compile nine graph results and compare [finite enumerations](results/bjs/finite_cases.py) with fixed counts.
+For each entry the driver checks the defining module, a digest of the Lean type including universe parameters, and the axioms. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. [KernelReplay.lean](scripts/KernelReplay.lean) replays project declarations against the upstream environment and checks selected proof dependencies. The quadratic and combined checks also compile twelve graph results and compare [finite enumerations](results/bjs/finite_cases.py) with fixed counts.
 
 ## Verification record
 
-The [record](evidence/summary.json) covers one build starting with zero project objects using the pinned upstream libraries. All nine graph statements are compiled in a separate empty directory. The quadratic development also has a standalone build. The [main](evidence/main.log), [quadratic](evidence/bjs.log) and [application](evidence/applications.log) transcripts list the types and axioms. Kernel replay reports are available for [main](evidence/kernel-main.log), [bjs](evidence/kernel-bjs.log) and [all](evidence/kernel-all.log).
+The [record](evidence/summary.json) covers one build starting with zero project objects using the pinned upstream libraries. The project compiled in dependency order, starting with empty directories. All twelve graph statements compiled separately. The standalone replays use the corresponding import closures of that build. The summary distinguishes a fresh build from a subsequent `--objects` check. The [main](evidence/main.log), [quadratic](evidence/bjs.log) and [application](evidence/applications.log) transcripts list the types and axioms. Kernel replay reports are available for [main](evidence/kernel-main.log), [bjs](evidence/kernel-bjs.log) and [all](evidence/kernel-all.log).
 
 ## Reading the source
 

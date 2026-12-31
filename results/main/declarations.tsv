@@ -131,3 +131,5 @@ C.2	LocalTransition	Branching.Program.TuringSimulation.localTransition
 §8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
 C.2	TuringMachine	Branching.Program.TuringSimulation.finite_control
 §1 C1	WitnessLowerBound	Branching.Program.linearDeadline
+§1.3	CorrelationPrecision	Branching.Program.Precision.exponent
+§1.3	CorrelationPrecision	Branching.Program.Precision.timeBound

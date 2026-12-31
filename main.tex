@@ -91,33 +91,37 @@
 \maketitle
 \thispagestyle{empty}
 \begin{abstract}
-We study two ways to compute a fixed polynomial-time Boolean quartic
-\(F_N\) by adaptive bit tests. First, how quickly can a nondeterministic
-program certify many inputs in either fiber? Count both correct and
-incorrect acceptances by the same deadline \(T\), ignoring all later
-acceptances. If a program with \(2^S\) vertices covers \(2^{N-d}\)
-positives and at most \(2^{(1-\eta)N}\) negatives by that deadline,
-then for fixed \(\eta>0\) and \(R=N/(S+d+2)\to\infty\),
+We give a uniform polynomial-time Boolean quartic \(F_N\) with a
+superlinear lower bound on the shortest accepting paths of
+nondeterministic branching programs. Fix either fiber as the set of
+positives. Count an input once if it has a witness using at most \(T\)
+bit tests, with unrestricted rereading. A program with at most \(2^S\)
+vertices that covers \(2^{N-d}\) positives and at most \(2^{(1-\eta)N}\)
+negatives by this same deadline must satisfy, for fixed \(\eta>0\)
+and \(R=N/(S+d+2)\to\infty\),
 \[
        T=\Omega\!\left(N\frac{\sqrt{\ln\ln R}}{\ln\ln\ln R}\right).
 \]
-This permits arbitrary repetitions. At polynomial size and with exact
+All later acceptances are unrestricted. At polynomial size and with exact
 recognition, all but a \(2^{-N^\alpha}\) fraction of positives require
 this order of time with \(R=N\), for every fixed \(0<\alpha<1\).
 
-Second, how much can an observer infer from a deterministic program's
-state after \(T\) queries on a uniform input? Even if the observer sees
-an independent seed selecting the program, advantage
+The same quartic is hard to predict on uniform inputs. An observer
+of the state after \(T\) tests may also see the independent seed
+selecting the deterministic program. Advantage
 \(\delta=2\Pr[\mathrm{correct}]-1>0\) with at most \(2^S\) states
 per seed requires
 \[
  T\ge(3/50-o(1))N\log_2 R_\delta,\qquad
  R_\delta=\frac{N}{S+\log_2(2/\delta)}\longrightarrow\infty .
 \]
-Both proofs expose a bilinear form by two sparse input changes.
-The first uses ordered certificates to preserve a witness. The second
-replays four trajectories with weights that preserve a signed average.
-Both arguments are formalized in Lean.
+Kernel R obtained logarithmic time--space bounds for prediction
+on a different explicit family. Here all input bits enter a single
+degree-four polynomial. Two sparse changes expose a weighted trace
+matrix in both proofs. For existential witnesses the difficulty is
+to preserve an accepting path even when the selected path changes.
+We control these changes through the entropy of ordered certificates.
+Both lower bounds are formalized in Lean.
 \end{abstract}
 
 \clearpage
@@ -125,13 +129,14 @@ Both arguments are formalized in Lean.
 
 \section{Introduction}\label{intro}
 
-A computation may spend \(2N\) tests on two complete scans or devote
-half its budget to a single bit. What can a small program do with this
-freedom? We ask first whether each positive input can have \emph{some}
-short accepting path. We then ask what the state of a deterministic
-program reveals about the answer on a random input. For the same
-explicit quartic \(F_N\) we obtain superlinear lower bounds in both
-settings. Logarithms are binary except for \(\ln\).
+A short accepting path can spend \(2N\) tests on two complete scans
+or almost all of them on a single bit. Can a small graph give each
+positive input one such path, even if all its other paths are long?
+Our main result rules this out for an explicit Boolean quartic. It
+continues to hold when only a subset of positives must arrive on time
+and some negatives may arrive with them. The same function also
+resists prediction from a single adaptive computation. Logarithms
+are binary except for \(\ln\).
 
 \subsection{Acceptance by a common deadline}\label{clockintro}
 Consider a nonuniform directed acyclic graph with a source, an accepting
@@ -204,8 +209,9 @@ place no restriction on inconsistent paths~\cite{juknote}. Xiao and Huang~\cite[
 give an earlier public solution on a different family, proving
 even (iii) at quota one. Since their positives have even weight, flipping a skipped bit
 would yield an accepted negative. Thus \(N\) tests force one read per
-bit, giving (ii) by Jukna's observation~\cite[p.~477]{jukweb}. Our independent proof
-allows arbitrary fixed \(K\) (Section~\ref{prior}).
+bit, giving (ii) by Jukna's observation~\cite[p.~477]{jukweb}.
+Corollary~\ref{thmb} allows every fixed \(K\) and bounds the number
+of errors at the very same cutoff (Section~\ref{prior}).
 
 \pp{How many positives can finish early?}
 Let \(X\) be uniform on the cube.
@@ -272,7 +278,8 @@ with the integer logarithm of zero defined to be zero. Then
 
 Thus \(T\ge(3/50)N(L-O(\log L))\) at this precision as \(L\to\infty\). A layered computation with an
 external clock and width \(W\) can use disjoint layers, charging
-\(S=\ce{\log((T+1)W)}\) including terminal states.
+\(S=\ce{\log((T+1)W)}\) including terminal states. A layer that
+changes state while idle can query a fixed bit with identical successors.
 
 \begin{corollary}[Prediction and randomization]\label{rand}
 Suppose a program predicts \(F_N\) on uniform inputs with advantage
@@ -360,38 +367,89 @@ of Beame, Jayram and Saks~\cite[Theorem~6 and Corollary~7]{bjs}
 charges field-symbol queries. Their Boolean Theorem~9 treats
 deterministic length \(1.0178n\).
 
-\pp{Adaptive prediction}
-Ajtai~\cite{ajtai} proves exponential size bounds for linear-time
-deterministic Boolean programs. Table~\ref{baselines} compares our
-bound with Beame, Saks, Sun and Vee (BSSV)~\cite{bssv}, whose \(G_n\)
-uses \(n\) vector bits and \(2n-1\) Hankel bits.
+\pp{The closest prediction bound}
+Kernel R~\cite[Theorems~1 and~10]{kernel} proves a logarithmic
+time--space lower bound on uniform inputs for a different explicit
+family. Its layered model allows width \(2^S\), a free layer index
+and a random tape. Each query or idle step costs one unit.
+Unrolling a machine with \(2^S\) states gives this width. For each
+tape, assigning the majority label at every final state realizes the
+best readout, including the optimum over bounded real scores.
+This accounts for the seed and for states of zero probability, whose
+labels are arbitrary.
 
-Theorem~\ref{thma} bounds the best readout of an adaptive state on
-uniform inputs. At polynomial size it rules out even a fixed positive
-advantage in \(o(N\log N)\) queries. We bound signed correlation within each
-record, then sum the absolute bounds. A bound on certificates for
-one fiber alone would leave open how well a state predicts the more
-frequent answer in a mixed class.
 \begin{table}[ht]
 \centering
-\caption{Adaptive bit queries, \(R=N/S\to\infty\), \(S\ge1\).
-The first two rows give pointwise guarantees. In row one \(T\ge n\)
-specifies our comparison range, an additional restriction here.
-The last two rows use fixed positive advantage on uniform inputs
-for different functions with fixed coefficients.}
+\caption{Adaptive bit queries. Write \(R=N/S\) and
+\(\beta=1-2/c\) for the fixed parameter \(c\ge4\) of~\cite{kernel}.
+The BSSV rows give pointwise guarantees on \(N=3n-1\) bits. All
+other rows concern uniform input. Use \(S\ge1\) and \(R\to\infty\), or \(R_\delta\to\infty\)
+for advantage \(\delta\).
+The precision row for~\cite{kernel} is derived below.}
 \label{baselines}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
-Result & \(N\) & Guarantee & Lower bound on \(T/N\)\\
+Result & Hypothesis & Lower bound on \(T/N\)\\
 \midrule
-BSSV, Thm.~6.6 & \(3n-1\) & \(T\ge n,\ \mathrm{err}\le c_0 n/T\) & \(\Omega(\sqrt{\log R/\log\log R})\)\\[3pt]
-BSSV, Cor.~6.7 & \(3n-1\) & Fixed error \(<1/2\) & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[3pt]
-Quadratic, App.~\ref{quadratic} & \(N\) & Average advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[3pt]
-This paper, Cor.~\ref{rand} & \(N\) & Average advantage & \(\Omega(\log R)\)\\
+BSSV, Thm.~6.6 & \(T\ge n,\ \mathrm{err}\le c_0 n/T\) & \(\Omega(\sqrt{\log R/\log\log R})\)\\[2pt]
+BSSV, Cor.~6.7 & Fixed error \(<1/2\) & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[2pt]
+Quadratic, App.~\ref{quadratic} & Fixed advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[2pt]
+Kernel R, Thm.~1 & Width, fixed advantage & \((\beta/8-o(1))\log R\)\\[2pt]
+Kernel R, Thm.~10 & Width, advantage \(\delta\) & \((\beta/9-o(1))\log R_\delta\)\\[2pt]
+Corollary~\ref{rand} & Total states, advantage \(\delta\) & \((3/50-o(1))\log R_\delta\)\\
 \bottomrule
 \end{tabular*}
 \end{table}
+
+\phantomsection\label{precisiontransfer}\pp{Small advantage in the earlier bound}
+We derive the penultimate row for arbitrary \(0<\delta\le1\).
+In the notation of~\cite{kernel} the data length is \(n=N-2q\ge\beta N\).
+Increase the space allowance to \(s=\ce{S+\log(2/\delta)}\).
+Then \(s=o(n)\) and \(v=\log(n/s)=\log R_\delta+O_c(1)\).
+Fix \(0<\alpha<1/9\) and put \(k=\ce{\alpha v}\). For \(T\le\alpha nv\)
+the first estimate of~\cite[Theorem~10, (18)]{kernel} bounds absolute
+correlation by \(2^{-\Omega(n2^{-9k}/k^{74})}\). Indeed
+\[
+ \frac{n2^{-9k}}{s\,k^{74}}
+   =\Omega_\alpha\!\left(\frac{2^{(1-9\alpha)v}}{v^{74}}\right)
+   \longrightarrow\infty .
+\]
+As \(\log(1/\delta)\le s\), the correlation is \(o(\delta)\).
+Taking each fixed \(\alpha\) first gives the asserted coefficient.
+Already \(c=5\) gives \(1/15>3/50\) on that family.
+
+\pp{What is specific to the quartic}
+The explicit construction in~\cite[(1), (13)]{kernel} has two
+coefficient words \(A,B\) among its inputs. Fixing them leaves
+degree at most four in the data. In all inputs the degree is at
+least six for large \(N\). Indeed the coefficient of four distinct
+data bits pairs \(B\) with the bits of the sum of
+\(A^{i_1n^3+i_2n^2+i_3n+i_4}\) over the 24 orders of their indices.
+These positive exponents are distinct and below \(n^4<2^q\).
+Here \(q=\Theta_c(N)\). The sum vanishes at zero but cannot vanish on the whole field.
+Some coordinate therefore depends on \(A\), and multiplying by
+its own \(B\)-bit gives degree at least two in the coefficient.
+A good tensor fixed nonuniformly already gives a data quartic
+in~\cite{kernel}. Here the same uniform quartic in \emph{all} input
+bits supports Theorems~\ref{time} and~\ref{thma}.
+
+The distinction also affects cancellation. With \(Y=0\) in
+\eqref{formula}, every four-corner difference along \(U\) is zero,
+even with all of \(U\) free. A condition on every sufficiently
+large coordinate subcube, as in~\cite[Lemma~3]{kernel}, would fail
+on this restriction at the scales we need. We keep separate free
+sets in \(Y,Z\) and prove a rank bound for the resulting weighted
+matrix. In the witness problem the path can switch when the input
+changes. Correlation along a deterministic trajectory does not
+bound the union over possible witnesses.
+
+\pp{Other comparisons}
+Ajtai~\cite{ajtai} proves exponential size lower bounds at linear
+deterministic time. The function of Beame, Saks, Sun and Vee
+(BSSV)~\cite{bssv} uses \(n\) vector bits and \(2n-1\) Hankel bits.
+The condition \(T\ge n\) in Table~\ref{baselines} specifies the
+range of comparison here.
 
 BSSV~\cite[\S2]{bssv} impose common resource bounds across seeds.
 Their Theorem~6.6 assumes small pointwise error, though the proof
@@ -814,6 +872,7 @@ With \(c=1/2-e^{-1}\), a union bound gives
 
 \subsection{A record checked by two separate simulations}\label{localchecks}
 
+We use two local simulations as in~\cite[\S6.3]{kernel}.
 Fix the coloring. A record \(f\) specifies the \(p\) end states and
 six nonnegative counts of tests by color and block, with sum at most
 \(T\). Each segment starts at the preceding recorded end state, with
@@ -864,9 +923,11 @@ At an admissible scale,
 \begin{equation}\label{simple}
        A_T\le 3\exp(-c\,2^{k-20}/\ell)+2^{-67b-B}.
 \end{equation}
-Consequently the bound \(T\ge(3/50-o(1))N\log R_\delta\)
-holds when \(R_\delta\to\infty\) and
-\(\log\log(20/\delta)=o(\log R_\delta)\).
+Consequently, for a sequence with \(A_T\ge\delta>0\),
+the bound \(T\ge(3/50-o(1))N\log R_\delta\) holds when
+\(R_\delta\to\infty\) and \(\log\log(20/\delta)=o(\log R_\delta)\).
+The conclusion also holds for a seeded readout with absolute mean
+signed score at least \(\delta\) under the same per-seed resource bounds.
 \end{proposition}
 \begin{proof}
 Multiplying the sign by \(\ind_{\mathcal V}\) costs at most the first
@@ -901,11 +962,12 @@ To avoid this loss we will use only the constant success guarantee
 \section{Prediction at high precision}\label{sampleproof}
 \sectionmark{Prediction at high precision}
 
-Choosing a successful coloring separately for each input may destroy
-the correlation. We therefore average over colorings and compensate for
-the variation in success probability using information recoverable
-from a short record. We first allow an arbitrary collection of tables
-and then count those tables in two ways.
+Kernel R~\cite[Theorem~10]{kernel} records visit vectors and chooses
+the first successful coloring from the sample. Here we keep many
+colorings. Each input must contribute the correct total weight even
+when the success probabilities vary with the input. We recover this
+normalization from the record, then count sparse records to keep
+their cost within the precision budget.
 
 \subsection{A common sample for all colorings}
 
@@ -1082,7 +1144,10 @@ Now \(L=\log R_\delta+O(1)\) and \(512+7j=o(L)\).
 \section{Cancellation for one fixed record}\label{recordproof}
 \sectionmark{Cancellation for one fixed record}
 
-To prove Proposition~\ref{oneRecord}, fix an admissible scale
+The translated fourth moment and the common sample on four paths
+follow the framework of~\cite[Lemma~3, (8)--(11)]{kernel}.
+We sample the two free blocks separately and retain the weight of
+each record. To prove Proposition~\ref{oneRecord}, fix an admissible scale
 satisfying~\eqref{basic}, a coloring, a record and any additional
 predicates on each side's trajectories. We suppress the subscript
 \(f\) on \(g_f,h_f\). Two changes invisible to red allow us to move the
@@ -1515,11 +1580,13 @@ including both scale requirements on \(j\).
 
 \subsection{Finite bounds for a growing time multiplier}\label{errproof}
 
-More slots let us omit a smaller fraction of the labels, at the cost
-of reducing the mass of the class with prescribed endpoints.
-For a growing multiplier we first derive a contradiction criterion
-at one distance, then use the clock to find that distance for a
-single set of omitted labels. No coordinate has an individual read budget.
+Apply the deadline filter first. Its entire false-positive set is
+\(E_T\), even if splicing later uses rounded segment lengths. We
+group short paths by endpoints, then seek one blue set that works
+at a common distance. A large class of surviving pairs would force
+a correlation incompatible with the weighted rank bound. The clock
+selects that distance using only the total number of tests. Finally
+we invert the resulting size estimate to recover time.
 
 Let \(N\ge5\), \(n=\fl{N/5}\), \(u=N-2n\), and \(q=2^{\ce{\log N}}\),
 so \(3n\le u\), \(N\le9n\), and \(n\le q\le16n\).
@@ -1615,7 +1682,8 @@ The required square fits since \(1024J\le n\le q\).
 Each of the three degeneracies determines one of the four sets from
 the others and has probability at most
 \(\binom us^{-1}\le(s/u)^s\le 2^{-D(r)s}\le2^{-32J}\).
-This is impossible since
+Combining the bounds gives a contradiction, with the last strict
+inequality using \(J\ge2\).
 \[
         2^{-28J-4}\le |C|^4\le 4\cdot2^{-32J}<2^{-28J-4}.
 \]
@@ -2008,16 +2076,18 @@ With Git, Python 3.10 or later and elan, clone the repository
 \verb|python -B -X utf8 scripts/verify.py main --fetch|
 \end{quote}
 The manifest pins Mathlib for Lean 4.34.1. This command builds the
-278 modules used here, checks the types, defining modules and axioms
-of 132 indexed declarations, and replays their proofs in the kernel.
+279 modules used here, checks the types, defining modules and axioms
+of 134 indexed declarations, and replays their proofs in the kernel.
 The permitted axioms are
 \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-The checks trace eleven chains of proof dependencies, including the finite bias
-estimate through the sparse record and rank argument, and the
-randomized limit through that estimate and seed averaging. An endpoint
-can have a different intermediate proof in Lean. The historical
-comparisons, the parity example and the use of BSSV and the prime
-number theorem in Appendix~\ref{quadratic} are external to these checks.
+The twelve dependency checks include the sparse record and weighted
+rank estimates, seed averaging and the numerical implication in
+Section~\ref{prior}. That implication takes the correlation estimate
+of~\cite[Theorem~10]{kernel} as a premise. The external theorem, the comparison
+of degrees, the historical claims, the parity example and the use of
+BSSV and the prime number theorem in Appendix~\ref{quadratic} are
+outside this verification. The formal proofs sometimes take
+different intermediate steps.
 
 \phantomsection\label{clockcheck}\pp{Two proofs of Lemma~\ref{pair}}
 The clock proof starts from the total certificate budget, represents
@@ -2663,6 +2733,14 @@ Discrete Applied Mathematics 85(3), 223--238, 1998.
 and \href{https://web.vu.lt/mif/s.jukna/ftp/few.pdf\#page=14}{Section~4}.
 Theorem~15 corresponds to Theorem~3.9 of the
 \href{https://eccc.weizmann.ac.il/report/1996/037/}{ECCC report TR96-037, 1996}.
+
+\bibitem{kernel}
+Kernel R.
+\src{https://doi.org/10.5281/zenodo.25227544}{A logarithmic time--space lower bound for randomized Boolean branching programs}.
+Zenodo preprint, version 3, 15 December 2026.
+The \href{https://doi.org/10.5281/zenodo.25221615}{first version},
+signed Nicolas Breuillaud and dated 14 December, was deposited on
+15 December 2026.
 
 \bibitem{lizhong}
 Xin Li and Yan Zhong.

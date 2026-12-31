@@ -42,9 +42,9 @@ unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let scope := args.headD ""
   let expected ← match scope with
-    | "main" => pure 278
-    | "bjs" => pure 71
-    | "all" => pure 336
+    | "main" => pure 279
+    | "bjs" => pure 80
+    | "all" => pure 346
     | _ => throw (IO.userError "choose main, bjs or all")
   let path : System.FilePath := (args.drop 1).headD "objects"
   let mut project : NameSet := {}
@@ -109,6 +109,48 @@ unsafe def main (args : List String) : IO Unit := do
       if !c.isUnsafe && !c.isPartial then roots := roots.insert name
   checkAxioms checked roots
   let coverage := [
+    (`Branching.Program.Encoded.Applications.sharedBudget,
+      [`Branching.Program.Encoded.Applications.promiseCertificates,
+       `Branching.Program.Encoded.Coding.acyclic,
+       `Branching.Program.Encoded.Coding.accepts]),
+    (`Branching.Program.Encoded.Optimum.codebook,
+      [`Branching.Program.Encoded.Optimum.optimalVolume,
+       `Branching.Program.Encoded.Optimum.lowerVolume,
+       `Branching.Program.Encoded.Optimum.upperVolume,
+       `Branching.Program.Encoded.Optimum.attained,
+       `Branching.Program.Encoded.Optimum.necessary,
+       `Branching.Program.Encoded.Optimum.nearMinimum,
+       `Branching.Program.Encoded.Optimum.linearSlack,
+       `Branching.Program.Encoded.Optimum.gap,
+       `Branching.Program.Encoded.Optimum.replaceOne,
+       `Branching.Program.Encoded.Optimum.deleteBound]),
+    (`Branching.Program.Encoded.Applications.weightedGap,
+      [`Branching.Program.Encoded.Sylvester.Weighted.digitMoment,
+       `Branching.Program.Encoded.Sylvester.weightedAt,
+       `Branching.Program.Encoded.HarmonicBound.Separation.profile]),
+    (`Branching.Program.Encoded.Applications.weightedCoverage,
+      [`Branching.Program.Encoded.Sylvester.Weighted.arbitraryCode,
+       `Branching.Program.Encoded.Sylvester.Weighted.subcubeBound,
+       `Branching.Program.Encoded.Sylvester.Weighted.largeProducts,
+       `Branching.Program.Encoded.Sylvester.pairSum,
+       `Branching.Program.Encoded.Sylvester.flatCharge,
+       `Branching.Program.Encoded.Sylvester.flatBudget,
+       `Branching.Program.Encoded.HarmonicBound.Separation.joint_charge,
+       `Branching.Program.Encoded.Sylvester.weightedAt,
+       `Branching.Program.Encoded.Sylvester.concentration,
+       `Branching.Program.Encoded.Sylvester.compatibleBound,
+       `Branching.Program.Encoded.Sylvester.outsideClass,
+       `Branching.Program.Encoded.Sylvester.restoration,
+       `Branching.Program.Encoded.Sylvester.orthogonality]),
+    (`Branching.Program.Encoded.Sylvester.Weighted.ordinaryDigits,
+      [`Branching.Program.Encoded.Sylvester.Weighted.largeProducts,
+       `Branching.Program.Encoded.Sylvester.weightedAt,
+       `Branching.Program.Encoded.Sylvester.flatCharge]),
+    (`Branching.Program.Encoded.Sylvester.weightedAt,
+      [`Branching.Program.Encoded.Sylvester.compatibleSquare,
+       `Branching.Program.Encoded.Sylvester.correlation,
+       `Branching.Program.Encoded.Sylvester.outsideClass,
+       `Branching.Program.Encoded.Sylvester.concentration]),
     (`Branching.Program.Encoded.Applications.promiseCertificates,
       [`Branching.Program.Encoded.Coding.acyclic,
        `Branching.Program.Encoded.Coding.accepts]),
@@ -200,6 +242,8 @@ unsafe def main (args : List String) : IO Unit := do
        `Branching.Program.Encoded.HarmonicBound.Separation.Transfer.least,
        `Branching.Program.Encoded.HarmonicBound.PrimeWindows.from_upper])]
   let boolean := [
+    (`Branching.Program.Precision.timeBound,
+      [`Branching.Program.Precision.exponent]),
     (`Branching.Program.linearDeadline,
       [`Branching.Program.short_witnesses,
        `Branching.Program.Time.cap,

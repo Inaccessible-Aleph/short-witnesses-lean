@@ -90,24 +90,25 @@
 \maketitle
 \thispagestyle{empty}
 \begin{abstract}
-For the Beame--Jayram--Saks quadratic over \(\F_q^n\), how many
-zeros can a nondeterministic program certify by testing \(T\) bits
-of the encoded input? At unrestricted size this is a question about
-the distribution of certificate complexity. One set of at most \(E\)
-false positives may be removed from the promise, shared by all
-certificates. For dyadic \(n\) and odd primes \(n<q<2n\), we bound
-the number of covered zeros by a count of small products plus
-\((2+2/(3\sqrt n))E\). The error term follows from a spectral
-bound on the pairs of coordinates that can account for a given error.
+How many zeros of the Beame--Jayram--Saks quadratic can be
+certified by \(T\) tests of individual bits? For a common injective
+word code we estimate the optimum at unrestricted graph size from
+the distribution of minimum witness-set sizes of the codewords.
+With no short errors, the logarithms of the upper and lower counts
+differ by \(O(\log^2 n)\) for logarithmic word length once the budget pays for two full words and
+\(n-2\) cheapest words. A fixed positive fraction of slack reduces
+the gap to \(O(\log n)\).
+For ordinary binary digits the least and greatest primes in
+\((n,2n)\) give the same word length for dyadic \(n\). Yet the
+greatest prime gives exponentially smaller optimal coverage at
+every fixed time fraction in \((21/40,1)\), and zero coverage
+below \(19/40\) for all large \(n\).
 
-With no short errors and a common injective code we characterize
-the certifiable zeros exactly using minimum witness sets of codewords.
-For ordinary binary digits the least and greatest primes in \((n,2n)\)
-give equal word lengths. Yet the latter yields exponentially smaller
-optimal coverage at each fixed time fraction in \((21/40,1)\), and
-zero coverage below \(19/40\) for all large \(n\). We give the dependence
-on prime gaps and matching exponents for freely chosen codes at the
-least prime up to time fraction \(1/2\).
+With \(E\) distinct false positives by the same deadline, even
+noninjective local tests give a bound by a count of small products
+plus \((7/4+2/(3\sqrt n))E\). We weight pairs of changes at each
+zero and use Sylvester orthogonality to bound their total weight
+at an error.
 \end{abstract}
 
 \section{Introduction}
@@ -139,10 +140,12 @@ near \(2n\) even the cheapest words are hard to isolate.
 Write \(P\) for the zero set. Fix a set \(D\) of legal negatives.
 For \(x\in P\), let \(C_D(x)\) be the minimum number of bit positions
 whose values at \(x\) rule out every negative outside \(D\), with
-value \(+\infty\) if this is impossible. This is pointwise
-\(1\)-certificate complexity on the remaining promise
-\cite[Definition~1]{aaronson}, expressed on field vectors so that
-encoding collisions are allowed. For a fixed encoding and unrestricted
+value \(+\infty\) if this is impossible. When the remaining labels
+are determined by the encoding, this is pointwise \(1\)-certificate
+complexity on a promise~\cite[Definition~1]{aaronson}. We count
+field vectors throughout. A collision with a remaining negative makes
+the cost infinite, even if the encoded problem is no longer a function.
+For a fixed encoding and unrestricted
 graph size, the largest number of zeros covered with at most \(E\)
 short errors is exactly
 \[
@@ -159,30 +162,86 @@ positives be \(000,111\). Each can be covered by a single test with
 three errors. Any two such tests covering both positives have at least
 four distinct errors between them.
 
-\pp{From individual words to the quadratic}
-For a common injective code, isolating one symbol is the
-\emph{witness set} problem of Kushilevitz, Linial, Rabinovich and
-Saks~\cite{klrs}. Proposition~\ref{priced} shows that a sound certificate
-must isolate all words except possibly one, in a direction on which the
-quadratic vanishes identically. This accounts for the prime dependence
-in Propositions~\ref{digittight}, \ref{digitsep} and~\ref{emptyedge}.
-Proposition~\ref{codetight} embeds the constant-weight construction
-of Cohen, Randriam and Z\'emor~\cite[Proposition~1]{crz}
-in a full symbol code and uses two coordinates to complete the equation.
+\pp{An estimate from the codebook}
+Let \(Q(x)=x^\top A x\), with \(A\) the Sylvester sign matrix
+with diagonal set to zero. Its restrictions to coordinate lines are
+affine and all mixed coefficients are nonzero. For a common injective
+code \(\F_q\to\{0,1\}^\ell\), let \(c(b)\) be the fewest positions
+distinguishing \(b\) from every other symbol. This is the minimum
+witness-set size of Kushilevitz, Linial, Rabinovich and Saks~\cite{klrs}.
+Write \(c_*=\min_b c(b)\). Define
+\[
+ P_c(z)=\sum_{b\in\F_q}z^{c(b)},\qquad
+ V_j(t)=\#\{x\in\F_q^j:\textstyle\sum_i c(x_i)\le t\}
+       =\sum_{a=0}^{t}[z^a]P_c(z)^j ,
+\]
+with zero count for \(t<0\). The distribution of these single-word
+costs already estimates the optimum for each individual code.
+
+\begin{theorem}[Coverage for a fixed code]\label{volume}
+Let \(n=2^d\ge2\), \(n<q<2n\) prime, and \(T\ge0\) integral.
+Fix any common injective code of length \(\ell\).
+Let \(Z(T)\) be the largest number of zeros covered with no short
+error, with no size bound. A finite acyclic graph attains this maximum.
+Put \(m=n-2\). Then
+\begin{equation}\label{sandwich}
+ L:=V_m(T-2\ell)\ \le\ Z(T)\ \le\ nq\,V_{m+1}(T)=:U .
+\end{equation}
+If \(T\ge m c_*+2\ell\), then \(1\le L\) and
+\(\log(U/L)\le(3+4\ell)\ell\). For any integer \(u\ge1\), if
+\(n\ge4u\) and \(T\ge n c_*+n\ell/u\), then
+\(\log(U/L)\le(3+8u)\ell\).
+\end{theorem}
+\begin{proof}
+A sound product has at most one nonsingleton side. Otherwise
+four zeros on a two-coordinate rectangle contradict the nonzero
+mixed coefficient. Discard that coordinate, or any one if all sides
+are singletons. Isolating the others costs at most \(T\) in total.
+The discarded index and its value cost at most a factor \(nq\)
+in the count. For the lower bound, complete every affordable prefix
+of length \(m\) to a zero. Of the last two variables, choose the
+first to make the slope in the second nonzero, then solve for the
+second. Isolate the prefix and read both remaining words in full.
+Taking the union of the resulting conjunctions works simultaneously.
+The promise formula gives attainment.
+
+For the gap, delete one more word, so \(U\le nq^2 V_m(T)\).
+For integers \(a\ge1\) and \(t\ge m(c_*+a-1)\),
+\[
+ V_m(t+a)\le (1+mq)V_m(t).
+\]
+A tuple over budget \(t\) has a word costing at least \(c_*+a\).
+Replace one such word by a fixed cheapest one. Record its position
+and old value, or record that no replacement was needed. Thus for
+\(t=T-2\ell\) and \(ka\ge2\ell\), iteration gives
+\(U\le nq^2(1+mq)^k L\le 2^{(3+2k)\ell}L\)
+whenever the condition on \(t\) holds. Take \(a=1,\ k=2\ell\)
+in the first case. In the second, \(a=\fl{\ell/(2u)}+1\)
+and \(k=4u\) work since \(m(a-1)+2\ell\le n\ell/u\).
+\end{proof}
+
+For \(\ell=O(\log n)\) these gaps are \(O(\log^2 n)\) and
+\(O_\eps(\log n)\) at slack \(\eps n\ell\), respectively, taking
+\(u=\ce{1/\eps}\) in the latter case. Below the first threshold the
+lower count can vanish. Proposition~\ref{priced} gives the exact
+criterion even there, including the possible free coordinate.
+Proposition~\ref{codetight} embeds a constant-weight family
+of Cohen, Randriam and Z\'emor~\cite[Proposition~1]{crz} into a
+full code and reserves two symbols for completion.
 
 \pp{Shared errors}
 With errors a certificate may leave many words undetermined.
-Proposition~\ref{codeupper} counts small products directly. For
-the others, a pair of changes that leads to an error must satisfy a
-sign equation indexed by the two changed coordinates. Orthogonality
-of the full Sylvester matrix limits how often one error can occur.
+Proposition~\ref{codeupper} bounds the contribution from large
+products at a fixed threshold. A zero with few flat directions
+can pay less for each pair of changes. The errors that admit the
+most pairs force precisely this discount on most restorations.
 
 Section~\ref{bjsapp} gives the separate size-sensitive consequence of
 the BJS symbol bound. The matching constructions in later sections
-may use exponentially many conjunctions. This article develops
-Appendix A.4 of the earlier manuscript \emph{Short Witnesses and
-State Prediction in Boolean Branching Programs}. The spectral error bound strengthens
-the estimate in that appendix.
+may use exponentially many conjunctions. This work develops
+Appendix A.4 of an earlier version of \emph{Short Witnesses and
+State Prediction in Boolean Branching Programs}. The codebook
+estimate and the weighted spectral bound go beyond that appendix.
 
 \section{From bits to the symbol model}\label{bjsapp}
 \sectionmark{The symbol model}
@@ -295,7 +354,7 @@ are chosen once the prime is fixed.
 Let \(D_T=\sum_{i=0}^{\min(T,M)}\binom Mi\), \(H_q=\sum_{a=1}^q1/a\), and
 \[
  L_q=\min\{(\log q)^2/4,\sqrt q-1\},\qquad
- C_{n,q}=n+\binom n2/L_q,\qquad \kappa_n=2+\frac{2}{3\sqrt n}.
+ C_{n,q}=n+\binom n2/L_q,\qquad \kappa_n=\frac74+\frac{2}{3\sqrt n}.
 \]
 Every graph and cutoff satisfy
 \begin{align}
@@ -306,7 +365,7 @@ Every graph and cutoff satisfy
 \end{align}
 Here \(C_{n,q}=O(n^2/\log^2 n)\). Raising the product threshold from
 \(q\) to \(q2^n\) trades a larger first term for an error coefficient
-tending to two. Each minimum compares two complete bounds.
+tending to \(7/4\). Each minimum compares two complete bounds.
 
 When \(T\le\delta M\) and \(E\le2^{(1-\eta)M}\) with \(\eta>0\), we get
 \[
@@ -389,7 +448,30 @@ coefficients. Taking \(u=(\sqrt5-1)/2\) and summing gives
 \((2u-u^2)h\le(1+2u)E\), hence \(h\le(3+\sqrt5)E/2\)
 for every such quadratic over a finite field.
 
-\emph{A spectral bound on the number of charges.}
+\emph{Discounting pairs at a zero.}
+A direction \(i\) is flat at \(x\) if \(Q(x+e_i)=Q(x)=0\).
+Let \(F_x\) be the set of these directions. Then
+\(a_i=(m_i-1)\ind_{\{i\in F_x\}}\). We claim
+\begin{equation}\label{discount}
+ nS_x+\omega_xD_x\ge\tfrac34 n^2,\qquad
+ \omega_x=\begin{cases}5/8&|F_x|\le n/4+1,\\1&\text{otherwise}.\end{cases}
+\end{equation}
+For weight one take \(u=1/2\) in~\eqref{charge-tangent}. If there
+are no flat directions then \(S_x>n\). Otherwise, in the discounted
+case remove a flat side with largest \(a_i\). The remaining flat
+sides number at most \(n/4\). On each use
+\(m-1\ge2\log m-6/5\) for integers \(m\ge1\). Check \(m=1,2,3\)
+using \(3^5\le2^8\), after which the right side increases by less
+than one at each step. On the other sides use \(m-1\ge\log m\).
+Since the remaining product exceeds \(2^n\), this gives
+\[
+ A_0:=\sum_{j\ne i} a_j\ge 2(n-S_x)-3n/10 .
+\]
+Every inner sum in \(D_x\) is at least \(A_0\), so \(D_x\ge A_0^2\).
+Now \((5/8)A_0^2\ge n A_0/2-n^2/10\) proves~\eqref{discount}
+even if the lower bound for \(A_0\) is negative.
+
+\emph{Compatible pairs at an error.}
 Write \(H\) for the full Sylvester sign matrix, with its diagonal
 restored. Fix a short error \(y\) and work first in \(\F_q\).
 Put \(w=Q(y)\ne0\) and \(g_i=Q(y+e_i)-Q(y)=2(Ay)_i\), where
@@ -407,28 +489,69 @@ actual pair accounts for at most one \(x\) by unique restoration.
 
 To count matches over the reals let \(v(a)=\mathbf e_a-\mathbf e_{-a}\)
 in \(\mathbb R^{\F_q}\). Then \(v(0)=0\), \(v(-a)=-v(a)\), and
-\(\|v(a)\|^2=2\) for \(a\ne0\) since \(q\) is odd. Hence
+\(\|v(a)\|^2=2\) for \(a\ne0\) since \(q\) is odd.
+Call \((i,j)\) compatible if \(g_i^2g_j^2=(2w)^2\).
+The two possible signs in a compatible pair give
 \[
- 4\,\mathbf 1_{\{g_i\ne0,\ g_i=H_{ij}b_j\}}
- \le 2+H_{ij}\langle v(g_i),v(b_j)\rangle .
+ 4\,\ind_{\{g_i\ne0,\ g_i=H_{ij}b_j\}}
+ \le 2\,\ind_{\{g_i^2g_j^2=(2w)^2\}}+H_{ij}\langle v(g_i),v(b_j)\rangle .
 \]
-Indeed a match gives equality, and the right side is always
-nonnegative. Put these vectors into the rows of \(U,V\), respectively.
-Distinct binary characters are orthogonal, so \(H^\top H=nI\).
-Consequently
+For incompatible pairs both sides vanish. Put the vectors into
+the rows of \(U,V\), respectively. Distinct binary characters are
+orthogonal, so \(H^\top H=nI\) for the full matrix. Thus
+\(\langle U,HV\rangle_F\le\|U\|_F\sqrt n\,\|V\|_F\le2n^{3/2}\)
+in Frobenius norm. If \(P_y\) counts compatible pairs and \(M_y\)
+counts matches, then
+\begin{equation}\label{compatible}
+ M_y\le P_y/2+n^{3/2}/2 .
+\end{equation}
+
+\emph{Transferring the discount.}
+Write \(W_y\) for the sum of \(\omega_x\) over actual ordered
+changes charged to \(y\). We show
 \[
- \langle U,HV\rangle_F\le\|U\|_F\sqrt n\,\|V\|_F\le2n^{3/2},
+ W_y\le 5n^2/16+n^{3/2}/2 .
 \]
-where the subscript denotes the Frobenius inner product and norm.
-Thus each error accounts for at most \((n^2+n^{3/2})/2\) ordered
-pairs. Summing~\eqref{charge-tangent} with \(u=1/2\) gives
+For \(n=2\) there are at most two ordered changes at \(y\), which
+suffices. Henceforth \(4\mid n\) and the characteristic is at least five.
+Partition the nonzero slopes by \(g_i^2\). Compatibility pairs
+classes by the involution \(z\mapsto(2w)^2/z\), allowing empty
+classes. Thus \(P_y\le\sum_z m_z^2\) for class sizes \(m_z\), by
+\(2ab\le a^2+b^2\). If all sizes are at most \(n/2\), this sum
+is at most \(n^2/2\). For largest size \(an\) with
+\(1/2<a\le3/4\), it is at most
+\((a^2+(1-a)^2)n^2\le5n^2/8\).
+If \(a>3/4\) and the largest class does not pair with itself,
+every pair internal to that class is incompatible, so
+\(P_y\le(1-a^2)n^2<5n^2/8\). In each case use \(W_y\le M_y\)
+and~\eqref{compatible}.
+
+It remains to consider a self-paired class \(C\) of size \(an>3n/4\).
+No compatible pair crosses its boundary. Suppose \(i,j\in C\)
+are actually restored to give \(x\). For \(k\in C\setminus\{i,j\}\)
+the new slope is
 \[
- \tfrac34n^2 h\le n\sum_x S_x+\sum_x D_x
- \le \big(\tfrac32n^2+\tfrac12 n^{3/2}\big)E .
+ Q(x+e_k)-Q(x)=g_k-H_{ki}b_i-H_{kj}b_j .
 \]
-It follows that \(h\le\kappa_n E\), including when \(E=0\).
-For every \(n\ge2\), \(\kappa_n<(3+\sqrt5)/2\). This improvement
-uses the matrix before its diagonal is removed.
+All three terms have the same nonzero square. Their sum cannot
+vanish in characteristic at least five. The two restored coordinates
+were excluded, so \(|F_x|\le n-|C|+2\le n/4+1\) by integrality.
+Each internal charge therefore weighs \(5/8\). There are at most
+\((1-a)^2 n^2\) external charges. Consequently
+\[
+ W_y\le\tfrac58 M_y+\tfrac38(1-a)^2n^2
+ \le \tfrac{5a^2+11(1-a)^2}{16}n^2+\tfrac5{16}n^{3/2}.
+\]
+The numerator is at most five on \([3/4,1]\) by convexity.
+Sum~\eqref{discount} and use \(\sum_x S_x\le nE\) to obtain
+\[
+ \tfrac34 n^2h\le n^2E+\sum_y W_y
+ \le \big(\tfrac{21}{16}n^2+\tfrac12 n^{3/2}\big)E .
+\]
+This gives \(h\le\kappa_n E\) even for \(E=0\). Keeping only
+\(P_y\le n^2\) and using unit weights gives
+\((2+2/(3\sqrt n))E\) at the \emph{same} threshold \(q2^n\).
+The gain is finite and does not change the exponential rates.
 
 \emph{Small products for arbitrary codes.}
 Their indicators are restrictions of products of at most \(T\)
@@ -510,6 +633,14 @@ giving remainder \(2\ell+3n+2\).
 If \(T=o(M)\), letting \(\delta\downarrow0\) in the first row gives
 \(-\min(1,\eta)M+o(M)\) for an upper bound on the logarithm of the covered fraction.
 \end{proof}
+
+\pp{A finite comparison}
+Take \(n=16,\ q=17,\ T=2\) and allow \(E_0=17^{14}\) errors.
+Then \(D_T=3241\). At the same threshold \(q2^n\), the two
+upper bounds are \(17\cdot2^{16}D_T\) plus \(23E_0/12\) with
+the discount or \(26E_0/12\) without it. Both are below
+\(16\cdot17^{14}\le|P|\), and the discount saves \(E_0/4\).
+The comparison uses an error budget, with no assertion of equality.
 
 \pp{A refinement via irredundant subcubes}
 The dimension argument is the indicator method attributed to
@@ -809,17 +940,20 @@ hypothesis.
 \sectionmark{Scope and verification}
 At \(\delta=1/2\) the construction for freely chosen codes rules out
 an exponential loss with fixed positive rate, but it gives no constant
-coverage guarantee. For ordinary digits the optimal exponent at the
-greatest prime in the strict separation range remains open.
+coverage guarantee. Theorem~\ref{volume} estimates each codebook
+from its cost distribution, leaving open a uniform limiting exponent
+at the greatest prime. The spectral coefficient concerns the fixed
+threshold \(q2^n\). We do not know the best such coefficient.
 
 The \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/short-witnesses}{Lean supplement}
 provides a separate entry point for this article. The check builds
-70 modules and verifies 94 indexed declarations. Nine additional
-results include the promise characterization, both subcube bounds,
-the least-prime construction, the common error rate, the moment bound
-at a given prime gap, exact coverage and empty coverage.
-The spectral proof starts from the binary entries of the matrix and
-derives the charge bound for the original graph and cutoff.
+79 modules and verifies 117 indexed declarations. Twelve further
+applications include the shared maximum over exceptional sets, both
+subcube bounds and the moment estimate at a given prime gap.
+The codebook theorem combines a finite maximizing graph with both
+count bounds and their multiplicative ratios. Lean counts tuples
+directly, with an explicit offset for two full words. The spectral
+proof weights actual restorations before summing over errors.
 The index in \code{results/bjs/declarations.tsv} gives the module and
 theorem name for each result. Run the following command from the
 repository root with Git, Python 3.10 or later and elan.
@@ -831,8 +965,9 @@ BJS decomposition theorem. The finite counting arguments use no
 prime-interval hypothesis. The transfer results accept \(I_\theta\)
 as a premise, leaving the analytic number theory outside Lean.
 
+\clearpage
 \section*{AI Disclosure}
-\markboth{AI disclosure}{}
+\markboth{Disclosure and references}{}
 The sole author used OpenAI Codex (GPT-6.3 Astra) in the research,
 development and review of the proofs, and writing and revision
 throughout this article. Codex also assisted with the Lean formalization,
@@ -869,9 +1004,8 @@ Journal of Computer and System Sciences 63(4), 542--572, 2001.
 
 \bibitem{crz}
 G\'erard Cohen, Hugues Randriam and Gilles Z\'emor.
-\src{https://arxiv.org/abs/0902.0583}{Witness sets}.
-arXiv:0902.0583, 2009.
-\href{https://arxiv.org/pdf/0902.0583\#page=2}{Proposition~1}.
+\src{https://doi.org/10.1007/978-3-540-87448-5_5}{Witness sets}.
+Coding Theory and Applications, 37--45, 2008. See also \href{https://arxiv.org/pdf/0902.0583\#page=2}{arXiv:0902.0583, Proposition~1}, 2009.
 
 \bibitem{ellis}
 David Ellis.

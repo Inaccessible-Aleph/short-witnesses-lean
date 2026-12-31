@@ -236,7 +236,9 @@
       "vectors": 9,
       "errors": 4,
       "pairs": 8,
-      "maximum": 2
+      "maximum": 2,
+      "max_eighths": 16,
+      "internal": 0
     },
     {
       "n": 4,
@@ -244,7 +246,9 @@
       "vectors": 625,
       "errors": 500,
       "pairs": 960,
-      "maximum": 4
+      "maximum": 4,
+      "max_eighths": 32,
+      "internal": 0
     },
     {
       "n": 4,
@@ -252,11 +256,85 @@
       "vectors": 2401,
       "errors": 2100,
       "pairs": 432,
-      "maximum": 2
+      "maximum": 2,
+      "max_eighths": 16,
+      "internal": 0
     }
   ],
   "shared_budget": {
     "individual": 3,
     "shared": 4
-  }
+  },
+  "fixed_threshold": {
+    "n": 16,
+    "q": 17,
+    "T": 2,
+    "budget": 168377826559400929,
+    "small": 3610836992,
+    "numerator": 3872690054196265271,
+    "denominator": 12
+  },
+  "dominant": [
+    {
+      "n": 8,
+      "q": 11,
+      "vectors": 1,
+      "errors": 1,
+      "pairs": 20,
+      "maximum": 20,
+      "max_eighths": 100,
+      "internal": 20
+    },
+    {
+      "n": 16,
+      "q": 19,
+      "vectors": 1,
+      "errors": 1,
+      "pairs": 128,
+      "maximum": 128,
+      "max_eighths": 640,
+      "internal": 128
+    }
+  ],
+  "local_charges": [
+    {
+      "n": 2,
+      "q": 3,
+      "profiles": 36,
+      "large": 0,
+      "discounted": 0
+    },
+    {
+      "n": 4,
+      "q": 5,
+      "profiles": 10000,
+      "large": 3120,
+      "discounted": 2145
+    },
+    {
+      "n": 4,
+      "q": 7,
+      "profiles": 38416,
+      "large": 21696,
+      "discounted": 14916
+    }
+  ],
+  "cost_volumes": [
+    {
+      "n": 2,
+      "q": 3,
+      "width": 3,
+      "codebooks": 336,
+      "budgets": 2352,
+      "full": 1920
+    },
+    {
+      "n": 4,
+      "q": 5,
+      "width": 3,
+      "codebooks": 56,
+      "budgets": 728,
+      "full": 196
+    }
+  ]
 }

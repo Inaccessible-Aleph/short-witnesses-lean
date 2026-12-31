@@ -850,3 +850,205 @@ Branching.Program.Encoded.Sylvester.digitMoment {n q : ℕ} [Fact (Nat.Prime q)]
         ↑(Branching.Program.Encoded.errors (Branching.Program.Encoded.sylvester q n) Prod.fst
               Branching.Program.Encoded.Coding.binary G T).card
 'Branching.Program.Encoded.Sylvester.digitMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.compatibleBound {K : Type} [Field K] [Fintype K] {n : ℕ} (d : ℕ) (hn : n = 2 ^ d)
+  (two : 2 ≠ 0) (a b : Fin n → K) :
+  (∑ i, ∑ j, if a i ≠ 0 ∧ a i = (-1) ^ (Nat.digits 2 (↑i &&& ↑j)).sum * b j then 1 else 0) ≤
+    (∑ j, ↑{i | a i ≠ 0 ∧ a i ^ 2 = b j ^ 2}.card + ↑n * √↑n) / 2
+'Branching.Program.Encoded.Sylvester.compatibleBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.concentration {n : ℕ} {K : Type} [Field K] (g : Fin n → K) {w : K} (hw : w ≠ 0) :
+  Branching.Program.Encoded.Sylvester.volume g w ≤ 5 / 8 * ↑n ^ 2 ∨
+    ∃ z,
+      z ^ 2 = w ∧
+        have C := {i | g i ^ 2 = z};
+        3 * n < 4 * C.card ∧ Branching.Program.Encoded.Sylvester.volume g w ≤ ↑C.card ^ 2 + (↑n - ↑C.card) ^ 2
+'Branching.Program.Encoded.Sylvester.concentration' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.compatibleSquare {q : ℕ} [Fact (Nat.Prime q)] {a b w : ZMod q} (ha : a ≠ 0)
+  (h : a ^ 2 = (w / b) ^ 2) : a ^ 2 * b ^ 2 = w ^ 2
+'Branching.Program.Encoded.Sylvester.compatibleSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.outsideClass {n q : ℕ} [Fact (Nat.Prime q)] (p : 3 < q) (four : 4 ∣ n)
+  {y : Fin n → ZMod q} (bad : Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) y ≠ 0)
+  (i j : Fin n) (ne : i ≠ j)
+  (good :
+    Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n)
+        (Branching.Program.Encoded.HarmonicBound.restore (Branching.Program.Encoded.sylvester q n) y {i, j}) =
+      0)
+  (many :
+    Branching.Program.Encoded.Sylvester.manyFlat (Branching.Program.Encoded.sylvester q n)
+      (Branching.Program.Encoded.HarmonicBound.restore (Branching.Program.Encoded.sylvester q n) y {i, j}))
+  (z : ZMod q) (hz : z ^ 2 = (2 * Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) y) ^ 2)
+  (nz : z ≠ 0) :
+  have C := {k | Branching.Program.Encoded.HarmonicBound.slope (Branching.Program.Encoded.sylvester q n) y k ^ 2 = z};
+  3 * n < 4 * C.card → i ∈ Cᶜ ∧ j ∈ Cᶜ
+'Branching.Program.Encoded.Sylvester.outsideClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.flatBudget {I : Type} [Fintype I] [Nonempty I] {q : ℕ} (b c : I → ℕ)
+  (hc : ∀ (i : I), 0 < c i) (sub : ∀ (i : I), c i ≤ b i) (cap : ∀ (i : I), b i ≤ q)
+  (big : q * 2 ^ Fintype.card I < ∏ i, b i) (few : 4 * {i | 1 < c i}.card ≤ Fintype.card I + 4) (j : I) :
+  17 * Fintype.card I ≤ 10 * ∑ k ∈ Finset.univ.erase j, (c k - 1) + 20 * ∑ k, (b k - c k)
+'Branching.Program.Encoded.Sylvester.flatBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.flatCharge {I : Type} [Fintype I] [Nonempty I] {J K V : Type} [Fintype J] [Field K]
+  [Fintype K] (A : I → I → K) (owner : J → I) (code : J → K → Bool) (G : Branching.Program.Witness.Graph J V) (T : ℕ)
+  (zero : ∀ (i : I), A i i = 0) (mix : ∀ (i j : I), i ≠ j → A i j + A j i ≠ 0) {x : I → K}
+  (few : ¬Branching.Program.Encoded.Sylvester.manyFlat A x)
+  (hx :
+    x ∈
+      Branching.Program.Encoded.correct A owner code G T \
+        Branching.Program.Encoded.HarmonicBound.Separation.small A owner code G T
+          (Branching.Program.Encoded.HarmonicBound.Separation.cutoff (Fintype.card I) (Fintype.card K))) :
+  3 / 4 * ↑(Fintype.card I) ^ 2 ≤
+    ↑(Fintype.card I) *
+        Branching.Program.Encoded.HarmonicBound.singles A (Branching.Program.Encoded.errors A owner code G T) x +
+      5 / 8 * Branching.Program.Encoded.HarmonicBound.pairs A (Branching.Program.Encoded.errors A owner code G T) x
+'Branching.Program.Encoded.Sylvester.flatCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.weightedAt {n q : ℕ} [Fact (Nat.Prime q)] (d : ℕ) (hn : n = 2 ^ d) (start : 2 ≤ n)
+  (p : n < q) (P : Finset (Fin n → ZMod q))
+  (good : ∀ x ∈ P, Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) x = 0) (y : Fin n → ZMod q)
+  (hy : Branching.Program.Encoded.quad (Branching.Program.Encoded.sylvester q n) y ≠ 0) :
+  have A := Branching.Program.Encoded.sylvester q n;
+  5 / 8 * Branching.Program.Encoded.Sylvester.chargesAt A P y +
+      3 / 8 *
+        Branching.Program.Encoded.Sylvester.chargesAt A
+          (Finset.filter (Branching.Program.Encoded.Sylvester.manyFlat A) P) y ≤
+    5 / 16 * ↑n ^ 2 + ↑n * √↑n / 2
+'Branching.Program.Encoded.Sylvester.weightedAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.Weighted.largeProducts {n q : ℕ} [Fact (Nat.Prime q)] {J V : Type} [Fintype J]
+  (d : ℕ) (hn : n = 2 ^ d) (start : 2 ≤ n) (prime : n < q) (owner : J → Fin n) (code : J → ZMod q → Bool)
+  (G : Branching.Program.Witness.Graph J V) (T : ℕ) :
+  ↑(Branching.Program.Encoded.correct (Branching.Program.Encoded.sylvester q n) owner code G T).card ≤
+    ↑(Branching.Program.Encoded.HarmonicBound.Separation.small (Branching.Program.Encoded.sylvester q n) owner code G T
+            (Branching.Program.Encoded.HarmonicBound.Separation.cutoff n q)).card +
+      Branching.Program.Encoded.Sylvester.Weighted.errorCoefficient n *
+        ↑(Branching.Program.Encoded.errors (Branching.Program.Encoded.sylvester q n) owner code G T).card
+'Branching.Program.Encoded.Sylvester.Weighted.largeProducts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.Weighted.arbitraryCode {n q : ℕ} [Fact (Nat.Prime q)] {J V : Type} [Fintype J]
+  (d : ℕ) (hn : n = 2 ^ d) (owner : J → Fin n) (code : J → ZMod q → Bool) (G : Branching.Program.Witness.Graph J V)
+  (T : ℕ) (h : 2 ≤ n) (p : n < q) :
+  have enc := fun x j => code j (x (owner j));
+  ↑(Branching.Program.Encoded.Coverage.win G T enc) ≤
+    min
+      (↑q * ↑(Branching.Program.Encoded.monomials (Fintype.card J) T) +
+        Branching.Program.Encoded.HarmonicBound.factor n q * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+      (↑q * 2 ^ n * ↑(Branching.Program.Encoded.monomials (Fintype.card J) T) +
+        Branching.Program.Encoded.Sylvester.Weighted.errorCoefficient n *
+          ↑(Branching.Program.Encoded.Coverage.err G T enc))
+'Branching.Program.Encoded.Sylvester.Weighted.arbitraryCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.Weighted.subcubeBound {n q : ℕ} [Fact (Nat.Prime q)] {J V : Type} [Fintype J]
+  (d : ℕ) (hn : n = 2 ^ d) (owner : J → Fin n) (code : J → ZMod q → Bool) (G : Branching.Program.Witness.Graph J V)
+  (T : ℕ) (h : 2 ≤ n) (p : n < q) :
+  have enc := fun x j => code j (x (owner j));
+  have R := Branching.Program.Encoded.HarmonicBound.Separation.Subcubes.bound (Fintype.card J) T;
+  ↑(Branching.Program.Encoded.Coverage.win G T enc) ≤
+    min
+      (↑q * R + Branching.Program.Encoded.HarmonicBound.factor n q * ↑(Branching.Program.Encoded.Coverage.err G T enc))
+      (↑q * 2 ^ n * R +
+        Branching.Program.Encoded.Sylvester.Weighted.errorCoefficient n *
+          ↑(Branching.Program.Encoded.Coverage.err G T enc))
+'Branching.Program.Encoded.Sylvester.Weighted.subcubeBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.Weighted.ordinaryDigits {n q : ℕ} [Fact (Nat.Prime q)] {V : Type} {w : ℕ} (d : ℕ)
+  (hn : n = 2 ^ d) (G : Branching.Program.Witness.Graph (Fin n × Fin w) V) (T : ℕ) (h : 2 ≤ n) (p : n < q)
+  (width : w = Nat.clog 2 q) :
+  ↑(Branching.Program.Encoded.Coverage.win G T Branching.Program.Encoded.Coverage.std) ≤
+    min
+      (↑q * 2 ^ T * min (Branching.Program.Encoded.HarmonicBound.harmonicSum q ^ (n - 1)) (2 ^ n) +
+        Branching.Program.Encoded.HarmonicBound.factor n q *
+          ↑(Branching.Program.Encoded.Coverage.err G T Branching.Program.Encoded.Coverage.std))
+      (↑q * 2 ^ (T + 2 * n) +
+        Branching.Program.Encoded.Sylvester.Weighted.errorCoefficient n *
+          ↑(Branching.Program.Encoded.Coverage.err G T Branching.Program.Encoded.Coverage.std))
+'Branching.Program.Encoded.Sylvester.Weighted.ordinaryDigits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Sylvester.Weighted.digitMoment {n q : ℕ} [Fact (Nat.Prime q)] {V : Type} {w : ℕ} (d : ℕ)
+  (hn : n = 2 ^ d) (start : 2 ≤ n) (prime : n < q) (G : Branching.Program.Witness.Graph (Fin n × Fin w) V) (T : ℕ)
+  (room : q ≤ 2 ^ w) {b : ℕ → ℕ} {s : ℝ} {c : ℕ} (hs : 0 ≤ s)
+  (fit : Branching.Program.Encoded.HarmonicBound.Separation.FitsBits q b)
+  (cap : Branching.Program.Encoded.HarmonicBound.Separation.moment w q b s ≤ 2 ^ (w + c)) :
+  ↑(Branching.Program.Encoded.correct (Branching.Program.Encoded.sylvester q n) Prod.fst
+          Branching.Program.Encoded.Coding.binary G T).card ≤
+    2 ^ (↑(n * w) - s * (↑(n * w) - ↑T) + (s * (↑w + ↑n) + ↑c * ↑n)) +
+      Branching.Program.Encoded.Sylvester.Weighted.errorCoefficient n *
+        ↑(Branching.Program.Encoded.errors (Branching.Program.Encoded.sylvester q n) Prod.fst
+              Branching.Program.Encoded.Coding.binary G T).card
+'Branching.Program.Encoded.Sylvester.Weighted.digitMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.volume_eq {K : Type} [Fintype K] (c : K → ℕ) (I : Type) [Fintype I] [DecidableEq I]
+  (m T a : ℕ) (size : Fintype.card I = m) :
+  (Branching.Program.Encoded.Optimum.ball I c T a).card = Branching.Program.Encoded.Optimum.volume c m T a
+'Branching.Program.Encoded.Optimum.volume_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.deleteBound {K : Type} [Fintype K] {I : Type} [Fintype I] (c : K → ℕ) (T : ℕ) (i : I)
+  (S : Finset (I → K)) (hs : ∀ x ∈ S, ∑ j ∈ Finset.univ.erase i, c (x j) ≤ T) :
+  S.card ≤ Fintype.card K * Branching.Program.Encoded.Optimum.volume c (Fintype.card I - 1) T 0
+'Branching.Program.Encoded.Optimum.deleteBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.upperVolume {I K L : Type} [Fintype I] [Field K] [Fintype K] [Fintype L]
+  (A : I → I → K) (enc : K → L → Bool) (inj : Function.Injective enc) [Nonempty I] (T : ℕ) :
+  (Branching.Program.Encoded.Optimum.certified A enc inj T).card ≤
+    Fintype.card I * Fintype.card K *
+      Branching.Program.Encoded.Optimum.volume (Branching.Program.Encoded.Optimum.cost enc inj) (Fintype.card I - 1) T 0
+'Branching.Program.Encoded.Optimum.upperVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.lowerVolume {I K L : Type} [Fintype I] [Field K] [Fintype K] [Fintype L]
+  (A : I → I → K) (enc : K → L → Bool) (inj : Function.Injective enc) (T : ℕ) (i j : I) (ne : i ≠ j) (z : A j j = 0)
+  (mixed : A i j + A j i ≠ 0) :
+  Branching.Program.Encoded.Optimum.volume (Branching.Program.Encoded.Optimum.cost enc inj) (Fintype.card I - 2) T
+      (2 * Fintype.card L) ≤
+    (Branching.Program.Encoded.Optimum.certified A enc inj T).card
+'Branching.Program.Encoded.Optimum.lowerVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.optimalVolume {I K L : Type} [Fintype I] [Field K] [Fintype K] [Fintype L]
+  (A : I → I → K) (enc : K → L → Bool) (inj : Function.Injective enc) (T : ℕ) (i j : I) (ne : i ≠ j)
+  (zero : ∀ (k : I), A k k = 0) (mixed : ∀ (k h : I), k ≠ h → A k h + A h k ≠ 0) :
+  have S := Branching.Program.Encoded.Optimum.certified A enc inj T;
+  have C := Branching.Program.Encoded.Optimum.cost enc inj;
+  Branching.Program.Encoded.Optimum.volume C (Fintype.card I - 2) T (2 * Fintype.card L) ≤ S.card ∧
+    S.card ≤ Fintype.card I * Fintype.card K * Branching.Program.Encoded.Optimum.volume C (Fintype.card I - 1) T 0 ∧
+      (∃ V G,
+          Finite V ∧
+            Branching.Program.Encoded.Coding.DAG G ∧
+              (Branching.Program.Encoded.errors A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T).card = 0 ∧
+                Branching.Program.Encoded.correct A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T = S) ∧
+        ∀ (V : Type) (G : Branching.Program.Witness.Graph (I × L) V),
+          (Branching.Program.Encoded.errors A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T).card = 0 →
+            Branching.Program.Encoded.correct A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T ⊆ S
+'Branching.Program.Encoded.Optimum.optimalVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.replaceOne {K : Type} [Fintype K] (c : K → ℕ) (b : K) (m t a : ℕ)
+  (room : m * (c b + (a - 1)) ≤ t) :
+  Branching.Program.Encoded.Optimum.volume c m (t + a) 0 ≤
+    (1 + m * Fintype.card K) * Branching.Program.Encoded.Optimum.volume c m t 0
+'Branching.Program.Encoded.Optimum.replaceOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.replaceWords {K : Type} [Fintype K] (c : K → ℕ) (b : K) (m t a k : ℕ)
+  (room : m * (c b + (a - 1)) ≤ t) :
+  Branching.Program.Encoded.Optimum.volume c m (t + k * a) 0 ≤
+    (1 + m * Fintype.card K) ^ k * Branching.Program.Encoded.Optimum.volume c m t 0
+'Branching.Program.Encoded.Optimum.replaceWords' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.gap {K : Type} [Fintype K] (c : K → ℕ) (b : K) (m T w a k : ℕ)
+  (room : m * (c b + (a - 1)) + 2 * w ≤ T) (paid : 2 * w ≤ k * a) (size : m + 2 ≤ Fintype.card K)
+  (width : Fintype.card K ≤ 2 ^ w) :
+  (m + 2) * Fintype.card K * Branching.Program.Encoded.Optimum.volume c (m + 1) T 0 ≤
+    2 ^ ((3 + 2 * k) * w) * Branching.Program.Encoded.Optimum.volume c m T (2 * w)
+'Branching.Program.Encoded.Optimum.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.nearMinimum {K : Type} [Fintype K] (c : K → ℕ) (b : K) (m T w : ℕ)
+  (room : m * c b + 2 * w ≤ T) (size : m + 2 ≤ Fintype.card K) (width : Fintype.card K ≤ 2 ^ w) :
+  (m + 2) * Fintype.card K * Branching.Program.Encoded.Optimum.volume c (m + 1) T 0 ≤
+    2 ^ ((3 + 4 * w) * w) * Branching.Program.Encoded.Optimum.volume c m T (2 * w)
+'Branching.Program.Encoded.Optimum.nearMinimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.linearSlack {K : Type} [Fintype K] (c : K → ℕ) (b : K) (m T w u : ℕ) (pos : 1 ≤ u)
+  (length : 4 * u ≤ m + 2) (slack : (m + 2) * w + u * ((m + 2) * c b) ≤ u * T) (size : m + 2 ≤ Fintype.card K)
+  (width : Fintype.card K ≤ 2 ^ w) :
+  (m + 2) * Fintype.card K * Branching.Program.Encoded.Optimum.volume c (m + 1) T 0 ≤
+    2 ^ ((3 + 8 * u) * w) * Branching.Program.Encoded.Optimum.volume c m T (2 * w)
+'Branching.Program.Encoded.Optimum.linearSlack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.codebook {n q w : ℕ} [Fact (Nat.Prime q)] (start : 2 ≤ n) (prime : n < q)
+  (enc : ZMod q → Fin w → Bool) (inj : Function.Injective enc) (T : ℕ) :
+  have A := Branching.Program.Encoded.sylvester q n;
+  have S := Branching.Program.Encoded.Optimum.certified A enc inj T;
+  have c := Branching.Program.Encoded.Optimum.cost enc inj;
+  have L := Branching.Program.Encoded.Optimum.volume c (n - 2) T (2 * w);
+  have U := n * q * Branching.Program.Encoded.Optimum.volume c (n - 1) T 0;
+  L ≤ S.card ∧
+    S.card ≤ U ∧
+      (∃ V G,
+          Finite V ∧
+            Branching.Program.Encoded.Coding.DAG G ∧
+              (Branching.Program.Encoded.errors A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T).card = 0 ∧
+                Branching.Program.Encoded.correct A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T = S) ∧
+        (∀ (V : Type) (G : Branching.Program.Witness.Graph (Fin n × Fin w) V),
+            (Branching.Program.Encoded.errors A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T).card = 0 →
+              Branching.Program.Encoded.correct A Prod.fst (Branching.Program.Encoded.Coding.coded enc) G T ⊆ S) ∧
+          (∀ (b : ZMod q), (n - 2) * c b + 2 * w ≤ T → 1 ≤ L ∧ U ≤ 2 ^ ((3 + 4 * w) * w) * L) ∧
+            ∀ (b : ZMod q) (u : ℕ),
+              1 ≤ u → 4 * u ≤ n → n * w + u * (n * c b) ≤ u * T → 1 ≤ L ∧ U ≤ 2 ^ ((3 + 8 * u) * w) * L
+'Branching.Program.Encoded.Optimum.codebook' depends on axioms: [propext, Classical.choice, Quot.sound]

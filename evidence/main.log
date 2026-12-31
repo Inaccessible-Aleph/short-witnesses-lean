@@ -1236,3 +1236,28 @@ Branching.Program.linearDeadline (K η : ℝ) (pos : 0 < η) :
                       (∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short T x) →
                         c * ↑N ≤ S + (↑N - Real.logb 2 ↑L.card)
 'Branching.Program.linearDeadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Precision.exponent {α γ : ℝ} (pos : 0 < α) (range : α < 1 / 9) (coef : 0 < γ) :
+  ∀ᶠ (v : ℝ) in Filter.atTop,
+    ∀ (n s : ℝ),
+      0 < n →
+        0 < s →
+          v = Real.logb 2 (n / s) →
+            have k := ↑⌈α * v⌉₊;
+            s < γ * n * 2 ^ (-(9 * k)) / k ^ 74
+'Branching.Program.Precision.exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Precision.timeBound {α γ β a : ℝ} (pos : 0 < α) (range : α < 1 / 9) (coef : 0 < γ) (fraction : 0 < β)
+  (target : a < α * β) :
+  ∀ᶠ (r : ℝ) in Filter.atTop,
+    ∀ (N W n s δ T : ℝ),
+      0 < N →
+        1 ≤ W →
+          β * N ≤ n →
+            W ≤ s →
+              s ≤ 2 * W →
+                0 < δ →
+                  Real.logb 2 (1 / δ) ≤ W →
+                    r = Real.logb 2 (N / W) →
+                      have v := Real.logb 2 (n / s);
+                      have k := ↑⌈α * v⌉₊;
+                      (T ≤ α * n * v → δ ≤ 2 ^ (-(γ * n * 2 ^ (-(9 * k)) / k ^ 74))) → a * N * r < T
+'Branching.Program.Precision.timeBound' depends on axioms: [propext, Classical.choice, Quot.sound]

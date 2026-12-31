@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 LEAN = ROOT / 'lean'
 RESULTS = ROOT / 'results'
-TARGETS = {'main': ('ShortWitnesses', 278, 132), 'bjs': ('QuadraticCoverage', 70, 94)}
+TARGETS = {'main': ('ShortWitnesses', 279, 134), 'bjs': ('QuadraticCoverage', 79, 117)}
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
 
@@ -74,8 +74,8 @@ def select(scope):
     names = [n for rows in claims.values() for _, _, n in rows]
     require(len(set(names)) == len(names), 'Duplicate declaration')
     if scope == 'all':
-        require(selected == files.keys() and len(selected) == 335, 'Incomplete module coverage')
-        require(len(names) == 226, 'Incomplete declaration coverage')
+        require(selected == files.keys() and len(selected) == 345, 'Incomplete module coverage')
+        require(len(names) == 251, 'Incomplete declaration coverage')
     libs = set().union(*(imports[m] for m in selected)) - selected
     require(all(i == 'Std' or i.startswith('Mathlib.') for i in libs), 'Unexpected import')
     sources = {m: files[m] for m in sorted(selected)}
@@ -201,7 +201,7 @@ def applications(args, tmp, obj, env, libs):
     require(not re.search(r'\b(sorry|admit|sorryAx|native_decide|axiom|unsafe|partial)\b', src),
             'Unexpected token in application proofs')
     names = re.findall(r'^(?:lemma|theorem) (\w+)', src, re.M)
-    require(len(names) == len(set(names)) == 9, 'Expected nine distinct applications')
+    require(len(names) == len(set(names)) == 12, 'Expected twelve distinct applications')
     rows = [('', 'Applications', 'Branching.Program.Encoded.Applications.'+n) for n in names]
     target = tmp/'application-objects'
     target.mkdir()
@@ -252,7 +252,7 @@ def check_proofs(args, tmp, env, files, groups, libs, sources, obj, report):
         paths.append(applications(args, tmp, obj, env, libs))
     output = run([args.lean, '--run', 'KernelReplay.lean', args.scope, *paths],
                  ROOT/'scripts', lean_env(env, *libs))
-    chains = {'main': 11, 'bjs': 17, 'all': 28}[args.scope]
+    chains = {'main': 12, 'bjs': 23, 'all': 35}[args.scope]
     require('PASS kernel replay' in output and output.count('required dependencies') == chains,
             'Incomplete replay or dependency report')
     print(output, end='', flush=True)
@@ -268,9 +268,12 @@ def check_proofs(args, tmp, env, files, groups, libs, sources, obj, report):
     require(objects == {m: sha(obj/(m+'.olean')) for m in files}, 'Changed objects')
     record = dict(scope=args.scope, modules=len(files), declarations=count,
                   matching_types=count, axiom_reports=count, module_owners=count,
-                  applications=9 if 'bjs' in groups else 0, dependency_chains=chains,
+                  applications=12 if 'bjs' in groups else 0, dependency_chains=chains,
                   upstream_revisions=len(json.loads(read(LEAN/'lake-manifest.json'))['packages']),
-                  initial_project_objects=0 if report is None else report['initial_project_objects'],
+                  build_mode='from_source' if report is None else 'existing_objects',
+                  initial_project_objects=0 if report is None else len(objects),
+                  original_build_initial_objects=0 if report is None else
+                  report.get('original_build_initial_objects', report['initial_project_objects']),
                   sources_sha256=sources)
     if args.log_dir:
         write(args.log_dir/'summary.json', json.dumps(record, indent=2)+'\n')

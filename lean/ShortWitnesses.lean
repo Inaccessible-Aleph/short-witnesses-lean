@@ -3,6 +3,7 @@ import BitComplexity
 import BlockCancellation
 import BooleanLowerBounds
 import ClockLemma
+import CorrelationPrecision
 import PolynomialTime
 import CutoffBounds
 import Events

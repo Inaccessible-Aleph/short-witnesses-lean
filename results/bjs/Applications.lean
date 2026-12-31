@@ -219,6 +219,92 @@ lemma upperGap {n q w : ℕ} [Fact q.Prime] {V : Type} {θ : ℝ}
   norm_num only [Nat.cast_ofNat] at r
   exact r
 
+/-- The optimum under a common error budget is attained. One set of
+excluded negatives suffices for the entire family of certificates. -/
+theorem sharedBudget {X J : Type} [Fintype X] [Fintype J]
+    (enc : X → J → Bool) (P : Set X) (T E : ℕ) :
+    let cert := fun (D : Finset X) ↦ univ.filter fun x ↦ x ∈ P ∧
+      ∃ s : Finset J, s.card ≤ T ∧
+        ∀ y, (∀ j ∈ s, enc y j = enc x j) → y ∈ P ∨ y ∈ D
+    let win := fun {V : Type} (G : Graph J V) ↦
+      univ.filter fun x ↦ x ∈ P ∧ G.Short T (enc x)
+    let err := fun {V : Type} (G : Graph J V) ↦
+      univ.filter fun x ↦ x ∉ P ∧ G.Short T (enc x)
+    ∃ D : Finset X, D.card ≤ E ∧ (∀ x ∈ D, x ∉ P) ∧
+      (∀ D' : Finset X, D'.card ≤ E → (∀ x ∈ D', x ∉ P) →
+        (cert D').card ≤ (cert D).card) ∧
+      (∃ (V : Type) (G : Graph J V), Finite V ∧ DAG G ∧
+        (err G).card ≤ E ∧ win G = cert D) ∧
+      ∀ (V : Type) (G : Graph J V), (err G).card ≤ E → (win G).card ≤ (cert D).card := by
+  intro cert win err
+  let B := univ.filter fun D : Finset X ↦ D.card ≤ E ∧ ∀ x ∈ D, x ∉ P
+  have live : B.Nonempty := ⟨∅,by simp [B]⟩
+  obtain ⟨D,hD,maximal⟩ := exists_max_image B (fun S ↦ (cert S).card) live
+  have ok := (mem_filter.mp hD).2
+  refine ⟨D,ok.1,ok.2,fun S a b ↦ maximal S (mem_filter.mpr ⟨mem_univ _,a,b⟩),?_,?_⟩
+  · obtain ⟨V,G,fin,dag,sound,accept⟩ := (promiseCertificates enc P (↑D) T).2
+    refine ⟨V,G,fin,dag,le_trans (card_le_card ?_) ok.1,?_⟩
+    · intro x hx
+      obtain ⟨_,neg,hit⟩ := mem_filter.mp hx
+      exact (sound x hit).resolve_left neg
+    · ext x
+      simp only [win,cert,mem_filter,mem_univ,true_and]
+      exact ⟨fun h ↦ (accept x h.1).mp h.2,fun h ↦ ⟨h.1,(accept x h.1).mpr h⟩⟩
+  · intro V G bound
+    have neg : ∀ x ∈ err G, x ∉ P := fun _ hx ↦ (mem_filter.mp hx).2.1
+    have sound : ∀ x, G.Short T (enc x) → x ∈ P ∨ x ∈ (↑(err G) : Set X) := by
+      intro x hx
+      by_cases h : x ∈ P
+      · exact Or.inl h
+      exact Or.inr (mem_filter.mpr ⟨mem_univ _,h,hx⟩)
+    apply le_trans _ (maximal (err G) (mem_filter.mpr ⟨mem_univ _,bound,neg⟩))
+    apply card_le_card
+    intro x hx
+    obtain ⟨_,a,b⟩ := mem_filter.mp hx
+    exact mem_filter.mpr ⟨mem_univ _,(promiseCertificates enc P (↑(err G)) T).1 V G sound x a b⟩
+
+/-- The weighted pair bound and both independent subcube counts. -/
+theorem weightedCoverage {n q : ℕ} [Fact q.Prime] {J V : Type} [Fintype J]
+    (d : ℕ) (hn : n = 2^d) (h : 2 ≤ n) (p : n < q)
+    (owner : J → Fin n) (code : J → ZMod q → Bool)
+    (G : Graph J V) (T : ℕ) :
+    let enc := fun x : Vec n q ↦ fun j ↦ code j (x (owner j))
+    let D := min (monomials (Fintype.card J) T : ℝ) (Subcubes.bound (Fintype.card J) T)
+    (win G T enc:ℝ) ≤ min ((q:ℝ)*D + factor n q * (err G T enc:ℝ))
+      ((q:ℝ)*2^n*D + (7/4 + 2 / (3 * √(n:ℝ)))*(err G T enc:ℝ)) := by
+  have a := Sylvester.Weighted.arbitraryCode d hn owner code G T h p
+  have b := Sylvester.Weighted.subcubeBound d hn owner code G T h p
+  dsimp only
+  rcases le_total (monomials (Fintype.card J) T : ℝ) (Subcubes.bound (Fintype.card J) T) with h₁ | h₂
+  · rw [min_eq_left h₁]
+    exact a
+  · rw [min_eq_right h₂]
+    exact b
+
+/-- A gap at the upper end of the binary interval bounds the moment
+for every graph at the actual cutoff. -/
+lemma weightedGap {n q w : ℕ} [Fact q.Prime] {V : Type} {θ : ℝ}
+    (d : ℕ) (hn : n = 2^d) (h : 2 ≤ n) (p : n < q) (width : w = Nat.clog 2 q)
+    (half : 1/2 ≤ θ) (less : θ < 1) (near : (2:ℝ)^w ≤ (q:ℝ) + 2^(θ*w))
+    (G : Graph (Fin n × Fin w) V) (T : ℕ) :
+    (win G T (std (q:=q)):ℝ) ≤
+      (2:ℝ)^(((n*w:ℕ):ℝ) - (1/θ)*(((n*w:ℕ):ℝ)-T) + ((1/θ)*(w+n:ℝ)+4*n)) +
+      (7/4 + 2 / (3 * √(n:ℝ)))*(err G T (std (q:=q)):ℝ) := by
+  obtain ⟨b,fit,_,higher⟩ := profile w q (by rw [width]; exact Nat.le_pow_clog (by decide) _)
+  have hp : 0 < θ := by linarith
+  have l : 1 ≤ 1/θ := (le_div_iff₀ hp).mpr (by linarith)
+  have u : 1/θ ≤ 2 := (div_le_iff₀ hp).mpr (by linarith)
+  have hm := higher (1/θ) _ l u near
+  rw [show (1/θ)*(θ*w)=w by field_simp,rpow_natCast] at hm
+  have cap : moment w q b (1/θ) ≤ (2:ℝ)^(w+4) := by
+    rw [pow_add]
+    linarith [show (0:ℝ) ≤ 2^w by positivity]
+  have room : q ≤ 2^w := by rw [width]; exact Nat.le_pow_clog (by decide) _
+  have r := Sylvester.Weighted.digitMoment d hn h p G T room (by positivity : 0 ≤ 1/θ) fit cap
+  rw [eWin, eErr] at r
+  norm_num only [Nat.cast_ofNat] at r
+  exact r
+
 end Applications
 end Branching.Program.Encoded
 end

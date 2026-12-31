@@ -1,5 +1,5 @@
 """Finite checks of certificates, error charges and coverage bounds."""
-from itertools import product
+from itertools import product, combinations
 from math import isqrt
 from collections import Counter
 import json
@@ -89,7 +89,7 @@ def example():
     return dict(n=n,q=q,tests=6,threshold=q*(1<<n),volume=len(points),
                 correct=len(zeros),errors=len(points)-len(zeros),positive_inputs=zeros)
 
-def ordered_pairs(n, q):
+def ordered_pairs(n, q, selected=None):
     # i and j are bit vectors in F_2^d written as integers.
     H = [[(-1) ** ((i & j).bit_count()) for j in range(n)] for i in range(n)]
     assert all(sum(u * v for u, v in zip(H[i], H[j])) == n * (i == j)
@@ -102,8 +102,9 @@ def ordered_pairs(n, q):
     def Q(x):
         return sum(a * b for a, b in zip(x, gradient(x))) * pow(2, -1, q) % q
 
-    errors = pair_count = maximum = 0
-    for y in product(range(q), repeat=n):
+    errors = pair_count = maximum = max_weight = internal = 0
+    inputs = product(range(q), repeat=n) if selected is None else [selected]
+    for y in inputs:
         value = Q(y)
         if not value:
             continue
@@ -115,7 +116,9 @@ def ordered_pairs(n, q):
             r = [z for z in range(q) if Q(y[:i] + (z,) + y[i + 1:]) == 0]
             assert len(r) <= 1
             roots.append(r[0] if r else None)
-        count = 0
+        count = units = 0
+        compatible = sum((gi * gj)**2 % q == (2 * value)**2 % q
+                         for gi, gj in product(g, repeat=2))
         for i, j in product(range(n), repeat=2):
             if i == j:
                 continue
@@ -126,11 +129,83 @@ def ordered_pairs(n, q):
                 ok = Q(x) == 0
             assert ok == ((g[i] * g[j] - 2 * value * H[i][j]) % q == 0)
             count += int(ok)
+            if ok:
+                flat = gradient(x).count(0)
+                if 4 * sum((u*u - g[i]**2) % q == 0 for u in g) > 3*n and q >= 5:
+                    assert 4 * flat <= n + 4
+                    internal += 1
+                units += 5 if 4 * flat <= n + 4 else 8
+        # The discount is measured at x. Count compatible pairs at y.
+        assert max(0, 2 * count - compatible) ** 2 <= n**3
+        assert max(0, 2 * units - 5 * n*n) ** 2 <= 64 * n**3
+        max_weight = max(max_weight, units)
         # 2 count <= n^2 + n^(3/2), with no floating point operations.
         assert max(0, 2 * count - n * n) ** 2 <= n ** 3
         pair_count += count
         maximum = max(maximum, count)
-    return dict(n=n, q=q, vectors=q**n, errors=errors, pairs=pair_count, maximum=maximum)
+    if selected is not None:
+        assert internal > 0
+    return dict(n=n, q=q, vectors=q**n if selected is None else 1, errors=errors,
+                pairs=pair_count, maximum=maximum, max_eighths=max_weight, internal=internal)
+
+
+def local_charges(n, q):
+    from math import prod
+    # Each coordinate specifies its side size and whether its slope vanishes.
+    large = discounted = 0
+    for profile in product(range(2*q), repeat=n):
+        if prod(1 + u % q for u in profile) <= q * 2**n:
+            continue
+        large += 1
+        changes = [u % q for u in profile if u >= q]
+        singles = sum(u for u in profile if u < q)
+        pairs = sum(changes)**2 - sum(a*a for a in changes)
+        cheap = 4*len(changes) <= n + 4
+        discounted += int(cheap)
+        assert 8*n*singles + (5 if cheap else 8)*pairs >= 6*n*n
+    return dict(n=n, q=q, profiles=(2*q)**n, large=large, discounted=discounted)
+
+
+def codebooks(n, q, w):
+    # Enumerate all labelled injections for n=2 and all five-element
+    # subsets at n=4. Test all deadlines, including T < 2w.
+    from itertools import permutations
+    words = range(2**w)
+    codes = permutations(words, q) if n == 2 else combinations(words, q)
+    zeros = [(x, [i for i in range(n)
+                  if quad(x[:i] + ((x[i] + 1) % q,) + x[i+1:], q) == 0])
+             for x in product(range(q), repeat=n) if quad(x, q) == 0]
+    count = tested = attained = 0
+    for code in codes:
+        count += 1
+        c = [min(mask.bit_count() for mask in words
+                 if all(a == b or (a ^ b) & mask for b in code)) for a in code]
+        minima = [sum(c[b] for b in x) - max((c[x[i]] for i in flat), default=0)
+                  for x, flat in zeros]
+        def costs(m):
+            return [sum(c[j] for j in x) for x in product(range(q), repeat=m)]
+        lo, hi = costs(n-2), costs(n-1)
+        for T in range(n*w+1):
+            L, U = sum(a + 2*w <= T for a in lo), n*q*sum(a <= T for a in hi)
+            Z = sum(a <= T for a in minima)
+            assert L <= Z <= U
+            if T >= (n-2)*min(c) + 2*w:
+                assert L and U <= (1 << ((3 + 4*w)*w)) * L
+            attained += int(Z == len(zeros))
+            tested += 1
+    return dict(n=n, q=q, width=w, codebooks=count, budgets=tested, full=attained)
+
+
+def fixed_threshold():
+    n, q, T, E = 16, 17, 2, 17**14
+    M = 80
+    monomials = 1 + M + M*(M-1)//2
+    small = q * 2**n * monomials
+    # The new and old bounds multiplied by 12, with the same budget.
+    new, old = 12*small + 23*E, 12*small + 26*E
+    assert new < old < 12*(q-1)*q**(n-2)
+    assert old - new == 3 * E
+    return dict(n=n, q=q, T=T, budget=E, small=small, numerator=new, denominator=12)
 
 
 def shared_budget():
@@ -151,4 +226,8 @@ if __name__=="__main__":
     if not __debug__:raise RuntimeError("Use Python without -O to run the finite checks")
     print(json.dumps(dict(counterexample=example(),exhaustive=[tiny(2,3),tiny(4,5),tiny(4,7)],odd_levels=more(),examples=primes(),
                           spectral=[ordered_pairs(n, q) for n, q in [(2, 3), (4, 5), (4, 7)]],
-                          shared_budget=shared_budget()),indent=2))
+                          shared_budget=shared_budget(), fixed_threshold=fixed_threshold(),
+                          dominant=[ordered_pairs(8,11,(5,7,0,4,7,6,4,0)),
+                                    ordered_pairs(16,19,(9,13,18,3,13,17,9,15,4,16,2,18,10,14,18,10))],
+                          local_charges=[local_charges(n,q) for n,q in [(2,3),(4,5),(4,7)]],
+                          cost_volumes=[codebooks(2,3,3), codebooks(4,5,3)]),indent=2))
