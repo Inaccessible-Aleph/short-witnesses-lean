@@ -210,3 +210,73 @@ Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMar
 §10 P7	ComplementaryLabels	Branching.Program.Complementary.gaps
 §10 P7	ComplementaryLabels	Branching.Program.Complementary.coefficient
 §1 C5	DeterministicCover	Branching.Program.Selectors.sampling_limit
+§8.3 L6	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_terminal
+§8.3 L6	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_distance
+§8.3 L6	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_extract
+§8.3 L6	ProtectedExtraction	Branching.Program.Strong.scaled_graph
+§8.3 L6	ProtectedExtraction	Branching.Program.Strong.scaled_cube
+§1 T1 §8.3	SquareRootTime	Branching.Program.SuperlinearTime.dyadic_error
+§1 T1 §8.3	SquareRootTime	Branching.Program.SuperlinearTime.scale_bound
+§1 T1 §8.3	SquareRootTime	Branching.Program.SuperlinearTime.precision_deadline
+§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.precision_count
+§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.precision_fraction
+§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.common_fiber
+§1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.weighted_errors
+§1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.atom
+§1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.group_cost
+§1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.independent_mass
+§1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.information_limit
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.descending
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.deterministic
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.backward
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.forward
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.evaluate
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.space
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.computation
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.patterns
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.pivot_value
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.fill
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.fraction
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.sparse_evaluator
+§10	ComplementaryLabels	Branching.Program.OrderedSlots.choose_bound
+§10	ComplementaryLabels	Branching.Program.OrderedSlots.returns
+§10	ComplementaryLabels	Branching.Program.OrderedSlots.obstruction
+§1 C1	SquareRootTime	Branching.Program.SuperlinearTime.linear_precision
+§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.common_input
+§1 C5	DeterministicCover	Branching.Program.Selectors.bit_cost
+§1 C5	DeterministicCover	Branching.Program.Selectors.list_size
+§1 C5	DeterministicCover	Branching.Program.Selectors.information_bits
+§10	ComplementaryLabels	Branching.Program.OrderedSlots.choose_ratio
+§10	ComplementaryLabels	Branching.Program.OrderedSlots.touched_card
+§10	ComplementaryLabels	Branching.Program.OrderedSlots.recutting
+§8.3	EntropyPropagation	Branching.Program.Protection.residual_eq
+§8.3	EntropyPropagation	Branching.Program.Protection.profile_step
+§8.3	EntropyPropagation	Branching.Program.Protection.virtual_step
+§8.3	EntropyPropagation	Branching.Program.Protection.Window.advance_from_zero
+§8.3	EntropyPropagation	Branching.Program.Protection.Window.light_tail
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.row_weight
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.layer_card
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.supports_card
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.early_count
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.slice_sum
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.normalized
+§10 P6	UnitVectorThreshold	Branching.Program.SparseRows.early_ratio
+§3	WitnessCovers	Branching.Program.ColumnSampling.norm_bound
+§3	WitnessCovers	Branching.Program.ColumnSampling.exceptional
+§3	WitnessCovers	Branching.Program.ColumnSampling.survivor_sum
+§3	WitnessCovers	Branching.Program.ColumnSampling.sampling
+§3	WitnessCovers	Branching.Program.ColumnSampling.kernel_bound
+§10 P6	WitnessCovers	Branching.Program.Selectors.cube_balance
+§10 P6	WitnessCovers	Branching.Program.SparseRows.expansion
+§10 P6	WitnessCovers	Branching.Program.SparseRows.product_sign
+§3	ProtectedExtraction	Branching.Program.Witness.signed_fourth
+§3	ProtectedExtraction	Branching.Program.Witness.column_average
+§3	ProtectedExtraction	Branching.Program.Witness.Split.column_cap
+§8.3	ProtectedExtraction	Branching.Program.Information.column_excess
+§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.truncate
+§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.few_poles
+§8.3	ProtectedExtraction	Branching.Program.Strong.short_columns
+§8.3	ProtectedExtraction	Branching.Program.Strong.budget_alternative
+§1 T1(ii) §8.3	SquareRootTime	Branching.Program.SuperlinearTime.invertBudget
+§1 T1(ii) §8.3	SquareRootTime	Branching.Program.SuperlinearTime.budget_bound
+§1 T1(ii) §8.3	SquareRootTime	Branching.Program.SuperlinearTime.deadline_alternative

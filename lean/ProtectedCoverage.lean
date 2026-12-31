@@ -262,3 +262,135 @@ theorem everyPath (C α : ℝ) (lo : 0 < α) (hi : α < 1) :
 
 end Branching.Program.SuperlinearTime.Protected
 end
+
+noncomputable section
+set_option exponentiation.threshold 400
+
+namespace Branching.Program.SuperlinearTime.Protected
+open Branching.Program Branching.Program.Witness Branching.Program.Family.Canonical
+open Branching.Program.Time Real Filter TraceBias CutoffEstimates
+open scoped Classical
+variable {N T : ℕ} {Q : Type} [Fintype Q] {η S : ℝ}
+
+/-- Bound the count of early positives using their own coverage deficit. -/
+theorem precision_count {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B T : ℕ} {Q : Type} [Fintype Q] (G : Graph (Fin n) Q)
+      (b : Bool) (S : ℝ), (T:ℝ) < atRate rateFn n → (Fintype.card Q : ℝ) ≤ (2:ℝ)^S →
+      ((events (fun x ↦ G.Short T x ∧ quartic n x ≠ b)).card : ℝ) ≤ (2:ℝ)^((n:ℝ)-B) →
+      B ≤ n → window rateFn n ≤ (((B:ℝ)^2 / n)^2) →
+      ∀ L : Finset (Fin n → Bool), (∀ x ∈ L, quartic n x = b ∧ G.Short T x) →
+      (L.card:ℝ) < (2:ℝ)^((n:ℝ) - (B:ℝ)/window rateFn n + S + 2) := by
+  obtain ⟨r,hr⟩ := precision_deadline
+  filter_upwards [
+    ((window_big grow).comp tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop r),
+    (grow.comp tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop ((exp 1)^2))]
+    with n big nn
+  intro B T Q fq G b S short sz err fit cap L one
+  rcases L.eq_empty_or_nonempty with e|ne
+  · rw [e,Finset.card_empty,Nat.cast_zero]
+    positivity
+  have ly : (0:ℝ) < L.card := by exact_mod_cast Finset.card_pos.mpr ne
+  rw [← logb_lt_iff_lt_rpow (by norm_num : (1:ℝ)<2) ly]
+  by_contra! bad
+  have h : S + deficit n L.card + 2 ≤ (B:ℝ)/window rateFn n := by unfold deficit; linarith
+  have hs := nonnegativeSpace G sz
+  have d := deficit_nonneg L ne
+  have le : window rateFn n ≤ precision n B S L.card := by
+    refine le_min ?_ cap
+    apply (le_div_iff₀ (by positivity : 0 < S + deficit n L.card + 2)).mpr
+    rw [mul_comm]
+    exact (le_div_iff₀ (by unfold window; positivity : 0 < window rateFn n)).mp h
+  have low := hr G b S fit sz err L ne one (le_trans big le)
+  have a := mul_le_mul_of_nonneg_left (window_test (rateFn := rateFn) nn le)
+    (Nat.cast_nonneg (α:=ℝ) n)
+  unfold atRate at short
+  linarith
+
+/-- Conditional on either target fiber, without assuming completeness. -/
+theorem precision_fraction {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B T : ℕ} {Q : Type} [Fintype Q] (G : Graph (Fin n) Q)
+      (b : Bool) (S : ℝ), (T:ℝ) < atRate rateFn n → (Fintype.card Q : ℝ) ≤ (2:ℝ)^S →
+      ((events (fun x ↦ G.Short T x ∧ quartic n x ≠ b)).card : ℝ) ≤ (2:ℝ)^((n:ℝ)-B) →
+      B ≤ n → window rateFn n ≤ (((B:ℝ)^2 / n)^2) →
+      (fiber n b).Nonempty ∧
+      ((quick G b T).card:ℝ) / (fiber n b).card < (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) := by
+  filter_upwards [precision_count grow,dense_fibers] with n bd den
+  intro B T Q fq G b S short sz err fit cap
+  obtain ⟨ne,_,lb⟩ := den b
+  have v := bd G b S short sz err fit cap (quick G b T) (fun x hx ↦ by
+    simpa only [quick,events,Finset.mem_filter,Finset.mem_univ,true_and] using hx)
+  refine ⟨ne,(div_lt_iff₀ (by exact_mod_cast Finset.card_pos.mpr ne :
+    (0:ℝ)<(fiber n b).card)).mpr ?_⟩
+  apply v.trans_le
+  rw [show (n:ℝ) - (B:ℝ) / window rateFn n + S + 2 =
+          (S + 6 - (B:ℝ)/window rateFn n) + ((n:ℝ)-4) by ring,
+    rpow_add (by norm_num : (0:ℝ)<2)]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  rw [rpow_sub (by norm_num : (0:ℝ)<2), rpow_natCast]
+  norm_num
+  exact lb
+
+/-- One hard set for a prescribed family, allowing different state types and cutoffs. -/
+theorem common_fiber {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B : ℕ} {I : Type} [Fintype I] [Nonempty I]
+      {V : I → Type} [∀ i, Fintype (V i)] (G : ∀ i, Graph (Fin n) (V i))
+      (b : Bool) (S : ℝ) (T : I → ℕ),
+      (∀ i, (T i:ℝ) < atRate rateFn n) → (∀ i, (Fintype.card (V i) : ℝ) ≤ (2:ℝ)^S) →
+      (∀ i, ((events (fun x ↦ (G i).Short (T i) x ∧ quartic n x ≠ b)).card : ℝ) ≤
+        (2:ℝ)^((n:ℝ)-B)) →
+      B ≤ n → window rateFn n ≤ (((B:ℝ)^2 / n)^2) →
+      (fiber n b).Nonempty ∧
+      ((Finset.univ.biUnion (fun i ↦ quick (G i) b (T i))).card:ℝ) / (fiber n b).card <
+        Fintype.card I * (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) := by
+  filter_upwards [precision_fraction grow] with n est
+  intro B I fi ni V fv G b S T low sz err fit cap
+  have t i := est (G i) b S (low i) (sz i) (err i) fit cap
+  let i : I := Classical.choice ni
+  have ne := (t i).1
+  have p : (0:ℝ) < (fiber n b).card := by exact_mod_cast Finset.card_pos.mpr ne
+  refine ⟨ne,(div_lt_iff₀ p).mpr ?_⟩
+  have u := @Finset.card_biUnion_le _ _ _ Finset.univ (fun i ↦ quick (G i) b (T i))
+  refine lt_of_le_of_lt (Nat.cast_le.mpr u) ?_
+  rw [Nat.cast_sum, mul_assoc]
+  let v := (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) * (fiber n b).card
+  have h : (∑ i : I, ((quick (G i) b (T i)).card:ℝ)) < ∑ _i : I, v :=
+    Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun j _ ↦ (div_lt_iff₀ p).mp (t j).2)
+  simpa only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,v] using h
+
+/-- If the family bound is at most one, a positive input misses every deadline. -/
+theorem common_input {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B : ℕ} {I : Type} [Fintype I] [Nonempty I]
+      {V : I → Type} [∀ i, Fintype (V i)] (G : ∀ i, Graph (Fin n) (V i))
+      (b : Bool) (S : ℝ) (T : I → ℕ),
+      (∀ i, (T i:ℝ) < atRate rateFn n) → (∀ i, (Fintype.card (V i) : ℝ) ≤ (2:ℝ)^S) →
+      (∀ i, ((events (fun x ↦ (G i).Short (T i) x ∧ quartic n x ≠ b)).card : ℝ) ≤
+        (2:ℝ)^((n:ℝ)-B)) →
+      B ≤ n → window rateFn n ≤ (((B:ℝ)^2 / n)^2) →
+      logb 2 (Fintype.card I) + S + 6 ≤ (B:ℝ)/window rateFn n →
+      ∃ x, quartic n x = b ∧ ∀ i, ¬(G i).Short (T i) x := by
+  filter_upwards [common_fiber grow] with n estimate
+  intro B I fi ni V fv G b S T low sz err fit cap few
+  obtain ⟨ne,lt⟩ := estimate G b S T low sz err fit cap
+  have p : (0:ℝ) < (fiber n b).card := by exact_mod_cast Finset.card_pos.mpr ne
+  have bound : (Fintype.card I:ℝ) * (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) ≤ 1 := by
+    have hp : (0:ℝ) < Fintype.card I := by exact_mod_cast Fintype.card_pos
+    calc
+      _ = (2:ℝ)^(logb 2 (Fintype.card I) + (S + 6 - (B:ℝ)/window rateFn n)) := by
+        rw [rpow_add (by norm_num : (0:ℝ)<2),
+          rpow_logb (by norm_num : (0:ℝ)<2) (by norm_num : (2:ℝ) ≠ 1) hp]
+      _ ≤ (2:ℝ)^(0:ℝ) := rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+      _ = 1 := rpow_zero _
+  have count := (div_lt_iff₀ p).mp (lt.trans_le bound)
+  rw [one_mul] at count
+  by_contra! bad
+  apply (not_le.mpr count)
+  apply Nat.cast_le.mpr
+  apply Finset.card_le_card
+  intro x hx
+  have e := in_fiber.mp hx
+  obtain ⟨i,hit⟩ := bad x e
+  exact Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,by
+    simpa only [quick,events,Finset.mem_filter,Finset.mem_univ,true_and] using And.intro e hit⟩
+
+end Branching.Program.SuperlinearTime.Protected
+end

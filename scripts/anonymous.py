@@ -4,9 +4,9 @@ import re
 import sys
 
 
-SIGNED = r"""Clone the repository for the main paper.
+SIGNED = r"""Use the supplement packaged with this edition. The project is hosted at
 \par\centerline{\href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{Lean supplement}\quad (branch \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/short-witnesses}{\code{short-witnesses}})}
-\noindent With Git, Python 3.10 or later and elan, run the following from the project root."""
+\noindent With Git, Python 3.10 or later and elan, run the following from the matching archive root."""
 ANONYMOUS = r"""Extract the supplement. It contains three directories.
 \par\centerline{\code{lean/}\qquad\code{results/}\qquad\code{scripts/}}
 \noindent With Git, Python 3.10 or later and elan, run the following from the archive root."""

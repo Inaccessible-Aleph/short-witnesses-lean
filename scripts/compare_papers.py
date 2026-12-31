@@ -9,9 +9,9 @@ import re
 import subprocess
 from anonymous import anonymous
 
-BASE = '0ac07f3e6c058afa467ac56a3dcb02d25afb5819'
+BASE = 'e994f5e729480a7b385e03535d36a80953f418c5'
 ORIGINALS = {
-    'main.tex': 'b02e5b582abb47292757c541a7b0408f28749eebd84d3b6b917ba5f890f2d366',
+    'main.tex': '54853c8fa87d980f8a6472f06ff6e177f50412cd53223b5fa1b6f46a56c5f7a8',
     'bjs-quadratic-coverage.tex': '2ad2fb64036478b0936154fa07209fa3c2663dcf199ce5f27c150e431e755cac',
 }
 ENVS = ('theorem', 'corollary', 'lemma', 'proposition')
@@ -83,8 +83,8 @@ def check_references(s):
 def compare(file, original, revised):
     check(sha(original) == ORIGINALS[file], 'Incorrect baseline for ' + file)
     main = file == 'main.tex'
-    allowed = {'early', 'without', 'normalize'} if main else set()
-    additions = {'cover','edgesurvival'} if main else set()
+    allowed = {'time', 'cover', 'clockfinite', 'unit'} if main else set()
+    additions = set()
     a, b = statements(original), statements(revised)
     check(a.keys() | additions == b.keys() and len(b) == (25 if main else 7), 'Statement labels')
     check({k for k in a if a[k][2] != b[k][2]} == allowed, 'Unexpected statement edit')
@@ -98,17 +98,17 @@ def compare(file, original, revised):
         records.append(dict(label=k, before=before, after=[env,n,at],
                             unchanged=k in a and a[k][2] == text, sha256=sha(text)))
     old, new = proofs(original), proofs(revised)
-    check(len(old) == (22 if main else 7) and len(new) == (24 if main else 7), 'Proof count')
+    check(len(old) == (24 if main else 7) and len(new) == (25 if main else 7), 'Proof count')
     proof_data = []
-    changed = {13,14,15,17,19} if main else set()
+    changed = {10,18,19,20,22} if main else set()
     for i,(body,at) in enumerate(new, 1):
         j = i
         if main:
-            j = None if i in (10, 22) else i - (i > 10) - (i > 22)
+            j = None if i == 11 else i - (i > 11)
         kept = j is not None and old[j-1][0] == body
         check(kept == (j is not None and i not in changed), f'Unexpected proof edit in {file} at {i}')
         proof_data.append(dict(position=i, line=at, previous=j, unchanged=kept, sha256=sha(body)))
-    extra = {'five'} if main else set()
+    extra = {'xiao', 'fano', 'tracecode'} if main else set()
     check(citations(revised) == citations(original) | extra, 'Citations changed')
     check({k:v for k,v in bibliography(revised).items() if k not in extra} == bibliography(original),
           'Existing bibliography changed')
@@ -118,7 +118,9 @@ def compare(file, original, revised):
     before = collections.Counter(maths(original))
     after = collections.Counter(maths(revised))
     check(all(s in revised for s in (
-        (r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-301}', r'B_a=c_\star N\psi(a(N))', r'\label{cover}', r'\label{edgesurvival}', r'M=2^{A_q}',
+        (r'\label{selectable}', r'\label{polebias}', r'\label{avgrank}', r'\label{profile}',
+         r'\label{selectorbits}', r'\label{light}', r'\label{cutcost}', r'\label{exactball}',
+         r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-301}', r'B_a=c_\star N\psi(a(N))', r'\label{cover}', r'\label{edgesurvival}', r'M=2^{A_q}',
          r'\label{squareRootStep}', r'\psi(y)\le 2^{301}T/N', r'\label{neighbor}', r'\label{supportgap}', r'\label{reportedStep}', 'scripts/verify.py main --fetch')
         if main else
         (r'\kappa_n=\frac74+\frac{2}{3\sqrt n}', r'\label{charge-tangent}',
@@ -157,7 +159,7 @@ def cli():
     if args.json:
         print(json.dumps(dict(base=BASE, documents=docs), indent=2))
     else:
-        print('PASS comparison of 32 statements, 31 proof environments and both bibliographies')
+        print('PASS comparison of 32 statements, 32 proof environments and both bibliographies')
         if args.anonymous:
             print('PASS anonymous manuscript')
 

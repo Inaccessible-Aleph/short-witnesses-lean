@@ -1,10 +1,25 @@
-384 modules, 7506 theorem entries, 10253 distinct constants
-81 unsafe or partial entries excluded. 30 repeated theorems.
+384 modules, 7776 theorem entries, 10568 distinct constants
+83 unsafe or partial entries excluded. 30 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 7506, visited 57928
+theorem roots 7776, visited 58260
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.SuperlinearTime.deadline_alternative, 10 required dependencies
+PASS Branching.Program.Selectors.information_bits, 3 required dependencies
+PASS Branching.Program.Protection.Window.light_tail, 4 required dependencies
+PASS Branching.Program.OrderedSlots.recutting, 3 required dependencies
+PASS Branching.Program.ColumnSampling.kernel_bound, 4 required dependencies
+PASS Branching.Program.SparseRows.expansion, 6 required dependencies
+PASS Branching.Program.SuperlinearTime.linear_precision, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Protected.common_input, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.precision_deadline, no dependency on earlier fourth-root bound
+PASS Branching.Program.SuperlinearTime.precision_deadline, 11 required dependencies
+PASS Branching.Program.SuperlinearTime.Protected.common_fiber, 3 required dependencies
+PASS Branching.Program.Selectors.weighted_errors, 2 required dependencies
+PASS Branching.Program.Selectors.information_limit, 6 required dependencies
+PASS Branching.Program.SparseRows.sparse_evaluator, 15 required dependencies
+PASS Branching.Program.OrderedSlots.obstruction, 2 required dependencies
 PASS Branching.Program.Selectors.sampling_limit, 2 required dependencies
 PASS Branching.Program.Complementary.coefficient, 2 required dependencies
 PASS Branching.Program.Selectors.cover_limit, 6 required dependencies

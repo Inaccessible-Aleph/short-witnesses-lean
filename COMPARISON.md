@@ -1,19 +1,14 @@
-# Changes since the first square-root time bound
+# Results and proof coverage
 
-The [preceding version](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/0ac07f3e6c058afa467ac56a3dcb02d25afb5819) is the baseline for [the source comparison](evidence/comparison.json).
+The [preceding public text](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/e994f5e729480a7b385e03535d36a80953f418c5) is the baseline for the [source comparison](evidence/comparison.json). The main article has 25 numbered statements. The companion has seven. The companion source and its 80-module closure are unchanged.
 
 ## Main paper
 
-* Both main theorems retain their statements. In particular, Theorem 1 still charges distinct negative inputs by the same deadline and requires only one timely witness for each covered positive.
-* Corollary 3 has four times the earlier cutoff. Its joint and conditional exponents stay the same. The nine-row construction now has a direct statement for every diverging choice of scale.
-* Corollary 5 gives a finite and an asymptotic bound for weighted selection. Ordinary and fractional covers are special cases. Weight at least one is required only on average. Selector time and witness time are distinct. Section 6.3 proves the transfer using an observer that abstains on unselected inputs.
-* The small-advantage comparison includes the five-factor product. Proposition 2 spells out the bound on real readouts. Proposition 3 states the same sample guarantee more directly.
-* Section 8.3 shows how the surplus charges sum in both directions and where to average the current report. It separates the single-step estimate, the doubling schedule and the inversion.
-* Section 10 gives a pointwise prefix argument for oscillating budgets. Proposition 7 bounds entropy under active flips. The equality example has separate clocks for the two signs and positive entropy after the report. The local coefficient does not establish optimality of the general time exponent.
-
-## Formalization
-
-The [stable index](results/main/declarations.tsv) preserves the first 196 names, with one changed type at entry 195. The cutoff also enters definitions used by other declarations, so matching type digests alone do not certify unchanged meanings. The [guide](FORMALIZATION.md) identifies the revised definitions and the proof dependencies. The two filtered tables separate older estimates from current results. The quadratic paper, its Lean sources and its application statements are unchanged.
+* Theorem 1 and Lemma 6 state the full variable error range. The endpoint and entropy arguments use a working scale selected before the mask. The small-scale proof fixes the surviving rows independently of the column sample and bounds the blue tests before averaging the kernel size.
+* Corollary 5 charges the weighted sum of the individual selector errors. The accompanying finite information bound applies to a channel that sees the input. The selector must be sound on every input it selects.
+* Proposition 6 supplies a single deterministic evaluator for all radii. Section 10 computes the signed correction to its fast-input count using the binary order of the field elements.
+* The light-tail result in §8.3 has an additional, explicit tail condition. The main theorem uses the mean-load estimate. The recutting obstruction in §10 preserves the order of tests and the number of slots.
+* The [formalization map](FORMALIZATION.md) separates the graph reduction from the remaining finite-field arguments. The proof of the full-range theorem and the exact slice bias use mathematics outside the formal development.
 
 ## Reproduction
 

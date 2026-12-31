@@ -176,3 +176,163 @@ theorem coefficient {r : ℕ} (hr : 0 < r) (L : ℝ) (m : ℕ) (s : ℝ) {t : �
 
 end Branching.Program.Complementary
 end
+
+noncomputable section
+namespace Branching.Program.OrderedSlots
+open scoped Classical
+
+/-- Counting subsets when at most one out of every r positions is available. -/
+theorem choose_bound {m n r : ℕ} (pr : 1 ≤ r) (cap : r*m ≤ n) (j : ℕ) :
+    r^j * m.choose j ≤ n.choose j := by
+  have h (k : ℕ) : r^k * m.descFactorial k ≤ n.descFactorial k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have c : r * (m-k) ≤ n-k := by
+        rw [Nat.mul_sub_left_distrib]
+        have : k ≤ r*k := Nat.le_mul_of_pos_left _ pr
+        omega
+      rw [Nat.descFactorial_succ,Nat.descFactorial_succ,pow_succ]
+      rw [show r^k*r*((m-k)*m.descFactorial k) =
+        (r*(m-k))*(r^k*m.descFactorial k) by ring]
+      exact Nat.mul_le_mul c ih
+  have v := h j
+  rw [Nat.descFactorial_eq_factorial_mul_choose,Nat.descFactorial_eq_factorial_mul_choose,
+      mul_left_comm] at v
+  exact le_of_mul_le_mul_left v (Nat.factorial_pos _)
+
+/-- One coordinate for each h-set, repeated c times. -/
+def positions {p : ℕ} (h c : ℕ) (B : Finset (Fin p)) :=
+  B.powersetCard h ×ˢ (Finset.univ : Finset (Fin c))
+
+/-- A red slot reports the bit at every coordinate assigned to that slot. -/
+def unchanged {p c : ℕ} (B : Finset (Fin p)) (D : Finset (Finset (Fin p) × Fin c)) : Prop :=
+  ∀ i ∉ B, ∀ x ∈ D, i ∉ x.1
+
+/-- The allowed changes are precisely the subsets supported entirely on blue slots. -/
+theorem returns {p c h : ℕ} (B : Finset (Fin p)) (j : ℕ) :
+    (((positions h c (Finset.univ : Finset (Fin p))).powersetCard j).filter
+      (unchanged B)) = (positions h c B).powersetCard j := by
+  ext D
+  simp only [Finset.mem_filter,Finset.mem_powersetCard]
+  constructor
+  · rintro ⟨⟨sub,card⟩,red⟩
+    refine ⟨?_,card⟩
+    intro x hx
+    obtain ⟨a,b⟩ := Finset.mem_product.mp (sub hx)
+    refine Finset.mem_product.mpr ⟨Finset.mem_powersetCard.mpr
+      ⟨?_,(Finset.mem_powersetCard.mp a).2⟩,b⟩
+    exact fun i hi ↦ by_contra fun h ↦ red i h x hx hi
+  · rintro ⟨sub,card⟩
+    refine ⟨⟨?_,card⟩,?_⟩
+    · intro x hx
+      obtain ⟨a,b⟩ := Finset.mem_product.mp (sub hx)
+      exact Finset.mem_product.mpr ⟨Finset.mem_powersetCard.mpr
+        ⟨Finset.subset_univ _,(Finset.mem_powersetCard.mp a).2⟩,b⟩
+    · intro i hi x hx u
+      exact hi ((Finset.mem_powersetCard.mp (Finset.mem_product.mp (sub hx)).1).1 u)
+
+/-- Even perfect balance does not remove the h log h cost of a small blue set. -/
+theorem obstruction {p h : ℕ} (B : Finset (Fin p)) (c j : ℕ)
+    (ph : 1 ≤ h) (cap : h*B.card ≤ p) :
+    h^(h*j) * ((((positions h c (Finset.univ : Finset (Fin p))).powersetCard j).filter
+      (unchanged B)).card) ≤ (p.choose h * c).choose j := by
+  rw [returns, Finset.card_powersetCard, positions, Finset.card_product,
+    Finset.card_powersetCard,Finset.card_univ,Fintype.card_fin,pow_mul]
+  apply choose_bound (Nat.one_le_pow _ _ ph)
+  rw [← mul_assoc]
+  exact Nat.mul_le_mul_right _ (choose_bound ph cap h)
+
+
+/-- Sampling without replacement can only decrease the probability of
+    drawing exclusively from a designated set. -/
+theorem choose_ratio {m n r s : ℕ} (mn : m ≤ n) (cap : r*m ≤ s*n) (j : ℕ) :
+    r^j * m.choose j ≤ s^j * n.choose j := by
+  have h (k : ℕ) : r^k * m.descFactorial k ≤ s^k * n.descFactorial k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have c : r * (m-k) ≤ s * (n-k) := by
+        by_cases rs : r ≤ s
+        · exact Nat.mul_le_mul rs (Nat.sub_le_sub_right mn _)
+        rw [Nat.mul_sub_left_distrib, Nat.mul_sub_left_distrib]
+        have : s*k ≤ r*k := Nat.mul_le_mul_right _ (by omega)
+        omega
+      rw [Nat.descFactorial_succ,Nat.descFactorial_succ,pow_succ,pow_succ]
+      convert Nat.mul_le_mul c ih using 1 <;> ring
+  have v := h j
+  rw [Nat.descFactorial_eq_factorial_mul_choose,Nat.descFactorial_eq_factorial_mul_choose,
+    mul_left_comm, mul_left_comm (s^j)] at v
+  exact le_of_mul_le_mul_left v (Nat.factorial_pos _)
+
+/-- A test at index k is in old interval i and new interval b. -/
+def meets {p : ℕ} (L : ℕ) (start len : Fin p → ℕ) (i b : Fin p) : Prop :=
+  ∃ k, i.val*L ≤ k ∧ k < (i.val+1)*L ∧ start b ≤ k ∧ k < start b + len b
+
+/-- Original slots that meet at least one of the blue intervals. -/
+def touched {p : ℕ} (L : ℕ) (start len : Fin p → ℕ) (B : Finset (Fin p)) :=
+  B.biUnion fun b ↦ Finset.univ.filter fun i ↦ meets L start len i b
+
+/-- A new interval of length at most twice the old length touches at most
+    three old intervals, also when the cuts are misaligned. -/
+theorem touched_card {p L : ℕ} (pos : 0 < L) (start len : Fin p → ℕ)
+    (cap : ∀ b, len b ≤ 2*L) (B : Finset (Fin p)) :
+    (touched L start len B).card ≤ 3 * B.card := by
+  unfold touched
+  refine le_trans Finset.card_biUnion_le ?_
+  rw [mul_comm,← Nat.nsmul_eq_mul,← Finset.sum_const]
+  apply Finset.sum_le_sum
+  intro b _
+  let I := Finset.univ.filter fun i ↦ meets L start len i b
+  have sub : I.image Fin.val ⊆ Finset.Icc (start b / L) (start b / L + 2) := by
+    intro t ht
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp ht
+    obtain ⟨k,hk,up,lo,hd⟩ := (Finset.mem_filter.mp hi).2
+    have a := (Nat.div_lt_iff_lt_mul pos).mpr (lo.trans_lt up)
+    have u : i.val*L < (start b / L + 3)*L := by
+      rw [add_mul]
+      have v := Nat.mod_add_div (start b) L
+      rw [mul_comm L] at v
+      have bnd := Nat.mod_lt (start b) pos
+      have z := cap b
+      omega
+    have v := lt_of_mul_lt_mul_right u (by omega : 0 ≤ L)
+    exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  have a := Finset.card_le_card sub
+  rw [Finset.card_image_of_injective _ Fin.val_injective,Nat.card_Icc] at a
+  change I.card ≤ 3
+  omega
+
+/-- Every old slot containing a changed position meets a blue interval.
+    This necessary condition allows any placement inside its original slot. -/
+def confined {p c : ℕ} (L : ℕ) (start len : Fin p → ℕ) (B : Finset (Fin p))
+    (D : Finset (Finset (Fin p) × Fin c)) : Prop :=
+  ∀ x ∈ D, ∀ i ∈ x.1, ∃ b ∈ B, meets L start len i b
+
+/-- Counting changes after an arbitrary contiguous recutting, with empty
+    intervals allowed. The same bound holds if the location in each old slot
+    is specified instead of being chosen existentially. -/
+theorem recutting {p h L : ℕ} (pos : 0 < L) (start len : Fin p → ℕ)
+    (cap : ∀ b, len b ≤ 2*L) (B : Finset (Fin p)) (c j : ℕ) (blue : h*B.card ≤ p) :
+    h^(h*j) * ((((positions h c (Finset.univ : Finset (Fin p))).powersetCard j).filter
+      (confined L start len B)).card) ≤ 3^(h*j) * (p.choose h * c).choose j := by
+  let R := touched L start len B
+  have red : ∀ D : Finset (Finset (Fin p) × Fin c), confined L start len B D → unchanged R D := by
+    intro D u i hi x hx mem
+    obtain ⟨b,hb,meet⟩ := u x hx i mem
+    exact hi (Finset.mem_biUnion.mpr ⟨b,hb, Finset.mem_filter.mpr ⟨Finset.mem_univ _,meet⟩⟩)
+  refine le_trans (Nat.mul_le_mul_left _ (Finset.card_le_card
+    (Finset.monotone_filter_right _ (fun D _ ↦ red D)))) ?_
+  rw [returns, Finset.card_powersetCard, positions, Finset.card_product,
+    Finset.card_powersetCard,Finset.card_univ,Fintype.card_fin,pow_mul,pow_mul]
+  have rp : R.card ≤ p := by simpa using Finset.card_le_univ R
+  have a : h*R.card ≤ 3*p := by
+    refine (Nat.mul_le_mul_left h (touched_card pos start len cap B)).trans ?_
+    rw [mul_left_comm]
+    exact Nat.mul_le_mul_left _ blue
+  apply choose_ratio (Nat.mul_le_mul_right c (Nat.choose_le_choose h rp))
+  rw [←mul_assoc,←mul_assoc]
+  exact Nat.mul_le_mul_right _ (choose_ratio rp a h)
+
+end Branching.Program.OrderedSlots
+end
