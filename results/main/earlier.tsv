@@ -1,0 +1,46 @@
+location	module	declaration
+Earlier double logarithm	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.time_lower_bound
+Earlier double logarithm	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.joint_tail_bounds
+Earlier double logarithm	PowerLowerBound	Branching.Program.WitnessTimeBounds.power_lower_bound
+Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_bound
+Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_exact
+Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.power_count
+Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.power_fraction
+Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.power_every
+Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
+Earlier double logarithm	WitnessBounds	Branching.Program.WitnessBounds.atCutoff
+Earlier double logarithm	WitnessBounds	Branching.Program.WitnessBounds.bothTails
+Earlier grid	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.finite_time_bound
+Earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.time_bound
+Earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.rate_bound
+Earlier grid	WitnessBounds	Branching.Program.WitnessBounds.mesh
+Earlier grid	WitnessBounds	Branching.Program.WitnessBounds.correlated
+Earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.advance_grid
+Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.advance_grid
+Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.select_layer
+Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.obtain_layer_size
+Earlier double logarithm	UnitVectorThreshold	Branching.Program.LinearSlice.unit_vector_threshold
+Earlier double logarithm	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.excluded_exponent
+Earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid
+Earlier grid	SuperlinearTime	Branching.Program.SuperlinearTime.finite_clock_bound
+Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
+Earlier fourth-root estimate	RelativeCost	Branching.Program.Ordered.Relative.relative_cost
+Earlier fourth-root estimate	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_price_symbol
+Earlier fourth-root estimate	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_step
+Earlier fourth-root estimate	EntropyEnvelope	Branching.Program.ClockEntropy.Model.support
+Earlier fourth-root estimate	RationalClock	Branching.Program.ClockEntropy.Ramp.tick
+Earlier fourth-root estimate	ClockReserve	Branching.Program.ClockEntropy.Ramp.coefficient
+Earlier fourth-root estimate	MaskPropagation	Branching.Program.ClockEntropy.Model.advanceSupport
+Earlier fourth-root estimate	MaskPropagation	Branching.Program.ClockEntropy.Model.sweep
+Earlier fourth-root estimate	QuarticScale	Branching.Program.Strong.QuarticScales.costs
+Earlier fourth-root estimate	SupportExtraction	Branching.Program.Strong.QuarticScales.terminal
+Earlier fourth-root estimate	SupportExtraction	Branching.Program.Strong.QuarticScales.extract
+Earlier fourth-root estimate	SegmentObstruction	Branching.Program.Strong.finite_graph_ramp
+Earlier fourth-root estimate	SegmentObstruction	Branching.Program.Strong.finite_cube_ramp
+Earlier fourth-root estimate	FourthRootTime	Branching.Program.SuperlinearTime.finite_ramp_bound
+Earlier fourth-root estimate	FourthRootTime	Branching.Program.SuperlinearTime.invertRamp
+Earlier fourth-root estimate	FourthRootTime	Branching.Program.WitnessTimeBounds.sameDeadline
+Earlier fourth-root estimate	EarlyCoverage	Branching.Program.SuperlinearTime.Early.power_fraction
+Earlier fourth-root estimate	CommonDeadline	Branching.Program.WitnessTimeBounds.earlyTail
+Earlier fourth-root estimate	CommonDeadline	Branching.Program.SuperlinearTime.Early.everyPath
+Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.relativeCharge

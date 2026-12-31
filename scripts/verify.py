@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 LEAN = ROOT / 'lean'
 RESULTS = ROOT / 'results'
-TARGETS = {'main': ('ProtectedCoverage', 310, 196), 'bjs': ('BinaryExtremes', 80, 126)}
+TARGETS = {'main': ('WitnessCovers', 316, 211), 'bjs': ('BinaryExtremes', 80, 126)}
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
 
@@ -69,13 +69,19 @@ def select(scope):
         data = [row.split('\t') for row in rows[1:]]
         require(len(data) == expected and all(len(r) == 3 and r[1] in reachable for r in data),
                 f'Bad declaration index for {topic}')
+        if topic == 'main':
+            for name, earlier, size in (('current', False, 166), ('earlier', True, 45)):
+                part = [row for row in rows[1:] if row.startswith('Earlier ') == earlier]
+                view = read(RESULTS / topic / (name + '.tsv')).splitlines()
+                require(len(part) == size and view == [rows[0], *part],
+                        f'Inconsistent {name} statement index')
         claims[topic] = data
     selected = set().union(*(closures[t] for t in topics))
     names = [n for rows in claims.values() for _, _, n in rows]
     require(len(set(names)) == len(names), 'Duplicate declaration')
     if scope == 'all':
-        require(selected == files.keys() and len(selected) == 377, 'Incomplete module coverage')
-        require(len(names) == 322, 'Incomplete declaration coverage')
+        require(selected == files.keys() and len(selected) == 383, 'Incomplete module coverage')
+        require(len(names) == 337, 'Incomplete declaration coverage')
     libs = set().union(*(imports[m] for m in selected)) - selected
     require(all(i == 'Std' or i.startswith('Mathlib.') for i in libs), 'Unexpected import')
     sources = {m: files[m] for m in sorted(selected)}
@@ -252,7 +258,7 @@ def check_proofs(args, tmp, env, files, groups, libs, sources, obj, report):
         paths.append(applications(args, tmp, obj, env, libs))
     output = run([args.lean, '--run', 'KernelReplay.lean', args.scope, *paths],
                  ROOT/'scripts', lean_env(env, *libs))
-    chains = {'main': 21, 'bjs': 25, 'all': 46}[args.scope]
+    chains = {'main': 30, 'bjs': 25, 'all': 55}[args.scope]
     require('PASS kernel replay' in output and output.count('required dependencies') == chains,
             'Incomplete replay or dependency report')
     print(output, end='', flush=True)

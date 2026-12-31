@@ -1,12 +1,12 @@
 # Guide to the Lean proofs
 
-The [short-witness index](results/main/declarations.tsv) records 196 declarations for [ProtectedCoverage](lean/ProtectedCoverage.lean). The [quadratic index](results/bjs/declarations.tsv) records 126 declarations for [BinaryExtremes](lean/BinaryExtremes.lean). Each row lists the location in that article, the defining module and the qualified name. T, C, L and P denote theorems, corollaries, lemmas and propositions. The twelve additional results for graphs belong to the quadratic article.
+The [short-witness index](results/main/declarations.tsv) records 211 declarations for [WitnessCovers](lean/WitnessCovers.lean). The [quadratic index](results/bjs/declarations.tsv) records 126 declarations for [BinaryExtremes](lean/BinaryExtremes.lean). Each row lists the location in that article, the defining module and the qualified name. T, C, L and P denote theorems, corollaries, lemmas and propositions. The twelve additional results for graphs belong to the quadratic article.
 
-The two import closures have 310 and 80 modules and share 13. Their union has 377 modules. Only the quadratic and combined commands import the graph applications during verification. The index includes intermediate results in stronger forms or equivalent normalizations. The table below gives some routes through the main paper.
+The two import closures have 316 and 80 modules and share 13. Their union has 383 modules. Only the quadratic and combined commands import the graph applications during verification. The index includes intermediate results in stronger forms or equivalent normalizations. The table below gives some routes through the main paper.
 
 | Location | Argument |
 | --- | --- |
-| §6.3 | Seed averaging and proof of Corollary 4 |
+| §6.3 | Prediction with a seed and fractional covers (Corollaries 4 and 5) |
 | §8.3 | Theorem 1, including time inversion, followed by Corollary 3 |
 | §9.3 | Fixed-layer interval and cutoff count |
 | §9.4 | Prediction, early stopping, reproduction, clock proof and local tests |
@@ -21,7 +21,7 @@ The following table gives implementation details for mathematical descriptions i
 | Per-coordinate bound and vertex count in §9.2 | [ShortWitness](lean/ShortWitness.lean) | `Branching.Program.ShortWitness.readKVertices` |
 | Finite count in Appendix B | [CutoffBounds](lean/CutoffBounds.lean) | `CutoffBounds.finite_count` |
 
-The matching window in §8.3 uses [`Branching.Program.Strong.select_size`](lean/ClockCounts.lean) as applied in [ProtectedExtraction](lean/ProtectedExtraction.lean). Appendix C.1 uses the rational approximation developed in [RationalLog](lean/RationalLog.lean). For its layer scale [`height p`](lean/SemanticScale.lean) is 2^(2p+16) and the [upper endpoint](lean/SemanticScale.lean) is 2^(height p) times the lower endpoint. Substituting q for the number of groups gives A_q = 2^(2q+16) and M = 2^(A_q), as defined at the beginning of Appendix B.
+The matching window in §8.3 uses [`Branching.Program.Strong.select_size`](lean/ClockCounts.lean) on the singleton integer window ⌊j/2⌋ ≤ s and 2s ≤ j. The application in [ProtectedExtraction](lean/ProtectedExtraction.lean) has even j. Appendix C.1 uses the rational approximation developed in [RationalLog](lean/RationalLog.lean). For its layer scale [`height p`](lean/SemanticScale.lean) is 2^(2p+16) and the [upper endpoint](lean/SemanticScale.lean) is 2^(height p) times the lower endpoint. Substituting q for the number of groups gives A_q = 2^(2q+16) and M = 2^(A_q), as defined at the beginning of Appendix B.
 
 ## Main paper and scope of the comparison
 
@@ -50,15 +50,18 @@ An accepting witness is a walk whose tested literals fit the input. Silent choic
 | Theorem 1 | [SquareRootTime](lean/SquareRootTime.lean) — `WitnessTimeBounds.protectedDeadline`, `filter_iff`, `filter_short` | Fix η > 0 and then a threshold R₀. For any graph, target, deadline and nonempty subset of positives with one timely witness each, the same cutoff defines the negative count. With R = N/(S+d+2) ≥ R₀, the bound is 2^(−301) N √(ln R)/ln ln R. Nonnegative S follows from the source vertex. |
 | Corollary 1 | [WitnessLowerBound](lean/WitnessLowerBound.lean) — `linearDeadline` | For fixed K and η > 0 one coefficient and starting length work for every integer T ≤ KN. The hypothesis charges only negatives with a witness by T. Cycle deletion and the exact counter filter permit the use of `short_witnesses`, which counts all accepted negatives of the filtered graph. |
 | Corollary 2 | `weak_once`, `consistent_length`, `readKVertices`, `ordinaryReadOnce` | Distinguish universal bounds on consistent paths from a separate witness for each positive, with a simultaneous bound on every variable. The historical ordinary-model conversion accounts for a possible new vertex. The adversarial strategy game is outside this result. |
-| Corollary 3 | [ProtectedCoverage](lean/ProtectedCoverage.lean) — `WitnessTimeBounds.protectedTail`, `Protected.power_count`, `Protected.power_fraction`, `Protected.everyPath` | Every function a tending to infinity gives the two strict inequalities at T < 2^(−303) N √a(N)/ln a(N), with U = exp(a(N)). The joint and conditional exponents have offsets 2 and 6. For polynomial size fix 0 < α < 1 and use γ = (1+α)/2. The fraction uses the exact cutoff with a(N) = (1−γ) ln N. |
-| Theorem 2 | `finite_bias`, `predictionTime`, `jointCounts` | The total absolute difference uses unconditioned joint masses. Verify both the factor 10 and the strict inequality. The program has at most 2^S total states. |
-| Corollary 4 | `real_observer`, `randomized_prediction`, `seeded_time`, `prediction_limit` | An independent seed can select a separate deterministic program. The reader may know that seed. The time and state caps hold seed by seed. |
+| Corollary 3 | [ProtectedCoverage](lean/ProtectedCoverage.lean) — `WitnessTimeBounds.protectedTail`, `Protected.power_count`, `Protected.power_fraction`, `Protected.everyPath` | Every function a tending to infinity gives the two strict inequalities at T < 2^(−301) N √a(N)/ln a(N), with U = exp(a(N)). The joint and conditional exponents have offsets 2 and 6. For polynomial size fix 0 < α < 1 and use γ = (1+α)/2. The fraction uses the exact cutoff with a(N) = (1−γ) ln N. |
+| Theorem 2 | `finite_bias`, `predictionTime`, `jointCounts` | The sum of the absolute differences of joint counts is divided by 2^N. Verify both the factor 10 and the strict inequality. The program has at most 2^S total states. |
+| Corollary 4 | `real_observer`, `randomized_prediction`, `seeded_time`, `prediction_limit` | An independent seed can select a separate deterministic program. The observer may know the seed. Its real score lies in [−1,1]. The time and state caps hold seed by seed. |
+| Corollary 5 | [DeterministicCover](lean/DeterministicCover.lean) — `gap_le`, `fractional_time`, `cover_time`, `cover_limit`, `sampling_limit` | The finite bound uses the total weight times the sum of the common short negative count and the prediction allowance. The limit fixes η and ε before choosing the threshold. A finite distribution with success probability at least p averaged over the designated positives yields total weight 1/p. |
 
 The two kernel checks for prediction follow the actual proof bodies. The finite theorem `MainTheorems.finite_bias` must reach `Quartic.SparseTable.sparse`, `table_count`, `cost_record`, `Dyadic.tail` and `Branching.Weighted.weighted_rank`. The limit theorem `prediction_limit` must reach `MainTheorems.finite_bias` and `seeded_time`. The zero-table argument for fixed advantage is indexed separately under Proposition 2. In an externally clocked width-W model, disjoint layers use at most (T+1)W states.
 
 ### From the test budget to the square-root rate
 
-The entry for Theorem 1 is row 193 of the main declaration index, followed by three entries for Corollary 3. The first 155 names and their type hashes are retained to make version comparisons possible. In particular, the earlier `sameDeadline` remains a fourth-root estimate. It is not used as a premise in the new time inversion.
+Theorem 1 is entry 193 of the [complete index](results/main/declarations.tsv), counting data rows from one. Entries 194–196 are Corollary 3. The source of its full constant is `Protected.window_test` at entry 197. It uses a(N) ≥ exp(2) eventually, with no monotonicity assumption. The function `Protected.atRate` now divides by 2^301. The explicitly expanded type at entry 195 changes as well. The other 195 pre-existing signatures keep their type digests.
+
+The [current table](results/main/current.tsv) contains 166 entries. The [earlier table](results/main/earlier.tsv) contains 45. Both are verified as disjoint, order-preserving parts of the full table. Rows 29, 112 and 113 of the full index use older double-logarithmic deadlines. The current counterexample is row 198. The fourth-root estimate is separate from the proof of the square-root rate. Entries 189 and 191 count all acceptance errors in intermediate graphs. Entry 192 performs the deadline filter before entry 193 exposes the claimed quantifiers.
 
 1. [WeightedDisclosure](lean/WeightedDisclosure.lean) applies the ordered certificate inequality on a cell with any positive weights. Frozen bits are omitted before charging. [LiteralSurplus](lean/LiteralSurplus.lean) and [WeightedLiterals](lean/WeightedLiterals.lean) separate the light contribution from the heavy unhit mass. The tangent for a heavy sign costs an exponential term and a multiple of its unhit mass. [MaskCharges](lean/MaskCharges.lean) separately checks the fixed-mask averages for arbitrary common marginals, including empty masks.
 2. [LikelihoodLevels](lean/LikelihoodLevels.lean) proves the adjacent-level sum for each sign. [ProtectionReports](lean/ProtectionReports.lean) moves the selected bit's report past the other reports. [ReportExcess](lean/ReportExcess.lean) charges the excess after this averaging and restores the original mass before applying `Model.missed`. This preserves the original clock law even for heavily biased posteriors.
@@ -71,6 +74,14 @@ In the new proof the Lean parameter `d` of `Protection.Window` is ξ, the level 
 
 [LayerOverhead](lean/LayerOverhead.lean) proves the finite logarithmic loss used in the comparison of width with total states. Disjoint-layer simulation and the elementary little-o interpretation are explained in the article. The result for Kernel R still takes its external bound as an input.
 
+### Fractional covers and the local entropy coefficient
+
+In entries 200–203 and 211, k bounds the graph witness while t is the selector horizon. The selectors may overlap or miss some members of the designated set. Their average selection weight there must be at least one. The graph is unconstrained in size. The finite selector family is represented on a common finite state type, which can be achieved by padding with unreachable states. Only the selector clock has a logarithmic lower bound here. The application to graphs with small selector families is conditional on producing such a family.
+
+The activity set in entry 204 can have dependent exterior coordinates. For a bit in this set, the proof pairs a word with its flip, charges the union of the two sets of marks and uses the tangent to the exponential before averaging. The example in entries 205–210 has a single active fair bit and 2r independent label clocks. In entry 210, negligible means a(h)/h tends to zero as h decreases to zero. This is a limitation of the local inequality. No closure under flips enters Lemma 9 or Theorem 1.
+
+The five-factor product comparison in Table 1 uses the cited external probability estimate. Entry 134 covers only the numerical consequence of the separate Kernel R hypothesis. Entry 121 is for polynomial width. The general layer conversion also uses the disjoint-layer simulation and the bound on the cost of recording time.
+
 ## Components of the arguments
 
 | Paper | Entries to inspect | Boundaries |
@@ -79,7 +90,7 @@ In the new proof the Lean parameter `d` of `Protection.Window` is ξ, the level 
 | Lemma 2 | `four_corners`, `binary_rank`, `one_record` and its callees | In the free-column step one needs both the mixed difference and the count of nonzero rows. The analytic four-input inequality alone does not supply this conclusion. |
 | Lemma 3 | `exact_degree`, `quartic_degree`, `fiber_density` | The ambient length includes padding. Both signs are addressed. |
 | Lemma 4 | `lemma4`, `clock_lemma4`, `clockSeparation`, `sampling`, `many_changes` | The total budget is on the initial certificates. The continuous proof and discrete proof each reach the finite conclusion. `uniform_formula` identifies sampling without replacement. |
-| Lemma 5 | `certificate_cost`, `uniform_cost` | The information estimate uses positive marginals on its active coordinates. The paper describes removing deterministic coordinates. |
+| Lemma 5 | `certificate_cost`, `uniform_cost` | Restrict to positive mass and remove fixed coordinates before invoking the positive-marginal form. This does not assume all marginals in the input law are positive. |
 | Lemma 6 | `finite_graph_protected`, `finite_cube_protected`, `finite_protected_bound`, `invertPropagation` | Parameters are chosen from t and η when applying the finite statement. R and the multiplier refer to the original program. |
 | Lemma 7 | `Ladder.excess`, `one_report`, `Protection.limit` | Both reports at level zero are counted. The deterministic cases use the zero cost of a frozen bit. |
 | Lemma 8 | `Protection.step`, `support`, `Window.tail_bound`, `Window.doubling` | One report law throughout a doubling, with the density reoptimized at each grid point. |
@@ -90,8 +101,9 @@ In the new proof the Lean parameter `d` of `Protection.Window` is ξ, the level 
 | Proposition 2 | `unsampled_bias`, `unsampled_time`, `unsampled_limit` | The finite estimate is unconditional at an admissible scale. Its time implication requires actual advantage at least δ, including the seeded version. The definition of `Lower` already tests the readout hypothesis. |
 | Proposition 3 | `normalize`, `menu_state` | Pointwise control of excluded tables and a bound on the permitted menu. |
 | Proposition 4 | `sparse_bias`, `dense_bias`, `accuracy` | Sampling costs are included in the fixed-scale hypotheses. |
-| Proposition 5 | `subexponential_explicit` | The prefix program permits false positives. The explicit estimates supply the little-o statement. |
-| Proposition 6 | `finite_zero`, `LinearSlice.one`, `excluded_exponent`, `unit_vector_threshold` | An exact zero slice, the unit-row program and the nine-row variant. The conclusion excludes a uniform exponent c ≥ 1/5. |
+| Proposition 5 | [PrefixErrorRates](lean/PrefixErrorRates.lean), [ErrorThreshold](lean/ErrorThreshold.lean) | Row 110 treats the full sequence. Row 199 gives both directions of the threshold for each K ≥ 1 and each target. A positive liminf is expressed by the existence of a positive eventual lower bound. The Lean hypothesis permits 0 < ε ≤ 1 eventually. |
+| Proposition 6 | `finite_zero`, `LinearSlice.one`, [NineRowCutoff](lean/NineRowCutoff.lean) | Row 198 composes `Nine.finite` and `Nine.endpoint` with divergence of the cutoff. For every real u at least the stated cutoff and either target, the fraction with a strictly shorter path exceeds 2^(−cN) for c ≥ 1/5. |
+| Proposition 7 | [SubcubeEntropy](lean/SubcubeEntropy.lean) and [ComplementaryLabels](lean/ComplementaryLabels.lean) | Row 204 uses an average budget, independent retention and closure under active flips. Rows 205–209 compute the realized load, both entropies, positivity and both gaps for the opposing labels. Row 210 proves the necessary local coefficient with a one-sided little-o condition. |
 
 The product inequality in Appendix A.2 uses `holder` and per-coordinate multiplicities. The register, tape and direct-evaluation witnesses include `instruction`, `localTransition`, `exact_time`, `polynomial_time`, `direct_eq` and `quadratic`. The quadratic count charges field operations. The bit-time statement has a polynomial upper bound.
 
@@ -136,7 +148,7 @@ Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = n�
 
 ### Twelve graph results
 
-[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 322 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
+[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 337 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
 
 | Declaration | Output |
 | --- | --- |
@@ -165,4 +177,4 @@ The [finite regression](results/bjs/finite_cases.json) checks all 3,035 field ve
 
 ## Reading the combined replay
 
-The [combined report](evidence/kernel-all.log) covers 377 library modules and one application module. It records counts of theorem entries, duplicate entries and excluded unsafe or partial declarations. Only `propext`, `Classical.choice` and `Quot.sound` occur in the theorem closure. The 46 dependency checks follow proof bodies to selected intermediate results. The three square-root conclusions must also avoid the earlier fourth-root time estimate, its filtered version and its propagation theorem. External inputs and manuscript correspondence require a separate reading.
+The [combined report](evidence/kernel-all.log) covers 383 library modules and one application module. It records counts of theorem entries, duplicate entries and excluded unsafe or partial declarations. Only `propext`, `Classical.choice` and `Quot.sound` occur in the theorem closure. The 55 dependency checks follow proof bodies to selected intermediate results. The three square-root conclusions must also avoid the earlier fourth-root time estimate, its filtered version and its propagation theorem. External inputs and manuscript correspondence require a separate reading.

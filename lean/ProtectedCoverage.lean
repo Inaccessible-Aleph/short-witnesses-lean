@@ -22,17 +22,38 @@ theorem window_big {a : ℝ → ℝ} (grow : Tendsto a atTop atTop) :
 /-- A large enough ratio supplies the multiplier required for the early cutoff. -/
 theorem window_test {rateFn : ℝ → ℝ} {x z : ℝ} (big : (exp 1)^2 ≤ rateFn x)
     (high : window rateFn x ≤ z) :
-    (√(rateFn x)/log (rateFn x)) / 4 ≤ rootRate z := by
+    √(rateFn x)/log (rateFn x) ≤ rootRate z := by
   have h := log_le_log (by unfold window; positivity) high
   unfold window at h
   rw [log_exp] at h
-  have l : 0 ≤ rateFn x := (_root_.sq_nonneg _).trans big
-  have e : exp 1 ≤ rateFn x :=
-    (le_self_pow₀ (one_le_exp_iff.mpr (by norm_num)) (by decide : 2 ≠ 0)).trans big
-  exact compare_rate e (e.trans h) (by linarith)
+  have pos : 0 < rateFn x := lt_of_lt_of_le (by positivity) big
+  have p : 0 < log z := pos.trans_le h
+  have h2 : (2:ℝ) ≤ log (rateFn x) := by
+    have t := log_le_log (by positivity) big
+    rw [log_pow,log_exp] at t
+    norm_num at t
+    exact t
+  let t := √(log z) / √(rateFn x)
+  have tpos : 0 < t := by unfold t; positivity
+  have tu : 1 ≤ t := (one_le_div (by positivity : 0 < √(rateFn x))).mpr (sqrt_le_sqrt h)
+  have idt : log z = rateFn x * t^2 := by
+    unfold t
+    rw [div_pow,sq_sqrt p.le,sq_sqrt pos.le]
+    field_simp
+  have key : log (log z) ≤ t * log (rateFn x) := by
+    rw [idt,log_mul pos.ne' (by positivity),log_pow]
+    push_cast
+    nlinarith [Real.log_le_sub_one_of_pos tpos, mul_nonneg (sub_nonneg.mpr tu) (sub_nonneg.mpr h2)]
+  have hp : 0 < log (rateFn x) := by linarith
+  have hq : 0 < log (log z) := hp.trans_le (log_le_log pos h)
+  change √(rateFn x)/log (rateFn x) ≤ √(log z)/log (log z)
+  apply (div_le_div_iff₀ hp hq).mpr
+  calc
+    _ ≤ √(rateFn x) * (t * log (rateFn x)) := mul_le_mul_of_nonneg_left key (sqrt_nonneg _)
+    _ = _ := by unfold t; field_simp
 
 /-- Real cutoff for the exceptional set with exponent parameter a. -/
-def atRate (a : ℝ → ℝ) (n : ℕ) := (n:ℝ) * (√(a n)/log (a n)) / 2^303
+def atRate (a : ℝ → ℝ) (n : ℕ) := (n:ℝ) * (√(a n)/log (a n)) / 2^301
 
 /-- Bound the count of early positives using their own coverage deficit. -/
 theorem sharp_count {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) (η : ℝ) (pos : 0 < η) :
@@ -173,7 +194,7 @@ open scoped Classical
 /-- Joint and conditional probabilities of beating the same real cutoff. -/
 theorem protectedTail {a : ℝ → ℝ} (ha : Tendsto a atTop atTop) (η : ℝ) (hη : 0 < η) :
     ∀ᶠ n : ℕ in atTop, ∀ {T : ℕ} {Q : Type} [Fintype Q] (G : Graph (Fin n) Q)
-      (b : Bool) (S : ℝ), (T:ℝ) < (n:ℝ) * (√(a n) / log (a n)) / (2:ℝ)^303 →
+      (b : Bool) (S : ℝ), (T:ℝ) < (n:ℝ) * (√(a n) / log (a n)) / (2:ℝ)^301 →
       (Fintype.card Q:ℝ) ≤ (2:ℝ)^S →
       count (fun x ↦ within G T x ∧ quartic n x ≠ b) ≤ (2:ℝ)^((1-η)*n) →
       (∃ x, quartic n x = b) ∧

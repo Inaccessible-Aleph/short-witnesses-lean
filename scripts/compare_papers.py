@@ -9,9 +9,9 @@ import re
 import subprocess
 from anonymous import anonymous
 
-BASE = 'db5b72ed5b1fe9b854e32fea35fc74f580215c9e'
+BASE = '0ac07f3e6c058afa467ac56a3dcb02d25afb5819'
 ORIGINALS = {
-    'main.tex': 'ff3a695ff794b9826b3ced18f10a44fa849a58ed427a626f0f924b689b30440b',
+    'main.tex': 'b02e5b582abb47292757c541a7b0408f28749eebd84d3b6b917ba5f890f2d366',
     'bjs-quadratic-coverage.tex': '2ad2fb64036478b0936154fa07209fa3c2663dcf199ce5f27c150e431e755cac',
 }
 ENVS = ('theorem', 'corollary', 'lemma', 'proposition')
@@ -83,31 +83,32 @@ def check_references(s):
 def compare(file, original, revised):
     check(sha(original) == ORIGINALS[file], 'Incorrect baseline for ' + file)
     main = file == 'main.tex'
-    allowed = {'time','early','clockfinite','gridlemma'} if main else set()
-    additions = {'excess','doubling'} if main else set()
+    allowed = {'early', 'without', 'normalize'} if main else set()
+    additions = {'cover','edgesurvival'} if main else set()
     a, b = statements(original), statements(revised)
-    check(a.keys() | additions == b.keys() and len(b) == (23 if main else 7), 'Statement labels')
+    check(a.keys() | additions == b.keys() and len(b) == (25 if main else 7), 'Statement labels')
     check({k for k in a if a[k][2] != b[k][2]} == allowed, 'Unexpected statement edit')
     records = []
     for k, (env,n,text,at) in b.items():
         before = None
         if k in a:
             prev,number,source,old_line = a[k]
-            shift = 2 if main and env == 'lemma' and number >= 7 else 0
-            check((env,n) == (prev,number+shift), 'Unexpected numbering for ' + k)
+            check((env,n) == (prev,number), 'Unexpected numbering for ' + k)
             before = [prev, number, old_line]
         records.append(dict(label=k, before=before, after=[env,n,at],
                             unchanged=k in a and a[k][2] == text, sha256=sha(text)))
     old, new = proofs(original), proofs(revised)
-    check(len(old) == (20 if main else 7) and len(new) == (22 if main else 7), 'Proof count')
+    check(len(old) == (22 if main else 7) and len(new) == (24 if main else 7), 'Proof count')
     proof_data = []
-    changed = {2,4,6,7,8,11,14,16,17,18,22} if main else set()
+    changed = {13,14,15,17,19} if main else set()
     for i,(body,at) in enumerate(new, 1):
-        j = i if not main or i <= 11 else (i-2 if i >= 14 else None)
+        j = i
+        if main:
+            j = None if i in (10, 22) else i - (i > 10) - (i > 22)
         kept = j is not None and old[j-1][0] == body
         check(kept == (j is not None and i not in changed), f'Unexpected proof edit in {file} at {i}')
         proof_data.append(dict(position=i, line=at, previous=j, unchanged=kept, sha256=sha(body)))
-    extra = {'padded'} if main else set()
+    extra = {'five'} if main else set()
     check(citations(revised) == citations(original) | extra, 'Citations changed')
     check({k:v for k,v in bibliography(revised).items() if k not in extra} == bibliography(original),
           'Existing bibliography changed')
@@ -117,7 +118,7 @@ def compare(file, original, revised):
     before = collections.Counter(maths(original))
     after = collections.Counter(maths(revised))
     check(all(s in revised for s in (
-        (r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-301}', r'B_a=(c_\star/4)', r'M=2^{A_q}',
+        (r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-301}', r'B_a=c_\star N\psi(a(N))', r'\label{cover}', r'\label{edgesurvival}', r'M=2^{A_q}',
          r'\label{squareRootStep}', r'\psi(y)\le 2^{301}T/N', r'\label{neighbor}', r'\label{supportgap}', r'\label{reportedStep}', 'scripts/verify.py main --fetch')
         if main else
         (r'\kappa_n=\frac74+\frac{2}{3\sqrt n}', r'\label{charge-tangent}',
@@ -156,7 +157,7 @@ def cli():
     if args.json:
         print(json.dumps(dict(base=BASE, documents=docs), indent=2))
     else:
-        print('PASS comparison of 30 statements, 29 proof environments and both bibliographies')
+        print('PASS comparison of 32 statements, 31 proof environments and both bibliographies')
         if args.anonymous:
             print('PASS anonymous manuscript')
 

@@ -102,12 +102,14 @@ silent choices are free. For fixed \(\eta>0\) and \(R=N/(S+d+2)\to\infty\),
 \[
        T=\Omega\!\left(N\frac{\sqrt{\ln R}}{\ln\ln R}\right).
 \]
-In an exact polynomial-size graph this order with \(R=N\) holds for
-all but a \(2^{-N^\alpha}\) fraction of positives, for each fixed
-\(0<\alpha<1\). The constant may depend on \(\alpha\).
+The two fibers have constant density. With the same error budget, for
+\emph{any} fixed \(K\) a deadline of \(KN\) tests forces \(S+d=\Omega(N)\).
+In an exact polynomial-size graph the displayed time bound with
+\(R=N\) holds for all but a \(2^{-N^\alpha}\) fraction of positives,
+for each fixed \(0<\alpha<1\).
 
-Kernel R proved logarithmic prediction bounds on a different explicit
-family. Our quartic also resists state prediction on uniform inputs.
+Logarithmic prediction bounds are known for other explicit families.
+Our quartic also resists state prediction on uniform inputs.
 An observer of the state after \(T\) tests may see the independent seed
 selecting the deterministic program. Advantage
 \(\delta=2\Pr[\mathrm{correct}]-1>0\) with at most \(2^S\) states
@@ -116,12 +118,13 @@ per seed requires
  T\ge(3/50-o(1))N\log_2 R_\delta,\qquad
  R_\delta=\frac{N}{S+\log_2(2/\delta)}\longrightarrow\infty .
 \]
-Both results use a weighted trace matrix exposed by two sparse
-changes. For existential acceptance, the path witnessing a segment
-can change after a bit flip. We control these switches by giving the observer
-one batch of noisy bit reports per doubling of the disclosure time.
-Comparing neighboring likelihoods keeps the cost proportional to
-the remaining entropy. Both lower bounds are formalized in Lean.
+The prediction bound also limits deterministic covers of short
+witnesses, even with fractional weights. Both proofs use a weighted
+trace matrix. For existential acceptance, bit flips can change the
+witness inside each segment. To control these switches we give the
+observer one batch of noisy bit reports per doubling of the disclosure
+time. Comparing adjacent likelihoods relates the loss to the entropy
+that remains. The lower bounds are formalized in Lean.
 \end{abstract}
 
 \clearpage
@@ -135,8 +138,10 @@ positive input one such path, even if all its other paths are long?
 Our main result rules this out for an explicit Boolean quartic. It
 continues to hold when only a subset of positives must arrive on time
 and some negatives may arrive with them. The same function also
-resists prediction from a single adaptive computation. Logarithms
-are binary except for \(\ln\).
+resists prediction from a single adaptive computation. We write
+\(\log\) for base two and \(\ln\) for the natural logarithm.
+We measure entropy in bits. Log densities and exponents of \(e\)
+use natural logarithms.
 
 \subsection{Acceptance by a common deadline}\label{clockintro}
 Consider a nonuniform directed acyclic graph with a source, an accepting
@@ -233,7 +238,7 @@ Let \(X\) be uniform on the cube.
 Fix \(\eta>0\) and a function \(a\colon\mathbb R\to\mathbb R\)
 with \(a(x)\to\infty\) as \(x\to\infty\). Write
 \[
- B_a=(c_\star/4)N\psi(a(N)),\qquad
+ B_a=c_\star N\psi(a(N)),\qquad
  U_a=\exp(a(N)).
 \]
 For all sufficiently large \(N\) depending only on \(a,\eta\), any
@@ -249,7 +254,7 @@ For a fixed \(0<\gamma<1\) take \(a(x)=(1-\gamma)\ln x\) at large \(x\).
 Then
 \begin{equation}\label{newcut}
  N/U_a=N^\gamma,\qquad
- B_a=\left(\tfrac14\sqrt{1-\gamma}+o(1)\right)B_N(N).
+ B_a=\left(\sqrt{1-\gamma}+o(1)\right)B_N(N).
 \end{equation}
 In particular, if \(V\le N^C\), for each fixed \(0<\alpha<1\)
 choose \(\gamma=(1+\alpha)/2\). The conditional fraction is below
@@ -316,6 +321,36 @@ a rare failure can overwhelm the signal. Section~\ref{sampleproof}
 uses a sparse record of visits to normalize the contribution of
 \emph{each input} before taking the signed average. The
 \hyperref[proofrand]{proof of Corollary~\ref{rand}} follows there.
+
+\pp{Deterministic covers}
+For a graph with witness deadline \(k\), consider a deterministic
+program as in Theorem~\ref{thma} whose accepting states at time \(T\)
+select only inputs with \(\tau(x)\le k\). Such a selector certifies
+existence without producing the path. The next bound charges its
+states regardless of the size of the graph.
+\begin{corollary}[Weighted selection of short witnesses]\label{cover}
+Let \(A_i\) be the sets selected by a finite family of such programs
+with at most \(2^S\) states each. For a nonempty set \(L_+\) of
+\(2^{N-d}\) positives, assume that \(w_i\ge0\) and
+\(\sum_i w_i |A_i\cap L_+|\ge |L_+|\). Write \(M=\sum_i w_i\).
+For the integer parameters of Theorem~\ref{thma},
+\[
+ |L_+|>M\bigl(|E_k|+10\cdot2^{N-B}\bigr)
+ \quad\Longrightarrow\quad 3NL<50T+3N(512+7j).
+\]
+For fixed \(\eta>0\) and \(|E_k|\le 2^{(1-\eta)N}\), this gives
+\[
+ T\ge(3/50-o(1))N\log R_M,\qquad
+ R_M=\frac{N}{S+d+\log M+2}\longrightarrow\infty .
+\]
+\end{corollary}
+For a fractional cover each member of \(L_+\) receives weight at
+least one, which suffices for the average condition above. If an
+independently drawn selector succeeds with probability at least
+\(p>0\) on a uniform member of \(L_+\), dividing its sampling weights
+by \(p\) gives \(M=1/p\). The bound concerns the selector time \(T\)
+for any deadline \(k\). See the \hyperref[proofcover]{proof} in
+Section~\ref{sampleproof}.
 
 \subsection{Comparison with earlier work}\label{prior}
 
@@ -395,6 +430,18 @@ labels are arbitrary. We use the quantitative bound of Theorem~10
 as an external input. The Lean comparison checks its numerical
 consequence for small advantage. It does not verify the preprint.
 
+
+Claude~\cite[Theorem~1.2]{five} bounds the probability of predicting a bit
+of the product of five field elements on \(N=5m\) input bits.
+For randomized layered programs with \(R=N/S\ge2^{1000}\) and
+\(T\le N\log R/1000\), its success bound is
+\(1/2+\exp(-R^{1/3})\). This gives the factor two in the advantage
+threshold in Table~\ref{baselines}. That proof hides locations of
+changes to the input. Here we sum over records of the computation
+and recover a signed average for the same quartic that resists
+existential acceptance. Neither prediction result controls an
+unrestricted choice of a path for each input.
+
 \begin{table}[ht]
 \centering
 \caption{Adaptive bit queries. Write \(R=N/S\) and
@@ -414,6 +461,7 @@ BSSV, Cor.~6.7 & Fixed error \(<1/2\) & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2
 Quadratic, App.~\ref{quadratic} & Fixed advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[2pt]
 Kernel R, Thm.~1 & Width, fixed advantage & \((\beta/8-o(1))\log R\)\\[2pt]
 Kernel R, Thm.~10 & Width, advantage \(\delta\) & \((\beta/9-o(1))\log R_\delta\)\\[2pt]
+Claude, Thm.~1.2 & Width, \(\delta>2e^{-R^{1/3}}\) & \((\log R)/1000\)\\[2pt]
 Corollary~\ref{rand} & Width, advantage \(\delta\) & \((3/50-o(1))\log R_\delta\)\\
 \bottomrule
 \end{tabular*}
@@ -432,7 +480,8 @@ This holds for every seed. The finite inequality in
 Theorem~\ref{thma} still charges the layer tags.
 
 \phantomsection\label{precisiontransfer}\pp{Small advantage in the earlier bound}
-We derive the penultimate row for arbitrary \(0<\delta\le1\).
+We derive the row for Theorem~10 of~\cite{kernel} for arbitrary
+\(0<\delta\le1\).
 In the notation of~\cite{kernel} the data length is \(n=N-2q\ge\beta N\).
 Increasing the space allowance to \(s=\ce{S+\log(2/\delta)}\)
 still leaves \(s=o(n)\) and \(v=\log(n/s)=\log R_\delta+O_c(1)\).
@@ -1011,8 +1060,9 @@ At an admissible scale,
 Consequently, for a sequence with \(A_T\ge\delta>0\),
 the bound \(T\ge(3/50-o(1))N\log R_\delta\) holds when
 \(R_\delta\to\infty\) and \(\log\log(20/\delta)=o(\log R_\delta)\).
-The conclusion also holds for a seeded readout with absolute mean
-signed score at least \(\delta\) under the same per-seed resource bounds.
+The conclusion also holds for a seeded readout bounded in absolute
+value by one, with absolute mean signed score at least \(\delta\)
+under the same per-seed resource bounds.
 \end{proposition}
 \begin{proof}
 Multiplying the sign by \(\ind_{\mathcal V}\) costs at most the first
@@ -1062,10 +1112,10 @@ independently of the coloring. Fix a collection of allowed tables
 for each sample, chosen independently of the input and coloring.
 
 \begin{proposition}[Normalization from a visit table]\label{normalize}
-Suppose \eqref{basic} holds. Suppose there are at most \(D_*\) allowed
-tables for each sample, with \(pS+\log D_*+B\le b\), and on each
-input the probability of drawing a sample with a disallowed table
-is at most \(2^{-B}\). Then \(A_T\le10\cdot2^{-B}\).
+Assume \eqref{basic} and allow at most \(D_*\) tables per sample,
+where \(pS+\log D_*+B\le b\). If on each input the probability of
+a disallowed table is at most \(2^{-B}\), then
+\(A_T\le10\cdot2^{-B}\).
 \end{proposition}
 \begin{proof}
 \pp{A single table and different prefix lengths}
@@ -1211,6 +1261,28 @@ If the time inequality in Theorem~\ref{thma} fails, the common bound
 \(10\cdot2^{-B}\) survives averaging over the seed.
 Set \(B=\ce{\log(20/\delta)}\), so this bound is at most \(\delta/2\).
 Now \(L=\log R_\delta+O(1)\) and \(512+7j=o(L)\).
+\end{proof}
+
+\begin{proof}[\phantomsection\label{proofcover}Proof of Corollary~\ref{cover}]
+Suppose the asserted time inequality fails. Let \(P_i\) and \(D_i\)
+count the positives and negatives in \(A_i\). The readout that
+returns \((-1)^b\) on accepting states and zero elsewhere has
+correlation \((P_i-D_i)/2^N\). By Theorem~\ref{thma} and soundness,
+\[
+ |L_+|\le\sum_i w_iP_i
+    \le\sum_i w_i(D_i+10\cdot2^{N-B})
+    \le M(|E_k|+10\cdot2^{N-B}),
+\]
+which contradicts the assumed strict inequality.
+
+For the asymptotic bound, the selection hypothesis forces \(M\ge1\)
+because each set contributes at most its weight times \(|L_+|\).
+Taking \(\delta=|L_+|/(2M2^N)\) therefore gives a precision in
+\((0,1/2]\) with \(R_\delta=R_M\). Once \(R_M\ge1/\eta\), the
+inequality \(\eta N\ge d+\log M+2\) gives
+\(M|E_k|\le |L_+|/2\). With \(B=\ce{\log(20/\delta)}\), the other
+term is at most \(|L_+|/4\), so the finite implication applies
+with the rounding used in Corollary~\ref{rand}.
 \end{proof}
 
 \section{Cancellation for one fixed record}\label{recordproof}
@@ -1655,15 +1727,25 @@ including both scale requirements on \(j\).
 
 \subsection{Finite bounds for a growing time multiplier}\label{errproof}
 
-Apply the deadline filter first. Its entire false-positive set is
-\(E_T\), even if splicing later uses rounded segment lengths. We
-group short paths by endpoints, then seek one blue set that works
-at a common distance. A large class of surviving pairs would force
-a correlation incompatible with the weighted rank bound. The total
-test budget controls how much entropy survives disclosure, which
-in turn determines the range of distances available for the rank
-argument. We give sufficient numerical constants throughout. The
-quadratic growth of the loss comes from the doubling schedule.
+The deadline filter is already in force. It makes every error of the
+graph an element of \(E_T\), including errors on spliced paths.
+Three estimates connect this combinatorial condition to a time bound.
+
+\smallskip
+\noindent\emph{One step.} At a density with small marginal gap,
+\eqref{reportedStep} bounds the loss by a multiple of the remaining
+entropy plus a tail. The report law stays fixed for a doubling.
+
+\noindent\emph{One interval.} Starting from mean load \(Hu\),
+Lemma~\ref{gridlemma} spends \(O((Hs_*)^2)\) units of log density
+to keep the entropy above \(\exp(-O((Hs_*)^2))\) up to a time
+\(s\ge s_*\). Both costs matter in picking one distance.
+
+\noindent\emph{Inversion.} Taking \(s_*=\Theta(\ln(2H))\) makes
+the cost per changed position \(O(H^2\ln^2(2H))\).
+Lemma~\ref{clockfinite} turns this into the same upper bound on
+\(\ln R\). We state the finite implication first, identify the
+matching it rules out, then construct that matching.
 
 Let \(N\ge5\), \(n=\fl{N/5}\), \(u=N-2n\), and \(q=2^{\ce{\log N}}\),
 so \(3n\le u\), \(N\le9n\), and \(n\le q\le16n\).
@@ -1688,17 +1770,19 @@ Then \(\ln W=O(H^2\ln^2(2H))\) and
 \end{equation}
 \end{lemma}
 
-The two scales \(p\) and \(\ell\) play different roles. We need
-\(p\) labels to leave few undisclosed slots with high probability.
-For each change we can afford only \(O(\ell)\) bits of loss per
-changed position. We first give the contradiction these estimates
-will produce, with a free integer parameter \(r\ge0\).
+The constants are sufficient choices. The floor on \(H\) absorbs
+rounding, the factor \(2^{241}\) in \(L\) covers the density and
+entropy costs in Lemma~\ref{gridlemma}, and \(2^{48}\) in the
+exponent of \(W\) leaves room for~\eqref{rankRoom}.
+We need \(p\) labels to make the number of undisclosed slots small,
+but can afford only \(O(\ell)\) bits of loss per changed position.
+We first derive a contradiction with a free integer \(r\ge0\).
 
 \pp{Endpoint classes}
-Choose \(p\) slots of capacity \(a\) with \(pa\ge tN\).
-Take one eligible walk per short input. Fix all slot endpoints and
-the parity of the bits in \(U\) on a largest class \(\Omega\).
-There are at most \(2V^p\) records, so
+For each short input split one eligible walk into \(p\) slots of
+capacity \(a\), where \(pa\ge tN\). Take a largest class \(\Omega\)
+with common slot endpoints and common parity on \(U\). There are
+at most \(2V^p\) records, so
 \[
  \Delta=N-\log|\Omega|\le d+Sp+1.
 \]
@@ -1861,11 +1945,12 @@ and let \(m\) be a nonnegative integer. Write
 Independently at every coordinate of \(U\), given \(X\), report
 \((e,j)\) with probability \(R_j/Z\) if \(X_v=e\) and \(S_j/Z\)
 otherwise. Use fresh randomness independent of the mask and clocks.
-We give the observer this \emph{single batch} of reports throughout
-the time interval. Denote the normalized entropy and gap of
-Section~\ref{clocks} with this extra evidence by \(\widehat f_s(t)\)
-and \(\widehat g_s(t)\). The derivative proof there still applies,
-since the reports are independent of the erasure decisions. Moreover
+We give the observer this \emph{single batch} throughout the doubling.
+The density at each step is chosen from an expected entropy curve,
+before any values of the mask, the reports or the clocks are seen.
+Write \(\widehat f_s(t),\widehat g_s(t)\) for the quantities of
+Section~\ref{clocks} conditional also on the batch. Since its law
+does not change with \(t\), we have
 \begin{equation}\label{sandwich}
  Z^{-1} f_s(t/Z)\le\widehat f_s(t)\le f_s(t),\qquad
  \partial_{\ln t}\widehat f_s(t)=\widehat g_s(t).
@@ -1901,7 +1986,8 @@ If the next masses \(x',y'\) satisfy \(x'\ge32x\) and
 Indeed, if \(v\le2L_0\) then \(e^{zv}-1\le4\xi\). Otherwise
 \(v'\ge v/2\) and \(v'\ge L_0\), so
 \(e^{zv}-1\le3(e^{zv'}-1)\) by \(e^{zL_0}\le2\).
-This proves~\eqref{neighbor}.
+Thus the large-\(v\) charge is at most \(6/32\) of the neighboring
+one, proving~\eqref{neighbor}.
 
 Now let \(x,y\) be the prior probabilities. Write
 \(P_j=P(R_jx,S_jy)\), \(Q_j=P(S_jx,R_jy)\), and \(I_j,J_j\)
@@ -1913,10 +1999,16 @@ Since \(Q_0=P_0\) and \(P_m\le2S_my\), the sums over all levels obey
  \tfrac34\sum P_j\le4\xi\sum I_j+2S_my,\qquad
  \tfrac34\sum Q_j\le4\xi\sum J_j+P_0 .
 \]
-Use \(P_0\le\sum P_j\), add the bounds for both signs, and divide
-by \(Z\ge1\). The unnormalized masses already include the probability
-of the corresponding observation up to this common divisor.
-For a deterministic prior the left side vanishes.
+Suppress indices for the sums. Since \(P_0\le P\), we obtain
+\[
+ P+Q\le\tfrac73P+\tfrac{16}3\xi J
+ \le\tfrac{112}{9}\xi I+\tfrac{16}3\xi J+\tfrac{56}{9}S_my .
+\]
+After summing over the two signs and dividing by \(Z\), the
+information terms give \((\ln2)\E h_2(q_1)\), while the endpoint
+cost is at most \(8S_m\) because the two values of \(y\) sum to one.
+The argument includes \(m=0\), and a deterministic prior contributes
+zero surplus.
 \end{proof}
 
 \pp{From reports to a clock step}
@@ -1927,8 +2019,9 @@ At each fixed density we have
  \left(C+\frac{1-z}{z}\right)\widehat g_s
  -\frac{16hr S_m+(A+4)e^{-A}}{\ln 2}.
 \end{equation}
-Fix the current history, including the reports. For each fixed choice
-of the next disclosure indices, apply Lemma~\ref{cert} with the product
+There are three averages, in a specific order. Fix the old history
+and the whole batch. For each choice of new indices, apply
+Lemma~\ref{cert} with the product
 of the posterior marginals. The reports reweight the class, so the
 lemma must allow a nonuniform prior. Now average over the new indices
 before bounding the probability of a hit. At a live bit let
@@ -1950,9 +2043,10 @@ Since \(1-e^{-\alpha v}\ge\alpha q\) and \(1/\alpha\le1+2z\),
 \]
 The second bound uses \(b(q)\le2-\ln q\), the tangent at \(e^{-A}\)
 and \(u'\le q\). Add over the two signs. The two complementary
-terms now form exactly the sum in Lemma~\ref{excess}. To apply it,
-first condition on everything in the current history \emph{except}
-the report at this bit, then average that report. Deterministic
+terms now form exactly the sum in Lemma~\ref{excess}. Withhold just
+this bit's report, leaving all other reports and the old disclosures
+in view. Given the bit, its reporting randomness is independent
+of this evidence. Average its report now. Deterministic
 bits can be omitted. The two heavy terms pay \(2e^{-A}\) plus
 \(A+2\) times the combined heavy mass. The bound \(e^{-A}\) on this mass applies after averaging the
 histories at a fixed mask. For example, a bit always marked by just one fixed label
@@ -1999,9 +2093,13 @@ Since \(\xi/2\le yw\le\xi\), we have
 The last inequality follows by expanding the cubic. Its linear
 increment beyond \(2Q\) is \(4096\xi yw(u')^2\).
 The divergence term costs at most \(\xi^2\widehat f_{su'}\)
-by~\eqref{supportgap} and \(C\le1\). The absolute remainder is at
-most \(\xi^2 e^{-Y}\). Indeed \(A=(1+\xi)Y\), \(y\le Y\le8y\), and
-\(\xi^2 e^{\xi y}\ge256y\) follows from
+by~\eqref{supportgap} and \(C\le1\). With \(A=(1+\xi)Y\),
+\(hr\le1\), \(y\le Y\le8y\) and \(S_m\le e^{-16y}\), we have
+\[
+ \frac{16hrS_m+(A+4)e^{-A}}{\ln2}
+ \le 72y e^{-\xi y} e^{-Y}\le \xi^2e^{-Y}.
+\]
+Indeed \(\xi^2e^{\xi y}\ge256y\) follows from
 \(e^{\xi y}\ge(\xi y/2)^2\) and \(\xi^4y\ge2^{20}\).
 Evaluating at this same \(x\) and then maximizing again gives
 \[
@@ -2050,9 +2148,12 @@ Then \(\xi_i^4y_i\ge2^{32}(4(7/8)^4)^i\), and for \(i<k\)
  W_i+32y_i/\xi_i^4\le W_{i+1}.
 \]
 Indeed the parenthesis in \(y_i\) increases by
-\(b_i/32+b_{k-i}/28\) and stays below two.
-The step costs at most \(W_i\) and \(W_{i+1}/W_i=4(7/8)^4>2\).
-Inductively at time \(2^is_0\) some log density in \([a,a+W_i]\)
+\(b_i/32+b_{k-i}/28\) and stays below two. Using just
+\(\xi_i\ge 2^{-28}b_{k-i}\) gives
+\(32y_i/\xi_i^4\le W_i/4\), whereas \(W_{i+1}/W_i=4(7/8)^4>2\).
+The term \(b_i\) keeps \(\xi_i^4 y_i\) large at the start and
+\(b_{k-i}\) pays for the final steps. Inductively at time
+\(2^is_0\) some log density in \([a,a+W_i]\)
 works with deficit \(y_i\). At the end \(4^k\le1024(Hs_*)^2\),
 giving both assertions.
 \end{proof}
@@ -2158,12 +2259,15 @@ Using \(2^{D(r)}\le W\) and \(W\ge18\ell\) gives
  WJ\le2N\ell/W\le n,\qquad
  4096J\le n,\qquad (7J+2)H\le WJ\le N.
 \]
-The remaining rank condition follows from \(64q\le1024n\le(1024J)^2\) as \(J\ge\sqrt N\).
-All requirements of \eqref{rankRoom} and~\eqref{matchingHypotheses} hold, a
-contradiction. In this proof the split uses \(s=j/2\). The formal proof maximizes a matching count over
-a window containing \(j/2\), giving \(2s\le J\) and \(j\le4s\).
-Then \(J=\ell j\le4\ell s\le2\sigma(r)s\). To see the inclusion explicitly, for a uniform \(j\)-set \(D\)
-let \(C_D(x)\) contain the inputs of \(\Omega\) agreeing with \(x\)
+Since \(J=2\ell s\), we have \(2s\le J\le2\sigma(r)s\).
+The remaining rank condition follows from \(64q\le1024n\le(1024J)^2\)
+as \(J\ge\sqrt N\). This proves every requirement of
+\eqref{rankRoom} and~\eqref{matchingHypotheses}, a contradiction.
+
+The same split is forced by the integer window
+\(\fl{j/2}\le s,\ 2s\le j\) in the formal proof. For a uniform
+\(j\)-set \(D\), let \(C_D(x)\) contain the inputs of \(\Omega\)
+agreeing with \(x\)
 outside \(D\) and on every red label. Then
 \[
  2^{-J}|\Omega|\le \pi_j|\Omega|
@@ -2199,12 +2303,19 @@ We conclude that \(\psi(y)\le 2^{301}T/N\), as claimed with \(c_\star=2^{-301}\)
 \end{proof}
 
 \begin{proof}[\phantomsection\label{proofearly}Proof of Corollary~\ref{early}]
-If the first bound fails, take the early positives as \(L_+\).
-Then \(S+d+2\le N/U_a\), so \(y=\ln R\ge a(N)\to\infty\).
-Since \(\psi\) increases on \((e^2,\infty)\),
-Theorem~\ref{time} contradicts \(T<B_a\).
-The density bound costs at most four bits for the conditional
-estimate. Substitution gives \eqref{newcut}. For \(S=C\log N\)
+Failure of the joint bound would give a nonempty set \(L_+\) of
+early positives satisfying \(S+d+2\le N/U_a\), hence
+\(y=\ln R\ge a(N)\to\infty\). For \(a=a(N)\ge e^2\), setting
+\(v=\sqrt{y/a}\ge1\) yields
+\[
+ \ln y=\ln a+2\ln v\le\ln a+2(v-1)\le v\ln a.
+\]
+Consequently \(\psi(y)\ge\psi(a)\) without any monotonicity
+assumption on \(a\), and Theorem~\ref{time} contradicts \(T<B_a\).
+
+Conditioning on a fiber costs at most four bits by Lemma~\ref{degree}.
+Substituting the stated logarithmic scale gives~\eqref{newcut}.
+For \(S=C\log N\)
 and \(\gamma=(1+\alpha)/2\) we have
 \(N^\gamma\ge N^\alpha+C\log N+6\) eventually.
 Use \(T=\ce{B_a}-1\) for the strict cutoff. In the exact case
@@ -2300,10 +2411,12 @@ bound and both tails at the square-root rate. Earlier rates remain
 in the supplement.
 
 \subsection{Prediction and reproduction}\label{predrepro}
-Summing absolute differences of joint counts gives the integer
-inequality of Theorem~\ref{thma}, with unreachable states contributing
-zero. The proof of Corollary~\ref{rand} allows real readouts and an
-independent seed on a probability space.
+The sum of the absolute differences of joint counts is \(2^N A_T\).
+Dividing by \(2^N\) gives the advantage, with zero contribution from
+unreachable states. Corollary~\ref{rand} permits a real readout
+bounded in absolute value by one and an independent seed on a
+probability space. For Corollary~\ref{cover}, relabeling and padding
+with unreachable states give all selectors a common state type.
 
 For always-correct early stopping, read out the sign on halted states
 and zero elsewhere. The correlation then equals the probability of
@@ -2318,21 +2431,18 @@ Clone the repository for the main paper.
 \begin{quote}
 \verb|python -B -X utf8 scripts/verify.py main --fetch|
 \end{quote}
-The manifest pins Mathlib for Lean 4.34.1. This command builds the
-310 modules in the main import closure, checks the types, defining modules and axioms
-of 196 indexed declarations, and replays the proofs in the kernel.
-The permitted axioms are
-\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-The 21 dependency checks follow the report comparison, weighted
-certificate cost, doubling argument, choice of a single blue set
-and deadline filter. They also cover the sparse record, weighted
-rank estimates, seed averaging and the numerical implication in
-Section~\ref{prior}. That implication takes the correlation estimate
-of~\cite[Theorem~10]{kernel} as a premise. The external theorem, the comparison
-of degrees, the historical claims, the parity example and the use of
+The manifest pins Mathlib for Lean 4.34.1. The command compiles
+316 modules, checks the types, defining modules and axioms of 211
+declarations and replays the proofs in the kernel. The statement index
+separates 166 current entries from 45 earlier estimates. The permitted
+axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The 30 dependency checks include the deadline filter, the choice of a
+single blue set, propagation, weighted rank, prediction and fractional
+covers. The numerical implication in Section~\ref{prior} assumes
+the correlation bound of~\cite[Theorem~10]{kernel}. External results,
+priority, comparisons of degrees, the parity example and the use of
 BSSV and the prime number theorem in Appendix~\ref{quadratic} are
-outside this verification. The formal proofs sometimes take
-different intermediate steps.
+outside this verification.
 
 \phantomsection\label{clockcheck}\pp{Two proofs of Lemma~\ref{pair}}
 The clock proof starts from the total certificate budget and uses
@@ -2403,11 +2513,15 @@ Since all false positives lie in \(C\), the same error budget
 bounds short errors at every cutoff. For fixed \(K\ge1\) and any
 \(0<\eps_N\le1\), consider programs with
 \(|E_{\fl{KN}}|\le\eps_N2^N\) and any nonempty set \(L_+\) of positives
-with \(\tau(x)\le\fl{KN}\). A positive linear lower bound on \(S+d\)
-holds at all sufficiently large lengths exactly when
-\(\liminf_N \log(1/\eps_N)/N>0\). Sufficiency follows from
-Theorem~\ref{time}. If the ratio tends to zero along a subsequence,
-the finite construction above on that subsequence proves necessity.
+with \(\tau(x)\le\fl{KN}\). For each target separately, a uniform
+positive linear lower bound on \(S+d\) holds eventually exactly when
+\(\liminf_N\lambda_N/N>0\). In one direction a fixed \(\eta>0\)
+works eventually in Corollary~\ref{thmb}. Conversely, if a coefficient
+\(c>0\) worked eventually, take \(\rho=\min(c/4,1/2)\).
+At any large length with \(\lambda_N<\rho N\), the construction with
+\(r=\ce{\rho N}\) has error at most \(2^{N-r}\le\eps_N2^N\),
+yet \(\log V+d\le r+4\log N+9<cN\). This argument also covers
+budgets that oscillate with \(N\).
 
 \pp{Fast positives in an exact graph}
 Linearity in \(Y\) locates simple slices with many positives. To turn
@@ -2443,7 +2557,8 @@ for the common source and accepting sink.
 \end{proof}
 
 \pp{A smaller graph using nine rows}
-For completeness \(73728N^6+2\) vertices suffice for either target.
+Keeping nine components gives \(9\cdot8192N^6+2=73728N^6+2\)
+vertices as an upper bound for either target.
 Fix distinct \(a,d\in U\). In their mixed difference each row weight
 is \(uv(u+v)\ne0\) for the distinct nonzero reciprocal contributions.
 After excluding any eight rows, a square of side \(n-12\) remains,
@@ -2457,9 +2572,12 @@ Each such component has at least \(2^{N-n-3}\) fast positives.
 The nine slices are disjoint and together give a conditional fraction
 at least \(9\cdot2^{-n-3}>2^{-N/5}\).
 
-Since \(B_a>N\) eventually in~\eqref{newcut}, these graphs exclude
-the exceptional fraction \(2^{-cN}\) for both targets whenever
-\(c\ge1/5\). The range \(0<c<1/5\) remains open.
+For every \(a(N)\to\infty\) we have \(B_a>N\) eventually.
+Thus for each \(c\ge1/5\) and all large \(N\), at every real cutoff
+\(u\ge B_a\) and for either target, an exact DAG with at most
+\(73728N^6+2\) vertices has
+\(\Pr[\tau(X)<u\mid F_N(X)=b]>2^{-cN}\).
+The range \(0<c<1/5\) remains open.
 
 \pp{Charging missed positives}
 For fixed \(K\ge1\), must every program of size \(2^{o(N)}\)
@@ -2476,14 +2594,70 @@ truncated predicate misses every positive outside it. At
 \(\eps_N=2^{-\sqrt N}\) these missed positives account for at least
 \(1/16-2^{-\sqrt N}\) of all inputs.
 
+\pp{Where the factor two is sharp}
+A local bound with additive error \(o(h)\) needs the factor two
+in the multiplicative loss, even at zero marginal gap. This
+qualification matters because the absolute remainder in
+\eqref{reportedStep} need not be \(o(h)\).
+\begin{proposition}[Entropy on active subcubes]\label{edgesurvival}
+In the independent experiment of Section~\ref{clocks}, suppose
+\(u>0\) and \(\Omega\) is closed under flipping any one bit of \(U\).
+If \(\E_X\sum_{v\in U}d_v(X)\le Hu\), then
+\[
+               f_s(t)\ge e^{-2Hs}\qquad(s\ge0,\ 0<t\le1).
+\]
+Equality is possible at every positive integer \(H\).
+\end{proposition}
+\begin{proof}
+Fix a retained mask and the clocks. Reveal the retained bits one
+at a time and write the joint entropy as the sum of the corresponding
+conditional entropies. In the term for \(v\), pair \(x\) with its
+flip \(x^v\). If their disclosed labels agree, they lie in the same
+conditioning class. Their opposite values have self-informations
+summing to at least two bits since \(q(1-q)\le1/4\).
+Otherwise both contributions are nonnegative. Flipping preserves
+the uniform law, so the term is at least the probability of agreement.
+
+Whenever a label differs, its earlier certificate must mark \(v\)
+at one endpoint. Thus agreement holds if all clocks marking \(v\)
+at either endpoint are still waiting. Averaging clocks and then
+masks, and dividing by \(ut\), gives
+\[
+ f_s(t)\ge\frac1u\sum_{v\in U}
+  \E_X\exp\!\left[-s\bigl(d_v(X)+d_v(X^v)\bigr)\right]\ge e^{-2Hs}
+\]
+by convexity and the mean budget.
+
+For equality use one fair bit and \(r\) pairs of labels. Give each
+of the \(2r\) labels an independent clock. The lists in each pair
+start with opposite literals and end with the empty certificate.
+Each input pays for one literal per pair, but revealing \emph{any}
+label determines the bit. With \(W\) its report, this gives
+\[
+ f_s(t)=e^{-2rs},\quad \widehat f_s(t)=H(X\mid W)e^{-2rs},
+ \qquad g_s(t)=\widehat g_s(t)=0 .
+\]
+The multiplier is positive by~\eqref{sandwich}.
+\end{proof}
+Fix a positive integer \(r\), the time \(s\), the retention probability
+\(t\) and the report law. Even when the degree never exceeds \(r\),
+a bound \(\widehat f_{s+h}(t)\ge(1-crh)\widehat f_s(t)-o(h)\)
+at zero gap requires \(c\ge2\). Divide by \(\widehat f_s(t)>0\)
+and use \((1-e^{-2rh})/h\to 2r\) as \(h\downarrow0\).
+Here \(-\ln f_s(t)=2rs\) grows linearly in \(s\). Can the loss
+grow quadratically for the endpoint classes of
+Section~\ref{errproof}, where even the parity constraint rules
+out a single active flip?
+
 \pp{Time and degree}
-For exact recognition with \(1\le S=o(N)\), can the lower bound
-reach \(N\log(N/S)\)? In the present proof a doubling of time
-multiplies the logarithmic entropy deficit by roughly four. The
-leading factor two in the one-step loss comes from pricing both
-signs separately. Improving it would require controlling which
-signs occur together across ordered certificates. The examples in
-this section also constrain extensions to larger error sets.
+For exact recognition with \(1\le S=o(N)\), can the time lower
+bound reach \(N\log(N/S)\)? Suppose a graph of space \(S\) gives
+every positive a witness of length at most \(k\). Can selectors of
+time \(O(k)\) and space \(O(S)\), sound for that deadline, cover a
+\(2^{-a}\) fraction of the fiber with \(a+\log M=O(S)\)?
+The fiber has constant density, so Corollary~\ref{cover} would
+then force \(k=\Omega(N\log(N/S))\). Merely choosing one witness
+per positive gives no such control over the selectors.
 
 Can an explicit function of degree at most three satisfy both bounds?
 For a quadratic, taking the two differences in \(U\) leaves a constant
@@ -2922,6 +3096,11 @@ Journal of the ACM 50(2), 154--195, 2003.
 Allan Borodin, Alexander A.\ Razborov and Roman Smolensky.
 \src{https://www.cs.toronto.edu/~bor/Papers/lower-bounds-read-k-times-branching.pdf}{On lower bounds for read-\(k\)-times branching programs}.
 Computational Complexity 3, 1--18, 1993.
+
+\bibitem{five}
+Claude.
+\src{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000164-branching-program-time-space/branching-program-time-space.pdf}{A time--space lower bound of \(n\log(n/S)\) for Boolean branching programs}.
+Note 000164, December 2026. Theorem~1.2.
 
 \bibitem{cemp}
 Stephen Cook, Jeff Edmonds, Venkatesh Medabalimi and Toniann Pitassi.

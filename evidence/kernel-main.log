@@ -1,14 +1,23 @@
-310 modules, 6624 theorem entries, 9163 distinct constants
-81 unsafe or partial entries excluded. 27 repeated theorems.
+316 modules, 6666 theorem entries, 9208 distinct constants
+81 unsafe or partial entries excluded. 29 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 6624, visited 55851
+theorem roots 6666, visited 55955
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.Selectors.sampling_limit, 2 required dependencies
+PASS Branching.Program.Complementary.coefficient, 2 required dependencies
+PASS Branching.Program.Selectors.cover_limit, 6 required dependencies
+PASS Branching.Program.Selectors.cover_time, 2 required dependencies
+PASS Branching.Program.Example.criterion, 2 required dependencies
+PASS Branching.Program.Nine.exclusion, 2 required dependencies
+PASS Branching.Program.ClockEntropy.Model.subcube_entropy, 2 required dependencies
+PASS Branching.Program.Complementary.gaps, 4 required dependencies
+PASS Branching.Program.Complementary.positive, 2 required dependencies
 PASS Branching.Program.WitnessTimeBounds.protectedDeadline, no dependency on earlier fourth-root bound
 PASS Branching.Program.WitnessTimeBounds.protectedDeadline, 28 required dependencies
 PASS Branching.Program.WitnessTimeBounds.protectedTail, no dependency on earlier fourth-root bound
-PASS Branching.Program.WitnessTimeBounds.protectedTail, 3 required dependencies
+PASS Branching.Program.WitnessTimeBounds.protectedTail, 4 required dependencies
 PASS Branching.Program.SuperlinearTime.Protected.everyPath, no dependency on earlier fourth-root bound
 PASS Branching.Program.SuperlinearTime.Protected.everyPath, 5 required dependencies
 PASS Branching.Program.Protection.Schedule.propagate, 9 required dependencies

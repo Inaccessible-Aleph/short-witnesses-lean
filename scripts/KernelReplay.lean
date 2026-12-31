@@ -42,9 +42,9 @@ unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let scope := args.headD ""
   let expected ← match scope with
-    | "main" => pure 310
+    | "main" => pure 316
     | "bjs" => pure 81
-    | "all" => pure 378
+    | "all" => pure 384
     | _ => throw (IO.userError "choose main, bjs or all")
   let path : System.FilePath := (args.drop 1).headD "objects"
   let mut project : NameSet := {}
@@ -254,6 +254,37 @@ unsafe def main (args : List String) : IO Unit := do
        `Branching.Program.Encoded.HarmonicBound.Separation.Transfer.least,
        `Branching.Program.Encoded.HarmonicBound.PrimeWindows.from_upper])]
   let boolean := [
+    (`Branching.Program.Selectors.sampling_limit,
+      [`Branching.Program.Selectors.cover_limit, `Branching.Program.Selectors.fractional_time]),
+    (`Branching.Program.Complementary.coefficient,
+      [`Branching.Program.Complementary.positive, `Branching.Program.Complementary.reported]),
+    (`Branching.Program.Selectors.cover_limit,
+      [`Branching.Program.Selectors.fractional_time,
+       `Branching.Program.Selectors.gap_le,
+       `Branching.Program.MainTheorems.finite_bias,
+       `Branching.Program.precision_bounds,
+       `Branching.Program.leading,
+       `Branching.Program.overhead_zero]),
+    (`Branching.Program.Selectors.cover_time,
+      [`Branching.Program.Selectors.fractional_time,
+       `Branching.Program.MainTheorems.finite_bias]),
+    (`Branching.Program.Example.criterion,
+      [`Branching.Program.linearDeadline,
+       `Branching.Program.Example.prefix_family]),
+    (`Branching.Program.Nine.exclusion,
+      [`Branching.Program.Nine.endpoint,
+       `Branching.Program.Nine.finite]),
+    (`Branching.Program.ClockEntropy.Model.subcube_entropy,
+      [`Branching.Program.ClockEntropy.inclusion,
+       `Branching.Program.ClockEntropy.restrictSum]),
+    (`Branching.Program.Complementary.gaps,
+      [`Branching.Program.Complementary.entropy,
+       `Branching.Program.Complementary.reported,
+       `Branching.Program.Protection.derivative,
+       `Branching.Program.ClockEntropy.Model.derivative]),
+    (`Branching.Program.Complementary.positive,
+      [`Branching.Program.Complementary.reported,
+       `Branching.Program.Protection.fromPlain]),
     (`Branching.Program.WitnessTimeBounds.protectedDeadline,
       [`Branching.Program.SuperlinearTime.invertPropagation,
        `Branching.Program.SuperlinearTime.finite_protected_bound,
@@ -284,7 +315,8 @@ unsafe def main (args : List String) : IO Unit := do
        `CutoffEstimates.filter_iff,
        `CutoffEstimates.filter_short]),
     (`Branching.Program.WitnessTimeBounds.protectedTail,
-      [`Branching.Program.SuperlinearTime.Protected.sharp_count,
+      [`Branching.Program.SuperlinearTime.Protected.window_test,
+       `Branching.Program.SuperlinearTime.Protected.sharp_count,
        `Branching.Program.SuperlinearTime.Protected.sharp_fraction,
        `Branching.Program.SuperlinearTime.protected_lower_bound]),
     (`Branching.Program.SuperlinearTime.Protected.everyPath,
