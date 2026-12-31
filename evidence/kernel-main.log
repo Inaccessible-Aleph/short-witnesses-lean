@@ -1,10 +1,19 @@
-292 modules, 6288 theorem entries, 8747 distinct constants
-80 unsafe or partial entries excluded. 27 repeated theorems.
+310 modules, 6624 theorem entries, 9163 distinct constants
+81 unsafe or partial entries excluded. 27 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 6288, visited 55441
+theorem roots 6624, visited 55851
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.WitnessTimeBounds.protectedDeadline, no dependency on earlier fourth-root bound
+PASS Branching.Program.WitnessTimeBounds.protectedDeadline, 28 required dependencies
+PASS Branching.Program.WitnessTimeBounds.protectedTail, no dependency on earlier fourth-root bound
+PASS Branching.Program.WitnessTimeBounds.protectedTail, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Protected.everyPath, no dependency on earlier fourth-root bound
+PASS Branching.Program.SuperlinearTime.Protected.everyPath, 5 required dependencies
+PASS Branching.Program.Protection.Schedule.propagate, 9 required dependencies
+PASS Branching.Program.Protection.step, 5 required dependencies
+PASS Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootStep, 1 required dependencies
 PASS Branching.Program.WitnessTimeBounds.sameDeadline, 18 required dependencies
 PASS Branching.Program.WitnessTimeBounds.earlyTail, 3 required dependencies
 PASS Branching.Program.SuperlinearTime.Early.everyPath, 5 required dependencies

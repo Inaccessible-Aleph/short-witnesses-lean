@@ -133,24 +133,65 @@ C.2	TuringMachine	Branching.Program.TuringSimulation.finite_control
 §1 C1	WitnessLowerBound	Branching.Program.linearDeadline
 §1.3	CorrelationPrecision	Branching.Program.Precision.exponent
 §1.3	CorrelationPrecision	Branching.Program.Precision.timeBound
-§8.3	RelativeCost	Branching.Program.Ordered.Relative.relative_cost
-§8.3	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_price_symbol
-§8.3	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_step
-§8.3	EntropyEnvelope	Branching.Program.ClockEntropy.Model.support
-§8.3	RationalClock	Branching.Program.ClockEntropy.Ramp.tick
-§8.3	ClockReserve	Branching.Program.ClockEntropy.Ramp.coefficient
-§8.3	MaskPropagation	Branching.Program.ClockEntropy.Model.advanceSupport
-§8.3	MaskPropagation	Branching.Program.ClockEntropy.Model.sweep
+Earlier fourth-root estimate	RelativeCost	Branching.Program.Ordered.Relative.relative_cost
+Earlier fourth-root estimate	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_price_symbol
+Earlier fourth-root estimate	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_step
+Earlier fourth-root estimate	EntropyEnvelope	Branching.Program.ClockEntropy.Model.support
+Earlier fourth-root estimate	RationalClock	Branching.Program.ClockEntropy.Ramp.tick
+Earlier fourth-root estimate	ClockReserve	Branching.Program.ClockEntropy.Ramp.coefficient
+Earlier fourth-root estimate	MaskPropagation	Branching.Program.ClockEntropy.Model.advanceSupport
+Earlier fourth-root estimate	MaskPropagation	Branching.Program.ClockEntropy.Model.sweep
 §8.3	LogDistance	Disclosure.logDistance
 §8.3	LogDistance	Branching.Program.ClockEntropy.Model.logExtraction
-§8.3	QuarticScale	Branching.Program.Strong.QuarticScales.costs
-§8.3	SupportExtraction	Branching.Program.Strong.QuarticScales.terminal
-§8.3	SupportExtraction	Branching.Program.Strong.QuarticScales.extract
-§8.3	SegmentObstruction	Branching.Program.Strong.finite_graph_ramp
-§8.3	SegmentObstruction	Branching.Program.Strong.finite_cube_ramp
-§8.3	FourthRootTime	Branching.Program.SuperlinearTime.finite_ramp_bound
-§8.3	FourthRootTime	Branching.Program.SuperlinearTime.invertRamp
-§1 T1	FourthRootTime	Branching.Program.WitnessTimeBounds.sameDeadline
-§1 C3	EarlyCoverage	Branching.Program.SuperlinearTime.Early.power_fraction
-§1 C3	CommonDeadline	Branching.Program.WitnessTimeBounds.earlyTail
-§1 C3	CommonDeadline	Branching.Program.SuperlinearTime.Early.everyPath
+Earlier fourth-root estimate	QuarticScale	Branching.Program.Strong.QuarticScales.costs
+Earlier fourth-root estimate	SupportExtraction	Branching.Program.Strong.QuarticScales.terminal
+Earlier fourth-root estimate	SupportExtraction	Branching.Program.Strong.QuarticScales.extract
+Earlier fourth-root estimate	SegmentObstruction	Branching.Program.Strong.finite_graph_ramp
+Earlier fourth-root estimate	SegmentObstruction	Branching.Program.Strong.finite_cube_ramp
+Earlier fourth-root estimate	FourthRootTime	Branching.Program.SuperlinearTime.finite_ramp_bound
+Earlier fourth-root estimate	FourthRootTime	Branching.Program.SuperlinearTime.invertRamp
+Earlier fourth-root estimate	FourthRootTime	Branching.Program.WitnessTimeBounds.sameDeadline
+Earlier fourth-root estimate	EarlyCoverage	Branching.Program.SuperlinearTime.Early.power_fraction
+Earlier fourth-root estimate	CommonDeadline	Branching.Program.WitnessTimeBounds.earlyTail
+Earlier fourth-root estimate	CommonDeadline	Branching.Program.SuperlinearTime.Early.everyPath
+§8.3	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootCharge
+§8.3	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootStep
+Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.relativeCharge
+§1.3	LayerOverhead	Branching.Program.Precision.layerOverhead
+§8.3	WeightedDisclosure	Branching.Program.Protection.split
+§8.3	LiteralSurplus	Branching.Program.Protection.price
+§8.3	LiteralSurplus	Branching.Program.Protection.charge
+§8.3	LiteralSurplus	Branching.Program.Protection.Ladder.move
+§8.3	LikelihoodLevels	Branching.Program.Protection.Ladder.excess
+§8.3	WeightedLiterals	Branching.Program.Protection.weightedPrice
+§8.3	ProtectionReports	Branching.Program.Protection.one_report
+§8.3	ReportExcess	Branching.Program.Protection.limit
+§8.3	ReportExcess	Branching.Program.Protection.cell_charge
+§8.3	ReportExcess	Branching.Program.Protection.step
+§8.3	ReportedEntropy	Branching.Program.Protection.derivative
+§8.3	ProtectionComparison	Branching.Program.Protection.toPlain
+§8.3	ProtectionComparison	Branching.Program.Protection.fromPlain
+§8.3	ProtectionComparison	Branching.Program.Protection.support
+§8.3	EntropyWindow	Branching.Program.Protection.Window.tail_bound
+§8.3	EntropyWindow	Branching.Program.Protection.Window.retain
+§8.3	ProtectedWindow	Branching.Program.Protection.Window.doubling
+§8.3	DoublingSchedule	Branching.Program.Protection.Schedule.window
+§8.3	DoublingSchedule	Branching.Program.Protection.Schedule.progress
+§8.3	DoublingSchedule	Branching.Program.Protection.Schedule.space
+§8.3	EntropyPropagation	Branching.Program.Protection.Schedule.meanStart
+§8.3	EntropyPropagation	Branching.Program.Protection.Schedule.propagateMean
+§8.3	EntropyPropagation	Branching.Program.Protection.Schedule.propagate
+§8.3	PropagationScale	Branching.Program.Information.linearSpacing
+§8.3	PropagationScale	Branching.Program.Information.linearRoom
+§8.3	PropagationScale	Branching.Program.Strong.PropagationScales.budgets
+§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.terminal
+§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.extract
+§8.3	ProtectedExtraction	Branching.Program.Strong.finite_graph_protected
+§8.3	ProtectedExtraction	Branching.Program.Strong.finite_cube_protected
+§8.3	SquareRootTime	Branching.Program.SuperlinearTime.invertPropagation
+§8.3	SquareRootTime	Branching.Program.SuperlinearTime.finite_protected_bound
+§8.3	SquareRootTime	Branching.Program.SuperlinearTime.protected_lower_bound
+§1 T1	SquareRootTime	Branching.Program.WitnessTimeBounds.protectedDeadline
+§1 C3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.power_fraction
+§1 C3	ProtectedCoverage	Branching.Program.WitnessTimeBounds.protectedTail
+§1 C3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.everyPath

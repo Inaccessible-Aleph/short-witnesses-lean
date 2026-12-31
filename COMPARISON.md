@@ -1,29 +1,31 @@
-# Changes to the two papers
+# Changes since the fourth-root time bound
 
-This comparison uses [commit 488cb338](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/488cb338a72dc97a3b8b774eb816dc12b17e7f13). The [source comparison](evidence/comparison.json) records the positions and digests of the numbered statements and proofs. The [Lean guide](FORMALIZATION.md) explains the mathematical scope of verification.
+The [previous text](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/db5b72ed5b1fe9b854e32fea35fc74f580215c9e) appeared with both articles in the same repository. The [source comparison](evidence/comparison.json) gives the digest and position of each statement and proof. The [formalization guide](FORMALIZATION.md) describes the correspondence with Lean.
 
 ## Short witnesses and state prediction
 
-* **Theorem 1.** The multiplier √(ln ln R)/ln ln ln R becomes (ln R)^(1/4)/ln ln R for the same quartic, either target and the same set of admissible graphs. The same deadline bounds one witness per covered positive and counts distinct negative inputs. Long witnesses for other inputs do not enter the hypotheses.
-* **Corollary 3.** At the new time scale the denominator in the tail exponent is exp(a(N)). The two probability bounds use different denominators for the sample space. With polynomial size, choosing γ = (1+α)/2 works for each fixed 0 < α < 1. The constant for the resulting time bound can depend on α.
-* **Lemmas 6–8.** Price an unpredictable literal relative to its entropy. Maximize weighted entropy over log retention density at each step and control the marginal gap at the maximum. A generating function then selects a distance with logarithmic loss per changed coordinate. One set of blue segments works throughout the distance sum. The earlier finite grid argument remains available in Lean.
-* **Prediction.** Proposition 3 now computes the missing mass using a single exceptional event. Recoloring preserves the three block totals, so the normalization is determined before the local tests. Theorem 2, Proposition 2 and the precision comparison with [Kernel R](https://doi.org/10.5281/zenodo.25227544) have unchanged statements.
+The new [36-page article](output/pdf/short-witnesses.pdf) strengthens Theorem 1 from a multiplier of $(\ln R)^{1/4}/\ln\ln R$ to $\sqrt{\ln R}/\ln\ln R$. The polynomial, targets, graph size, quantifiers on the covered positives and bound on distinct erroneous inputs by the same deadline are unchanged. The threshold can depend on the error exponent. Corollary 3 gives both the joint and conditional early fractions at the new cutoff. Its path statement concerns every accepting path outside the exceptional set for that graph.
 
-## Bit-test coverage
+### Why the loss decreases
 
-The seven numbered statements retain their hypotheses and conclusions. Two additions outside their statement environments are indexed separately.
+The earlier proof controlled the cost of a common symbol by bounding the information in its rare complement. As entropy fell, the permissible tilt shrank with the total loss. Lemma 7 instead couples the costs of the same symbol under neighboring reports. The cost remaining at the last level is proportional to its unfavorable likelihood.
 
-* [Section 5](output/pdf/bjs-quadratic-coverage.pdf#page=10) intersects the error construction with the greatest-prime estimate. Assuming the left prime-interval input, the optimum has exponent η whenever 0 < η ≤ min{δ,(1−δ)/θ}. The arbitrary-slack statement includes equality in both comparisons. The zero-error problem in the strict separation range remains open.
-* [Section 1](output/pdf/bjs-quadratic-coverage.pdf#page=3) and Proposition 5 give exact graph optima of 0 and 17 for two labelings of the same five words. The cost distribution alone loses the location of the cheapest field element. The example lies below the threshold in Theorem 1.
+Lemma 8 uses one independent batch throughout a doubling of disclosure time. All intermediate observations use that batch. Discarding it at the end returns to ordinary entropy, so the next doubling can use a different channel. Lemma 9 schedules the tolerances from the two ends of the interval. Both the loss and the required width in log density are then quadratic in the product of load and time. A bound on the mean certificate load in the chosen class suffices.
 
-The earlier weighted Sylvester coefficient and the codebook volume bounds are retained. Neither of the new deductions changes the list of external results used by the papers.
+Lemma 6 uses a single set of blue labels for the whole distance sum and the first adequate spacing in the rank estimate. The new finite scales put $\ln R=O(H^2\ln^2(2H))$. Section 8.3 inverts this inequality after applying the deadline filter to the original graph.
 
-## Reproducing the source comparison
+Theorem 2 on prediction is unchanged. The paper adds a comparison with padded epoch coloring. The earlier log-density derivative and gap estimates remain available for the direct linear-budget proof.
 
-In a checkout containing the preceding commit, run
+## Source and proof checks
+
+* The main article has 23 numbered statements. Four existing statements change, namely Theorem 1, Corollary 3 and Lemmas 6 and 9 in the new numbering. Lemmas 7 and 8 are new. The other 17 statements retain their source text. The comparison records wording changes in proof bodies as well as mathematical changes.
+* All 155 earlier main entries keep their names and type fingerprints. The 41 additional entries bring the main index to 196 declarations. The 18 new source modules include the equal-marginal estimates and the overhead for a layer index.
+* The [12-page companion paper](output/pdf/bjs-quadratic-coverage.pdf), its source, and its proof modules are unchanged. The combined validation still covers its seven statements, 126 indexed declarations and twelve concrete graph applications.
+
+Run the comparison from a checkout that contains the preceding commit.
 
 ```sh
-python -B -X utf8 scripts/compare_papers.py
+python -B -X utf8 scripts/compare_papers.py --json
 ```
 
-For a source archive, pass `--baseline PATH` with the directory containing the two previous TeX files. The optional flag `--anonymous PATH` compares the supplied main manuscript with the anonymous rendering. Use `--json` to reproduce the detailed record. This checks source changes, labels, citations and references. Mathematical correctness is addressed separately by the proofs and the kernel checks.
+For a source archive, supply `--baseline PATH` with the two preceding TeX files. The option `--anonymous FILE` also checks the anonymous main source against the transformation in [anonymous.py](scripts/anonymous.py). The script checks numbering, labels, references and bibliographies. The formula counts are multiset intersections of source expressions. Mathematical equivalence requires reading the statements and proofs.

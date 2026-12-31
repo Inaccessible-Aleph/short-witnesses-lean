@@ -4,12 +4,12 @@ import re
 import sys
 
 
-SIGNED = r"""With Git, Python 3.10 or later and elan, clone the repository
-\par\centerline{\url{https://github.com/Inaccessible-Aleph/short-witnesses-lean}}
-\noindent and check out branch \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/short-witnesses}{\code{short-witnesses}}. From the project root run"""
-ANONYMOUS = r"""Extract the supplementary archive. The project root is the
-directory containing \code{lean/} and \code{scripts/}.
-With Git, Python 3.10 or later and elan, run from the project root"""
+SIGNED = r"""Clone the repository for the main paper.
+\par\centerline{\href{https://github.com/Inaccessible-Aleph/short-witnesses-lean}{Lean supplement}\quad (branch \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/short-witnesses}{\code{short-witnesses}})}
+\noindent With Git, Python 3.10 or later and elan, run the following from the project root."""
+ANONYMOUS = r"""Extract the supplement. It contains three directories.
+\par\centerline{\code{lean/}\qquad\code{results/}\qquad\code{scripts/}}
+\noindent With Git, Python 3.10 or later and elan, run the following from the archive root."""
 
 
 def anonymous(s):

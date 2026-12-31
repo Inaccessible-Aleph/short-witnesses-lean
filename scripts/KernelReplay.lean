@@ -42,9 +42,9 @@ unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let scope := args.headD ""
   let expected ← match scope with
-    | "main" => pure 292
+    | "main" => pure 310
     | "bjs" => pure 81
-    | "all" => pure 360
+    | "all" => pure 378
     | _ => throw (IO.userError "choose main, bjs or all")
   let path : System.FilePath := (args.drop 1).headD "objects"
   let mut project : NameSet := {}
@@ -254,6 +254,63 @@ unsafe def main (args : List String) : IO Unit := do
        `Branching.Program.Encoded.HarmonicBound.Separation.Transfer.least,
        `Branching.Program.Encoded.HarmonicBound.PrimeWindows.from_upper])]
   let boolean := [
+    (`Branching.Program.WitnessTimeBounds.protectedDeadline,
+      [`Branching.Program.SuperlinearTime.invertPropagation,
+       `Branching.Program.SuperlinearTime.finite_protected_bound,
+       `Branching.Program.Strong.finite_cube_protected,
+       `Branching.Program.Strong.finite_graph_protected,
+       `Branching.Program.Strong.PropagationScales.extract,
+       `Branching.Program.Strong.PropagationScales.terminal,
+       `Branching.Program.Information.linearSpacing,
+       `Branching.Program.Protection.Schedule.propagate,
+       `Branching.Program.Protection.Schedule.iterate,
+       `Branching.Program.Protection.Window.doubling,
+       `Branching.Program.Protection.Window.advance,
+       `Branching.Program.Protection.Window.retain,
+       `Branching.Program.Protection.derivative,
+       `Branching.Program.Protection.support,
+       `Branching.Program.Protection.fromPlain,
+       `Branching.Program.Protection.toPlain,
+       `Branching.Program.Protection.step,
+       `Branching.Program.Protection.limit,
+       `Branching.Program.Protection.weightedPrice,
+       `Branching.Program.Protection.Ladder.excess,
+       `Branching.Program.Protection.charge,
+       `Branching.Program.Protection.split,
+       `Branching.Program.Ordered.certificate_cost,
+       `Branching.Program.ClockEntropy.Model.logExtraction,
+       `Disclosure.logDistance,
+       `Branching.Program.Information.impossible_match,
+       `CutoffEstimates.filter_iff,
+       `CutoffEstimates.filter_short]),
+    (`Branching.Program.WitnessTimeBounds.protectedTail,
+      [`Branching.Program.SuperlinearTime.Protected.sharp_count,
+       `Branching.Program.SuperlinearTime.Protected.sharp_fraction,
+       `Branching.Program.SuperlinearTime.protected_lower_bound]),
+    (`Branching.Program.SuperlinearTime.Protected.everyPath,
+      [`Branching.Program.SuperlinearTime.Protected.power_fraction,
+       `Branching.Program.Time.strict_integer,
+       `Branching.Program.SuperlinearTime.Protected.power_count,
+       `Branching.Program.SuperlinearTime.Protected.sharp_count,
+       `Branching.Program.SuperlinearTime.protected_lower_bound]),
+    (`Branching.Program.Protection.Schedule.propagate,
+      [`Branching.Program.Protection.Schedule.propagateMean,
+       `Branching.Program.Protection.Schedule.meanStart,
+       `Branching.Program.ClockEntropy.Model.load_le,
+       `Branching.Program.ClockEntropy.Model.start_mask,
+       `Branching.Program.Protection.Schedule.space,
+       `Branching.Program.Protection.Schedule.progress,
+       `Branching.Program.Protection.Window.tail_bound,
+       `Branching.Program.Protection.Window.cutoff,
+       `Branching.Program.Protection.Window.scale]),
+    (`Branching.Program.Protection.step,
+      [`Branching.Program.Protection.cell_charge,
+       `Branching.Program.Protection.Ladder.move,
+       `Branching.Program.Protection.one_report,
+       `Branching.Program.Protection.price,
+       `Branching.Program.ClockEntropy.Model.due_bound]),
+    (`Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootStep,
+      [`Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootCharge]),
     (`Branching.Program.WitnessTimeBounds.sameDeadline,
       [`Branching.Program.SuperlinearTime.invertRamp,
        `Branching.Program.SuperlinearTime.finite_ramp_bound,
@@ -391,4 +448,12 @@ unsafe def main (args : List String) : IO Unit := do
     unless db.contains root do throw (IO.userError s!"missing root {root}")
     for t in targets do
       unless seen.contains t do throw (IO.userError s!"missing dependency {root} -> {t}")
+    if root == `Branching.Program.WitnessTimeBounds.protectedDeadline ||
+       root == `Branching.Program.WitnessTimeBounds.protectedTail ||
+       root == `Branching.Program.SuperlinearTime.Protected.everyPath then
+      for old in [`Branching.Program.WitnessTimeBounds.sameDeadline,
+                  `Branching.Program.SuperlinearTime.ramp_lower_bound,
+                  `Branching.Program.ClockEntropy.Model.sweep] do
+        if seen.contains old then throw (IO.userError s!"unexpected earlier estimate {root} -> {old}")
+      IO.println s!"PASS {root}, no dependency on earlier fourth-root bound"
     IO.println s!"PASS {root}, {targets.length} required dependencies"
