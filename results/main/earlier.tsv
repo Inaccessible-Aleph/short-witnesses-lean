@@ -10,18 +10,37 @@ Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.p
 Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
 Earlier double logarithm	WitnessBounds	Branching.Program.WitnessBounds.atCutoff
 Earlier double logarithm	WitnessBounds	Branching.Program.WitnessBounds.bothTails
+Earlier two-color masks	CertificateSeparation	Branching.Program.Information.Invisible.lemma4
+Earlier two-color masks	ContinuousClock	Branching.Program.ClockEntropy.clock_lemma4
+Earlier two-color masks	EntropyDisclosure	Disclosure.step
+Earlier two-color masks	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.step
+Earlier two-color masks	EntropyCurve	Branching.Program.ClockEntropy.Model.step
+Earlier two-color masks	EntropyDisclosure	Disclosure.entropy_sqrt
+Earlier two-color masks	EntropyDisclosure	Disclosure.jensen
+Earlier two-color masks	EntropyDisclosure	Disclosure.reverse_experiment
+Earlier two-color masks	EntropyDisclosure	Disclosure.truncate
+Earlier two-color masks	TruncatedEntropy	Branching.Program.ClockEntropy.Model.truncate
+Earlier two-color masks	Sampling	SamplingBounds.sampling
+Earlier two-color masks	Sampling	SamplingBounds.many_changes
+Earlier two-color masks	ClockLemma	ClockEstimates.clockSeparation
 Earlier grid	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.finite_time_bound
 Earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.time_bound
 Earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.rate_bound
 Earlier grid	WitnessBounds	Branching.Program.WitnessBounds.mesh
 Earlier grid	WitnessBounds	Branching.Program.WitnessBounds.correlated
+Earlier fixed-layer estimates	FiniteInterval	Branching.Program.FiniteInterval.fixed_interval
+Earlier fixed-layer estimates	FiniteInterval	Branching.Program.FiniteInterval.fixed_error
+Earlier fixed-layer estimates	CutoffBounds	CutoffBounds.finite_count
 Earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.advance_grid
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.advance_grid
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.select_layer
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.obtain_layer_size
 Earlier double logarithm	UnitVectorThreshold	Branching.Program.LinearSlice.unit_vector_threshold
 Earlier double logarithm	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.excluded_exponent
+Earlier two-color masks	InvisibleChanges	Branching.Program.Information.Invisible.uniform_formula
 Earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid
+Earlier fixed-layer estimates	FixedSizeMasks	Branching.Program.ClockEntropy.Model.fixed_grid
+Earlier fixed-layer estimates	LayerInterval	Branching.Program.ClockEntropy.Model.fixed_slots
 Earlier grid	SuperlinearTime	Branching.Program.SuperlinearTime.finite_clock_bound
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
 Earlier fourth-root estimate	RelativeCost	Branching.Program.Ordered.Relative.relative_cost
@@ -44,3 +63,11 @@ Earlier fourth-root estimate	EarlyCoverage	Branching.Program.SuperlinearTime.Ear
 Earlier fourth-root estimate	CommonDeadline	Branching.Program.WitnessTimeBounds.earlyTail
 Earlier fourth-root estimate	CommonDeadline	Branching.Program.SuperlinearTime.Early.everyPath
 Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.relativeCharge
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.norm_bound
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.exceptional
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.survivor_sum
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.sampling
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.kernel_bound
+Earlier column estimates	ProtectedExtraction	Branching.Program.Witness.signed_fourth
+Earlier column estimates	ProtectedExtraction	Branching.Program.Witness.column_average
+Earlier column estimates	ProtectedExtraction	Branching.Program.Witness.Split.column_cap

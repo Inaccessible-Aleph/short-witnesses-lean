@@ -2555,3 +2555,716 @@ Branching.Program.SuperlinearTime.deadline_alternative :
                         ↑T ∨
                       Branching.Program.Strong.excess N
 'Branching.Program.SuperlinearTime.deadline_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.balanced_slots (T p : ℕ) (hp : 0 < p) :
+  ∃ l, l.length = p ∧ l.sum = T ∧ ∀ a ∈ l, a ≤ (T + p - 1) / p
+'Branching.Program.Witness.Graph.balanced_slots' depends on axioms: [propext, Quot.sound]
+Branching.Program.Witness.Graph.segment_by_capacity {I Q : Type} {G : Branching.Program.Witness.Graph I Q} {q : Q}
+  {x : Branching.TraceBias.Bits I} {v : Branching.Program.Witness.Word I} (walk : G.Walk q v G.sink)
+  (fit : Branching.Program.Witness.Fits x v) (l : List ℕ) (pos : l ≠ []) (cap : List.length v ≤ l.sum) :
+  ∃ ts, ts.length = l.length ∧ G.timed x q l ts
+'Branching.Program.Witness.Graph.segment_by_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.shared_walk {I Q : Type} {G : Branching.Program.Witness.Graph I Q} {q : Q}
+  {x : Branching.TraceBias.Bits I} {z : Fin 3 → Branching.TraceBias.Bits I} {color : ℕ → Fin 3} {l : List ℕ}
+  {ts : List Q} (away : ∀ (i j : Fin 3), i ≠ j → ∀ (k : I), x k = z i k ∨ x k = z j k)
+  (agree : G.shared z color q l ts) :
+  ∃ v, G.Walk q v G.sink ∧ Branching.Program.Witness.Fits x v ∧ List.length v ≤ l.sum
+'Branching.Program.Witness.Graph.shared_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.splice_deadline {I Q : Type} {G : Branching.Program.Witness.Graph I Q}
+  {x : Branching.TraceBias.Bits I} {z : Fin 3 → Branching.TraceBias.Bits I} {color : ℕ → Fin 3} {l : List ℕ}
+  {ts : List Q} {T : ℕ} (budget : l.sum = T) (away : ∀ (i j : Fin 3), i ≠ j → ∀ (k : I), x k = z i k ∨ x k = z j k)
+  (agree : G.shared z color G.source l ts) : G.Short T x
+'Branching.Program.Witness.Graph.splice_deadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.color_variance (n : ℕ) (f : Branching.ThreeReturns.Coloring → ℝ)
+  (lip :
+    ∀ (s t : Branching.ThreeReturns.Coloring),
+      List.length s = n → List.length t = n → f s ≤ f t + Branching.ThreeReturns.dist s t) :
+  (Branching.ThreeReturns.mean n fun s => f s ^ 2) ≤ Branching.ThreeReturns.mean n f ^ 2 + ↑n
+'Branching.ThreeReturns.color_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.distance_bound (n : ℕ) (f : Branching.ThreeReturns.Coloring → ℝ)
+  (bad : Branching.ThreeReturns.Coloring → Prop) [DecidablePred bad]
+  (mass : 1 / 8 ≤ Branching.ThreeReturns.mean n fun s => if bad s then 1 else 0)
+  (zero : ∀ (s : Branching.ThreeReturns.Coloring), List.length s = n → bad s → f s = 0)
+  (lip :
+    ∀ (s t : Branching.ThreeReturns.Coloring),
+      List.length s = n → List.length t = n → f s ≤ f t + Branching.ThreeReturns.dist s t) :
+  Branching.ThreeReturns.mean n f ^ 2 ≤ 8 * ↑n
+'Branching.ThreeReturns.distance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.nearest (n : ℕ) (B : Finset Branching.ThreeReturns.Coloring)
+  (mass : 1 / 8 ≤ Branching.ThreeReturns.mean n fun x => if x ∈ B then 1 else 0) :
+  ∃ choose,
+    (∀ (x : Branching.ThreeReturns.Coloring),
+        choose x ∈ B ∧ ∀ y ∈ B, Branching.ThreeReturns.dist x (choose x) ≤ Branching.ThreeReturns.dist x y) ∧
+      (Branching.ThreeReturns.mean n fun x => Branching.ThreeReturns.dist x (choose x)) ^ 2 ≤ 8 * ↑n
+'Branching.ThreeReturns.nearest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.prescribed_size {n t : ℕ} (p h : ℕ → ℝ) (ht : 0 < t) (pos : ∀ i ∈ Finset.range (n + 1), 0 ≤ p i)
+  (mass : ∑ i ∈ Finset.range (n + 1), p i = 1) (variance : ∑ i ∈ Finset.range (n + 1), p i * (↑i - ↑t / 2) ^ 2 ≤ ↑t / 2)
+  (more : Monotone h) (nn : 0 ≤ h t) (cap : ∀ i ∈ Finset.range (n + 1), h i ≤ ↑i) :
+  ∑ i ∈ Finset.range (n + 1), p i * h i ≤ h t + 2
+'Branching.ThreeReturns.prescribed_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.remove_pair {A B : Type} {P : Branching.Mass A} {Q : Branching.Mass B}
+  (p : Branching.IsAverage P) (q : Branching.IsAverage Q) (f : A → ℚ) (g : B → ℚ)
+  (hf : ∀ (a : A), Branching.sq (f a) ≤ 1) (hg : ∀ (b : B), Branching.sq (g b) ≤ 1) (k : A → B → ℚ) :
+  Branching.sq (Branching.sq (P.mixed Q f g k)) ≤ P.box Q k
+'Branching.ThreeReturns.remove_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.cube {A B C : Type} {P : Branching.Mass A} {Q : Branching.Mass B} {R : Branching.Mass C}
+  (p : Branching.IsAverage P) (q : Branching.IsAverage Q) (r : Branching.IsAverage R) (f : B → C → ℚ) (g : A → C → ℚ)
+  (h : A → B → ℚ) (hf : ∀ (b : B) (c : C), Branching.sq (f b c) ≤ 1) (hg : ∀ (a : A) (c : C), Branching.sq (g a c) ≤ 1)
+  (hh : ∀ (a : A) (b : B), Branching.sq (h a b) ≤ 1) (k : A → B → C → ℚ) :
+  Branching.sq
+      (Branching.sq (Branching.sq (Q.eval fun b => R.eval fun c => f b c * P.eval fun a => h a b * g a c * k a b c))) ≤
+    (P.pair P).eval fun a => Q.box R fun b c => k a.1 b c * k a.2 b c
+'Branching.ThreeReturns.cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.row_orthogonal {I Z : Type} [Fintype Z] [AddGroup Z] (v : I → Z → ℝ)
+  (add : ∀ (i : I) (x y : Z), v i (x + y) = v i x * v i y) {n : ℕ} (s : Fin n → I) :
+  ∑ z, Branching.ThreeReturns.wordSign v s z = if Branching.ThreeReturns.vanishes v s then ↑(Fintype.card Z) else 0
+'Branching.ThreeReturns.row_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.row_moment {I Z : Type} [Fintype I] [Fintype Z] [AddGroup Z] (v : I → Z → ℝ)
+  (add : ∀ (i : I) (x y : Z), v i (x + y) = v i x * v i y) (n : ℕ) :
+  ∑ z, (∑ i, v i z) ^ n = ↑(Fintype.card Z) * ↑{s | Branching.ThreeReturns.vanishes v s}.card
+'Branching.ThreeReturns.row_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.square_root_rate {N T : ℕ} {c G t : ℝ} (n : 0 < N) (c₀ : 0 < c) (width : 4 * c ^ 2 ≤ G)
+  (live : 0 < t) (comparison : Real.exp (-(c ^ 2 * (↑T / ↑N + 1) ^ 2 * t)) ≤ Real.exp (-(G * t))) :
+  ↑N * √G / (2 * c) ≤ ↑T
+'Branching.ThreeReturns.square_root_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Protection.Schedule.density_mono {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p)
+  (hU : 0 < M.U.card) {s a b : ℝ} (hs : 0 ≤ s) (ab : a ≤ b) (nb : b ≤ 0) : M.F s (Real.exp a) ≤ M.F s (Real.exp b)
+'Branching.Program.Protection.Schedule.density_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Protection.Schedule.prescribedTime {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p)
+  {K T θ : ℝ} (nU : 0 < M.U.card) (hk : 0 < K) (big : 1 ≤ 16 * K * T) (ht : 0 < θ) (cap : θ ≤ 1)
+  (bu : (Branching.Program.ClockEntropy.av M.X fun x => ∑ k ∈ M.U, M.degree x k) ≤ K * ↑M.U.card)
+  (init : 8 * M.delta ≤ M.size θ * Real.exp (-(2 ^ 274 * (K * T) ^ 2))) : Real.exp (-(2 ^ 155 * (K * T) ^ 2)) ≤ M.F T θ
+'Branching.Program.Protection.Schedule.prescribedTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.character_add {N : ℕ} {A : Finset (Fin N)}
+  (c u v : ↥A → Branching.Program.Family.Canonical.K N) :
+  Branching.Program.SparseRows.character c (u + v) =
+    Branching.Program.SparseRows.character c u * Branching.Program.SparseRows.character c v
+'Branching.Program.SparseRows.character_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.image_flip {N : ℕ} {A : Finset (Fin N)} (x : Branching.TraceBias.Bits (Fin N)) {k : Fin N}
+  {s : List (Fin N)} (nd : s.Nodup) (hk : k ∈ s) :
+  Branching.Program.SparseRows.imageOn A s (Branching.Program.UnitRow.flip k x) =
+    Branching.Program.SparseRows.imageOn A s x + Branching.Program.SparseRows.column A k
+'Branching.Program.SparseRows.image_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.quartic_sign {N : ℕ} {A : Finset (Fin N)} (hn : 4096 ≤ N / 5)
+  (x : Branching.TraceBias.Bits (Fin N)) (hx : x ∈ Branching.Program.SparseRows.layer N A) :
+  (if Branching.Program.Family.Canonical.quartic N x = true then -1 else 1) =
+    Branching.Program.SparseRows.character
+      (fun i => Branching.Program.SparseRows.imageOn A (Branching.Program.Family.Formula.rows N) x i ^ 3)
+      (Branching.Program.SparseRows.imageOn A (Branching.Program.Family.Formula.right N) x)
+'Branching.Program.SparseRows.quartic_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.dual_sum {N : ℕ} {A : Finset (Fin N)} [Fintype (Branching.Program.Family.Canonical.K N)]
+  (hu : Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.rows N))
+  (u : ↥A → Branching.Program.Family.Canonical.K N) :
+  ∑ c, Branching.Program.SparseRows.character u c =
+    if u = 0 then ↑(Fintype.card (↥A → Branching.Program.Family.Canonical.K N)) else 0
+'Branching.Program.SparseRows.dual_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.support_zero_mass {N : ℕ} {A : Finset (Fin N)}
+  [Fintype (Branching.Program.Family.Canonical.K N)]
+  (hu : Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.rows N)) :
+  (↑(Fintype.card (↥A → Branching.Program.Family.Canonical.K N)) *
+      ∑ x ∈ Branching.Program.SparseRows.layer N A,
+        if Branching.Program.SparseRows.imageOn A (Branching.Program.Family.Formula.rows N) x = 0 then 1 else 0) =
+    ↑(Branching.Program.SparseRows.layer N A).card
+'Branching.Program.SparseRows.support_zero_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.layer_sum {N : ℕ} {A : Finset (Fin N)} (hn : 4096 ≤ N / 5)
+  (hz : Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.right N)) :
+  (∑ x ∈ Branching.Program.SparseRows.layer N A,
+      if Branching.Program.Family.Canonical.quartic N x = true then -1 else 1) =
+    ∑ x ∈ Branching.Program.SparseRows.layer N A,
+      if Branching.Program.SparseRows.imageOn A (Branching.Program.Family.Formula.rows N) x = 0 then 1 else 0
+'Branching.Program.SparseRows.layer_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.signed_count {N : ℕ} {A : Finset (Fin N)} (b : Bool) :
+  2 * ↑{x ∈ Branching.Program.SparseRows.layer N A | Branching.Program.Family.Canonical.quartic N x = b}.card -
+      ↑(Branching.Program.SparseRows.layer N A).card =
+    Branching.Program.SparseRows.orientation b *
+      ∑ x ∈ Branching.Program.SparseRows.layer N A,
+        if Branching.Program.Family.Canonical.quartic N x = true then -1 else 1
+'Branching.Program.SparseRows.signed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.slice_bias {N : ℕ} {A : Finset (Fin N)} (hn : 4096 ≤ N / 5)
+  (sub : A ⊆ (Branching.Program.Family.Formula.left N).toFinset)
+  (hu : Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.rows N))
+  (hz : Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.right N)) (b : Bool) :
+  Branching.Program.SparseRows.imbalance b A =
+    Branching.Program.SparseRows.orientation b / (2 ^ Branching.Program.Family.degree N) ^ A.card
+'Branching.Program.SparseRows.slice_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.volume_sum {N : ℕ} (hn : 4096 ≤ N / 5) (r : ℕ)
+  (full :
+    ∀ A ⊆ (Branching.Program.Family.Formula.left N).toFinset,
+      A.card ≤ r →
+        Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.rows N) ∧
+          Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.right N))
+  (b : Bool) :
+  ∑ A ∈ Branching.Program.SparseRows.supports N r, (1 + Branching.Program.SparseRows.imbalance b A) =
+    Branching.Program.SparseRows.volume N r b
+'Branching.Program.SparseRows.volume_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.support_bound {N : ℕ} (hn : 2 ^ 1400 ≤ N) (r : ℕ) (hr : r * r ≤ N) :
+  40 * (Branching.Program.SparseRows.supports N r).card ≤ 2 ^ (N / 2 ^ 601)
+'Branching.Program.SparseRows.support_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.volume_error {N : ℕ} {Q : Type} (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool)
+  (hn : 2 ^ 1400 ≤ N)
+  (time :
+    ∀ (x : Branching.TraceBias.Bits (Fin N)) (T : ℕ),
+      G.Short T x ↔
+        Branching.Program.Family.Canonical.quartic N x = b ∧
+          N / 5 + Branching.Program.SparseRows.weightY x * (N - N / 5) ≤ T)
+  (r : ℕ) (hr : r * r ≤ N)
+  (full :
+    ∀ A ⊆ (Branching.Program.Family.Formula.left N).toFinset,
+      A.card ≤ r →
+        Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.rows N) ∧
+          Branching.Program.SparseRows.separates A (Branching.Program.Family.Formula.right N)) :
+  |2 ^ (N / 5) * ↑(Branching.Program.Time.quick G b (N / 5 + r * (N - N / 5))).card /
+          ↑(Branching.Program.fiber N b).card -
+        Branching.Program.SparseRows.volume N r b| ≤
+    1 / 2 ^ (N / 2 ^ 601)
+'Branching.Program.SparseRows.volume_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.wave_complete {N : ℕ} [Fintype (Branching.Program.Family.Canonical.K N)]
+  (ne : ∃ a, Branching.TraceBias.Block.tr (Branching.Program.Family.degree N) a = true)
+  (f : Branching.Program.Family.Canonical.K N → ℝ) (one : f 0 = 1)
+  (add : ∀ (x y : Branching.Program.Family.Canonical.K N), f (x + y) = f x * f y) :
+  ∃ l, f = Branching.Program.SparseRows.wave l
+'Branching.Program.SparseRows.wave_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.restrict_sum {N : ℕ} [Fintype (Branching.Program.Family.Canonical.K N)]
+  (ne : ∃ a, Branching.TraceBias.Block.tr (Branching.Program.Family.degree N) a = true)
+  (f : Branching.Program.Family.Canonical.K N → ℝ) (b : ℝ)
+  (bound : ∀ (l : Branching.Program.Family.Canonical.K N), |∑ x, f x * Branching.Program.SparseRows.wave l x| ≤ b)
+  (z : Branching.Program.Family.Canonical.K N) (s : Finset (Fin (Branching.Program.Family.degree N))) :
+  |∑ x,
+        if
+            ∀ j ∈ s,
+              (Branching.Program.Family.Canonical.ordered N).equivFun x j =
+                (Branching.Program.Family.Canonical.ordered N).equivFun z j then
+          f x
+        else 0| ≤
+    b
+'Branching.Program.SparseRows.restrict_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.full_list (N : ℕ) : Function.Bijective (Branching.Program.SparseRows.enumerateField N)
+'Branching.Program.SparseRows.full_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.aligned {N j : ℕ} (a b : Fin (2 ^ Branching.Program.Family.degree N)) :
+  (∀ (k : Fin (Branching.Program.Family.degree N)),
+      j ≤ ↑k →
+        (Branching.Program.Family.Canonical.ordered N).equivFun (Branching.Program.SparseRows.enumerateField N a) k =
+          (Branching.Program.Family.Canonical.ordered N).equivFun (Branching.Program.SparseRows.enumerateField N b) k) ↔
+    ↑a / 2 ^ j = ↑b / 2 ^ j
+'Branching.Program.SparseRows.aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.contains_interval (N : ℕ) (s : List (Fin N))
+  (hs : s = Branching.Program.Family.Formula.rows N ∨ s = Branching.Program.Family.Formula.right N) :
+  ∃ a, a + N / 5 ≤ N ∧ ∀ (k : Fin N), a ≤ ↑k → ↑k < a + N / 5 → k ∈ s
+'Branching.Program.SparseRows.contains_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.block_width {N : ℕ} (hn : 128 ≤ N) :
+  ∃ j, 2 ^ Branching.Program.Family.degree N = 64 * 2 ^ j ∧ 2 * 2 ^ j ≤ N / 5
+'Branching.Program.SparseRows.block_width' depends on axioms: [propext, Quot.sound]
+Branching.Program.SparseRows.block_separates {N r : ℕ} (hn : 128 ≤ N) (ht : Branching.Program.SparseRows.twistBound N r)
+  (A : Finset (Fin N)) (sub : A ⊆ (Branching.Program.Family.Formula.left N).toFinset) (hr : A.card ≤ r)
+  (s : List (Fin N)) (hs : s = Branching.Program.Family.Formula.rows N ∨ s = Branching.Program.Family.Formula.right N) :
+  Branching.Program.SparseRows.separates A s
+'Branching.Program.SparseRows.block_separates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.radius_bound {N : ℕ} (hn : 128 ≤ N) {r : ℕ}
+  (hr : (4096 * r) ^ 2 ≤ 2 ^ Branching.Program.Family.degree N) : r * r ≤ N
+'Branching.Program.SparseRows.radius_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.sparse_distribution {N : ℕ} (hn : 2 ^ 1400 ≤ N) (b : Bool)
+  (ht :
+    ∀ (r : ℕ), (4096 * r) ^ 2 ≤ 2 ^ Branching.Program.Family.degree N → Branching.Program.SparseRows.twistBound N r) :
+  ∃ Q _inst G ρ,
+    (∀ (a : Q) (l : Option (Fin N × Bool)) (d : Q), G.edge a l d → ρ d < ρ a) ∧
+      Fintype.card Q ≤ 4096 * N ^ 4 ∧
+        (∀ (x : Branching.TraceBias.Bits (Fin N)) (a d e : Q) (l r : Option (Fin N × Bool)),
+            G.edge a l d → G.edge a r e → (∀ u ∈ l, x u.1 = u.2) → (∀ u ∈ r, x u.1 = u.2) → l = r ∧ d = e) ∧
+          (∀ (x : Branching.TraceBias.Bits (Fin N)), G.Accepts x ↔ Branching.Program.Family.Canonical.quartic N x = b) ∧
+            (∀ (x : Branching.TraceBias.Bits (Fin N)) (T : ℕ),
+                G.Short T x ↔
+                  Branching.Program.Family.Canonical.quartic N x = b ∧
+                    N / 5 + Branching.Program.SparseRows.weightY x * (N - N / 5) ≤ T) ∧
+              (Branching.Program.fiber N b).Nonempty ∧
+                ∀ (r : ℕ),
+                  (4096 * r) ^ 2 ≤ 2 ^ Branching.Program.Family.degree N →
+                    |2 ^ (N / 5) * ↑(Branching.Program.Time.quick G b (N / 5 + r * (N - N / 5))).card /
+                            ↑(Branching.Program.fiber N b).card -
+                          Branching.Program.SparseRows.volume N r b| ≤
+                      1 / 2 ^ (N / 2 ^ 601)
+'Branching.Program.SparseRows.sparse_distribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.shift_width {F : Type} [Field F] {a : ℕ} {f : Polynomial F} (hf : f.natDegree ≤ a) :
+  Branching.Program.PoleEstimate.width a (Branching.Program.PoleEstimate.shift f)
+'Branching.Program.PoleEstimate.shift_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.shift_spec {F : Type} [Field F] (n : ℕ) (p : Polynomial F) :
+  (Branching.Program.PoleEstimate.specialize n) (Branching.Program.PoleEstimate.shift p) = p.comp (Polynomial.X ^ n)
+'Branching.Program.PoleEstimate.shift_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.rect_width {F : Type} [Field F] {k j d : ℕ} (a : F)
+  (u : Branching.Program.PoleEstimate.Grid k j → F) (h : k + j ≤ d + 2) :
+  Branching.Program.PoleEstimate.width d (Branching.Program.PoleEstimate.rectangle a u)
+'Branching.Program.PoleEstimate.rect_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.rect_sub {F : Type} [Field F] {k j : ℕ} (a : F)
+  (u v : Branching.Program.PoleEstimate.Grid k j → F) :
+  Branching.Program.PoleEstimate.rectangle a (u - v) =
+    Branching.Program.PoleEstimate.rectangle a u - Branching.Program.PoleEstimate.rectangle a v
+'Branching.Program.PoleEstimate.rect_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.rect_spec {F : Type} [Field F] {k j : ℕ} [CharP F 2] {m : ℕ} (a : F) (ha : a ^ 2 ^ m = a)
+  (u : Branching.Program.PoleEstimate.Grid k j → F) :
+  (Branching.Program.PoleEstimate.specialize (2 ^ m)) (Branching.Program.PoleEstimate.rectangle a u) =
+    ∑ t, Polynomial.C (u t) * (Polynomial.X - Polynomial.C a) ^ Branching.Program.PoleEstimate.index (2 ^ m) t
+'Branching.Program.PoleEstimate.rect_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.rect_degree {F : Type} [Field F] {k j : ℕ} [CharP F 2] {m : ℕ} (a : F)
+  (ha : a ^ 2 ^ m = a) (u : Branching.Program.PoleEstimate.Grid k j → F) :
+  ((Branching.Program.PoleEstimate.specialize (2 ^ m)) (Branching.Program.PoleEstimate.rectangle a u)).natDegree ≤
+    k + 2 ^ m * (j - 1)
+'Branching.Program.PoleEstimate.rect_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.index_unique {k j n : ℕ} (h : k ≤ n) :
+  Function.Injective (Branching.Program.PoleEstimate.index n)
+'Branching.Program.PoleEstimate.index_unique' depends on axioms: [propext, Quot.sound]
+Branching.Program.PoleEstimate.rect_order {F : Type} [Field F] [CharP F 2] {m k j : ℕ} {a : F} (ha : a ^ 2 ^ m = a)
+  (hk : k ≤ 2 ^ m) {u : Branching.Program.PoleEstimate.Grid k j → F} (nu : u ≠ 0) :
+  (Branching.Program.PoleEstimate.specialize (2 ^ m)) (Branching.Program.PoleEstimate.rectangle a u) ≠ 0 ∧
+    Polynomial.rootMultiplicity a
+          ((Branching.Program.PoleEstimate.specialize (2 ^ m)) (Branching.Program.PoleEstimate.rectangle a u)) %
+        2 ^ m <
+      k
+'Branching.Program.PoleEstimate.rect_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.rect_nonzero {F : Type} [Field F] [CharP F 2] {m k j : ℕ} {a : F} (ha : a ^ 2 ^ m = a)
+  (hk : k + k = 2 ^ m) {d t : Polynomial F} (hd : d ≠ 0) (dd : Polynomial.rootMultiplicity a d = k)
+  (ht : Polynomial.eval a t ≠ 0) (u v : Branching.Program.PoleEstimate.Grid k j → F) (ne : u ≠ 0 ∨ v ≠ 0) :
+  (Branching.Program.PoleEstimate.specialize (2 ^ m)) (Branching.Program.PoleEstimate.rectangle a u) * d -
+      (Branching.Program.PoleEstimate.specialize (2 ^ m)) (Branching.Program.PoleEstimate.rectangle a v) * t ≠
+    0
+'Branching.Program.PoleEstimate.rect_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.low_zero {F : Type} [Field F] {M b : ℕ} {u v : Polynomial (Polynomial F)}
+  (h : Branching.Program.PoleEstimate.lowCoeffs M (b + 1) u = Branching.Program.PoleEstimate.lowCoeffs M (b + 1) v)
+  (w : Branching.Program.PoleEstimate.width b (u - v)) : Polynomial.X ^ M ∣ u - v
+'Branching.Program.PoleEstimate.low_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.interpolate {F : Type} [Field F] {j k M b : ℕ} [Fintype F] (a : F)
+  {A B : Polynomial (Polynomial F)} (u : Branching.Program.PoleEstimate.width b A)
+  (v : Branching.Program.PoleEstimate.width b B) (large : M * (k + j + b + 1) < k * j + k * j) :
+  ∃ s t,
+    (s ≠ 0 ∨ t ≠ 0) ∧
+      Polynomial.X ^ M ∣
+        Branching.Program.PoleEstimate.rectangle a s * A - Branching.Program.PoleEstimate.rectangle a t * B
+'Branching.Program.PoleEstimate.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.vanishing_bound {F : Type} [Field F] {p : Polynomial F} (s : Finset F) (hp : p ≠ 0)
+  (m : ℕ) (h : ∀ x ∈ s, (Polynomial.X - Polynomial.C x) ^ m ∣ p) : m * s.card ≤ p.natDegree
+'Branching.Program.PoleEstimate.vanishing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.jet {F : Type} [Field F] [CharP F 2] {k m M : ℕ} {D L H : Polynomial F}
+  (per : ∀ (x : F), x ^ 2 ^ m = x) (mk : M ≤ k) (kk : k + k = 2 ^ m) (A B : Polynomial F) (x : F)
+  (dx : Polynomial.eval x D ≠ 0) (hd : Branching.Program.PoleEstimate.flat M x (D ^ k))
+  (hh : Branching.Program.PoleEstimate.flat M x H) (root : Polynomial.eval x (L * D ^ (k - M) + H) = 0)
+  (div :
+    (Polynomial.X - Polynomial.C x) ^ M ∣
+      A * (D ^ M * (D ^ M).comp (Polynomial.X ^ 2 ^ m)) -
+        B * (L * (D ^ M).comp (Polynomial.X ^ 2 ^ m) - D ^ M * L.comp (Polynomial.X ^ 2 ^ m)))
+  (ne : A * D ^ k - B * (L * D ^ (k - M) + H) ≠ 0) :
+  (Polynomial.X - Polynomial.C x) ^ M ∣ A * D ^ k - B * (L * D ^ (k - M) + H)
+'Branching.Program.PoleEstimate.jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.auxiliary {F : Type} [Field F] [CharP F 2] [Fintype F] {k m M j h : ℕ}
+  {D L H : Polynomial F} (per : ∀ (x : F), x ^ 2 ^ m = x) (mk : M ≤ k) (kk : k + k = 2 ^ m)
+  (dim : M * (k + j + (h * M + (h + 1) * M) + 1) < k * j + k * j) (dd : D.natDegree ≤ h)
+  (dl : L.natDegree ≤ (h + 1) * M) (dt : (L * D ^ (k - M) + H).natDegree ≤ (h + 1) * k)
+  (fh : ∀ (x : F), Branching.Program.PoleEstimate.flat M x H)
+  (fd : ∀ (x : F), Branching.Program.PoleEstimate.flat M x (D ^ k)) (a : F) (da : D ^ k ≠ 0)
+  (ra : Polynomial.rootMultiplicity a (D ^ k) = k) (na : Polynomial.eval a (L * D ^ (k - M) + H) ≠ 0) (S : Finset F)
+  (nz : ∀ x ∈ S, Polynomial.eval x D ≠ 0) (rt : ∀ x ∈ S, Polynomial.eval x (L * D ^ (k - M) + H) = 0) :
+  M * S.card ≤ k + 2 ^ m * (j - 1) + (h + 1) * k
+'Branching.Program.PoleEstimate.auxiliary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.split_trace {F : Type} [Field F] {m M : ℕ} (P D : Polynomial F) (mk : M ≤ 2 ^ m)
+  (c : F) :
+  Branching.Program.PoleEstimate.smallPart P D M m * D ^ (2 ^ m - M) +
+      Branching.Program.PoleEstimate.largePart P D M m c =
+    Branching.Program.PoleEstimate.numerator P D m c
+'Branching.Program.PoleEstimate.split_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.deg_low {F : Type} [Field F] {h : ℕ} {P D : Polynomial F} (pd : P.natDegree ≤ h + 1)
+  (dd : D.natDegree ≤ h) (M m : ℕ) : (Branching.Program.PoleEstimate.smallPart P D M m).natDegree ≤ (h + 1) * M
+'Branching.Program.PoleEstimate.deg_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.deg_num {F : Type} [Field F] {h : ℕ} {P D : Polynomial F} (pd : P.natDegree ≤ h + 1)
+  (dd : D.natDegree ≤ h) (m : ℕ) (c : F) :
+  (Branching.Program.PoleEstimate.numerator P D m c).natDegree ≤ (h + 1) * 2 ^ m
+'Branching.Program.PoleEstimate.deg_num' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.value_at_pole {F : Type} [Field F] {P D : Polynomial F} {x : F}
+  (dx : Polynomial.eval x D = 0) (px : Polynomial.eval x P ≠ 0) (m : ℕ) (c : F) :
+  Polynomial.eval x (Branching.Program.PoleEstimate.numerator P D m c) ≠ 0
+'Branching.Program.PoleEstimate.value_at_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.value_off {F : Type} [Field F] {P D : Polynomial F} {x : F}
+  (dx : Polynomial.eval x D ≠ 0) (m : ℕ) (c : F) :
+  Polynomial.eval x (Branching.Program.PoleEstimate.numerator P D m c) =
+    (∑ i ∈ Finset.range (m + 1), (Polynomial.eval x P / Polynomial.eval x D) ^ 2 ^ i + c) * Polynomial.eval x D ^ 2 ^ m
+'Branching.Program.PoleEstimate.value_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.high_flat {F : Type} [Field F] {m M : ℕ} [CharP F 2] (P D : Polynomial F)
+  (mk : M ≤ 2 ^ m) (c x : F) :
+  Branching.Program.PoleEstimate.flat M x (Branching.Program.PoleEstimate.largePart P D M m c)
+'Branching.Program.PoleEstimate.high_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.parameter_count {k h : ℕ} (hp : 1 ≤ h) (small : (4096 * h) ^ 2 ≤ k + k) :
+  512 * h * (k + 257 * h + (h * (512 * h) + (h + 1) * (512 * h)) + 1) < k * (257 * h) + k * (257 * h)
+'Branching.Program.PoleEstimate.parameter_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.count_zeros {F : Type} [Field F] [CharP F 2] [Fintype F] {m h : ℕ} {P D : Polynomial F}
+  (per : ∀ (z : F), z ^ 2 ^ (m + 1) = z) (hp : 1 ≤ h) (small : (4096 * h) ^ 2 ≤ 2 ^ (m + 1)) (dd : D.natDegree ≤ h)
+  (pd : P.natDegree ≤ h + 1) {a : F} (dn : D ≠ 0) (dx : Polynomial.eval a D = 0)
+  (order : Polynomial.rootMultiplicity a (D ^ 2 ^ m) = 2 ^ m) (px : Polynomial.eval a P ≠ 0) (c : F) (S : Finset F)
+  (nz : ∀ x ∈ S, Polynomial.eval x D ≠ 0)
+  (rt : ∀ x ∈ S, Polynomial.eval x (Branching.Program.PoleEstimate.numerator P D m c) = 0) :
+  128 * (S.card + h) ≤ 129 * 2 ^ m
+'Branching.Program.PoleEstimate.count_zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.deg_frac {F : Type} [Field F] {I : Type} [Fintype I] (a c : I → F) (l : F) :
+  (Branching.Program.PoleEstimate.fraction a c l).natDegree ≤ Fintype.card I + 1
+'Branching.Program.PoleEstimate.deg_frac' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.denominator_order {F : Type} [Field F] {I : Type} [Fintype I] {a : I → F}
+  (hi : Function.Injective a) (i : I) (k : ℕ) :
+  Polynomial.rootMultiplicity (a i) (Branching.Program.PoleEstimate.denominator a Finset.univ ^ k) = k
+'Branching.Program.PoleEstimate.denominator_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.frac_pole {F : Type} [Field F] {I : Type} [Fintype I] {a c : I → F}
+  (hi : Function.Injective a) {i : I} (hc : c i ≠ 0) (l : F) :
+  Polynomial.eval (a i) (Branching.Program.PoleEstimate.fraction a c l) ≠ 0
+'Branching.Program.PoleEstimate.frac_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.frac_eval {F : Type} [Field F] {I : Type} [Fintype I] [CharP F 2] (a c : I → F) (l x : F)
+  (nz : Polynomial.eval x (Branching.Program.PoleEstimate.denominator a Finset.univ) ≠ 0) :
+  Polynomial.eval x (Branching.Program.PoleEstimate.fraction a c l) /
+      Polynomial.eval x (Branching.Program.PoleEstimate.denominator a Finset.univ) =
+    ∑ i, c i * (1 / (a i + x)) + l * x
+'Branching.Program.PoleEstimate.frac_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.trace_count {F : Type} [Field F] [CharP F 2] [Fintype F] {I : Type} [Fintype I] {m : ℕ}
+  (per : ∀ (z : F), z ^ 2 ^ (m + 1) = z) {a c : I → F} (hi : Function.Injective a) (hc : c ≠ 0)
+  (small : (4096 * Fintype.card I) ^ 2 ≤ 2 ^ (m + 1)) (l : F) (b : Bool) :
+  128 * {x | Branching.Program.PoleEstimate.testBitAt (m + 1) a c l x = b}.card ≤ 129 * 2 ^ m
+'Branching.Program.PoleEstimate.trace_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.PoleEstimate.trace_bound {F : Type} [Field F] [CharP F 2] [Fintype F] {I : Type} [Fintype I] {m : ℕ}
+  (per : ∀ (z : F), z ^ 2 ^ (m + 1) = z) (size : Fintype.card F = 2 ^ (m + 1)) {a c : I → F} (hi : Function.Injective a)
+  (hc : c ≠ 0) (small : (4096 * Fintype.card I) ^ 2 ≤ 2 ^ (m + 1)) (l : F) :
+  |∑ x, if Branching.Program.PoleEstimate.testBitAt (m + 1) a c l x = true then -1 else 1| ≤ 2 ^ (m + 1) / 128
+'Branching.Program.PoleEstimate.trace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.complete_sum {N : ℕ} (r : ℕ)
+  (hr : (4096 * r) ^ 2 ≤ 2 ^ Branching.Program.Family.degree N) : Branching.Program.SparseRows.twistBound N r
+'Branching.Program.SparseRows.complete_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SparseRows.fast_inputs {N : ℕ} (hn : 2 ^ 1400 ≤ N) (b : Bool) :
+  ∃ Q _inst G ρ,
+    (∀ (a : Q) (l : Option (Fin N × Bool)) (d : Q), G.edge a l d → ρ d < ρ a) ∧
+      Fintype.card Q ≤ 4096 * N ^ 4 ∧
+        (∀ (x : Branching.TraceBias.Bits (Fin N)) (a d e : Q) (l r : Option (Fin N × Bool)),
+            G.edge a l d → G.edge a r e → (∀ u ∈ l, x u.1 = u.2) → (∀ u ∈ r, x u.1 = u.2) → l = r ∧ d = e) ∧
+          (∀ (x : Branching.TraceBias.Bits (Fin N)), G.Accepts x ↔ Branching.Program.Family.Canonical.quartic N x = b) ∧
+            (∀ (x : Branching.TraceBias.Bits (Fin N)) (T : ℕ),
+                G.Short T x ↔
+                  Branching.Program.Family.Canonical.quartic N x = b ∧
+                    N / 5 + Branching.Program.SparseRows.weightY x * (N - N / 5) ≤ T) ∧
+              (Branching.Program.fiber N b).Nonempty ∧
+                ∀ (r : ℕ),
+                  (4096 * r) ^ 2 ≤ 2 ^ Branching.Program.Family.degree N →
+                    |2 ^ (N / 5) * ↑(Branching.Program.Time.quick G b (N / 5 + r * (N - N / 5))).card /
+                            ↑(Branching.Program.fiber N b).card -
+                          Branching.Program.SparseRows.volume N r b| ≤
+                      1 / 2 ^ (N / 2 ^ 601)
+'Branching.Program.SparseRows.fast_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.restrict_mean {K I : Type} (xs : List K) (f : Branching.TraceBias.Bits K → ℚ) (a : I → K)
+  (ha : ∀ (i : I), a i ∈ xs) (t : I → Branching.TraceBias.Bits K → Prop)
+  (inv : ∀ (i j : I) (x : Branching.TraceBias.Bits K), t i (Branching.TraceBias.Cube.flip (a j) x) ↔ t i x)
+  (neg : ∀ (j : I) (x : Branching.TraceBias.Bits K), ¬t j x → f (Branching.TraceBias.Cube.flip (a j) x) = -f x)
+  (s : Finset I) :
+  (Branching.TraceBias.Cube.law xs).eval f =
+    (Branching.TraceBias.Cube.law xs).eval fun x => if ∀ i ∈ s, t i x then f x else 0
+'Branching.Program.Columns.restrict_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.sum_mean {K I : Type} (μ : Branching.Mass K) (f : I → K → ℚ) (s : Finset I) :
+  (μ.eval fun x => ∑ i ∈ s, f i x) = ∑ i ∈ s, μ.eval (f i)
+'Branching.Program.Columns.sum_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.switch {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ} (per : ∀ (x : K), x ^ 2 ^ m = x)
+  (w p : I → K) (f : Branching.TraceBias.Bits I) (j : I) :
+  Branching.Program.Columns.phase m w (Branching.TraceBias.Cube.flip j f) p =
+    (Branching.Program.Columns.phase m w f p ^^ Branching.TraceBias.Block.tr m (w j * p j))
+'Branching.Program.Columns.switch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.character_sum {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ} [DecidableEq I]
+  (per : ∀ (x : K), x ^ 2 ^ m = x) (w p : I → K) :
+  ∑ f, Branching.Polar.sign (Branching.Program.Columns.phase m w f p) =
+    if ∀ (i : I), Branching.TraceBias.Block.tr m (w i * p i) = false then ↑Finset.univ.card else 0
+'Branching.Program.Columns.character_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.column_mean {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ}
+  (P : Branching.Program.Parts K) (per : ∀ (x : K), x ^ 2 ^ m = x) (a w : I → K) (f : Branching.TraceBias.Bits I)
+  {z : List K} (hz : z.Sublist P.z) :
+  ((Branching.TraceBias.Cube.law P.all).eval fun x =>
+      Branching.Polar.sign (Branching.Program.Columns.phase m w f fun i => Branching.Program.poles P.z x (a i))) ≤
+    if ∀ k ∈ z.toFinset, Branching.Program.Columns.vanishes m a w f k then 1 else 0
+'Branching.Program.Columns.column_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.row_average {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ} [DecidableEq I]
+  (P : Branching.Program.Parts K) (per : ∀ (x : K), x ^ 2 ^ m = x) (a : I → K) (r : P.Four) (w : I → K)
+  (hw : ∀ (i : I), w i = Branching.TraceBias.Pole.weight (P.dx r) (P.dy r) (a i)) (b : Bool) {y z : List K}
+  (hy : y.Sublist P.y) (ha : ∀ (i : I), a i ∈ y) {G : Branching.TraceBias.Bits K → Bool}
+  (blind : Branching.Program.Witness.Blind (y ++ z) G) (hz : z.Sublist P.z) :
+  ↑Finset.univ.card * Branching.Program.Witness.signed_rectangle P b r m G ≤
+    ↑{f | ∀ k ∈ z.toFinset, Branching.Program.Columns.vanishes m a w f k}.card
+'Branching.Program.Columns.row_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.ordered {K : Type} {l z : List K} (nd : l.Nodup) (sub : z.Sublist l) :
+  List.filter (fun i => decide (i ∈ z.toFinset)) l = z
+'Branching.Program.Columns.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.ordered_sum {K : Type} {l : List K} (nd : l.Nodup) (u : ℕ) (f : Finset K → ℚ) :
+  ∑ z ∈ (Branching.Program.Sample.choices l u).toFinset, f z.toFinset = ∑ B ∈ Finset.powersetCard u l.toFinset, f B
+'Branching.Program.Columns.ordered_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.separated {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ} [Fintype K]
+  (per : ∀ (x : K), x ^ 2 ^ (m + 1) = x) (size : Fintype.card K = 2 ^ (m + 1)) {a w : I → K} (hi : Function.Injective a)
+  (hw : ∀ (i : I), w i ≠ 0) (small : (4096 * Fintype.card I) ^ 2 ≤ 2 ^ (m + 1)) (f g : Branching.TraceBias.Bits I)
+  (ne : f ≠ g) :
+  (∑ x,
+      (if Branching.Program.Columns.vanishes (m + 1) a w f x then 1 else -1) *
+        if Branching.Program.Columns.vanishes (m + 1) a w g x then 1 else -1) ≤
+    ↑(Fintype.card K) / 128
+'Branching.Program.Columns.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.active {K : Type} [Field K] [CharP K 2] (P : Branching.Program.Parts K) {y : List K}
+  (hy : y.Sublist P.y) {s j : ℕ} (len : y.length = 2048 * j) (hs : 2 * s ≤ j) (r : P.Four)
+  (h : Branching.Program.Sample.sized P s r) (hr : P.Good r) :
+  ∃ a,
+    Function.Injective a ∧
+      (∀ (i : Fin (64 * j)), a i ∈ y) ∧
+        ∀ (i : Fin (64 * j)), Branching.TraceBias.Pole.weight (P.dx r) (P.dy r) (a i) ≠ 0
+'Branching.Program.Columns.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.support_sum {X : Type} [DecidableEq X] {l : List X} (nd : l.Nodup) (f : X → ℚ) :
+  (Branching.Mass.count l).eval f = ∑ z ∈ l.toFinset, f z
+'Branching.Program.Columns.support_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Columns.sample_bound {K : Type} [Field K] [CharP K 2] {m : ℕ} [Fintype K]
+  (P : Branching.Program.Parts K) (per : ∀ (x : K), x ^ 2 ^ (m + 1) = x) (size : Fintype.card K = 2 ^ (m + 1)) {j : ℕ}
+  (jp : 2 ≤ j) (small : (2 ^ 18 * j) ^ 2 ≤ 2 ^ (m + 1)) (pool : Fintype.card K ≤ 16 * P.z.length) :
+  ¬Branching.Program.Witness.ColumnExcess P (m + 1) j
+'Branching.Program.Columns.sample_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.no_excess (N : ℕ) : ¬Branching.Program.Strong.excess N
+'Branching.Program.SuperlinearTime.no_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.full_budget :
+  ∃ R₀,
+    ∀ {N B T : ℕ} {Q : Type} [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (S : ℝ),
+      B ≤ N →
+        ↑(Fintype.card Q) ≤ 2 ^ S →
+          ↑(Branching.Program.events fun x => G.Short T x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+              2 ^ (↑N - ↑B) →
+            ∀ (L : Finset (Fin N → Bool)),
+              L.Nonempty →
+                (∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short T x) →
+                  R₀ ≤ Branching.Program.SuperlinearTime.budgetRatio N B S L.card →
+                    ↑N *
+                          Branching.Program.SuperlinearTime.rootRate
+                            (Branching.Program.SuperlinearTime.budgetRatio N B S L.card) /
+                        2 ^ 301 ≤
+                      ↑T
+'Branching.Program.SuperlinearTime.full_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.paths_eq {X I : Type} [Fintype I] (u : I → X → X) (f : X → ℝ) (t : ℕ) (x : X) :
+  Branching.ThreeReturns.Walk.paths u f t x = ∑ l, f (Branching.ThreeReturns.Walk.endpoint u l x)
+'Branching.ThreeReturns.Walk.paths_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.exchange {X I : Type} [Fintype X] [Fintype I] {u : I → X → X}
+  (sym : ∀ (i : I), Function.Involutive (u i)) (f g : X → ℝ) :
+  Branching.ThreeReturns.Walk.dot f (Branching.ThreeReturns.Walk.advance u g) =
+    Branching.ThreeReturns.Walk.dot (Branching.ThreeReturns.Walk.advance u f) g
+'Branching.ThreeReturns.Walk.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.chord (a : ℕ → ℝ) (nn : ∀ (j : ℕ), 0 ≤ a j)
+  (cs : ∀ (j : ℕ), a (j + 1) ^ 2 ≤ a j * a (j + 2)) {t : ℕ} {b : ℝ} (bp : 0 < b) (last : a t ≤ a 0 * b ^ t) (j : ℕ) :
+  j ≤ t → a j ≤ a 0 * b ^ j
+'Branching.ThreeReturns.Walk.chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.split_walk {X I : Type} [Fintype X] [Fintype I] {u : I → X → X}
+  (sym : ∀ (i : I), Function.Involutive (u i)) (f : X → ℝ) (a b : ℕ) :
+  Branching.ThreeReturns.Walk.dot (Branching.ThreeReturns.Walk.paths u f a) (Branching.ThreeReturns.Walk.paths u f b) =
+    Branching.ThreeReturns.Walk.dot f (Branching.ThreeReturns.Walk.paths u f (a + b))
+'Branching.ThreeReturns.Walk.split_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.interpolate_walk {X I : Type} [Fintype X] [Fintype I] {u : I → X → X}
+  (sym : ∀ (i : I), Function.Involutive (u i)) (f : X → ℝ) {t : ℕ} {b : ℝ} (bp : 0 < b)
+  (h :
+    Branching.ThreeReturns.Walk.dot f (Branching.ThreeReturns.Walk.paths u f (2 * t)) ≤
+      Branching.ThreeReturns.Walk.dot f f * b ^ (2 * t))
+  (j : ℕ) (hj : j ≤ t) :
+  Branching.ThreeReturns.Walk.dot (Branching.ThreeReturns.Walk.paths u f j) f ≤
+    Branching.ThreeReturns.Walk.dot f f * b ^ j
+'Branching.ThreeReturns.Walk.interpolate_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.lazy_recurrence {X I : Type} [Fintype X] [Fintype I] {u : I → X → X}
+  (sym : ∀ (i : I), Function.Involutive (u i)) (f g : X → ℝ) :
+  Branching.ThreeReturns.Walk.dot f (Branching.ThreeReturns.Walk.advance (Branching.ThreeReturns.Walk.lazyStep u) g) =
+    ↑(Fintype.card I) * Branching.ThreeReturns.Walk.dot f g +
+      Branching.ThreeReturns.Walk.dot (Branching.ThreeReturns.Walk.advance u f) g
+'Branching.ThreeReturns.Walk.lazy_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.lazy_bound {X I : Type} [Fintype X] [Fintype I] {u : I → X → X}
+  (sym : ∀ (i : I), Function.Involutive (u i)) (f : X → ℝ) {t : ℕ} {b : ℝ} (bp : 0 < b)
+  (h :
+    Branching.ThreeReturns.Walk.dot f (Branching.ThreeReturns.Walk.paths u f (2 * t)) ≤
+      Branching.ThreeReturns.Walk.dot f f * b ^ (2 * t)) :
+  Branching.ThreeReturns.Walk.dot f (Branching.ThreeReturns.Walk.paths (Branching.ThreeReturns.Walk.lazyStep u) f t) ≤
+    Branching.ThreeReturns.Walk.dot f f * (↑(Fintype.card I) + b) ^ t
+'Branching.ThreeReturns.Walk.lazy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.tagged_sum {X : Type} [Fintype X] {C : Type} [Fintype C] (s : Finset X) (c : X → C)
+  (g : X × C → ℝ) : Branching.ThreeReturns.Walk.dot (Branching.ThreeReturns.Walk.tag s c) g = ∑ x ∈ s, g (x, c x)
+'Branching.ThreeReturns.Walk.tagged_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.endpoint_lift {X I C : Type} {t : ℕ} (u : I → X → X) (a : Fin t → I) (x : X) (y : C) :
+  Branching.ThreeReturns.Walk.endpoint (Branching.ThreeReturns.Walk.lift C u) a (x, y) =
+    (Branching.ThreeReturns.Walk.endpoint u a x, y)
+'Branching.ThreeReturns.Walk.endpoint_lift' depends on axioms: [propext]
+Branching.ThreeReturns.Walk.all_strings {X I : Type} [Fintype I] {C : Type} {t : ℕ} (u : I → X → X) (s : Finset X)
+  (c : X → C) (x : X) :
+  ∑ a, Branching.ThreeReturns.Walk.resample u s c x a ≤
+    Branching.ThreeReturns.Walk.visits (Branching.ThreeReturns.Walk.lazyStep u) s c t x
+'Branching.ThreeReturns.Walk.all_strings' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.lazy_visits {X I : Type} [Fintype X] [Fintype I] {C : Type} [Fintype C] (u : I → X → X)
+  (s : Finset X) (c : X → C) (t : ℕ) :
+  Branching.ThreeReturns.Walk.dot (Branching.ThreeReturns.Walk.tag s c)
+      (Branching.ThreeReturns.Walk.paths (Branching.ThreeReturns.Walk.lazyStep (Branching.ThreeReturns.Walk.lift C u))
+        (Branching.ThreeReturns.Walk.tag s c) t) =
+    ∑ x ∈ s, Branching.ThreeReturns.Walk.visits (Branching.ThreeReturns.Walk.lazyStep u) s c t x
+'Branching.ThreeReturns.Walk.lazy_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.entropy_sum {X : Type} (s : Finset X) (f : X → ℝ) (a : ℝ) (p : ∀ x ∈ s, 0 < f x)
+  (avg : ↑s.card * a ≤ ∑ x ∈ s, Real.log (f x)) : ↑s.card * Real.exp a ≤ ∑ x ∈ s, f x
+'Branching.ThreeReturns.Walk.entropy_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.distinct_gain {t : ℕ} (n : ℕ) {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+  (small : 4 * ↑t ≤ ↑n * a) : (↑n + ↑n * a / 4) ^ t < ↑(n.descFactorial t) * Real.exp (a * ↑t)
+'Branching.ThreeReturns.Walk.distinct_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.return_words {X I : Type} [Fintype X] [Fintype I] {C : Type} {t : ℕ} [Fintype C]
+  (u : I → X → X) (sym : ∀ (i : I), Function.Involutive (u i)) (s : Finset X) (ne : s.Nonempty) (c : X → C) {a : ℝ}
+  (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t) (small : 4 * ↑t ≤ ↑(Fintype.card I) * a)
+  (pos : ∀ x ∈ s, ∀ (l : Fin t ↪ I), 0 < Branching.ThreeReturns.Walk.resample u s c x l)
+  (retained :
+    ↑s.card * ↑(Fintype.card (Fin t ↪ I)) * (a * ↑t) ≤
+      ∑ x ∈ s, ∑ l, Real.log (Branching.ThreeReturns.Walk.resample u s c x l)) :
+  ↑s.card * (↑(Fintype.card I) * a / 4) ^ (2 * t) < ∑ x ∈ s, Branching.ThreeReturns.Walk.visits u s c (2 * t) x
+'Branching.ThreeReturns.Walk.return_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.unchanged {X I : Type} {t : ℕ} (w : I ↪ X) (l : Fin t → I) (b : Fin t → Bool)
+  (x : Branching.TraceBias.Bits X) (k : X) (out : ∀ (j : Fin t), w (l j) ≠ k) :
+  Branching.ThreeReturns.Walk.changeBits w l b x k = x k
+'Branching.ThreeReturns.Walk.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.changed {X I : Type} {t : ℕ} (w : I ↪ X) (l : Fin t → I) (hi : Function.Injective l)
+  (b : Fin t → Bool) (x : Branching.TraceBias.Bits X) (j : Fin t) :
+  Branching.ThreeReturns.Walk.changeBits w l b x (w (l j)) = (x (w (l j)) ^^ b j)
+'Branching.ThreeReturns.Walk.changed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.cell_eq {X I C : Type} {t : ℕ} (w : I ↪ X) (s : Finset (Branching.TraceBias.Bits X))
+  (c : Branching.TraceBias.Bits X → C) (x : Branching.TraceBias.Bits X) (l : Fin t ↪ I) :
+  Branching.ThreeReturns.Walk.resample (Branching.ThreeReturns.Walk.bitStep w) s c x l =
+    ↑(Branching.ThreeReturns.Walk.cell w s c x l).card
+'Branching.ThreeReturns.Walk.cell_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.Walk.return_from_entropy {X I : Type} [Fintype X] [Fintype I] {C : Type} [Fintype C] {t : ℕ}
+  (w : I ↪ X) (s : Finset (Branching.TraceBias.Bits X)) (ne : s.Nonempty) (c : Branching.TraceBias.Bits X → C) {a : ℝ}
+  (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t) (small : 4 * ↑t ≤ ↑(Fintype.card I) * a)
+  (retained :
+    ↑s.card * ↑(Fintype.card (Fin t ↪ I)) * (a * ↑t) ≤
+      ∑ x ∈ s, ∑ l, Real.log ↑(Branching.ThreeReturns.Walk.cell w s c x l).card) :
+  ∃ x ∈ s,
+    (↑(Fintype.card I) * a / 4) ^ (2 * t) <
+      ↑{d |
+            Branching.ThreeReturns.Walk.endpoint (Branching.ThreeReturns.Walk.bitStep w) d x ∈ s ∧
+              c (Branching.ThreeReturns.Walk.endpoint (Branching.ThreeReturns.Walk.bitStep w) d x) = c x}.card
+'Branching.ThreeReturns.Walk.return_from_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.permutation {Z : Type} [Fintype Z] (u : Z → Z)
+  (h : Branching.TraceBias.Preserves (Branching.ThreeReturns.counting Z) u) : Function.Bijective u
+'Branching.ThreeReturns.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.exp_pair (x : ℝ) : Real.exp x + Real.exp (-x) ≤ 2 * Real.exp (x ^ 2)
+'Branching.ThreeReturns.exp_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.pivot_moment {Z : Type} [Fintype Z] {n : ℕ} (h : Z → Fin n → Bool)
+  (v : Branching.Bias.Toggles (Branching.ThreeReturns.counting Z) h) (x : ℝ) :
+  ∑ z, Real.exp (x * ∑ i, Branching.ThreeReturns.parity (h z i) - ↑n * x ^ 2) ≤ ↑(Fintype.card Z)
+'Branching.ThreeReturns.pivot_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.distinct {Z K : Type} [Fintype Z] {n : ℕ} [Nonempty Z] (h : Z → K → Bool) (a : Fin n → K)
+  (v : Branching.Bias.Toggles (Branching.ThreeReturns.counting Z) fun z i => h z (a i)) : Function.Injective a
+'Branching.ThreeReturns.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.group_of_rows {Z K : Type} [Fintype Z] [Nonempty Z] [Field K] [CharP K 2] {m : ℕ}
+  (per : ∀ (z : K), z ^ 2 ^ m = z) (h : Z → K → Bool) (w : K → K) (s c : Finset K) (sep : Disjoint s c)
+  (size : s.card ≤ c.card) (cap : c.card ≤ 2 ^ m)
+  (move : ∀ k ∈ c, ∃ u, ∀ (z : Z), ∀ i ∈ s, h (u z) i = (h z i ^^ Branching.TraceBias.Block.tr m (w i / (i + k))))
+  (large : 256 * 2 ^ m ≤ s.card * s.card) (nz : 2 * {i ∈ s | w i = 0}.card ≤ s.card) :
+  ∃ b ⊆ s,
+    s.card ≤ 64 * b.card ∧
+      ∀ (x : ℝ),
+        ∑ z, Real.exp (x * ∑ i ∈ b, Branching.ThreeReturns.parity (h z i) - ↑b.card * x ^ 2) ≤ ↑(Fintype.card Z)
+'Branching.ThreeReturns.group_of_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.join_groups {Z : Type} [Fintype Z] (f g : Z → ℝ) {a b : ℕ} (size : b ≤ 63 * a) (L : ℝ)
+  (first : ∀ (x : ℝ), ∑ z, Real.exp (x * f z - ↑a * x ^ 2) ≤ ↑(Fintype.card Z))
+  (tail : ∀ (x : ℝ), ∑ z, Real.exp (x * g z - (256 * ↑b * x ^ 2 + L * |x|)) ≤ ↑(Fintype.card Z)) (x : ℝ) :
+  ∑ z, Real.exp (x * (g z + f z) - (256 * (↑b + ↑a) * x ^ 2 + L * |x|)) ≤ ↑(Fintype.card Z)
+'Branching.ThreeReturns.join_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.peel {Z K : Type} [Fintype Z] (h : Z → K → Bool) (s : Finset K) (L : ℝ)
+  (large :
+    ∀ r ⊆ s,
+      L < ↑r.card →
+        ∃ b ⊆ r,
+          r.card ≤ 64 * b.card ∧
+            ∀ (x : ℝ),
+              ∑ z, Real.exp (x * ∑ i ∈ b, Branching.ThreeReturns.parity (h z i) - ↑b.card * x ^ 2) ≤ ↑(Fintype.card Z))
+  (pos : 0 ≤ L) (x : ℝ) :
+  ∑ z, Real.exp (x * ∑ i ∈ s, Branching.ThreeReturns.parity (h z i) - (256 * ↑s.card * x ^ 2 + L * |x|)) ≤
+    ↑(Fintype.card Z)
+'Branching.ThreeReturns.peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.even_power {Z : Type} [Fintype Z] {x : ℝ} {d : ℕ} (dx : 0 < x) (hd : 0 < d) (f : Z → ℝ) {c : ℝ}
+  (p : ∑ z, Real.exp (x * f z - c) ≤ ↑(Fintype.card Z)) (q : ∑ z, Real.exp (-x * f z - c) ≤ ↑(Fintype.card Z)) :
+  ∑ z, f z ^ d ≤ 2 * ↑(Fintype.card Z) * Real.exp c * (↑d / x) ^ d
+'Branching.ThreeReturns.even_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.trace_moment {Z K : Type} [Fintype Z] [Nonempty Z] [Field K] [CharP K 2] {m t : ℕ}
+  (per : ∀ (z : K), z ^ 2 ^ m = z) (h : Z → K → Bool) (w : K → K) (s c : Finset K) (sep : Disjoint s c)
+  (size : s.card ≤ c.card) (cap : c.card ≤ 2 ^ m) (pool : 2 ^ m ≤ 16 * s.card)
+  (move : ∀ k ∈ c, ∃ u, ∀ (z : Z), ∀ i ∈ s, h (u z) i = (h z i ^^ Branching.TraceBias.Block.tr m (w i / (i + k))))
+  (tp : 0 < t) (tn : t ≤ s.card) (bad : {i ∈ s | w i = 0}.card ≤ 16 * t) :
+  ∑ z, (∑ i ∈ s, Branching.ThreeReturns.parity (h z i)) ^ (4 * t) ≤
+    2 * ↑(Fintype.card Z) * Real.exp (352 * ↑t) * (16 * ↑s.card * ↑t) ^ (2 * t)
+'Branching.ThreeReturns.trace_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.rowTrace_add {K : Type} [Field K] [CharP K 2] {m : ℕ} (per : ∀ (x : K), x ^ 2 ^ m = x)
+  (c : Finset K) (w : K → K) (i : K) (z y : ↥c → ZMod 2) :
+  Branching.ThreeReturns.rowTrace m c w i (z + y) =
+    (Branching.ThreeReturns.rowTrace m c w i z ^^ Branching.ThreeReturns.rowTrace m c w i y)
+'Branching.ThreeReturns.rowTrace_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.rowTrace_move {K : Type} [Field K] [CharP K 2] {m : ℕ} (per : ∀ (x : K), x ^ 2 ^ m = x)
+  (c s : Finset K) (w : K → K) (k : K) (hk : k ∈ c) :
+  ∃ u,
+    ∀ (z : ↥c → ZMod 2),
+      ∀ i ∈ s,
+        Branching.ThreeReturns.rowTrace m c w i (u z) =
+          (Branching.ThreeReturns.rowTrace m c w i z ^^ Branching.TraceBias.Block.tr m (w i / (i + k)))
+'Branching.ThreeReturns.rowTrace_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.kernel_words {K : Type} [Field K] [CharP K 2] {m t : ℕ} (per : ∀ (x : K), x ^ 2 ^ m = x)
+  (s c : Finset K) (sc : Disjoint s c) (size : s.card = c.card) (cap : c.card ≤ 2 ^ m) (pool : 2 ^ m ≤ 16 * s.card)
+  (tp : 0 < t) (tn : t ≤ s.card) (p q : List K) (hp : p.Nodup) (hq : q.Nodup) (np : p ≠ []) (nq : q ≠ [])
+  (nd : Branching.TraceBias.Pole.delta p q ≠ []) (lp : p.length ≤ 4 * t) (lq : q.length ≤ 4 * t)
+  (sep : ∀ i ∈ s, i ∉ p ∧ i ∉ q) :
+  ↑(Finset.filter (Branching.ThreeReturns.null_word m s c p q) Finset.univ).card ≤
+    2 * Real.exp (352 * ↑t) * (16 * ↑s.card * ↑t) ^ (2 * t)
+'Branching.ThreeReturns.kernel_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.reads_congr {I Q : Type} {G : Branching.Program.Witness.Graph I Q} {q : Q}
+  {x : Branching.TraceBias.Bits I} {l : List ℕ} {ts : List Q} {f g : ℕ → Branching.Program.Witness.Word I}
+  (h : G.reads x f q l ts) (e : ∀ j < l.length, f j = g j) : G.reads x g q l ts
+'Branching.Program.Witness.Graph.reads_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.endpoint_class {I Q : Type} {G : Branching.Program.Witness.Graph I Q} [Fintype Q]
+  (s : Finset (Branching.TraceBias.Bits I)) (ne : s.Nonempty) {T : ℕ} (short : ∀ x ∈ s, G.Short T x) {p : ℕ}
+  (hp : 0 < p) :
+  ∃ l ts a,
+    l.length = p ∧
+      l.sum = T ∧
+        (∀ i ∈ l, i ≤ (T + p - 1) / p) ∧
+          ts.length = p ∧ a ⊆ s ∧ a.Nonempty ∧ s.card ≤ Fintype.card Q ^ p * a.card ∧ ∀ x ∈ a, G.timed x G.source l ts
+'Branching.Program.Witness.Graph.endpoint_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.ordered_words {I Q : Type} {G : Branching.Program.Witness.Graph I Q} {q : Q}
+  {l : List ℕ} {ts : List Q} (s : Finset (Branching.TraceBias.Bits I)) (ne : s.Nonempty)
+  (all : ∀ y ∈ s, G.timed y q l ts) :
+  ∃ v,
+    (∀ y ∈ s, G.reads y (v y) q l ts) ∧
+      ∀ j < l.length, ∀ y ∈ s, ∀ z ∈ s, WellOrderingRel (v y j) (v z j) → ¬Branching.Program.Witness.Fits z (v y j)
+'Branching.Program.Witness.Graph.ordered_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.total_words {I Q : Type} {G : Branching.Program.Witness.Graph I Q} {q : Q}
+  {x : Branching.TraceBias.Bits I} {l : List ℕ} {ts : List Q} {v : ℕ → Branching.Program.Witness.Word I}
+  (h : G.reads x v q l ts) : ∑ j ∈ Finset.range l.length, List.length (v j) ≤ l.sum
+'Branching.Program.Witness.Graph.total_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.endpoint_words {I Q : Type} {G : Branching.Program.Witness.Graph I Q} [Fintype Q]
+  (s : Finset (Branching.TraceBias.Bits I)) (ne : s.Nonempty) {T : ℕ} (short : ∀ y ∈ s, G.Short T y) {p : ℕ}
+  (hp : 0 < p) :
+  ∃ l ts a v,
+    l.length = p ∧
+      l.sum = T ∧
+        (∀ i ∈ l, i ≤ (T + p - 1) / p) ∧
+          ts.length = p ∧
+            a ⊆ s ∧
+              a.Nonempty ∧
+                s.card ≤ Fintype.card Q ^ p * a.card ∧
+                  (∀ y ∈ a, G.reads y (v y) G.source l ts) ∧
+                    (∀ y ∈ a, ∑ j ∈ Finset.range p, List.length (v y j) ≤ T) ∧
+                      ∀ j < p,
+                        ∀ y ∈ a, ∀ z ∈ a, WellOrderingRel (v y j) (v z j) → ¬Branching.Program.Witness.Fits z (v y j)
+'Branching.Program.Witness.Graph.endpoint_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.shared_of_labels {I Q : Type} {G : Branching.Program.Witness.Graph I Q} {q : Q}
+  {l : List ℕ} {ts : List Q} (z : Fin 3 → Branching.TraceBias.Bits I)
+  (v : Branching.TraceBias.Bits I → ℕ → Branching.Program.Witness.Word I) (c : ℕ → Fin 3)
+  (ok : ∀ (i : Fin 3), G.reads (z i) (v (z i)) q l ts)
+  (eq : ∀ j < l.length, ∀ (i k : Fin 3), i ≠ c j → k ≠ c j → v (z i) j = v (z k) j) : G.shared z c q l ts
+'Branching.Program.Witness.Graph.shared_of_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.triple_count {I A : Type} {x : Branching.TraceBias.Bits I} [Fintype A]
+  (s : Finset (Branching.TraceBias.Bits I)) (v : Branching.TraceBias.Bits I → ℕ → Branching.Program.Witness.Word I)
+  (c : ℕ → Fin 3) (p : ℕ) (z : Branching.TraceBias.Bits I → Fin 3 → A → Branching.TraceBias.Bits I) {r : ℕ}
+  (h : ∀ (i : Fin 3), r ≤ (Branching.Program.Witness.Graph.success s v c p z x i).card) :
+  r ^ 3 ≤ (Branching.Program.Witness.Graph.triples s v c p z x).card
+'Branching.Program.Witness.Graph.triple_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.signed_splice {I Q A : Type} {G : Branching.Program.Witness.Graph I Q} {l : List ℕ}
+  {ts : List Q} [Fintype A] [Fintype I] (s good : Finset (Branching.TraceBias.Bits I))
+  (v : Branching.TraceBias.Bits I → ℕ → Branching.Program.Witness.Word I) (c : ℕ → Fin 3)
+  (z : Branching.TraceBias.Bits I → Fin 3 → A → Branching.TraceBias.Bits I) (target : Branching.TraceBias.Bits I → Prop)
+  {r T : ℕ} (budget : l.sum = T) (valid : ∀ y ∈ s, G.reads y (v y) G.source l ts)
+  (away :
+    ∀ (y : Branching.TraceBias.Bits I) (i k : Fin 3), i ≠ k → ∀ (a b : A) (j : I), y j = z y i a j ∨ y j = z y k b j)
+  (pos : ∀ y ∈ good, target y)
+  (many : ∀ y ∈ good, ∀ (i : Fin 3), r ≤ (Branching.Program.Witness.Graph.success s v c l.length z y i).card) :
+  ↑good.card * ↑r ^ 3 - ↑{y | G.Short T y ∧ ¬target y}.card * ↑(Fintype.card A) ^ 3 ≤
+    ∑ y, (if target y then 1 else -1) * ↑(Branching.Program.Witness.Graph.triples s v c l.length z y).card
+'Branching.Program.Witness.Graph.signed_splice' depends on axioms: [propext, Classical.choice, Quot.sound]

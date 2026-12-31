@@ -9,9 +9,9 @@ import re
 import subprocess
 from anonymous import anonymous
 
-BASE = 'e994f5e729480a7b385e03535d36a80953f418c5'
+BASE = '36b3e7701afeea2e054b38c1907d98307fab1c09'
 ORIGINALS = {
-    'main.tex': '54853c8fa87d980f8a6472f06ff6e177f50412cd53223b5fa1b6f46a56c5f7a8',
+    'main.tex': 'a60b3c1a11096d2a273e006020c6fc78ffc239f1df3bd8af126b6e536ee4e021',
     'bjs-quadratic-coverage.tex': '2ad2fb64036478b0936154fa07209fa3c2663dcf199ce5f27c150e431e755cac',
 }
 ENVS = ('theorem', 'corollary', 'lemma', 'proposition')
@@ -83,52 +83,58 @@ def check_references(s):
 def compare(file, original, revised):
     check(sha(original) == ORIGINALS[file], 'Incorrect baseline for ' + file)
     main = file == 'main.tex'
-    allowed = {'time', 'cover', 'clockfinite', 'unit'} if main else set()
-    additions = set()
+    allowed = {'early', 'gridlemma'} if main else set()
+    additions = {'simultaneous'} if main else set()
+    deleted = {'pair', 'selectdistance', 'finiteinterval', 'clockfinite'} if main else set()
     a, b = statements(original), statements(revised)
-    check(a.keys() | additions == b.keys() and len(b) == (25 if main else 7), 'Statement labels')
-    check({k for k in a if a[k][2] != b[k][2]} == allowed, 'Unexpected statement edit')
+    check(a.keys()-b.keys() == deleted and b.keys()-a.keys() == additions, 'Statement labels')
+    check(len(b) == (22 if main else 7), 'Statement count')
+    check({k for k in a.keys() & b.keys() if a[k][2] != b[k][2]} == allowed,
+          'Unexpected statement edit')
+    if main:
+        check(r'B_N(z)=c_\star N\psi(\ln z)' in original and
+              r'B_N(z)=c_\star N\sqrt{\ln z}' in revised and
+              r'B_a=c_\star N\sqrt{a(N)}' in revised and
+              r'\psi(y)' not in revised and r'N\psi(' not in revised, 'Deadline function and exceptional cutoff')
     records = []
     for k, (env,n,text,at) in b.items():
         before = None
         if k in a:
             prev,number,source,old_line = a[k]
-            check((env,n) == (prev,number), 'Unexpected numbering for ' + k)
+            new_number = {'excess': 6, 'doubling': 7, 'gridlemma': 8}.get(k, number) if main else number
+            check((env,n) == (prev,new_number), 'Unexpected numbering for ' + k)
             before = [prev, number, old_line]
         records.append(dict(label=k, before=before, after=[env,n,at],
-                            unchanged=k in a and a[k][2] == text, sha256=sha(text)))
+                            body_unchanged=k in a and a[k][2] == text, sha256=sha(text)))
     old, new = proofs(original), proofs(revised)
-    check(len(old) == (24 if main else 7) and len(new) == (25 if main else 7), 'Proof count')
+    check(len(old) == (25 if main else 7) and len(new) == (20 if main else 7), 'Proof count')
+    pairs = ([1, 2, 3, None, 20, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 21, 22, 23, 24]
+             if main else list(range(1, 8)))
+    changed = {4, 5, 16, 17, 18} if main else set()
     proof_data = []
-    changed = {10,18,19,20,22} if main else set()
-    for i,(body,at) in enumerate(new, 1):
-        j = i
-        if main:
-            j = None if i == 11 else i - (i > 11)
+    for i, (body, at) in enumerate(new, 1):
+        j = pairs[i-1]
         kept = j is not None and old[j-1][0] == body
-        check(kept == (j is not None and i not in changed), f'Unexpected proof edit in {file} at {i}')
+        check(kept == (i not in changed), f'Unexpected proof edit in {file} at {i}')
         proof_data.append(dict(position=i, line=at, previous=j, unchanged=kept, sha256=sha(body)))
-    extra = {'xiao', 'fano', 'tracecode'} if main else set()
-    check(citations(revised) == citations(original) | extra, 'Citations changed')
-    check({k:v for k,v in bibliography(revised).items() if k not in extra} == bibliography(original),
-          'Existing bibliography changed')
+    check(citations(revised) == citations(original), 'Citations changed')
+    check(bibliography(revised) == bibliography(original), 'Bibliography changed')
     if not main:
         check(original == revised, 'Unexpected change to the companion article')
     labels, references = check_references(revised)
     before = collections.Counter(maths(original))
     after = collections.Counter(maths(revised))
     check(all(s in revised for s in (
-        (r'\label{selectable}', r'\label{polebias}', r'\label{avgrank}', r'\label{profile}',
+        (r'\label{simultaneous}', r'\label{polebias}', r'\label{scales}', r'\label{profile}',
          r'\label{selectorbits}', r'\label{light}', r'\label{cutcost}', r'\label{exactball}',
-         r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-301}', r'B_a=c_\star N\psi(a(N))', r'\label{cover}', r'\label{edgesurvival}', r'M=2^{A_q}',
-         r'\label{squareRootStep}', r'\psi(y)\le 2^{301}T/N', r'\label{neighbor}', r'\label{supportgap}', r'\label{reportedStep}', 'scripts/verify.py main --fetch')
+         r'\label{rowmoment}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\label{transfer}',
+         r'\label{gridlemma}', r'\label{splicelow}', r'\label{cover}', r'\label{edgesurvival}',
+         r'\label{neighbor}', r'\label{supportgap}', r'\label{reportedStep}', 'scripts/verify.py main --fetch')
         if main else
         (r'\kappa_n=\frac74+\frac{2}{3\sqrt n}', r'\label{charge-tangent}',
          r'C_D(x)\le T', r'H^\top H=nI', r'3\ell+7n+2', r'\label{discount}', r'\label{compatible}', r'\label{sandwich}', r'\label{matching}',r'\label{relabel}',r'1+4(5-1)=17','scripts/verify.py bjs --fetch')
     )), 'Missing mathematical or reproduction text')
     if main:
-        check(revised.count(r'\eqref{squareRootStep}') == 3 and 'H(q)' not in revised,
-              'Check the alternative entropy estimate and discrete scale')
         check(r'Theorem~\ref{thmb}' not in revised and r'Corollary~\ref{time}' not in revised,
               'Inconsistent theorem name')
         check(anonymous(revised) != revised, 'Anonymous version')
@@ -136,7 +142,7 @@ def compare(file, original, revised):
         check(r'\kappa E' not in revised and revised.count(r'\kappa_n E') >= 5,
               'Spectral coefficient at the two volume thresholds')
     return dict(file=file, previous_sha256=sha(original), sha256=sha(revised),
-                statements=records, proofs=proof_data,
+                statements=records, removed=sorted(deleted), proofs=proof_data,
                 formulas=dict(original=before.total(), revised=after.total(),
                               unchanged=(before & after).total()),
                 labels=labels, cross_references=references, citations=sorted(citations(revised)))
@@ -159,7 +165,7 @@ def cli():
     if args.json:
         print(json.dumps(dict(base=BASE, documents=docs), indent=2))
     else:
-        print('PASS comparison of 32 statements, 32 proof environments and both bibliographies')
+        print('PASS comparison of 29 statements, 27 proof environments and both bibliographies')
         if args.anonymous:
             print('PASS anonymous manuscript')
 

@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 LEAN = ROOT / 'lean'
 RESULTS = ROOT / 'results'
-TARGETS = {'main': ('WitnessCovers', 316, 281), 'bjs': ('BinaryExtremes', 80, 126)}
+TARGETS = {'main': ('WitnessCovers', 316, 398), 'bjs': ('BinaryExtremes', 80, 126)}
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
 
@@ -70,7 +70,7 @@ def select(scope):
         require(len(data) == expected and all(len(r) == 3 and r[1] in reachable for r in data),
                 f'Bad declaration index for {topic}')
         if topic == 'main':
-            for name, earlier, size in (('current', False, 236), ('earlier', True, 45)):
+            for name, earlier, size in (('current', False, 326), ('earlier', True, 72)):
                 part = [row for row in rows[1:] if row.startswith('Earlier ') == earlier]
                 view = read(RESULTS / topic / (name + '.tsv')).splitlines()
                 require(len(part) == size and view == [rows[0], *part],
@@ -258,7 +258,7 @@ def check_proofs(args, tmp, env, files, groups, libs, sources, obj, report):
         paths.append(applications(args, tmp, obj, env, libs))
     output = run([args.lean, '--run', 'KernelReplay.lean', args.scope, *paths],
                  ROOT/'scripts', lean_env(env, *libs))
-    chains = {'main': 44, 'bjs': 25, 'all': 69}[args.scope]
+    chains = {'main': 57, 'bjs': 25, 'all': 82}[args.scope]
     require('PASS kernel replay' in output and output.count('required dependencies') == chains,
             'Incomplete replay or dependency report')
     print(output, end='', flush=True)

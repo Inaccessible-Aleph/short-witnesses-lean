@@ -91,7 +91,6 @@ theorem survivor_sum (good : I → X → Prop) (l : ℕ) :
   rintro ⟨h,z⟩
   exact ⟨⟨fun x hx ↦ (h hx).1,z⟩,fun x hx ↦ (h hx).2⟩
 
-
 /-- Each nonexceptional row mask survives a sample of l columns with
     probability at most (3/4)^l. The inequality is in integer counts. -/
 theorem sampling (good : I → X → Prop) {l : ℕ}
@@ -292,4 +291,3531 @@ theorem product_sign {I : Type} [Fintype I] [Zero I] (f : I → I → ℝ)
   simp [unit]
 
 end Branching.Program.SparseRows
+end
+
+/-! ## Binary coordinate blocks and the distribution of fast inputs -/
+
+noncomputable section
+namespace Branching.Program.SparseRows
+open Branching.TraceBias Branching.TraceBias.Block Witness Family Family.Canonical
+open Family.Formula UnitRow LinearSlice Finset
+open scoped Classical
+attribute [local instance] Canonical.irr Canonical.charTwo
+variable {N : ℕ}
+
+/-- The vector of reciprocal sums on a set of rows. -/
+def imageOn (A : Finset (Fin N)) (s : List (Fin N)) (x : Bits (Fin N)) :
+    ↥A → K N := fun i ↦ pole (table N).point i.val x s
+
+/-- The reciprocal column indexed by one input coordinate. -/
+def column (A : Finset (Fin N)) (k : Fin N) : ↥A → K N :=
+  fun i ↦ Family.Formula.weight (table N).point i.val k
+
+/-- The real sign of the trace pairing on a row support. -/
+def character {A : Finset (Fin N)} (c u : ↥A → K N) : ℝ :=
+  if tr (degree N) (∑ i, c i * u i) then -1 else 1
+
+/-- Each nontrivial character sees a column of the specified block. -/
+def separates (A : Finset (Fin N)) (s : List (Fin N)) : Prop :=
+  ∀ c : ↥A → K N, c ≠ 0 → ∃ k ∈ s, character c (column A k) = -1
+
+variable {A : Finset (Fin N)}
+
+/-- Addition of evaluation vectors multiplies their signs. -/
+theorem character_add (c u v : ↥A → K N) :
+    character c (u+v) = character c u * character c v := by
+  simp only [character,Pi.add_apply,mul_add,sum_add_distrib,tr_add (periodic N)]
+  cases tr (degree N) (∑ i, c i * u i) <;>
+    cases tr (degree N) (∑ i, c i * v i) <;> norm_num
+
+/-- The trace pairing is symmetric. -/
+theorem character_comm (c u : ↥A → K N) : character c u = character u c := by
+  simp only [character,mul_comm]
+
+/-- The zero character is constant. -/
+theorem character_zero (c : ↥A → K N) : character 0 c = 1 := by
+  simp [character,tr_zero (periodic N)]
+
+/-- Flipping a coordinate adds precisely its column to the evaluation vector. -/
+theorem image_flip (x : Bits (Fin N)) {k : Fin N} {s : List (Fin N)}
+    (nd : s.Nodup) (hk : k ∈ s) :
+    imageOn A s (UnitRow.flip k x) = imageOn A s x + column A k := by
+  funext i
+  exact change_pole _ _ _ _ nd hk
+
+/-- A flip off the middle block preserves its prescribed support. -/
+theorem layer_flip {k : Fin N} (off : k ∉ left N) (x : Bits (Fin N))
+    (hx : x ∈ layer N A) : UnitRow.flip k x ∈ layer N A := by
+  have e : supportY (UnitRow.flip k x) = supportY x := by
+    ext j
+    by_cases hj : j ∈ left N
+    · have h : j ≠ k := fun a ↦ off (a ▸ hj)
+      simp [supportY,UnitRow.flip,h]
+    · simp [supportY,hj]
+  exact mem_filter.mpr ⟨mem_univ _,e.trans (mem_filter.mp hx).2⟩
+
+/-- Two flips of a bit cancel. -/
+theorem flip_pair (k : Fin N) (x : Bits (Fin N)) :
+    UnitRow.flip k (UnitRow.flip k x) = x := by
+  funext j
+  by_cases h : j = k <;> simp [UnitRow.flip,h]
+
+/-- The parity of row traces is the trace of their sum on a list. -/
+theorem sign_rows (l : List (Fin N)) (v : Fin N → K N) :
+    parity l (fun i ↦ tr (degree N) (v i)) =
+      tr (degree N) ((l.map v).sum) := by
+  induction l with
+  | nil => simp [parity,tr_zero (periodic N)]
+  | cons i l ih => rw [parity,List.map_cons,List.sum_cons,tr_add (periodic N),ih]
+
+/-- Evaluation on a fixed support is a single additive character. -/
+theorem quartic_sign (hn : 4096 ≤ N/5) (x : Bits (Fin N)) (hx : x ∈ layer N A) :
+    (if quartic N x then (-1:ℝ) else 1) =
+      character (fun i ↦ (imageOn A (rows N) x i)^3) (imageOn A (right N) x) := by
+  let v (i : Fin N) := pole (table N).point i x (right N) *
+    (pole (table N).point i x (rows N))^3
+  let g (i : Fin N) := if x i then v i else 0
+  have eq : quartic N x = tr (degree N) (((left N).map g).sum) := by
+    rw [linear_Y hn, ← sign_rows]
+    apply same_parity
+    intro k _
+    cases h : x k <;> simp [h,row,hit,g,v,tr_zero (periodic N)]
+  have nd := (List.nodup_append.mp (List.nodup_append.mp (ANF.blocks N)).2.1).1
+  have t : ((left N).map g).sum = ∑ i : ↥A, v i.val := by
+    rw [← List.sum_toFinset _ nd, ← sum_subtype A (fun i ↦ Iff.rfl) v]
+    have e := (mem_filter.mp hx).2
+    change supportY x = A at e
+    rw [← e, supportY, sum_filter]
+  rw [eq,t,character_comm]
+  rfl
+
+/-- A permutation of a finite set that reverses a real function makes its sum zero. -/
+theorem cancels {I : Type} {s : Finset I} (f : I → ℝ) (e : I → I)
+    (cl : ∀ x ∈ s, e x ∈ s) (inv : ∀ x ∈ s, e (e x) = x)
+    (neg : ∀ x ∈ s, f (e x) = -f x) : ∑ x ∈ s, f x = 0 := by
+  have h : ∑ x ∈ s, f x = ∑ x ∈ s, -f x := by
+    apply sum_bij' (fun x _ ↦ e x) (fun x _ ↦ e x) cl cl inv inv
+    intro x hx
+    rw [neg x hx,neg_neg]
+  rw [sum_neg_distrib] at h
+  linarith
+
+/-- Character orthogonality on the row space, with a witnessing translation. -/
+theorem dual_sum [Fintype (K N)] (hu : separates A (rows N)) (u : ↥A → K N) :
+    ∑ c : ↥A → K N, character u c =
+      if u = 0 then (Fintype.card (↥A → K N) : ℝ) else 0 := by
+  by_cases e : u = 0
+  · simp [e,character_zero]
+  rw [ite_eq_right e]
+  obtain ⟨k,_,hk⟩ := hu u e
+  have h := Equiv.sum_comp (Equiv.addRight (column A k)) (character u)
+  change ∑ c, character u (c + column A k) = _ at h
+  simp only [character_add,hk,mul_neg_one,sum_neg_distrib] at h
+  linarith
+
+/-- Orthogonality counts the zeros of the left evaluation map on a slice. -/
+theorem support_zero_mass [Fintype (K N)] (hu : separates A (rows N)) :
+    (Fintype.card (↥A → K N) : ℝ) *
+      ∑ x ∈ layer N A, (if imageOn A (rows N) x = 0 then (1:ℝ) else 0) =
+      (layer N A).card := by
+  obtain ⟨nd,_,away⟩ := List.nodup_append.mp (ANF.blocks N)
+  have h (c : ↥A → K N) (ne : c ≠ 0) :
+      ∑ x ∈ layer N A, character (imageOn A (rows N) x) c = 0 := by
+    obtain ⟨k,hk,q⟩ := hu c ne
+    have off : k ∉ left N := fun h ↦ away k hk k (by simp [h]) rfl
+    refine cancels _ (UnitRow.flip k) (layer_flip off) (fun x _ ↦ flip_pair k x) ?_
+    intro x _
+    rw [image_flip x nd hk, character_comm _ c, character_add,q, mul_neg_one,character_comm]
+  rw [mul_sum]
+  have a (x : Bits (Fin N)) : (Fintype.card (↥A → K N) : ℝ) *
+      (if imageOn A (rows N) x = 0 then (1:ℝ) else 0) =
+      ∑ c : ↥A → K N, character (imageOn A (rows N) x) c := by
+    rw [dual_sum hu,mul_ite,mul_one,mul_zero]
+  simp_rw [a]
+  rw [sum_comm,sum_eq_single 0 (fun c _ ne ↦ h c ne) (by simp)]
+  simp [character_comm _ (0 : ↥A → K N),character_zero]
+
+/-- Translation in the right block cancels each nonzero left fibre. -/
+theorem layer_sum (hn : 4096 ≤ N/5) (hz : separates A (right N)) :
+    ∑ x ∈ layer N A, (if quartic N x then (-1:ℝ) else 1) =
+      ∑ x ∈ layer N A, (if imageOn A (rows N) x = 0 then (1:ℝ) else 0) := by
+  obtain ⟨_,dyz,away⟩ := List.nodup_append.mp (ANF.blocks N)
+  obtain ⟨_,nd,sep⟩ := List.nodup_append.mp dyz
+  let U := imageOn A (rows N)
+  let Z := imageOn A (right N)
+  let C (x : Bits (Fin N)) (i : ↥A) := (U x i)^3
+  have choose_col (u : ↥A → K N) (ne : u ≠ 0) :
+      ∃ k ∈ right N, character (fun i ↦ (u i)^3) (column A k) = -1 := by
+    apply hz
+    intro e
+    apply ne
+    funext i
+    have w := congrFun e i
+    simpa using w
+  let k (x : Bits (Fin N)) := if h : U x = 0 then none
+    else some (Classical.choose (choose_col (U x) h))
+  let e (x : Bits (Fin N)) := (k x).elim x (fun j ↦ UnitRow.flip j x)
+  have spec (x : Bits (Fin N)) (h : U x ≠ 0) :
+      ∃ j ∈ right N, k x = some j ∧ character (C x) (column A j) = -1 := by
+    obtain ⟨m,g⟩ := Classical.choose_spec (choose_col (U x) h)
+    exact ⟨_,m,by simp [k,h],g⟩
+  have idle (x : Bits (Fin N)) (h : U x = 0) : e x = x := by simp [e,k,h]
+  have same (x : Bits (Fin N)) : U (e x) = U x := by
+    by_cases h : U x = 0
+    · rw [idle x h]
+    obtain ⟨j,hj,q,_⟩ := spec x h
+    have out : j ∉ rows N := fun m ↦ away j m j (by simp [hj]) rfl
+    simp only [e,q,Option.elim_some]
+    funext i
+    exact miss out
+  have inv (x : Bits (Fin N)) : e (e x) = x := by
+    have eq : k (e x) = k x := by unfold k; rw [same x]
+    by_cases h : U x = 0
+    · rw [idle x h,idle x h]
+    obtain ⟨j,_,q,_⟩ := spec x h
+    change (k (e x)).elim (e x) (fun j ↦ UnitRow.flip j (e x)) = x
+    rw [eq,q,Option.elim_some]
+    simp only [e,q,Option.elim_some,flip_pair]
+  have cl : ∀ x ∈ layer N A, e x ∈ layer N A := by
+    intro x hx
+    by_cases h : U x = 0
+    · rwa [idle x h]
+    obtain ⟨j,hj,q,_⟩ := spec x h
+    simp only [e,q,Option.elim_some]
+    exact layer_flip (fun m ↦ sep j m j hj rfl) x hx
+  refine sub_eq_zero.mp ?_
+  rw [← sum_sub_distrib]
+  refine cancels _ e cl (fun x _ ↦ inv x) ?_
+  · intro x hx
+    rw [quartic_sign hn x hx]
+    by_cases h : U x = 0
+    · rw [idle x h,quartic_sign hn x hx]
+      change character (C x) (Z x) - (if U x = 0 then 1 else 0) =
+        -(character (C x) (Z x) - (if U x = 0 then 1 else 0))
+      have q : C x = 0 := by funext i; simp [C,h]
+      simp [q,character_zero,h]
+    obtain ⟨j,hj,q,g⟩ := spec x h
+    have hx' : e x ∈ layer N A := by
+      simp only [e,q,Option.elim_some]
+      exact layer_flip (fun m ↦ sep j m j hj rfl) x hx
+    rw [quartic_sign hn _ hx']
+    have eq : C (e x) = C x := by unfold C; rw [same x]
+    have z : Z (e x) = Z x + column A j := by
+      simp only [e,q,Option.elim_some]
+      exact image_flip x nd hj
+    change character (C (e x)) (Z (e x)) - (if U (e x) = 0 then 1 else 0) =
+      -(character (C x) (Z x) - (if U x = 0 then 1 else 0))
+    rw [eq,z,same,ite_eq_right h,character_add,g,mul_neg_one,sub_zero,sub_zero]
+
+/-- The sign of the target is the only dependence on its value. -/
+def orientation (b : Bool) : ℝ := if b then -1 else 1
+
+/-- The signed excess of the target count equals the oriented phase sum. -/
+theorem signed_count (b : Bool) :
+    2 * (((layer N A).filter fun x ↦ quartic N x = b).card : ℝ) - (layer N A).card =
+      orientation b * ∑ x ∈ layer N A, (if quartic N x then (-1:ℝ) else 1) := by
+  let f (x : Bits (Fin N)) := if quartic N x = b then (1:ℝ) else 0
+  have u : ∑ x ∈ layer N A, f x =
+      (((layer N A).filter fun x ↦ quartic N x = b).card : ℝ) := by
+    simp [f]
+  have v : ∑ _x ∈ layer N A, (1:ℝ) = (layer N A).card := by simp
+  rw [← u,← v,mul_sum,← sum_sub_distrib,mul_sum]
+  refine sum_congr rfl (fun x _ ↦ ?_)
+  cases b <;> cases h : quartic N x <;> norm_num [orientation,f,h]
+
+/-- Both evaluation maps together determine the exact signed bias on a slice. -/
+theorem slice_bias (hn : 4096 ≤ N/5) (sub : A ⊆ (left N).toFinset)
+    (hu : separates A (rows N)) (hz : separates A (right N)) (b : Bool) :
+    imbalance b A = orientation b / ((2:ℝ)^degree N)^A.card := by
+  let : _root_.Finite (K N) :=
+    Finite.of_injective (ordered N).equivFun (ordered N).equivFun.injective
+  let : Fintype (K N) := Fintype.ofFinite _
+  have a := support_zero_mass hu
+  have card : Fintype.card (K N) = 2^degree N := by
+    rw [← Nat.card_eq_fintype_card, order_field]
+  rw [Fintype.card_fun,card,Fintype.card_coe,← layer_sum hn hz] at a
+  have ct := signed_count (A:=A) b
+  rw [layer_card A sub] at ct a
+  push_cast at ct a
+  unfold imbalance
+  rw [div_sub_one (by positivity),ct,div_eq_div_iff (by positivity) (by positivity),
+    mul_assoc,mul_comm _ (((2:ℝ)^degree N)^A.card),a]
+
+/-- The weighted Hamming-ball volume before normalization. -/
+def volume (N r : ℕ) (b : Bool) :=
+  ∑ j ∈ range (r+1), ((N/5).choose j : ℝ) *
+    (1 + orientation b / ((2:ℝ)^degree N)^j)
+
+/-- Sum the normalized slice counts by the size of their middle support. -/
+theorem volume_sum (hn : 4096 ≤ N/5) (r : ℕ)
+    (full : ∀ A ⊆ (left N).toFinset, A.card ≤ r →
+      separates A (rows N) ∧ separates A (right N)) (b : Bool) :
+    ∑ A ∈ supports N r, (1 + imbalance b A) = volume N r b := by
+  have nd := (List.nodup_append.mp (List.nodup_append.mp (ANF.blocks N)).2.1).1
+  unfold supports volume
+  rw [sum_biUnion]
+  · apply sum_congr rfl
+    intro j hj
+    let s := (left N).toFinset.powersetCard j
+    have e : s.card = (N/5).choose j := by
+      unfold s
+      rw [card_powersetCard,List.toFinset_card_of_nodup nd,left_length]
+    rw [← e,← nsmul_eq_mul,← sum_const]
+    refine sum_congr rfl (fun A hA ↦ ?_)
+    obtain ⟨p,c⟩ := mem_powersetCard.mp hA
+    obtain ⟨u,z⟩ := full A p (by rw [c]; exact Nat.le_of_lt_succ (mem_range.mp hj))
+    rw [slice_bias hn p u z,c]
+  intro i _ j _ ne
+  exact disjoint_left.mpr fun _ e f ↦
+    ne ((mem_powersetCard.mp e).2.symm.trans (mem_powersetCard.mp f).2)
+
+set_option exponentiation.threshold 2048
+
+-- Starting the induction at 1400 absorbs the polynomial loss. Here 1206 = 2*601+4,
+-- and 601 reserves half the exponent of the whole-cube bias estimate.
+private theorem square_bound (j : ℕ) (hj : 1400 ≤ j) :
+    (j+1)^2 * 2^1206 ≤ 2^j := by
+  induction j, hj using Nat.le_induction with
+  | base => decide
+  | succ j h ih =>
+    have a : (j+1+1)^2 ≤ 2 * (j+1)^2 := by nlinarith
+    rw [pow_succ]
+    exact (Nat.mul_le_mul_right _ a).trans (by
+      rw [mul_assoc,mul_comm 2]
+      exact Nat.mul_le_mul_right 2 ih)
+
+/-- The sum over the small supports does not consume the exponential margin. -/
+theorem support_bound (hn : 2^1400 ≤ N) (r : ℕ) (hr : r*r ≤ N) :
+    40 * (supports N r).card ≤ 2^(N/2^601) := by
+  let j := N.log2
+  have hj : 1400 ≤ j := (Nat.le_log2 (by omega : N ≠ 0)).mpr hn
+  have lo : 2^j ≤ N := Nat.log2_self_le (by omega)
+  have hi : N < 2^(j+1) := Nat.lt_log2_self
+  have a : ((j+1)*(r+2)*2^601)^2 ≤ N^2 := by
+    have v : (r+2)^2 ≤ 16*N := by
+      have u : r ≤ N := by nlinarith
+      nlinarith
+    calc
+      _ = (j+1)^2 * 2^1206 * (r+2)^2 / 16 := by
+        rw [show (j+1)^2 * 2^1206 * (r+2)^2 = ((j+1)*(r+2)*2^601)^2 * 16 by ring]
+        exact (Nat.mul_div_cancel _ (show 0 < 16 by decide)).symm
+      _ ≤ N * (16*N) / 16 := Nat.div_le_div_right (Nat.mul_le_mul
+        ((square_bound j hj).trans lo) v)
+      _ = N^2 := by rw [show N*(16*N)=N^2*16 by ring,Nat.mul_div_cancel _ (by decide)]
+  have z : (j+1)*(r+2) ≤ N/2^601 :=
+    (Nat.le_div_iff_mul_le (by decide)).mpr (by nlinarith)
+  have u : r+1 ≤ N := by
+    by_cases h : r ≤ 1
+    · omega
+    nlinarith
+  have card : (supports N r).card ≤ (r+1) * N^r := by
+    rw [supports_card]
+    calc
+      _ ≤ ∑ _i ∈ range (r+1), N^r := by
+        refine sum_le_sum (fun i hi ↦ ?_)
+        exact (Nat.choose_le_pow _ _).trans ((Nat.pow_le_pow_left (by omega) i).trans
+          (Nat.pow_le_pow_right (by omega) (by simpa using hi)))
+      _ = _ := by simp
+  calc
+    _ ≤ N * (N * N^r) := Nat.mul_le_mul (by omega)
+      (card.trans (Nat.mul_le_mul_right _ u))
+    _ = N^(r+2) := by ring
+    _ ≤ (2^(j+1))^(r+2) := Nat.pow_le_pow_left hi.le _
+    _ = 2^((j+1)*(r+2)) := (pow_mul _ _ _).symm
+    _ ≤ _ := Nat.pow_le_pow_right (by decide) z
+
+/-- A simultaneous finite error estimate, charging only the deadline of the evaluator. -/
+theorem volume_error {Q : Type} (G : Graph (Fin N) Q) (b : Bool) (hn : 2^1400 ≤ N)
+    (time : ∀ x T, G.Short T x ↔ quartic N x = b ∧ N/5 + weightY x * (N-N/5) ≤ T)
+    (r : ℕ) (hr : r*r ≤ N) (full : ∀ A ⊆ (left N).toFinset, A.card ≤ r →
+      separates A (rows N) ∧ separates A (right N)) :
+    |(2:ℝ)^(N/5) * (Time.quick G b (N/5+r*(N-N/5))).card / (fiber N b).card -
+      volume N r b| ≤ 1/2^(N/2^601) := by
+  rw [← volume_sum (by omega) r full b]
+  apply (expansion G (by omega) b r time).trans
+  rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+  have s : (40:ℝ) * (supports N r).card ≤ 2^(N/2^601) := by
+    exact_mod_cast support_bound hn r hr
+  refine (mul_le_mul_of_nonneg_right s (by positivity)).trans ?_
+  rw [← pow_add]
+  exact pow_le_pow_right₀ (by norm_num) (by omega)
+
+/-- The additive character of frequency l on the binary field. -/
+def wave (l x : K N) : ℝ := if tr (degree N) (l * x) then -1 else 1
+
+/-- Each scalar trace sign sends addition to multiplication. -/
+theorem wave_add (l x y : K N) : wave l (x+y) = wave l x * wave l y := by
+  simp only [wave,mul_add,tr_add (periodic N)]
+  cases tr (degree N) (l*x) <;> cases tr (degree N) (l*y) <;> norm_num
+
+/-- Completeness of the scalar trace characters, from a single nontrivial value. -/
+theorem wave_complete [Fintype (K N)] (ne : ∃ a : K N, tr (degree N) a = true)
+    (f : K N → ℝ) (one : f 0 = 1) (add : ∀ x y, f (x+y) = f x * f y) :
+    ∃ l, f = wave l := by
+  have orth (x : K N) (nx : x ≠ 0) : (∑ l : K N, wave l x) = 0 := by
+    obtain ⟨a,ha⟩ := ne
+    have u := Equiv.sum_comp (Equiv.addRight (a/x)) (fun l ↦ wave l x)
+    change ∑ l : K N, wave (l+a/x) x = _ at u
+    simp only [wave,add_mul,div_mul_cancel₀ _ nx,tr_add (periodic N),ha] at u
+    have g (l : K N) :
+        (if (tr (degree N) (l*x) ^^ true) then (-1:ℝ) else 1) = -wave l x := by
+      unfold wave
+      cases tr (degree N) (l*x) <;> norm_num
+    simp only [g,sum_neg_distrib] at u
+    unfold wave at *
+    linarith
+  have ex : ∃ l : K N, (∑ x, f x * wave l x) ≠ 0 := by
+    by_contra! bad
+    have h : ∑ x : K N, ∑ l, f x * wave l x = 0 := by
+      rw [sum_comm]
+      simp [bad]
+    rw [sum_eq_single 0 (fun x _ hx ↦ by rw [← mul_sum,orth x hx,mul_zero]) (by simp)] at h
+    simp [one,wave,tr_zero (periodic N),Fintype.card_ne_zero] at h
+  obtain ⟨l,hl⟩ := ex
+  refine ⟨l,?_⟩
+  funext y
+  have h := Equiv.sum_comp (Equiv.addRight y) (fun x ↦ f x * wave l x)
+  change ∑ x : K N, f (x+y) * wave l (x+y) = _ at h
+  have g (x : K N) : f (x+y) * wave l (x+y) = f x * wave l x * (f y * wave l y) := by
+    rw [add,wave_add]; ring
+  simp only [g,← sum_mul] at h
+  have e : f y * wave l y = 1 := mul_left_cancel₀ hl (h.trans (mul_one _).symm)
+  unfold wave at *
+  cases hy : tr (degree N) (l*y) <;> simp [hy] at e ⊢ <;> linarith
+
+/-- Conditioning on any set of binary digits preserves an unnormalized Fourier bound. -/
+theorem restrict_sum [Fintype (K N)] (ne : ∃ a : K N, tr (degree N) a = true)
+    (f : K N → ℝ) (b : ℝ) (bound : ∀ l, |∑ x, f x * wave l x| ≤ b)
+    (z : K N) (s : Finset (Fin (degree N))) :
+    |∑ x : K N, if ∀ j ∈ s, (ordered N).equivFun x j = (ordered N).equivFun z j
+          then f x else 0| ≤ b := by
+  let coord := (ordered N).equivFun
+  have aux (u : Finset (Fin (degree N))) (g : K N → ℝ) (h0 : g 0 = 1)
+      (ha : ∀ x y, g (x+y) = g x * g y) :
+      |∑ x : K N, if ∀ j ∈ u, coord x j = coord z j then f x * g x else 0| ≤ b := by
+    induction u using Finset.induction_on generalizing g with
+    | empty =>
+      obtain ⟨l,rfl⟩ := wave_complete ne g h0 ha
+      simpa using bound l
+    | @insert i u _ ih =>
+      let sign := fun x : K N ↦ if coord x i = 0 then (1:ℝ) else -1
+      have sg (x y : K N) : sign (x+y) = sign x * sign y := by
+        unfold sign
+        rw [map_add,Pi.add_apply]
+        generalize coord x i = a
+        generalize coord y i = a'
+        have two : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
+        rcases two a with rfl|rfl <;> rcases two a' with rfl|rfl <;>
+          norm_num
+        decide
+      let p (x : K N) := ∀ j ∈ u, coord x j = coord z j
+      have a := abs_le.mp (ih g h0 ha)
+      have c := abs_le.mp (ih (fun x ↦ g x * sign x)
+        (by simp [h0,sign]) (by intros; rw [ha,sg]; ring))
+      have e (x : K N) : 2 * (if ∀ j ∈ insert i u, coord x j = coord z j
+             then f x * g x else 0) =
+          (if p x then f x * g x else 0) +
+          sign z * (if p x then f x * (g x * sign x) else 0) := by
+        simp only [forall_mem_insert,← show p x ↔ ∀ j ∈ u, coord x j = coord z j from Iff.rfl]
+        by_cases h : p x
+        · simp only [h,and_true,ite_true,sign]
+          generalize coord x i = a
+          generalize coord z i = a'
+          have two : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
+          rcases two a with rfl|rfl <;> rcases two a' with rfl|rfl <;> norm_num <;> ring
+        · simp [h]
+      have eq := sum_congr (Eq.refl (univ : Finset (K N))) (fun x _ ↦ e x)
+      rw [← mul_sum,sum_add_distrib,← mul_sum] at eq
+      change 2 * _ = (∑ x : K N, if ∀ j ∈ u, coord x j = coord z j then f x * g x else 0)
+        + sign z * (∑ x : K N, if ∀ j ∈ u, coord x j = coord z j
+                        then f x * (g x * sign x) else 0) at eq
+      apply abs_le.mpr
+      have hs : sign z = 1 ∨ sign z = -1 := by unfold sign; split <;> simp
+      rcases hs with h | h <;> rw [h] at eq <;> constructor <;> linarith
+  have hs := aux s (fun _ ↦ 1) rfl (by simp)
+  simp only [mul_one] at hs
+  exact hs
+
+/-- The field points as an enumeration by binary vectors. -/
+def enumerateField (N : ℕ) (k : Fin (2^degree N)) : K N :=
+  (ordered N).equivFun.symm (digits (degree N) k)
+
+/-- Binary enumeration visits every field point exactly once. -/
+theorem full_list (N : ℕ) : Function.Bijective (enumerateField N) := by
+  have hi : Function.Injective (enumerateField N) :=
+    (ordered N).equivFun.symm.injective.comp (digits_injective le_rfl)
+  let : _root_.Finite (K N) :=
+    Finite.of_injective (ordered N).equivFun (ordered N).equivFun.injective
+  let : Fintype (K N) := Fintype.ofFinite _
+  apply (Fintype.bijective_iff_injective_and_card _).mpr
+  rw [Fintype.card_fin,←Nat.card_eq_fintype_card,order_field]
+  exact ⟨hi,rfl⟩
+
+/-- Fixing the high digits selects a single aligned interval. -/
+theorem aligned {j : ℕ} (a b : Fin (2^degree N)) :
+    (∀ k : Fin (degree N), j ≤ k.val →
+      (ordered N).equivFun (enumerateField N a) k =
+      (ordered N).equivFun (enumerateField N b) k) ↔
+      a.val/2^j = b.val/2^j := by
+  simp only [enumerateField,LinearEquiv.apply_symm_apply]
+  constructor
+  · intro h
+    apply Nat.eq_of_testBit_eq
+    intro i
+    rw [Nat.testBit_div_two_pow,Nat.testBit_div_two_pow]
+    by_cases g : i+j < degree N
+    · have e := h ⟨i+j,g⟩ (by simp)
+      simp only [digits] at e
+      cases t : a.val.testBit (i+j) <;> cases u : b.val.testBit (i+j) <;> simp_all
+    · have k := Nat.pow_le_pow_right (n:=2) (by decide) (Nat.le_of_not_lt g)
+      rw [Nat.testBit_lt_two_pow (a.isLt.trans_le k),Nat.testBit_lt_two_pow (b.isLt.trans_le k)]
+  · intro h k hk
+    have v := congrArg (fun t : ℕ ↦ t.testBit (k.val-j)) h
+    simp only [Nat.testBit_div_two_pow,Nat.sub_add_cancel hk] at v
+    simp [digits,v]
+
+/-- Each outside block contains a consecutive interval of length N/5 rounded down. -/
+theorem contains_interval (N : ℕ) (s : List (Fin N)) (hs : s = rows N ∨ s = right N) :
+    ∃ a, a+N/5 ≤ N ∧ ∀ k : Fin N, a ≤ k.val → k.val < a+N/5 → k ∈ s := by
+  rcases hs with rfl | rfl
+  · refine ⟨0,by omega,fun k _ h ↦ ?_⟩
+    rw [rows,List.mem_take_iff_getElem]
+    refine ⟨k.val, by simp; omega,?_⟩
+    simp
+  · refine ⟨N-N/5,by omega,fun k h _ ↦ ?_⟩
+    unfold right rest
+    rw [List.drop_drop,List.mem_drop_iff_getElem]
+    refine ⟨k.val-(N-2*(N/5)+N/5),by simp; omega,?_⟩
+    rw [List.getElem_finRange]
+    apply Fin.ext
+    simp only [Fin.val_cast]
+    omega
+
+/-- A binary interval with six prescribed high bits fits twice in an outside block. -/
+theorem block_width (hn : 128 ≤ N) :
+    ∃ j, 2^degree N = 64 * 2^j ∧ 2*2^j ≤ N/5 := by
+  have b : 6 ≤ degree N := by
+    by_contra! q
+    have := Nat.pow_le_pow_right (n:=2) (by decide) (show degree N ≤ 5 by omega)
+    have := needed N
+    omega
+  have h : 2^degree N = 64 * 2^(degree N-6) := by
+    rw [show 64 = 2^6 by decide,←pow_add,Nat.add_sub_of_le b]
+  have v := Nat.log2_self_le (show N-1 ≠ 0 by omega)
+  have a : 2^degree N ≤ 2*N := by rw [degree,pow_succ]; omega
+  exact ⟨_,h,by omega⟩
+
+/-- The complete character sum, including every linear twist, on the actual field. -/
+def simplePoles {A : Finset (Fin N)} (c : ↥A → K N) (x : K N) :=
+  character c (fun i ↦ 1 / ((table N).point i.val + x))
+
+/-- Complete sums over at most r nonzero residues, with all linear twists. -/
+def twistBound (N r : ℕ) : Prop := ∀ [Fintype (K N)],
+  ∀ A ⊆ (left N).toFinset, A.card ≤ r → ∀ (c : ↥A → K N), c ≠ 0 →
+  ∀ l : K N, |∑ x, simplePoles c x * wave l x| ≤ ((2:ℝ)^degree N)/128
+
+/-- A character trivial on a pool would have excessive bias on an aligned block. -/
+theorem block_separates {r : ℕ} (hn : 128 ≤ N) (ht : twistBound N r)
+    (A : Finset (Fin N)) (sub : A ⊆ (left N).toFinset) (hr : A.card ≤ r)
+    (s : List (Fin N)) (hs : s = rows N ∨ s = right N) : separates A s := by
+  let : _root_.Finite (K N) :=
+    Finite.of_injective (ordered N).equivFun (ordered N).equivFun.injective
+  let : Fintype (K N) := Fintype.ofFinite _
+  intro c nc
+  have h := ht A sub hr c nc
+  have nz : ∃ a : K N, tr (degree N) a = true := by
+    by_contra! bad
+    have bad' (a : K N) : tr (degree N) a = false := by simpa using bad a
+    have k := h 0
+    simp only [simplePoles,wave,character,bad',Bool.false_eq_true,ite_false,one_mul] at k
+    rw [sum_const,card_univ,← Nat.card_eq_fintype_card,order_field] at k
+    simp at k
+    linarith [show 0 < (2:ℝ)^degree N by positivity]
+  obtain ⟨a,ha,mem⟩ := contains_interval N s hs
+  obtain ⟨j,hq,hw⟩ := block_width hn
+  let w := 2^j
+  let b := a / w + 1
+  have wp : 0 < w := by unfold w; positivity
+  have lo : a ≤ b*w := by
+    dsimp [b]
+    rw [Nat.add_mul,one_mul,mul_comm]
+    have := Nat.div_add_mod a w
+    have := Nat.mod_lt a wp
+    omega
+  have hi : b*w + w ≤ a + N/5 := by
+    dsimp [b]
+    rw [Nat.add_mul,one_mul]
+    have := Nat.div_mul_le_self a w
+    change 2*w ≤ _ at hw
+    omega
+  have cap := needed N
+  let start : Fin (2^degree N) := ⟨b*w,by omega⟩
+  let z := enumerateField N start
+  let top := (univ : Finset (Fin (degree N))).filter fun i ↦ j ≤ i.val
+  let block := (univ : Finset (K N)).filter fun x ↦
+    ∀ i ∈ top, (ordered N).equivFun x i = (ordered N).equivFun z i
+  have inblock (i : Fin (2^degree N)) : enumerateField N i ∈ block ↔ i.val/w = b := by
+    simp only [block,top,z,mem_filter,mem_univ,true_and,aligned (j:=j)]
+    change (i.val/w = b*w/w) ↔ _
+    rw [Nat.mul_div_cancel _ wp]
+  have lower : w ≤ block.card := by
+    let idc (i : Fin w) : Fin (2^degree N) := ⟨b*w+i.val,by omega⟩
+    let embed := enumerateField N ∘ idc
+    have inj : Function.Injective embed := by
+      intro x y eq
+      have v := (full_list N).injective eq
+      have e : b*w+x.val = b*w+y.val := congrArg Fin.val v
+      exact Fin.ext (by omega)
+    have sm : univ.image embed ⊆ block := by
+      intro x hx
+      obtain ⟨i,_,rfl⟩ := mem_image.mp hx
+      apply (inblock (idc i)).mpr
+      change (b*w+i.val)/w = _
+      rw [mul_comm b w,Nat.mul_add_div wp,Nat.div_eq_of_lt i.isLt,Nat.add_zero]
+    have v := card_le_card sm
+    rwa [card_image_of_injective _ inj,card_univ,Fintype.card_fin] at v
+  by_contra! bad
+  have correct (x) (hx : x ∈ block) : simplePoles c x = 1 := by
+    obtain ⟨i,rfl⟩ := (full_list N).surjective x
+    have e := (inblock i).mp hx
+    have v := Nat.div_add_mod i.val w
+    have u := Nat.mod_lt i.val wp
+    rw [e,mul_comm w b] at v
+    let k : Fin N := ⟨i.val,by omega⟩
+    have mk := mem k (show a ≤ i.val by omega) (show i.val < _ by omega)
+    have t := bad k mk
+    change character c (column A k) = 1
+    unfold character at t ⊢
+    split <;> rename_i e'
+    · exact (t (ite_eq_left e')).elim
+    · rfl
+  have hres := restrict_sum nz _ _ h z top
+  rw [← sum_filter] at hres
+  change |∑ x ∈ block, simplePoles c x| ≤ _ at hres
+  rw [sum_congr rfl correct,sum_const,nsmul_eq_mul,mul_one,abs_of_nonneg (by positivity)] at hres
+  have cq : (2:ℝ)^degree N = 64 * w := by exact_mod_cast hq
+  have le : (w:ℝ) ≤ block.card := by exact_mod_cast lower
+  linarith [show 0 < (w:ℝ) by exact_mod_cast wp]
+
+/-- The field radius used in the estimate is within the range for counting supports. -/
+theorem radius_bound (hn : 128 ≤ N) {r : ℕ} (hr : (4096*r)^2 ≤ 2^degree N) :
+    r*r ≤ N := by
+  have v := Nat.log2_self_le (show N-1 ≠ 0 by omega)
+  have a : 2^degree N ≤ 2*N := by rw [degree,pow_succ]; omega
+  nlinarith
+
+/-- One graph for all admissible radii. The factor 4096 in the graph size counts
+states, independently of the radius cutoff. The only field estimate needed is the
+complete sum, with no assumption on the rank of restricted evaluations. -/
+theorem sparse_distribution (hn : 2^1400 ≤ N) (b : Bool)
+    (ht : ∀ r, (4096*r)^2 ≤ 2^degree N → twistBound N r) :
+    ∃ (Q : Type) (_inst : Fintype Q) (G : Graph (Fin N) Q) (ρ : Q → ℕ),
+      (∀ a l d, G.edge a l d → ρ d < ρ a) ∧ Fintype.card Q ≤ 4096*N^4 ∧
+      (∀ (x : Bits (Fin N)) a d e l r, G.edge a l d → G.edge a r e →
+        (∀ u ∈ l, x u.1 = u.2) → (∀ u ∈ r, x u.1 = u.2) → l = r ∧ d = e) ∧
+      (∀ x, G.Accepts x ↔ quartic N x = b) ∧
+      (∀ x T, G.Short T x ↔ quartic N x = b ∧ N/5 + weightY x * (N-N/5) ≤ T) ∧
+      (fiber N b).Nonempty ∧
+      ∀ r, (4096*r)^2 ≤ 2^degree N →
+        |(2:ℝ)^(N/5) * (Time.quick G b (N/5+r*(N-N/5))).card / (fiber N b).card -
+          volume N r b| ≤ 1/2^(N/2^601) := by
+  obtain ⟨Q,d,G,ρ,e,hq,det,acc,cut,pos,_⟩ :=
+    sparse_evaluator (N:=N) (by omega) b
+  refine ⟨Q,d,G,ρ,e,hq,det,acc,cut,pos,?_⟩
+  intro r hr
+  refine volume_error G b hn cut r (radius_bound (by omega) hr) ?_
+  intro A sub hA
+  have t := block_separates (by omega : 128 ≤ N) (ht r hr) A sub hA
+  exact ⟨t _ (Or.inl rfl),t _ (Or.inr rfl)⟩
+
+end Branching.Program.SparseRows
+end
+
+/-! ## Three returns at the same deadline -/
+
+namespace Branching.Program.Witness.Graph
+open TraceBias
+variable {I Q : Type} {G : Graph I Q} {q : Q} {x : Bits I}
+
+/-- Consecutive pieces with individual capacities and fixed endpoint records. -/
+def timed (G : Graph I Q) (x : Bits I) : Q → List ℕ → List Q → Prop
+  | q, [], ts => ts = [] ∧ q = G.sink
+  | q, a::l, t::ts => (∃ v, G.Piece a q t v ∧ Fits x v) ∧ timed G x t l ts
+  | _, _::_, [] => False
+
+/-- Cut a matching walk at the prescribed test counts, including empty slots. -/
+theorem segment_by_capacity {v : Word I} (walk : G.Walk q v G.sink)
+    (fit : Fits x v) (l : List ℕ) (pos : l ≠ []) (cap : v.length ≤ l.sum) :
+    ∃ ts, ts.length = l.length ∧ G.timed x q l ts := by
+  induction l generalizing v q with
+  | nil => contradiction
+  | cons a l ih =>
+    cases l with
+    | nil =>
+      exact ⟨[G.sink],rfl,⟨_,⟨walk,by simpa using cap⟩,fit⟩,rfl,rfl⟩
+    | cons b l =>
+      obtain ⟨t,left,right⟩ := walk.cut a
+      have f := fits_append.mp (show Fits x (v.take a ++ v.drop a) by simpa using fit)
+      rw [List.sum_cons] at cap
+      have len : (v.drop a).length ≤ (b::l).sum := by rw [List.length_drop]; omega
+      obtain ⟨ts,nt,h⟩ := ih right f.2 (by simp) len
+      exact ⟨t::ts,by simp [nt],⟨_,⟨left,by simp⟩,f.1⟩,h⟩
+
+/-- A common word for the two neighbors outside each slot color.
+Slots are numbered by the remaining slot count. -/
+def shared (G : Graph I Q) (z : Fin 3 → Bits I) (color : ℕ → Fin 3) :
+    Q → List ℕ → List Q → Prop
+  | q, [], ts => ts = [] ∧ q = G.sink
+  | q, a::l, t::ts =>
+      (∃ v, G.Piece a q t v ∧ ∀ i, i ≠ color l.length → Fits (z i) v) ∧
+        shared G z color t l ts
+  | _, _::_, [] => False
+
+/-- Concatenate the words certified by pairs of neighbors with disjoint changes. -/
+theorem shared_walk {z : Fin 3 → Bits I} {color : ℕ → Fin 3} {l : List ℕ} {ts : List Q}
+    (away : ∀ i j, i ≠ j → ∀ k, x k = z i k ∨ x k = z j k)
+    (agree : G.shared z color q l ts) :
+    ∃ v, G.Walk q v G.sink ∧ Fits x v ∧ v.length ≤ l.sum := by
+  induction l generalizing q ts with
+  | nil =>
+    rw [shared] at agree
+    rw [agree.2]
+    exact ⟨[],.empty _,by simp [Fits],by simp⟩
+  | cons a l ih =>
+    cases ts with
+    | nil => simp [shared] at agree
+    | cons t ts =>
+      obtain ⟨⟨u,⟨w,le⟩,matchWord⟩,tail⟩ := agree
+      obtain ⟨v,p,ok,cap⟩ := ih tail
+      refine ⟨u++v,w.join p,fits_append.mpr ⟨?_,ok⟩,by rw [List.length_append,List.sum_cons]; omega⟩
+      have two : ∀ c : Fin 3, ∃ i j : Fin 3, i ≠ c ∧ j ≠ c ∧ i ≠ j := by decide
+      obtain ⟨i,j,hi,hj,ne⟩ := two (color l.length)
+      intro bit member
+      rcases away i j ne bit.1 with e|e
+      · exact e.trans (matchWord i hi bit member)
+      · exact e.trans (matchWord j hj bit member)
+
+/-- The center has a witness by the original cutoff, even outside the endpoint class. -/
+theorem splice_deadline {z : Fin 3 → Bits I} {color : ℕ → Fin 3} {l : List ℕ}
+    {ts : List Q} {T : ℕ} (budget : l.sum = T)
+    (away : ∀ i j, i ≠ j → ∀ k, x k = z i k ∨ x k = z j k)
+    (agree : G.shared z color G.source l ts) : G.Short T x := by
+  rw [← budget]
+  exact shared_walk away agree
+
+/-- Integer capacities can be balanced without rounding the total upwards. -/
+theorem balanced_slots (T p : ℕ) (hp : 0 < p) :
+    ∃ l : List ℕ, l.length = p ∧ l.sum = T ∧ ∀ a ∈ l, a ≤ (T+p-1)/p := by
+  let b := T / p
+  let r := T % p
+  have hr : r < p := Nat.mod_lt _ hp
+  have eq : r + p*b = T := Nat.mod_add_div T p
+  refine ⟨List.replicate r (b+1) ++ List.replicate (p-r) b,by simp; omega,?_,?_⟩
+  · simp only [List.sum_append,List.sum_replicate,smul_eq_mul]
+    rw [Nat.sub_mul,Nat.mul_add,Nat.mul_one]
+    have : r*b ≤ p*b := Nat.mul_le_mul_right _ hr.le
+    omega
+  · intro a ha
+    apply (Nat.le_div_iff_mul_le hp).mpr
+    rcases List.mem_append.mp ha with x|x
+    · obtain ⟨u,rfl⟩ := List.mem_replicate.mp x
+      rw [Nat.add_mul,Nat.one_mul,mul_comm b]
+      omega
+    · obtain ⟨_,rfl⟩ := List.mem_replicate.mp x
+      rw [mul_comm b]
+      omega
+end Branching.Program.Witness.Graph
+
+namespace Branching.ThreeReturns
+variable {A B C : Type} {P : Mass A} {Q : Mass B} {R : Mass C}
+
+/-- One application of Cauchy–Schwarz discards a bounded factor. -/
+theorem remove_factor (p : IsAverage P) (f g : A → Rat) (h : ∀ a, sq (f a) ≤ 1) :
+    sq (P fun a ↦ f a * g a) ≤ P (fun a ↦ sq (g a)) := by
+  have u := P.cauchy f g
+  exact Rat.le_trans u (by
+    have v := Rat.mul_le_mul_of_nonneg_right (p.bound h) (P.nonneg fun a ↦ sq_nonneg (g a))
+    simpa only [Rat.one_mul] using v)
+
+/-- A product of bounded factors still has square at most one. -/
+theorem pair_weight {a b : Rat} (h : sq a ≤ 1) (k : sq b ≤ 1) : sq (a*b) ≤ 1 := by
+  rw [sq_mul]
+  have u := product_mono (sq_nonneg a) (by decide : (0:Rat) ≤ 1) h k
+  simpa using u
+
+/-- Discard both one-variable factors in the two-direction box estimate. -/
+theorem remove_pair (p : IsAverage P) (q : IsAverage Q) (f : A → Rat) (g : B → Rat)
+    (hf : ∀ a, sq (f a) ≤ 1) (hg : ∀ b, sq (g b) ≤ 1) (k : A → B → Rat) :
+    sq (sq (Mass.mixed P Q f g k)) ≤ Mass.box P Q k := by
+  have u := Mass.box_cauchy p Q f g k
+  have l := sq_mono (P.nonneg (fun a ↦ sq_nonneg (f a))) (p.bound hf)
+  have r := sq_mono (Q.nonneg (fun b ↦ sq_nonneg (g b))) (q.bound hg)
+  rw [show sq 1 = 1 from Rat.one_mul _] at l r
+  have a := Rat.mul_le_mul_of_nonneg_right r (Mass.box_nonneg P Q k)
+  rw [Rat.one_mul] at a
+  have b := product_mono (sq_nonneg _) (Mass.box_nonneg P Q k) l a
+  rw [Rat.one_mul] at b
+  exact Rat.le_trans u b
+
+/-- Three independent directions with one bounded function missing each direction.
+The right side has only the eight copies of the common phase. -/
+theorem cube (p : IsAverage P) (q : IsAverage Q) (r : IsAverage R)
+    (f : B → C → Rat) (g : A → C → Rat) (h : A → B → Rat)
+    (hf : ∀ b c, sq (f b c) ≤ 1) (hg : ∀ a c, sq (g a c) ≤ 1)
+    (hh : ∀ a b, sq (h a b) ≤ 1) (k : A → B → C → Rat) :
+    sq (sq (sq (Q fun b ↦ R fun c ↦ f b c *
+      (P fun a ↦ h a b * g a c * k a b c)))) ≤
+    (P.pair P fun a ↦ Mass.box Q R (fun b c ↦ k a.1 b c * k a.2 b c)) := by
+  let inner (b : B) (c : C) (a : A) := h a b * g a c * k a b c
+  let F (a : A × A) (b : B) := h a.1 b * h a.2 b
+  let G (a : A × A) (c : C) := g a.1 c * g a.2 c
+  let H (a : A × A) (b : B) (c : C) := k a.1 b c * k a.2 b c
+  have step := remove_factor (q.pair r) (fun bc ↦ f bc.1 bc.2)
+    (fun bc ↦ P (inner bc.1 bc.2)) (fun bc ↦ hf bc.1 bc.2)
+  have e : (Q.pair R fun bc ↦ sq (P (inner bc.1 bc.2))) =
+      (P.pair P fun a ↦ Mass.mixed Q R (F a) (G a) (H a)) := by
+    simp only [Mass.expand P]
+    rw [(q.pair r).swap (P.pair P)]
+    apply (P.pair P).congr
+    intro a
+    apply Q.congr
+    intro b
+    rw [← R.scale]
+    apply R.congr
+    intro c
+    unfold inner F G H
+    ring
+  rw [e] at step
+  have u := sq_mono (sq_nonneg _) (sq_mono (sq_nonneg _) step)
+  refine Rat.le_trans u (Rat.le_trans ((p.pair p).fourth _) ?_)
+  apply (P.pair P).mono
+  intro a
+  exact remove_pair q r (F a) (G a) (fun b ↦ pair_weight (hh _ b) (hh _ b))
+    (fun c ↦ pair_weight (hg _ c) (hg _ c)) (H a)
+
+end Branching.ThreeReturns
+
+noncomputable section
+namespace Branching.ThreeReturns
+/-- One of three colors at each successive slot. -/
+abbrev Coloring := List (Fin 3)
+
+/-- The uniform law on colorings. Membership outside a fixed color has parameter 2/3. -/
+def mean : ℕ → (Coloring → ℝ) → ℝ
+  | 0, f => f []
+  | n+1, f => (mean n (fun s ↦ f (0::s)) + mean n (fun s ↦ f (1::s)) +
+      mean n (fun s ↦ f (2::s))) / 3
+
+/-- Number of differing positions in the common length of two lists. -/
+def dist : Coloring → Coloring → ℝ
+  | i::s, j::t => (if i = j then 0 else 1) + dist s t
+  | _,_ => 0
+
+/-- A pointwise upper bound with constant slack survives the uniform average. -/
+theorem mean_le {n : ℕ} {f g : Coloring → ℝ} {u : ℝ}
+    (h : ∀ s, s.length = n → f s ≤ g s + u) : mean n f ≤ mean n g + u := by
+  induction n generalizing f g with
+  | zero => exact h [] rfl
+  | succ n ih =>
+    have a (i : Fin 3) := ih (f:=fun s ↦ f (i::s)) (g:=fun s ↦ g (i::s))
+      (fun s e ↦ h _ (by simp [e]))
+    simp only [mean]
+    linarith [a 0,a 1,a 2]
+
+/-- Uniform averaging respects affine combinations of payoffs. -/
+theorem mean_affine (n : ℕ) (f g : Coloring → ℝ) (a b c : ℝ) :
+    mean n (fun s ↦ a*f s + b*g s + c) = a*mean n f + b*mean n g + c := by
+  induction n generalizing f g with
+  | zero => rfl
+  | succ n ih =>
+    have e (i : Fin 3) := ih (fun s ↦ f (i::s)) (fun s ↦ g (i::s))
+    simp only [mean,e]
+    ring
+
+/-- The variance of a one-Lipschitz payoff on colorings is at most the slot count. -/
+theorem color_variance (n : ℕ) (f : Coloring → ℝ)
+    (lip : ∀ s t, s.length = n → t.length = n → f s ≤ f t + dist s t) :
+    mean n (fun s ↦ f s ^ 2) ≤ mean n f ^ 2 + n := by
+  induction n generalizing f with
+  | zero => simp [mean]
+  | succ n ih =>
+    let g (i : Fin 3) (s : Coloring) := f (i::s)
+    have a (i : Fin 3) := ih (g i) (by
+      intro s t u v
+      simpa [dist,g] using lip (i::s) (i::t) (by simp [u]) (by simp [v]))
+    have dz (s : Coloring) : dist s s = 0 := by
+      induction s with
+      | nil => rfl
+      | cons _ _ ih' => simp [dist,ih']
+    have b (i j : Fin 3) : mean n (g i) ≤ mean n (g j) + 1 := by
+      apply mean_le
+      intro s u
+      have t := lip (i::s) (j::s) (by simp [u]) (by simp [u])
+      by_cases e : i = j
+      · rw [e]; linarith
+      · simpa [g,dist,dz,e] using t
+    have c (i j : Fin 3) : (mean n (g i) - mean n (g j)) ^ 2 ≤ 1 := by
+      nlinarith [mul_nonneg (by linarith [b i j] : 0 ≤ 1-(mean n (g i)-mean n (g j)))
+        (by linarith [b j i] : 0 ≤ 1+(mean n (g i)-mean n (g j)))]
+    simp only [mean,Nat.cast_succ]
+    dsimp [g] at a c
+    linarith [a 0,a 1,a 2,c 0 1,c 1 2,c 0 2]
+
+/-- Mean distance to a family of probability at least one eighth. -/
+theorem distance_bound (n : ℕ) (f : Coloring → ℝ) (bad : Coloring → Prop)
+    [DecidablePred bad]
+    (mass : 1/8 ≤ mean n (fun s ↦ if bad s then 1 else 0))
+    (zero : ∀ s, s.length = n → bad s → f s = 0)
+    (lip : ∀ s t, s.length = n → t.length = n → f s ≤ f t + dist s t) :
+    mean n f ^ 2 ≤ 8 * n := by
+  let u := mean n f
+  let b (s : Coloring) : ℝ := if bad s then 1 else 0
+  have v := mean_le (n:=n) (f:=fun s ↦ u^2*b s + 0*b s + 0)
+    (g:=fun s ↦ 1 * f s ^ 2 + (-2*u)*f s + u^2) (u:=0) (by
+      intro s l
+      by_cases e : bad s
+      · simp [b,e,zero _ l e]
+      · simp [b,e]; nlinarith [_root_.sq_nonneg (f s-u)])
+  rw [mean_affine,mean_affine n (fun s ↦ f s ^ 2) f] at v
+  have w := mul_le_mul_of_nonneg_left (show 1/8 ≤ mean n b from mass) (_root_.sq_nonneg u)
+  dsimp [u] at v w
+  linarith [color_variance n f lip]
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Finset
+open scoped Classical
+
+/-- A coloring has distance zero to itself. -/
+theorem dist_self (x : Coloring) : dist x x = 0 := by
+  induction x with
+  | nil => rfl
+  | cons _ _ ih => simp [dist,ih]
+
+/-- A count of changed slots is nonnegative. -/
+theorem dist_nn (x y : Coloring) : 0 ≤ dist x y := by
+  induction x generalizing y with
+  | nil => simp [dist]
+  | cons i x ih =>
+    cases y with
+    | nil => simp [dist]
+    | cons j y =>
+      rw [dist]
+      exact add_nonneg (by split <;> norm_num) (ih _)
+
+/-- Hamming distance on lists of the same length satisfies the triangle inequality. -/
+theorem triangle (x y z : Coloring) (e : x.length = y.length) :
+    dist x z ≤ dist x y + dist y z := by
+  induction x generalizing y z with
+  | nil => simp [dist]; exact dist_nn y z
+  | cons i x ih =>
+    cases y with
+    | nil => simp at e
+    | cons j y =>
+      cases z with
+      | nil =>
+        simp only [show dist (i::x) [] = 0 from rfl,show dist (j::y) [] = 0 from rfl,add_zero]
+        exact dist_nn _ _
+      | cons k z =>
+        have h := ih y z (by simpa using e)
+        simp only [dist]
+        split_ifs <;> first | linarith | grind
+
+/-- Select a closest member of a bad family. For a disclosure set use its preimage
+in the length-n colorings under deletion of the chosen color. All comparisons then
+have equal lengths. Recoloring a slot changes its disclosure status at most once. -/
+theorem nearest (n : ℕ) (B : Finset Coloring)
+    (mass : 1/8 ≤ mean n (fun x ↦ if x ∈ B then 1 else 0)) :
+    ∃ choose : Coloring → Coloring,
+      (∀ x, choose x ∈ B ∧ ∀ y ∈ B, dist x (choose x) ≤ dist x y) ∧
+      mean n (fun x ↦ dist x (choose x)) ^ 2 ≤ 8*n := by
+  have ne : B.Nonempty := by
+    by_contra h
+    rw [Finset.not_nonempty_iff_eq_empty.mp h] at mass
+    have z : mean n (fun _ ↦ 0) = 0 := by
+      clear mass h
+      induction n with
+      | zero => rfl
+      | succ n ih => simp [mean,ih]
+    norm_num [z] at mass
+  choose f good opt using fun x : Coloring ↦ B.exists_min_image (dist x) ne
+  refine ⟨f,fun s ↦ ⟨good s,opt s⟩,?_⟩
+  apply distance_bound n _ (fun x ↦ x ∈ B) mass
+  · intro s _ mem
+    exact le_antisymm ((opt s s mem).trans_eq (dist_self s)) (dist_nn _ _)
+  intro s t hs ht
+  exact (opt s (f t) (good t)).trans
+    ((triangle s t (f t) (hs.trans ht.symm)).trans_eq (add_comm _ _))
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Finset
+open scoped Classical
+variable {I Z : Type}
+
+/-- Multiply the chosen row signs, retaining all repetitions in the word. -/
+def wordSign (v : I → Z → ℝ) {n : ℕ} (s : Fin n → I) (z : Z) : ℝ :=
+  ∏ i, v (s i) z
+
+/-- The binary sum of the chosen rows induces the trivial character. -/
+def vanishes (v : I → Z → ℝ) {n : ℕ} (s : Fin n → I) : Prop :=
+  ∀ z, wordSign v s z = 1
+
+/-- A nontrivial word character cancels under a translation of the column vector. -/
+theorem row_orthogonal [Fintype Z] [AddGroup Z] (v : I → Z → ℝ)
+    (add : ∀ i x y, v i (x+y) = v i x * v i y)
+    {n : ℕ} (s : Fin n → I) :
+    ∑ z, wordSign v s z = if vanishes v s then (Fintype.card Z : ℝ) else 0 := by
+  by_cases e : vanishes v s
+  · simp [e,show ∀ z, wordSign v s z = 1 from e]
+  rw [ite_eq_right e]
+  unfold vanishes at e
+  obtain ⟨y,h⟩ := not_forall.mp e
+  have eq := Equiv.sum_comp (Equiv.addRight y) (wordSign v s)
+  change (∑ z, wordSign v s (z+y)) = _ at eq
+  have step (z) : wordSign v s (z+y) = wordSign v s z * wordSign v s y := by
+    simp only [wordSign,add,Finset.prod_mul_distrib]
+  simp only [step,←sum_mul] at eq
+  by_contra ne
+  exact h (mul_left_cancel₀ ne (eq.trans (mul_one _).symm))
+
+/-- Expanding the n-th power counts words with identically trivial character.
+For n = 4t and nonempty I, divide by the group order and the number of words
+to obtain the normalized row moment. -/
+theorem row_moment [Fintype I] [Fintype Z] [AddGroup Z] (v : I → Z → ℝ)
+    (add : ∀ i x y, v i (x+y) = v i x * v i y)
+    (n : ℕ) :
+    (∑ z, (∑ i, v i z)^n) =
+    (Fintype.card Z : ℝ) * (univ.filter (fun s : Fin n → I ↦ vanishes v s)).card := by
+  have h (z : Z) : (∑ i, v i z)^n = ∑ s : Fin n → I, wordSign v s z := by
+    simpa [wordSign] using (Fintype.prod_sum (fun _ : Fin n ↦ fun i ↦ v i z))
+  simp_rw [h]
+  rw [sum_comm]
+  simp_rw [row_orthogonal v add]
+  rw [←sum_filter,sum_const,nsmul_eq_mul,mul_comm]
+
+end Branching.ThreeReturns
+end
+
+namespace Branching.ThreeReturns
+open Real
+
+/-- Inverting the comparison of the two moments costs no logarithmic factor. -/
+theorem square_root_rate {N T : ℕ} {c G t : ℝ} (n : 0 < N) (c₀ : 0 < c)
+    (width : 4*c^2 ≤ G) (live : 0 < t)
+    (comparison : exp (-(c^2 * ((T:ℝ)/N + 1)^2 * t)) ≤ exp (-(G*t))) :
+    N * √G / (2*c) ≤ T := by
+  have u := exp_le_exp.mp comparison
+  have w : G ≤ c^2 * ((T:ℝ)/N + 1)^2 :=
+    le_of_mul_le_mul_right (by linarith) live
+  have v : √G ≤ c * ((T:ℝ)/N+1) :=
+    Real.sqrt_le_iff.mpr ⟨by positivity,by rw [mul_pow]; exact w⟩
+  have l : 2*c ≤ √G := by
+    rw [Real.le_sqrt (by positivity) (by linarith [_root_.sq_nonneg c])]
+    nlinarith
+  have k : √G ≤ 2*c*((T:ℝ)/N) := by linarith
+  rw [div_le_iff₀ (by positivity)]
+  rw [←mul_div_assoc,le_div_iff₀ (by positivity)] at k
+  linarith
+end Branching.ThreeReturns
+
+namespace Branching.ThreeReturns
+open Finset
+
+/-- Pass to a uniform mask of prescribed size. The loss is at most two bits,
+independent of the ambient number of coordinates. -/
+theorem prescribed_size {n t : ℕ} (p h : ℕ → ℝ) (ht : 0 < t)
+    (pos : ∀ i ∈ range (n+1), 0 ≤ p i) (mass : ∑ i ∈ range (n+1), p i = 1)
+    (variance : ∑ i ∈ range (n+1), p i * ((i:ℝ)-t/2)^2 ≤ (t:ℝ)/2)
+    (more : Monotone h) (nn : 0 ≤ h t) (cap : ∀ i ∈ range (n+1), h i ≤ i) :
+    ∑ i ∈ range (n+1), p i * h i ≤ h t + 2 := by
+  have tp : 0 < (t:ℝ) := by positivity
+  have step (i : ℕ) (mem : i ∈ range (n+1)) :
+      h i ≤ h t + 4/(t:ℝ) * ((i:ℝ)-t/2)^2 := by
+    rcases le_total i t with hi|hi
+    · exact (more hi).trans (le_add_of_nonneg_right (by positivity))
+    have v : (t:ℝ) ≤ i := by exact_mod_cast hi
+    have b : (i:ℝ) ≤ 4/(t:ℝ) * ((i:ℝ)-t/2)^2 := by
+      rw [div_mul_eq_mul_div,le_div_iff₀ tp]
+      nlinarith [mul_nonneg (sub_nonneg.mpr v) (show 0 ≤ 4*(i:ℝ)-t by linarith)]
+    exact (cap i mem).trans (b.trans (le_add_of_nonneg_left nn))
+  have w : ∑ i ∈ range (n+1), p i * h i ≤
+      ∑ i ∈ range (n+1), (p i * h t + 4/(t:ℝ) * (p i * ((i:ℝ)-t/2)^2)) := by
+    refine sum_le_sum (fun i hi ↦ ?_)
+    exact (mul_le_mul_of_nonneg_left (step i hi) (pos i hi)).trans_eq (by ring)
+  rw [sum_add_distrib,←sum_mul,←mul_sum,mass,one_mul] at w
+  refine w.trans (add_le_add le_rfl ?_)
+  rw [div_mul_eq_mul_div,div_le_iff₀ tp]
+  linarith
+
+end Branching.ThreeReturns
+
+noncomputable section
+namespace Branching.Program.Protection.Schedule
+open Real Set ClockEntropy
+set_option exponentiation.threshold 600
+variable {n p : ℕ} (M : Model n p)
+
+/-- Monotonicity for the normalized entropy, including the retention endpoint. -/
+theorem density_mono (hU : 0 < M.U.card) {s a b : ℝ} (hs : 0 ≤ s) (ab : a ≤ b)
+    (nb : b ≤ 0) : M.F s (exp a) ≤ M.F s (exp b) := by
+  rcases ab.eq_or_lt with e|lt
+  · rw [e]
+  obtain ⟨x,hx,h⟩ := exists_hasDerivAt_eq_slope
+    (fun u ↦ M.F s (exp u)) (fun u ↦ M.G s (exp u)) lt
+    (fun u _ ↦ (M.derivative hU s u).continuousAt.continuousWithinAt)
+    (fun u _ ↦ M.derivative hU s u)
+  have nn := (M.bounds hs (exp_pos x) (exp_le_one_iff.mpr (hx.2.le.trans nb)) hU).2.2
+  rw [h] at nn
+  have hh := (le_div_iff₀ (sub_pos.mpr lt)).mp nn
+  linarith
+
+/-- Start the dyadic schedule at a time chosen backwards from T. The two output
+parameters are specified before any clock, report or mask is sampled.
+The density and entropy exponents 274 and 155 add ten to the exponents 264 and 145
+in the iteration, since rounding the number of doublings costs a factor of 1024. -/
+theorem prescribedTime {K T θ : ℝ} (nU : 0 < M.U.card) (hk : 0 < K)
+    (big : 1 ≤ 16*K*T) (ht : 0 < θ) (cap : θ ≤ 1)
+    (bu : av M.X (fun x ↦ ∑ k ∈ M.U, M.degree x k) ≤ K*M.U.card)
+    (init : 8*M.delta ≤ M.size θ * exp (-(2^274*(K*T)^2))) :
+    exp (-(2^155*(K*T)^2)) ≤ M.F T θ := by
+  obtain ⟨k,lo,hi⟩ := choose big
+  have l : (4:ℝ)^k ≤ 1024*(K*T)^2 := by
+    have e := pow_le_pow_left₀ (by positivity : (0:ℝ) ≤ 2^k) hi 2
+    rw [← pow_mul,mul_comm k,pow_mul,show (2:ℝ)^2=4 by norm_num] at e
+    linarith only [e]
+  have tp : 0 < T := by
+    by_contra! ne
+    linarith [mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 16*K by positivity) ne]
+  let v := T/2^k
+  let a := log θ + -(2^274*(K*T)^2)
+  have neg : log θ ≤ 0 := log_nonpos ht.le cap
+  have a₀ : a ≤ 0 := add_nonpos neg (by exact neg_nonpos.mpr (by positivity))
+  have vp : 0 < v := by unfold v; positivity
+  have m : 0 < M.size (exp a) := by unfold Model.size; positivity
+  have u : 8*M.delta ≤ M.size (exp a) := by
+    unfold a Model.size
+    rw [exp_add,exp_log ht,←mul_assoc]
+    exact init
+  have i : 1/2 ≤ M.F v (exp a) := by
+    have j := meanStart M vp.le (exp_pos a).le (exp_le_one_iff.mpr a₀) bu
+    have r : 3*v*K ≤ 3/16 := by
+      unfold v
+      rw [←mul_div_assoc,div_mul_eq_mul_div,div_le_iff₀ (by positivity)]
+      linarith
+    rw [Model.F,le_div_iff₀ m]
+    linarith only [j,u,m,mul_le_mul_of_nonneg_right r m.le]
+  have room : a+2^264*4^k ≤ log θ := by unfold a; linarith only [l]
+  obtain ⟨x,hx,f⟩ := iterate M (k:=k) nU vp neg room i
+  rw [show 2^k*v = T by unfold v; field_simp] at f
+  have h := density_mono M nU tp.le hx.2 neg
+  rw [exp_log ht] at h
+  exact (exp_le_exp.mpr (by linarith only [l])).trans (f.trans h)
+
+end Branching.Program.Protection.Schedule
+end
+
+/-! ## Simple-pole trace sums and the early volume of the deterministic evaluator -/
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+/-- The degree cap on coefficients in the auxiliary indeterminate. -/
+def width (d : ℕ) (p : F[X][X]) := ∀ j, (p.coeff j).natDegree ≤ d
+
+variable {a b : ℕ} {p q : F[X][X]}
+
+/-- Relax the coefficient bound. -/
+theorem width.mono (h : width a p) (le : a ≤ b) : width b p :=
+  fun j ↦ (h j).trans le
+
+/-- Addition preserves a common coefficient bound. -/
+theorem width.add (h : width a p) (k : width a q) : width a (p+q) := by
+  intro j
+  rw [coeff_add]
+  exact (natDegree_add_le _ _).trans (max_le (h _) (k _))
+
+/-- Subtraction preserves a common coefficient bound. -/
+theorem width.sub (h : width a p) (k : width a q) : width a (p-q) := by
+  intro j
+  rw [coeff_sub]
+  exact (natDegree_sub_le _ _).trans (max_le (h _) (k _))
+
+/-- The coefficient bound is subadditive under multiplication. -/
+theorem width.mul (h : width a p) (k : width b q) : width (a+b) (p*q) := by
+  intro j
+  rw [coeff_mul]
+  exact natDegree_sum_le_of_forall_le _ _ fun i _ ↦
+    (natDegree_mul_le).trans (Nat.add_le_add (h _) (k _))
+
+/-- Regard an ordinary polynomial as constant in the second variable. -/
+theorem width.const {x : F[X]} (hx : x.natDegree ≤ a) : width a (C x) := by
+  intro j
+  rw [coeff_C]
+  split <;> simp [hx]
+
+/-- Bound a power by repeated multiplication. -/
+theorem width.pow (h : width a p) (n : ℕ) : width (n*a) (p^n) := by
+  induction n with
+  | zero =>
+    rw [pow_zero,←C_1]
+    exact width.const (by simp)
+  | succ n ih => rw [pow_succ,Nat.succ_mul]; exact ih.mul h
+
+/-- A finite sum preserves a common coefficient bound. -/
+theorem width.sum {I : Type} {s : Finset I} {f : I → F[X][X]}
+    (h : ∀ i ∈ s, width a (f i)) : width a (∑ i ∈ s, f i) := by
+  intro j
+  rw [finsetSum_coeff]
+  exact natDegree_sum_le_of_forall_le _ _ fun i hi ↦ h i hi _
+
+/-- Express the second argument as the first plus a formal increment. -/
+def shift (p : F[X]) : F[X][X] :=
+  ∑ i ∈ range (p.natDegree+1), C (C (p.coeff i)) * (C X + X)^i
+
+/-- Translation does not increase the bound on coefficient degrees. -/
+theorem shift_width {f : F[X]} (hf : f.natDegree ≤ a) : width a (shift f) := by
+  refine width.sum (fun i hi ↦ ?_)
+  have u : width 1 (X : F[X][X]) := by
+    intro j
+    rw [coeff_X]
+    split <;> simp
+  have v : width 1 (C (X : F[X])) := width.const (by simp)
+  have w : width 0 (C (C (f.coeff i))) := width.const (by simp)
+  exact (w.mul ((v.add u).pow i)).mono (by simp at hi ⊢; omega)
+
+/-- Set the formal increment to the Frobenius displacement. -/
+def specialize (n : ℕ) : F[X][X] →+* F[X] := evalRingHom (X^n-X)
+
+/-- Specializing a translated polynomial gives composition with a power. -/
+theorem shift_spec (n : ℕ) (p : F[X]) : specialize n (shift p) = p.comp (X^n) := by
+  have e (x : F[X]) : specialize n (C x) = x := by simp [specialize]
+  have h : specialize n (X : F[X][X]) = X^n-X := by simp [specialize]
+  conv => rhs; lhs; rw [as_sum_range_C_mul_X_pow p]
+  simp only [shift,map_sum,map_mul,e,map_pow,map_add,h,add_sub_cancel,
+    Polynomial.sum_comp,mul_comp,C_comp,pow_comp,X_comp]
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable {k j n d : ℕ}
+
+/-- The two ranges of monomial exponents in the interpolation rectangle. -/
+abbrev Grid (k j : ℕ) := Fin k × Fin j
+
+/-- Exponent of a specialized monomial in the local parameter. -/
+def index (n : ℕ) (t : Grid k j) := t.1.val + n*t.2.val
+
+/-- A polynomial with given coefficients in the basis centered at a pole. -/
+def rectangle (a : F) (u : Grid k j → F) : F[X][X] :=
+  ∑ t, C (C (u t)) * C (X-C a)^t.1.val * (C (X-C a)+X)^t.2.val
+
+/-- Bound coefficient degrees by the sum of the two side lengths. -/
+theorem rect_width (a : F) (u : Grid k j → F) (h : k+j ≤ d+2) :
+    width d (rectangle a u) := by
+  refine width.sum (fun t _ ↦ ?_)
+  have c : width 0 (C (C (u t))) := width.const (by simp)
+  have x : width 1 (C (X-C a)) := width.const (by simp)
+  have z : width 1 (X : F[X][X]) := by intro i; rw [coeff_X]; split <;> simp
+  exact ((c.mul (x.pow _)).mul ((x.add z).pow _)).mono
+    (by simp; have := t.1.isLt; have := t.2.isLt; omega)
+
+/-- The map from the coefficient grid to polynomials is additive. -/
+theorem rect_sub (a : F) (u v : Grid k j → F) :
+    rectangle a (u-v) = rectangle a u - rectangle a v := by
+  simp only [rectangle,Pi.sub_apply,map_sub,sub_mul,sum_sub_distrib]
+
+/-- Specialization fixes the coefficient ring. -/
+theorem sp_const (n : ℕ) (x : F[X]) : specialize n (C x) = x := by simp [specialize]
+
+/-- Compute all exponents after specializing at a field point. -/
+theorem rect_spec [CharP F 2] {m : ℕ} (a : F) (ha : a^(2^m) = a)
+    (u : Grid k j → F) :
+    specialize (2^m) (rectangle a u) = ∑ t, C (u t) * (X-C a)^index (2^m) t := by
+  have h : specialize (2^m) (C (X-C a)+X) = (X-C a)^(2^m) := by
+    rw [map_add,sp_const,sub_pow_char_pow X (C a) m (p:=2),←map_pow,ha]
+    have v : specialize (2^m) (X : F[X][X]) = X^(2^m)-X := by simp [specialize]
+    rw [v]; ring
+  rw [rectangle,map_sum]
+  apply sum_congr rfl
+  intro t _
+  rw [map_mul,map_mul,map_pow,map_pow,h,sp_const,sp_const,index,pow_add,pow_mul,mul_assoc]
+
+/-- Bound the degree of a specialized rectangle. -/
+theorem rect_degree [CharP F 2] {m : ℕ} (a : F) (ha : a^(2^m) = a)
+    (u : Grid k j → F) :
+    (specialize (2^m) (rectangle a u)).natDegree ≤ k + 2^m*(j-1) := by
+  rw [rect_spec a ha]
+  refine natDegree_sum_le_of_forall_le _ _ fun t _ ↦ ?_
+  refine (natDegree_C_mul_le _ _).trans ?_
+  rw [natDegree_pow,natDegree_X_sub_C,mul_one]
+  exact Nat.add_le_add t.1.isLt.le (Nat.mul_le_mul_left _ (by omega))
+
+/-- The lower exponent can be recovered modulo the field size. -/
+theorem index_unique (h : k ≤ n) : Function.Injective (index (k:=k) (j:=j) n) := by
+  intro t u e
+  have lt (x : Grid k j) : x.1.val < n := x.1.isLt.trans_le h
+  have g (x : Grid k j) : index n x / n = x.2.val := by
+    rw [index,add_comm,Nat.mul_add_div (show 0 < n by have := lt x; omega),
+      Nat.div_eq_of_lt (lt x),add_zero]
+  have b : t.2 = u.2 := Fin.ext (by rw [←g t,←g u,e])
+  rw [index,index,b] at e
+  exact Prod.ext (Fin.ext (Nat.add_right_cancel e)) b
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable [CharP F 2] {m k j : ℕ} {a : F}
+/-- The first nonzero term has order in the lower half of the residue classes. -/
+theorem rect_order (ha : a^(2^m) = a) (hk : k ≤ 2^m) {u : Grid k j → F}
+    (nu : u ≠ 0) :
+    specialize (2^m) (rectangle a u) ≠ 0 ∧
+    rootMultiplicity a (specialize (2^m) (rectangle a u)) % (2^m) < k := by
+  let P := specialize (2^m) (rectangle a u)
+  let Q := P.comp (X+C a)
+  have e (i : ℕ) : Q.coeff i =
+      ∑ t, if i = index (2^m) t then u t else 0 := by
+    unfold Q P
+    rw [rect_spec a ha,Polynomial.sum_comp,finsetSum_coeff]
+    apply sum_congr rfl
+    intro t _
+    rw [mul_comp,C_comp,pow_comp,sub_comp,X_comp,C_comp,add_sub_cancel_right,
+        coeff_C_mul_X_pow]
+  have g : Q ≠ 0 := by
+    intro bad
+    apply nu
+    funext t
+    have c := e (index (2^m) t)
+    rw [bad,coeff_zero,sum_eq_single t,ite_eq_left rfl] at c
+    · exact c.symm
+    · intro i _ ne
+      exact ite_eq_right (fun eq ↦ ne (index_unique hk eq.symm))
+    · simp
+  have z : P ≠ 0 := fun b ↦ g (by simp [Q,b])
+  refine ⟨z,?_⟩
+  rw [rootMultiplicity_eq_natTrailingDegree]
+  change Q.natTrailingDegree % (2^m) < k
+  have w := coeff_natTrailingDegree_ne_zero.mpr g
+  rw [e] at w
+  obtain ⟨i,_,hi⟩ := exists_ne_zero_of_sum_ne_zero w
+  split at hi
+  next hv =>
+    rw [hv,index,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt (i.1.isLt.trans_le hk)]
+    exact i.1.isLt
+  next => contradiction
+
+/-- A pole shifts the two possible orders into disjoint residue classes. -/
+theorem rect_nonzero (ha : a^(2^m) = a) (hk : k+k = 2^m)
+    {d t : F[X]} (hd : d ≠ 0) (dd : rootMultiplicity a d = k)
+    (ht : t.eval a ≠ 0) (u v : Grid k j → F) (ne : u ≠ 0 ∨ v ≠ 0) :
+    specialize (2^m) (rectangle a u) * d - specialize (2^m) (rectangle a v) * t ≠ 0 := by
+  have nt : t ≠ 0 := fun e ↦ ht (by simp [e])
+  have h₁ (w : Grid k j → F) := @rect_order F _ _ m k j a ha (by omega) w
+  intro h
+  rw [sub_eq_zero] at h
+  have h₂ (w : Grid k j → F) :
+      specialize (2^m) (rectangle a w) = 0 ↔ w = 0 := by
+    constructor
+    · intro e
+      by_contra y
+      exact (h₁ w y).1 e
+    · rintro rfl
+      simp [rectangle]
+  have eq : u = 0 ↔ v = 0 := by
+    rw [← h₂ u,← h₂ v,← mul_eq_zero_iff_right hd,h,mul_eq_zero_iff_right nt]
+  have a₁ : u ≠ 0 := by tauto
+  have b₁ : v ≠ 0 := by tauto
+  obtain ⟨ua,ia⟩ := h₁ u a₁
+  obtain ⟨vb,ib⟩ := h₁ v b₁
+  have f := congrArg (fun p ↦ rootMultiplicity a p % (2^m)) h
+  simp only [rootMultiplicity_mul (mul_ne_zero ua hd),
+    rootMultiplicity_mul (mul_ne_zero vb nt),dd,rootMultiplicity_eq_zero ht,add_zero] at f
+  rw [Nat.add_mod,Nat.mod_eq_of_lt (show k < 2^m by omega),
+    Nat.mod_eq_of_lt (show rootMultiplicity a _ % (2^m)+k < 2^m by
+      exact (Nat.add_lt_add_right ia k).trans_eq hk)] at f
+  omega
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable {j k M b : ℕ}
+
+/-- The finite set of coefficients constrained by interpolation. -/
+def lowCoeffs (M b : ℕ) (p : F[X][X]) (i : Grid M b) :=
+  (p.coeff i.1.val).coeff i.2.val
+
+/-- Coincidence on the grid forces divisibility by the increment power. -/
+theorem low_zero {u v : F[X][X]} (h : lowCoeffs M (b+1) u = lowCoeffs M (b+1) v)
+    (w : width b (u-v)) : X^M ∣ (u-v) := by
+  apply X_pow_dvd_iff.mpr
+  intro i hi
+  ext d
+  by_cases hd : d ≤ b
+  · have t := congrFun h (⟨i,hi⟩,⟨d,by omega⟩)
+    rw [coeff_sub,coeff_sub,coeff_zero,sub_eq_zero]
+    exact t
+  · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (w i) (by omega)),coeff_zero]
+
+/-- Two coefficient arrays agreeing on all constraints give a nontrivial solution. -/
+theorem interpolate [Fintype F] (a : F) {A B : F[X][X]} (u : width b A)
+    (v : width b B) (large : M*(k+j+b+1) < k*j + k*j) :
+    ∃ s t : Grid k j → F, (s ≠ 0 ∨ t ≠ 0) ∧
+        X^M ∣ rectangle a s * A - rectangle a t * B := by
+  let V := Grid k j → F
+  let Q := Fintype.card F
+  let P (p : V × V) := rectangle a p.1 * A - rectangle a p.2 * B
+  have count : Fintype.card (Grid M (k+j+b+1) → F) < Fintype.card (V × V) := by
+    have c : 1 < Q := Fintype.one_lt_card
+    simp only [V,Grid,Fintype.card_prod,Fintype.card_fun,Fintype.card_fin,←pow_add]
+    exact pow_lt_pow_right₀ c large
+  obtain ⟨x,y,ne,eq⟩ := Fintype.exists_ne_map_eq_of_card_lt
+    (fun x ↦ lowCoeffs M (k+j+b+1) (P x)) count
+  have good (x : V × V) : width (k+j+b) (P x) :=
+    ((rect_width a x.1 (by omega : k+j ≤ k+j+2)).mul u).sub
+      ((rect_width a x.2 (by omega : k+j ≤ k+j+2)).mul v)
+  have div := low_zero eq ((good x).sub (good y))
+  refine ⟨x.1-y.1,x.2-y.2,?_,?_⟩
+  · by_contra! bad
+    exact ne (Prod.ext (sub_eq_zero.mp bad.1) (sub_eq_zero.mp bad.2))
+  · rw [rect_sub,rect_sub,sub_mul,sub_mul,sub_sub_sub_comm]
+    exact div
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable {M m : ℕ} {x : F} {p q : F[X]}
+
+/-- The polynomial agrees with its value to the specified multiplicity. -/
+def flat (M : ℕ) (x : F) (p : F[X]) :=
+  (X-C x)^M ∣ p-C (p.eval x)
+
+/-- Products of locally constant polynomials remain locally constant. -/
+theorem flat.mul (u : flat M x p) (v : flat M x q) : flat M x (p*q) := by
+  unfold flat
+  rw [eval_mul,map_mul,show p*q-C (eval x p)*C (eval x q) =
+       (p-C (eval x p))*q+C (eval x p)*(q-C (eval x q)) by ring]
+  exact dvd_add (dvd_mul_of_dvd_left u _) (dvd_mul_of_dvd_right v _)
+
+/-- Sums preserve agreement to a prescribed order. -/
+theorem flat.add (u : flat M x p) (v : flat M x q) : flat M x (p+q) := by
+  unfold flat
+  rw [eval_add,map_add,show p+q-(C (eval x p)+C (eval x q)) =
+       (p-C (eval x p))+(q-C (eval x q)) by ring]
+  exact dvd_add u v
+
+/-- Constants agree to every order. -/
+theorem flat.const (t : F) : flat M x (C t) := by simp [flat]
+
+/-- Sum the local congruences. -/
+theorem flat.sum (s : Finset ℕ) (f : ℕ → F[X]) (h : ∀ i ∈ s, flat M x (f i)) :
+    flat M x (∑ i ∈ s, f i) := by
+  induction s using Finset.induction_on with
+  | empty => simp [flat]
+  | @insert i s hi ih =>
+    rw [sum_insert hi]
+    exact (h i (by simp)).add (ih (fun j hj ↦ h j (by simp [hj])))
+
+/-- Local agreement at a zero gives the required divisibility. -/
+theorem flat.zero (h : flat M x p) (e : p.eval x = 0) : (X-C x)^M ∣ p := by
+  simpa [flat,e] using h
+
+variable [CharP F 2]
+/-- A sufficiently high Frobenius power has no low order variation. -/
+theorem flat.frob (x : F) (p : F[X]) (h : M ≤ 2^m) : flat M x (p^(2^m)) := by
+  unfold flat
+  rw [eval_pow,map_pow,←sub_pow_char_pow _ _ m (p:=2)]
+  exact (pow_dvd_pow _ h).trans (pow_dvd_pow_of_dvd X_sub_C_dvd_sub_C_eval _)
+
+/-- Composition with Frobenius is constant to low order at a field point. -/
+theorem flat.lift (h : M ≤ 2^m) (hx : x^(2^m) = x) (p : F[X]) :
+    flat M x (p.comp (X^(2^m))) := by
+  have d : (X-C x).comp (X^(2^m)) ∣ (p-C (p.eval x)).comp (X^(2^m)) := by
+    obtain ⟨w,e⟩ := X_sub_C_dvd_sub_C_eval (a:=x) (p:=p)
+    rw [e,mul_comp]
+    exact dvd_mul_right _ _
+  rw [sub_comp,sub_comp,C_comp,C_comp,X_comp] at d
+  unfold flat
+  rw [eval_comp,eval_pow,eval_X,hx]
+  refine (pow_dvd_pow _ h).trans ?_
+  rw [sub_pow_char_pow _ _ _ (p:=2),←map_pow,hx]
+  exact d
+
+omit [CharP F 2] in
+/-- Sum the root multiplicities at distinct points. -/
+theorem vanishing_bound (s : Finset F) (hp : p ≠ 0) (m : ℕ)
+    (h : ∀ x ∈ s, (X-C x)^m ∣ p) : m*s.card ≤ p.natDegree := by
+  have u (x : F) (mem : x ∈ s) : m ≤ p.roots.count x := by
+    rw [count_roots]
+    exact (le_rootMultiplicity_iff hp).mpr (h x mem)
+  calc
+    _ = ∑ _x ∈ s, m := by simp [mul_comm]
+    _ ≤ ∑ x ∈ s, p.roots.count x := sum_le_sum u
+    _ ≤ ∑ x ∈ s ∪ p.roots.toFinset, p.roots.count x :=
+      sum_le_sum_of_subset_of_nonneg subset_union_left (by intros; omega)
+    _ = ∑ x ∈ p.roots.toFinset, p.roots.count x := by
+      symm
+      apply sum_subset subset_union_right
+      intro x _ hx
+      exact Multiset.count_eq_zero.mpr (fun h ↦ hx (Multiset.mem_toFinset.mpr h))
+    _ ≤ _ := by rw [Multiset.toFinset_sum_count_eq]; exact card_roots' _
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable [CharP F 2] {k m M j h : ℕ} {D L H : F[X]}
+
+/-- Pass the interpolation congruence to the specialized numerator at a nonpole. -/
+theorem jet (per : ∀ x : F, x^(2^m) = x) (mk : M ≤ k) (kk : k+k = 2^m)
+    (A B : F[X]) (x : F) (dx : D.eval x ≠ 0)
+    (hd : flat M x (D^k)) (hh : flat M x H)
+    (root : eval x (L*D^(k-M)+H) = 0)
+    (div : (X-C x)^M ∣ A*(D^M*(D^M).comp (X^(2^m))) -
+      B*(L*(D^M).comp (X^(2^m))-D^M*L.comp (X^(2^m))))
+    (ne : A*D^k - B*(L*D^(k-M)+H) ≠ 0) :
+    (X-C x)^M ∣ A*D^k-B*(L*D^(k-M)+H) := by
+  let E := (D^M).comp (X^(2^m))
+  let W := L.comp (X^(2^m))
+  have ex : E.eval x = D.eval x ^ M := by unfold E; rw [eval_comp,eval_pow,eval_pow,eval_X,per]
+  have wx : W.eval x = L.eval x := by unfold W; rw [eval_comp,eval_pow,eval_X,per]
+  have mlo : M ≤ 2^m := by omega
+  have flatE : flat M x E := flat.lift mlo (per x) _
+  have flatW : flat M x W := flat.lift mlo (per x) _
+  have dk : D^M * D^(k-M) = D^k := by rw [←pow_add,Nat.add_sub_of_le mk]
+  have v : (X-C x)^M ∣ E*H + W*D^k := by
+    apply ((flatE.mul hh).add (flatW.mul hd)).zero
+    rw [eval_add,eval_mul,eval_mul,ex,wx,←dk,eval_mul,eval_pow]
+    rw [eval_add,eval_mul] at root
+    linear_combination (D.eval x)^M * root
+  have u : (X-C x)^M ∣ (A*D^k-B*(L*D^(k-M)+H))*E := by
+    refine (dvd_sub (dvd_mul_of_dvd_left div (D^(k-M))) (dvd_mul_of_dvd_right v B)).trans ?_
+    apply dvd_of_eq
+    change (A*(D^M*E)-B*(L*E-D^M*W))*D^(k-M)-B*(E*H+W*D^k) = _
+    rw [←dk]; ring
+  have en : E.eval x ≠ 0 := by rw [ex]; exact pow_ne_zero _ dx
+  have en' : E ≠ 0 := fun e ↦ en (by simp [e])
+  have b := (le_rootMultiplicity_iff (mul_ne_zero ne en')).mpr u
+  rw [rootMultiplicity_mul (mul_ne_zero ne en'),rootMultiplicity_eq_zero en,add_zero] at b
+  exact (le_rootMultiplicity_iff ne).mp b
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable [CharP F 2] [Fintype F] {k m M j h : ℕ} {D L H : F[X]}
+
+/-- Combine interpolation, nonvanishing and root counting. -/
+theorem auxiliary (per : ∀ x : F, x^(2^m) = x)
+    (mk : M ≤ k) (kk : k+k = 2^m)
+    (dim : M*(k+j+(h*M+(h+1)*M)+1) < k*j + k*j)
+    (dd : D.natDegree ≤ h) (dl : L.natDegree ≤ (h+1)*M)
+    (dt : (L*D^(k-M)+H).natDegree ≤ (h+1)*k)
+    (fh : ∀ x : F, flat M x H) (fd : ∀ x : F, flat M x (D^k))
+    (a : F) (da : D^k ≠ 0) (ra : rootMultiplicity a (D^k) = k)
+    (na : eval a (L*D^(k-M)+H) ≠ 0)
+    (S : Finset F) (nz : ∀ x ∈ S, D.eval x ≠ 0)
+    (rt : ∀ x ∈ S, eval x (L*D^(k-M)+H) = 0) :
+    M*S.card ≤ k+2^m*(j-1)+(h+1)*k := by
+  have dm : (D^M).natDegree ≤ h*M := by
+    rw [natDegree_pow,mul_comm]
+    exact Nat.mul_le_mul_right _ dd
+  have dk : (D^k).natDegree ≤ (h+1)*k := by
+    rw [natDegree_pow,mul_comm]
+    exact Nat.mul_le_mul_right _ (by omega)
+  have x := width.const dm
+  have y := shift_width dm
+  have high := ((width.const dl).mul y).mono (le_of_eq (add_comm _ _))
+  have bound := high.sub (x.mul (shift_width dl))
+  have b : h*M+(h*M) ≤ h*M+(h+1)*M :=
+    Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _
+  obtain ⟨u,v,ne,div⟩ := interpolate a ((x.mul y).mono b) bound dim
+  let A := specialize (2^m) (rectangle a u)
+  let B := specialize (2^m) (rectangle a v)
+  have nn := rect_nonzero (per a) kk da ra na u v ne
+  apply (vanishing_bound S nn M ?_).trans
+  · apply (natDegree_sub_le _ _).trans
+    exact max_le (natDegree_mul_le.trans (Nat.add_le_add (rect_degree a (per a) u) dk))
+      (natDegree_mul_le.trans (Nat.add_le_add (rect_degree a (per a) v) dt))
+  intro x hx
+  have e := _root_.map_dvd (specialize (2^m) (F:=F)) div
+  have g : specialize (2^m) (X : F[X][X]) = X^(2^m)-X := by simp [specialize]
+  simp only [map_pow,g,map_sub,map_mul,sp_const,shift_spec] at e
+  have f : X-C x ∣ (X^(2^m)-X : F[X]) := by
+    rw [dvd_iff_isRoot,IsRoot.def,eval_sub,eval_pow,eval_X,per,sub_self]
+  exact jet per mk kk A B x (nz x hx) (fd x) (fh x) (rt x hx)
+    ((pow_dvd_pow_of_dvd f M).trans e) nn
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable {m M h : ℕ} {P D : F[X]}
+
+/-- One term in the trace after clearing the common denominator. -/
+def term (P D : F[X]) (k i : ℕ) := P^(2^i) * D^(k-2^i)
+
+/-- Low Frobenius powers with the smaller denominator. -/
+def smallPart (P D : F[X]) (M m : ℕ) :=
+  ∑ i ∈ range (m+1) with 2^i < M, term P D M i
+
+/-- High Frobenius powers and the chosen trace value. -/
+def largePart (P D : F[X]) (M m : ℕ) (c : F) :=
+  (∑ i ∈ range (m+1) with ¬ 2^i < M, term P D (2^m) i) + C c * D^(2^m)
+
+/-- Trace numerator shifted by a constant. -/
+def numerator (P D : F[X]) (m : ℕ) (c : F) :=
+  (∑ i ∈ range (m+1), term P D (2^m) i) + C c * D^(2^m)
+
+/-- Recombine the two ranges of powers. -/
+theorem split_trace (P D : F[X]) (mk : M ≤ 2^m) (c : F) :
+    smallPart P D M m * D^(2^m-M) + largePart P D M m c = numerator P D m c := by
+  rw [smallPart,largePart,numerator,sum_mul,←add_assoc]
+  congr 1
+  conv => rhs; rw [←sum_filter_add_sum_filter_not _ (fun i ↦ 2^i < M)]
+  congr 1
+  apply sum_congr rfl
+  intro i hi
+  obtain ⟨_,lt⟩ := mem_filter.mp hi
+  rw [term,term,mul_assoc,←pow_add,show M-2^i+(2^m-M) = 2^m-2^i by omega]
+
+/-- Degree bound for a single cleared summand. -/
+theorem deg_term (pd : P.natDegree ≤ h+1) (dd : D.natDegree ≤ h)
+    {i k : ℕ} (ik : 2^i ≤ k) : (term P D k i).natDegree ≤ (h+1)*k := by
+  refine natDegree_mul_le.trans ?_
+  rw [natDegree_pow,natDegree_pow]
+  calc
+    _ ≤ 2^i*(h+1) + (k-2^i)*(h+1) :=
+      Nat.add_le_add (Nat.mul_le_mul_left _ pd) (Nat.mul_le_mul_left _ (by omega))
+    _ = _ := by rw [←add_mul,Nat.add_sub_of_le ik,mul_comm]
+
+/-- Degree bound for the low powers used in interpolation. -/
+theorem deg_low (pd : P.natDegree ≤ h+1) (dd : D.natDegree ≤ h) (M m : ℕ) :
+    (smallPart P D M m).natDegree ≤ (h+1)*M :=
+  natDegree_sum_le_of_forall_le _ _ fun _ hi ↦
+    deg_term pd dd (Nat.le_of_lt (mem_filter.mp hi).2)
+
+/-- Degree bound for the full cleared trace. -/
+theorem deg_num (pd : P.natDegree ≤ h+1) (dd : D.natDegree ≤ h) (m : ℕ) (c : F) :
+    (numerator P D m c).natDegree ≤ (h+1)*2^m := by
+  refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
+  · exact natDegree_sum_le_of_forall_le _ _ fun i hi ↦
+      deg_term pd dd (Nat.pow_le_pow_right (by decide) (Nat.le_of_lt_succ (mem_range.mp hi)))
+  · refine (natDegree_C_mul_le _ _).trans ?_
+    rw [natDegree_pow,mul_comm]
+    exact Nat.mul_le_mul_right _ (by omega)
+
+/-- Only the highest Frobenius power survives at a genuine pole. -/
+theorem value_at_pole {x : F} (dx : D.eval x = 0) (px : P.eval x ≠ 0) (m : ℕ) (c : F) :
+    eval x (numerator P D m c) ≠ 0 := by
+  rw [numerator,eval_add,eval_mul,eval_pow,dx,zero_pow (by positivity : 2^m ≠ 0),
+    mul_zero,add_zero,eval_finsetSum,sum_eq_single m]
+  · simpa [term] using pow_ne_zero (2^m) px
+  · intro i hi ne
+    have lt := Nat.pow_lt_pow_right (by decide : 1 < 2)
+      (by have := mem_range.mp hi; omega : i < m)
+    rw [term,eval_mul,eval_pow (2^m-2^i),dx,zero_pow (by omega),mul_zero]
+  · simp
+
+/-- Evaluate the cleared expression away from the denominator zeros. -/
+theorem value_off {x : F} (dx : D.eval x ≠ 0) (m : ℕ) (c : F) :
+    eval x (numerator P D m c) =
+      ((∑ i ∈ range (m+1), (P.eval x / D.eval x)^(2^i)) + c) * (D.eval x)^(2^m) := by
+  rw [numerator,eval_add,eval_mul,eval_C,eval_pow,eval_finsetSum,add_mul,sum_mul]
+  congr 1
+  apply sum_congr rfl
+  intro i hi
+  have le := Nat.pow_le_pow_right (n:=2) (by decide) (Nat.le_of_lt_succ (mem_range.mp hi))
+  rw [term,eval_mul,eval_pow,eval_pow,div_pow,div_mul_eq_mul_div,
+    eq_div_iff (pow_ne_zero _ dx),mul_assoc,←pow_add,Nat.sub_add_cancel le]
+
+/-- The omitted powers are constant to the interpolation order. -/
+theorem high_flat [CharP F 2] (P D : F[X]) (mk : M ≤ 2^m) (c x : F) :
+    flat M x (largePart P D M m c) := by
+  refine flat.add (flat.sum _ _ ?_) ((flat.const c).mul (flat.frob _ _ mk))
+  intro i hi
+  have ⟨a,b⟩ := mem_filter.mp hi
+  have dv : 2^i ∣ 2^m := Nat.pow_dvd_pow 2 (Nat.le_of_lt_succ (mem_range.mp a))
+  obtain ⟨t,e⟩ := Nat.dvd_sub dv (dvd_refl (2^i))
+  rw [term,e,mul_comm (2^i) t,pow_mul]
+  exact (flat.frob _ _ (le_of_not_gt b)).mul (flat.frob _ _ (le_of_not_gt b))
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable [CharP F 2] [Fintype F] {m h : ℕ} {P D : F[X]}
+
+/-- Check the strict dimension inequality for the specified rectangle. -/
+theorem parameter_count {k h : ℕ} (hp : 1 ≤ h) (small : (4096*h)^2 ≤ k+k) :
+    512*h*(k+257*h+(h*(512*h)+(h+1)*(512*h))+1) < k*(257*h) + k*(257*h) := by
+  have hm : h ≤ h^2 := by nlinarith
+  have hh : 1 ≤ h^2 := by omega
+  have v : 512*(257*h+(h*(512*h)+(h+1)*(512*h))+1) < 2*k := by nlinarith
+  nlinarith only [Nat.mul_lt_mul_of_pos_left v (by omega : 0 < h)]
+
+/-- Count nonpoles of a given trace and allow for the excluded field elements. -/
+theorem count_zeros (per : ∀ z : F, z^(2^(m+1)) = z)
+    (hp : 1 ≤ h) (small : (4096*h)^2 ≤ 2^(m+1))
+    (dd : D.natDegree ≤ h) (pd : P.natDegree ≤ h+1)
+    {a : F} (dn : D ≠ 0) (dx : D.eval a = 0)
+    (order : rootMultiplicity a (D^(2^m)) = 2^m) (px : P.eval a ≠ 0)
+    (c : F) (S : Finset F) (nz : ∀ x ∈ S, D.eval x ≠ 0)
+    (rt : ∀ x ∈ S, eval x (numerator P D m c) = 0) :
+    128*(S.card+h) ≤ 129*2^m := by
+  have kk : 2^m+2^m = 2^(m+1) := by ring
+  rw [←kk] at small
+  have hM : 512*h ≤ 2^m := by nlinarith
+  have dim := parameter_count hp small
+  have d := deg_num pd dd m c
+  have t := value_at_pole dx px m c
+  rw [←split_trace P D hM c] at d t
+  have u := auxiliary per hM kk dim dd (deg_low pd dd _ _) d
+    (high_flat P D hM c) (fun x ↦ flat.frob x D hM)
+    a (pow_ne_zero _ dn) order t S nz
+    (fun x hx ↦ by rw [split_trace P D hM c]; exact rt x hx)
+  rw [←kk,Nat.mul_sub,Nat.mul_one] at u
+  have cap : 2^m+2^m ≤ (2^m+2^m)*(257*h) := Nat.le_mul_of_pos_right _ (by omega)
+  have b : 512*S.card ≤ 515*2^m := by
+    apply Nat.le_of_mul_le_mul_left _ (by omega : 0 < h)
+    have := Nat.sub_add_cancel cap
+    nlinarith
+  omega
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+variable {I : Type} [Fintype I]
+
+/-- Product of the distinct linear factors indexed by a row set. -/
+def denominator (a : I → F) (s : Finset I) : F[X] :=
+  ∏ i ∈ s, (X-C (a i))
+
+/-- Numerator of the simple-pole sum with a linear twist. -/
+def fraction (a c : I → F) (l : F) : F[X] :=
+  C l * X * denominator a univ + ∑ i, C (c i) * denominator a (univ.erase i)
+
+omit [Fintype I] in
+/-- Each denominator factor increases the degree by at most one. -/
+theorem deg_den (a : I → F) (s : Finset I) : (denominator a s).natDegree ≤ s.card := by
+  apply (natDegree_prod_le s (fun i ↦ X-C (a i))).trans
+  exact (sum_congr (Eq.refl s) (fun i _ ↦ natDegree_X_sub_C (a i))).le.trans (by simp)
+
+/-- The linear twist costs one additional degree. -/
+theorem deg_frac (a c : I → F) (l : F) :
+    (fraction a c l).natDegree ≤ Fintype.card I+1 := by
+  refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
+  · refine natDegree_mul_le.trans ?_
+    have u := (natDegree_C_mul_le l X).trans (natDegree_X.le)
+    have v := deg_den a univ
+    rw [card_univ] at v
+    omega
+  · refine natDegree_sum_le_of_forall_le _ _ fun i _ ↦ ?_
+    exact (natDegree_C_mul_le _ _).trans ((deg_den a _).trans
+      ((card_le_univ _).trans (Nat.le_succ _)))
+
+omit [Fintype I] in
+/-- The common denominator is nonzero as a polynomial. -/
+theorem den_ne (a : I → F) (s : Finset I) : denominator a s ≠ 0 :=
+  prod_ne_zero_iff.mpr (fun _ _ ↦ X_sub_C_ne_zero _)
+
+/-- Isolate the factor at a specified pole. -/
+theorem den_split (a : I → F) (i : I) :
+    (X-C (a i))*denominator a (univ.erase i) = denominator a univ :=
+  mul_prod_erase _ _ (mem_univ i)
+
+/-- The common denominator vanishes at every candidate pole. -/
+theorem den_vanish (a : I → F) (i : I) : eval (a i) (denominator a univ) = 0 := by
+  rw [←den_split a i,eval_mul,eval_sub,eval_X,eval_C,sub_self,zero_mul]
+
+/-- The remaining factors are units at a distinct pole. -/
+theorem residue {a : I → F} (hi : Function.Injective a) (i : I) :
+    eval (a i) (denominator a (univ.erase i)) ≠ 0 := by
+  rw [denominator,eval_prod]
+  apply prod_ne_zero_iff.mpr
+  intro j hj
+  rw [eval_sub,eval_X,eval_C]
+  exact sub_ne_zero.mpr (fun e ↦ (mem_erase.mp hj).1 (hi e.symm))
+
+/-- The order of the powered denominator at a simple pole is exact. -/
+theorem denominator_order {a : I → F} (hi : Function.Injective a) (i : I) (k : ℕ) :
+    rootMultiplicity (a i) ((denominator a univ)^k) = k := by
+  have u : eval (a i) (denominator a (univ.erase i)^k) ≠ 0 := by
+    rw [eval_pow]
+    exact pow_ne_zero _ (residue hi i)
+  have b := pow_ne_zero k (den_ne a univ)
+  rw [←den_split a i,mul_pow] at b ⊢
+  rw [rootMultiplicity_mul b,rootMultiplicity_X_sub_C_pow,rootMultiplicity_eq_zero u,add_zero]
+
+/-- A single nonzero residue suffices, even if other poles cancel. -/
+theorem frac_pole {a c : I → F} (hi : Function.Injective a) {i : I} (hc : c i ≠ 0)
+    (l : F) : eval (a i) (fraction a c l) ≠ 0 := by
+  rw [fraction,eval_add,eval_mul,den_vanish,mul_zero,zero_add,eval_finsetSum,
+    sum_eq_single i,eval_mul,eval_C]
+  · exact mul_ne_zero hc (residue hi i)
+  · intro j _ ne
+    rw [eval_mul,denominator,eval_prod,
+      prod_eq_zero (i:=i) (by simp [ne.symm]) (by simp),mul_zero]
+  · simp
+
+/-- Recover the rational sum away from the listed points. -/
+theorem frac_eval [CharP F 2] (a c : I → F) (l x : F)
+    (nz : eval x (denominator a univ) ≠ 0) :
+    eval x (fraction a c l) / eval x (denominator a univ) =
+      (∑ i, c i * (1/(a i+x))) + l*x := by
+  rw [fraction,eval_add,eval_mul,eval_mul,eval_C,eval_X,eval_finsetSum,add_div,
+    mul_div_cancel_right₀ _ nz,add_comm,sum_div]
+  congr 1
+  apply sum_congr rfl
+  intro i _
+  rw [eval_mul,eval_C]
+  have dx : eval x (denominator a univ) =
+      (a i+x) * eval x (denominator a (univ.erase i)) := by
+    rw [←den_split a i,eval_mul,eval_sub,eval_X,eval_C,CharTwo.sub_eq_add,add_comm]
+  rw [div_eq_iff nz]
+  rw [dx] at nz ⊢
+  have ne := left_ne_zero_of_mul nz
+  field_simp
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.PoleEstimate
+open Polynomial Finset
+open scoped Classical
+variable {F : Type} [Field F]
+
+open TraceBias TraceBias.Block
+variable [CharP F 2] [Fintype F] {I : Type} [Fintype I] {m : ℕ}
+
+/-- Absolute trace with a linear twist, using zero for the inverse of zero. -/
+def testBitAt (m : ℕ) (a c : I → F) (l x : F) :=
+  tr m ((∑ i, c i * (1/(a i+x))) + l*x)
+
+/-- Bound either trace fiber, counting every listed pole in its favor. -/
+theorem trace_count (per : ∀ z : F, z^(2^(m+1)) = z) {a c : I → F}
+    (hi : Function.Injective a) (hc : c ≠ 0)
+    (small : (4096*Fintype.card I)^2 ≤ 2^(m+1)) (l : F) (b : Bool) :
+    128 * (univ.filter fun x ↦ testBitAt (m+1) a c l x = b).card ≤ 129*2^m := by
+  obtain ⟨i,ci⟩ : ∃ i, c i ≠ 0 := by
+    by_contra! bad
+    exact hc (funext bad)
+  let D := denominator a univ
+  let P := fraction a c l
+  let s := univ.filter (fun x ↦ testBitAt (m+1) a c l x = b)
+  let good := s.filter (fun x ↦ D.eval x ≠ 0)
+  have hp : 1 ≤ Fintype.card I := Fintype.card_pos_iff.mpr ⟨i⟩
+  have dd : D.natDegree ≤ Fintype.card I := by simpa using deg_den a univ
+  have d := den_ne a univ
+  let e : F := TraceBias.value b
+  have nz (x) (h : x ∈ good) : D.eval x ≠ 0 := (mem_filter.mp h).2
+  have rt (x) (h : x ∈ good) : eval x (numerator P D m e) = 0 := by
+    have eq := (mem_filter.mp (mem_filter.mp h).1).2
+    have r := tr_value per ((∑ j, c j * (1/(a j+x))) + l*x)
+    rw [Weighted.trace,BinaryRank.sum_tot] at r
+    rw [value_off (nz x h),show P = fraction a c l by rfl,
+      show D = denominator a univ by rfl,frac_eval a c l x (nz x h),←r]
+    change (TraceBias.value (testBitAt (m+1) a c l x) + e) * _ = _
+    rw [eq,show TraceBias.value b = e by rfl,CharTwo.add_self_eq_zero,zero_mul]
+  have upper := count_zeros per hp small dd (deg_frac a c l) d
+    (den_vanish a i) (denominator_order hi i _) (frac_pole hi ci l) e good nz rt
+  have h : s ⊆ good ∪ D.roots.toFinset := by
+    intro x hx
+    by_cases t : D.eval x = 0
+    · exact mem_union_right _ (Multiset.mem_toFinset.mpr ((mem_roots d).mpr t))
+    exact mem_union_left _ (mem_filter.mpr ⟨hx,t⟩)
+  have u := ((card_le_card h).trans (card_union_le _ _)).trans
+    (Nat.add_le_add_left (D.roots.toFinset_card_le.trans ((card_roots' _).trans dd)) _)
+  exact (Nat.mul_le_mul_left 128 u).trans upper
+
+/-- Uniform signed character sum for all linear twists and nonzero residue vectors. -/
+theorem trace_bound (per : ∀ z : F, z^(2^(m+1)) = z) (size : Fintype.card F = 2^(m+1))
+    {a c : I → F} (hi : Function.Injective a) (hc : c ≠ 0)
+    (small : (4096*Fintype.card I)^2 ≤ 2^(m+1)) (l : F) :
+    |∑ x, if testBitAt (m+1) a c l x then (-1:ℝ) else 1| ≤ (2:ℝ)^(m+1) / 128 := by
+  let p (x : F) := testBitAt (m+1) a c l x = true
+  have s : (univ.filter p).card + (univ.filter fun x ↦ ¬p x).card = 2^(m+1) := by
+    rw [card_filter_add_card_filter_not,card_univ,size]
+  have x := trace_count per hi hc small l true
+  have y := trace_count per hi hc small l false
+  have eq : univ.filter (fun x ↦ testBitAt (m+1) a c l x = false) =
+      univ.filter (fun x ↦ ¬p x) := by ext x; simp [p]
+  rw [eq] at y
+  change 128*(univ.filter p).card ≤ _ at x
+  change |∑ i, if p i then (-1:ℝ) else 1| ≤ _
+  rw [sum_ite,sum_const,sum_const]
+  simp only [nsmul_eq_mul,mul_one,mul_neg_one]
+  rw [pow_succ] at s ⊢
+  apply abs_le.mpr
+  have x' : 128*((univ.filter p).card : ℝ) ≤ 129*2^m := by exact_mod_cast x
+  have y' : 128*((univ.filter fun x ↦ ¬p x).card : ℝ) ≤ 129*2^m := by exact_mod_cast y
+  have s' : ((univ.filter p).card : ℝ) + (univ.filter fun x ↦ ¬p x).card =
+      2^m * 2 := by exact_mod_cast s
+  constructor <;> linarith only [x',y',s']
+
+end Branching.Program.PoleEstimate
+end
+
+noncomputable section
+namespace Branching.Program.SparseRows
+open Branching.TraceBias Branching.TraceBias.Block Witness Family Family.Canonical
+open Family.Formula UnitRow LinearSlice Finset
+open scoped Classical
+attribute [local instance] Canonical.irr Canonical.charTwo
+variable {N : ℕ}
+
+/-- Apply the simple-pole estimate to the canonical coordinate table. -/
+theorem complete_sum (r : ℕ) (hr : (4096*r)^2 ≤ 2^degree N) : twistBound N r := by
+  intro ft A _ ha c nc l
+  let a : ↥A → K N := fun i ↦ (table N).point i.val
+  have hi : Function.Injective a := (table N).inj.comp Subtype.val_injective
+  have card : Fintype.card (K N) = 2^degree N := by
+    rw [← Nat.card_eq_fintype_card, order_field]
+  have small : (4096*Fintype.card (↥A))^2 ≤ 2^degree N := by
+    rw [Fintype.card_coe]
+    exact (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ ha) _).trans hr
+  have e (x : K N) : simplePoles c x * wave l x =
+      if PoleEstimate.testBitAt (degree N) a c l x then (-1:ℝ) else 1 := by
+    unfold simplePoles wave character PoleEstimate.testBitAt
+    rw [tr_add (periodic N)]
+    dsimp only [a]
+    cases tr (degree N) (∑ i, c i * (1 / ((table N).point i.val + x))) <;>
+      cases tr (degree N) (l*x) <;> norm_num
+  simp_rw [e]
+  exact PoleEstimate.trace_bound (m:=(N-1).log2) (periodic N) card hi nc small l
+
+/-- One acyclic deterministic graph realizes the volume formula at every admissible radius.
+The large starting length is used in support counting and in the normalization
+by the target probability. The evaluator itself exists once N/5 is at least 4096. -/
+theorem fast_inputs (hn : 2^1400 ≤ N) (b : Bool) :
+    ∃ (Q : Type) (_inst : Fintype Q) (G : Graph (Fin N) Q) (ρ : Q → ℕ),
+      (∀ a l d, G.edge a l d → ρ d < ρ a) ∧ Fintype.card Q ≤ 4096*N^4 ∧
+      (∀ (x : Bits (Fin N)) a d e l r, G.edge a l d → G.edge a r e →
+        (∀ u ∈ l, x u.1 = u.2) → (∀ u ∈ r, x u.1 = u.2) → l = r ∧ d = e) ∧
+      (∀ x, G.Accepts x ↔ quartic N x = b) ∧
+      (∀ x T, G.Short T x ↔ quartic N x = b ∧ N/5 + weightY x * (N-N/5) ≤ T) ∧
+      (fiber N b).Nonempty ∧
+      ∀ r, (4096*r)^2 ≤ 2^degree N →
+        |(2:ℝ)^(N/5) * (Time.quick G b (N/5+r*(N-N/5))).card / (fiber N b).card -
+          volume N r b| ≤ 1/2^(N/2^601) :=
+  sparse_distribution hn b (fun r hr ↦ complete_sum r hr)
+end Branching.Program.SparseRows
+end
+
+/-! ## From a signed rectangle to a bound for every error exponent -/
+
+noncomputable section
+namespace Branching.Program.Columns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Sample Witness Finset
+open scoped Classical
+variable {K I : Type}
+
+/-- Impose independent flip tests one at a time, leaving the signed mean unchanged. -/
+theorem restrict_mean (xs : List K) (f : Bits K → ℚ) (a : I → K) (ha : ∀ i, a i ∈ xs)
+    (t : I → Bits K → Prop) (inv : ∀ i j x, t i (Cube.flip (a j) x) ↔ t i x)
+    (neg : ∀ j x, ¬ t j x → f (Cube.flip (a j) x) = -f x) (s : Finset I) :
+    law xs f = law xs (fun x ↦ if ∀ i ∈ s, t i x then f x else 0) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert j s _ ih =>
+    let g (x : Bits K) := if ∀ i ∈ s, t i x then f x else 0
+    let h (x : Bits K) := if ∀ i ∈ insert j s, t i x then f x else 0
+    let d := Cube.flip (a j)
+    have e : (fun x ↦ g x + g (d x)) = (fun x ↦ h x + h (d x)) := by
+      funext x
+      simp only [h,g,d,inv,Finset.forall_mem_insert]
+      by_cases b : t j x
+      · simp [b]
+      simp [b,neg j x b]
+      split <;> simp_all
+    have y := congrArg (law xs).eval e
+    rw [Mass.add,Mass.add,preserves xs (a j) (ha j) g,preserves xs (a j) (ha j) h] at y
+    rw [ih]
+    change law xs g = law xs h
+    linarith
+
+/-- A mass commutes with finite summation. -/
+theorem sum_mean (μ : Mass K) (f : I → K → ℚ) (s : Finset I) :
+    μ (fun x ↦ ∑ i ∈ s, f i x) = ∑ i ∈ s, μ (f i) := by
+  induction s using Finset.induction_on with
+  | empty => simp [Mass.zero]
+  | @insert j s h ih => simp only [sum_insert h,Mass.add,ih]
+
+end Branching.Program.Columns
+end
+
+noncomputable section
+namespace Branching.Program.Columns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Sample Witness Finset
+open scoped Classical
+variable {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ}
+
+/-- Residues of a character indexed by a binary mask. -/
+def residue (w : I → K) (f : Bits I) (i : I) : K := if f i then w i else 0
+
+/-- Trace of the sum of the selected coordinates. -/
+def phase (m : ℕ) (w : I → K) (f : Bits I) (p : I → K) :=
+  tr m (∑ i, residue w f i * p i)
+
+/-- Changing one mask bit adds one row test to the phase. -/
+theorem switch (per : ∀ x : K, x^(2^m) = x) (w p : I → K) (f : Bits I) (j : I) :
+    phase m w (Cube.flip j f) p = (phase m w f p ^^ tr m (w j * p j)) := by
+  have eq (i : I) : residue w (Cube.flip j f) i * p i =
+      residue w f i * p i + if i = j then w j * p j else 0 := by
+    by_cases h : i = j
+    · subst i
+      cases e : f j <;> simp [residue,Cube.flip,e,CharTwo.add_self_eq_zero]
+    simp [residue,Cube.flip,h]
+  simp only [phase,eq,sum_add_distrib,sum_ite_eq',mem_univ,ite_true,tr_add per]
+
+/-- Orthogonality expresses the event of simultaneous cancellation as a mask sum. -/
+theorem character_sum [DecidableEq I] (per : ∀ x : K, x^(2^m) = x) (w p : I → K) :
+    (∑ f : Bits I, Polar.sign (phase m w f p)) =
+      if ∀ i, tr m (w i * p i) = false then
+        ((univ : Finset (Bits I)).card : ℚ) else 0 := by
+  split
+  next h =>
+    have vanish (f : Bits I) (s : Finset I) :
+        tr m (∑ i ∈ s, residue w f i * p i) = false := by
+      induction s using Finset.induction_on with
+      | empty => rw [sum_empty,tr_zero per]
+      | @insert i s hi ih =>
+        rw [sum_insert hi,tr_add per,ih]
+        cases e : f i <;> simp [residue,e,tr_zero per,h]
+    simp [phase,vanish,Polar.sign]
+  next h =>
+    push Not at h
+    obtain ⟨i,hi⟩ := h
+    let g (f : Bits I) := Polar.sign (phase m w f p)
+    have t : ∑ f, g (Cube.flip i f) = ∑ f, g f :=
+      Equiv.sum_comp (Equiv.mk _ _ (Cube.flip_flip i) (Cube.flip_flip i)) g
+    have q (f : Bits I) : g (Cube.flip i f) = -g f := by
+      unfold g
+      rw [switch per,Bool.eq_true_of_not_eq_false hi,Polar.sign_mul]
+      simp [Polar.sign]
+    simp_rw [q,sum_neg_distrib] at t
+    change ∑ f, g f = 0
+    linarith
+end Branching.Program.Columns
+end
+
+noncomputable section
+namespace Branching.Program.Columns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Sample Witness Finset
+open scoped Classical
+variable {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ}
+
+/-- Column test for membership in the left kernel. -/
+def vanishes (m : ℕ) (a w : I → K) (f : Bits I) (k : K) : Prop :=
+  phase m w f (fun i ↦ 1/(a i+k)) = false
+
+/-- A sampled column with nonzero trace cancels the whole character average. -/
+theorem column_mean (P : Parts K) (per : ∀ x : K, x^(2^m) = x) (a w : I → K)
+    (f : Bits I) {z : List K} (hz : z.Sublist P.z) :
+    (law P.all fun x ↦ Polar.sign (phase m w f (fun i ↦ poles P.z x (a i)))) ≤
+      if ∀ k ∈ z.toFinset, vanishes m a w f k then 1 else 0 := by
+  split
+  · apply (law_avg _).bound
+    intro x
+    unfold Polar.sign
+    split <;> norm_num
+  next h =>
+    push Not at h
+    obtain ⟨k,mem,fail⟩ := h
+    have hk := hz.subset (List.mem_toFinset.mp mem)
+    have t : phase m w f (fun i ↦ 1/(a i+k)) = true := Bool.eq_true_of_not_eq_false fail
+    let g (x : Bits K) := Polar.sign (phase m w f (fun i ↦ poles P.z x (a i)))
+    have neg (x : Bits K) : g (Cube.flip k x) = -1 * g x := by
+      have u (i : I) : poles P.z (Cube.flip k x) (a i) =
+          poles P.z x (a i) + 1/(a i+k) := by
+        rw [show Cube.flip k x = UnitRow.flip k x by
+          ext i
+          by_cases b : i = k <;> simp [UnitRow.flip,Cube.flip,b]]
+        exact UnitRow.change_pole (fun t : K ↦ t) (a i) k x P.hz hk
+      unfold g phase
+      unfold phase at t
+      simp only [u,mul_add,sum_add_distrib,tr_add per,t,Polar.sign_mul]
+      rw [mul_comm]
+      rfl
+    have e := preserves P.all k (P.az hk) g
+    simp_rw [neg,Mass.scale] at e
+    change law P.all g ≤ 0
+    linarith
+end Branching.Program.Columns
+end
+
+noncomputable section
+namespace Branching.Program.Columns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Sample Witness Finset
+open scoped Classical
+variable {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ}
+
+/-- Flipping an active row preserves all the gates. Its only effect is the row sign. -/
+theorem row_average [DecidableEq I] (P : Parts K) (per : ∀ x : K, x^(2^m) = x)
+    (a : I → K) (r : P.Four) (w : I → K) (hw : ∀ i, w i = Pole.weight (P.dx r) (P.dy r) (a i))
+    (b : Bool) {y z : List K} (hy : y.Sublist P.y) (ha : ∀ i, a i ∈ y)
+    {G : Bits K → Bool} (blind : Blind (y++z) G) (hz : z.Sublist P.z) :
+    ((univ : Finset (Bits I)).card:ℚ) * signed_rectangle P b r m G ≤
+      (univ.filter fun f ↦ ∀ k ∈ z.toFinset, vanishes m a w f k).card := by
+  let g (x : Bits K) := Leaf.bit (gates P G r x) * P.product m r x
+  let t (i : I) (x : Bits K) := tr m (w i * poles P.z x (a i)) = false
+  have mem (i : I) := hy.subset (ha i)
+  have eq (j : I) (x : Bits K) : poles P.z (Cube.flip (a j) x) = poles P.z x := by
+    funext k
+    unfold poles linear
+    congr 1
+    apply List.map_congr_left
+    intro i hi
+    have h : i ≠ a j := fun e ↦ P.yz (a j) (mem j) (e ▸ hi)
+    simp [Cube.flip,h]
+  have inv (i j : I) (x : Bits K) : t i (Cube.flip (a j) x) ↔ t i x := by
+    simp only [t,eq]
+  have neg (j : I) (x : Bits K) (h : ¬t j x) : g (Cube.flip (a j) x) = -g x := by
+    have e (u v : P.Dir) : G (P.shifted u v (Cube.flip (a j) x)) = G (P.shifted u v x) := by
+      apply blind
+      intro i hi
+      have neq : i ≠ a j := by rintro rfl; exact hi (List.mem_append_left z (ha j))
+      simp only [Parts.shifted,turnList,Cube.flip,ite_eq_right neq]
+    have fail := Bool.eq_true_of_not_eq_false h
+    rw [hw] at fail
+    simp only [g,gates,e,P.product_eq per,Parts.interaction,eq,tr_dot per]
+    rw [dot_on P.y P.hy _ _ _ (mem j),fail,Polar.sign_mul]
+    simp [Polar.sign]
+  have h : signed_rectangle P b r m G = law P.all g := by
+    simp only [signed_rectangle,four_eq,g]
+  rw [h,restrict_mean P.all g a (fun i ↦ P.ay (mem i)) t inv neg univ,← Mass.scale]
+  let E (f : Bits I) (x : Bits K) := Polar.sign (phase m w f (fun i ↦ poles P.z x (a i)))
+  refine le_trans ((law P.all).mono _ (fun x ↦ ∑ f, E f x) ?_) ?_
+  · intro x
+    unfold E
+    rw [character_sum per]
+    simp only [mem_univ,forall_const,t]
+    split
+    · have ub : g x ≤ 1 := by
+        unfold g
+        rw [P.product_eq per]
+        unfold Leaf.bit Polar.sign
+        split_ifs <;> norm_num
+      exact (mul_le_mul_of_nonneg_left ub (by positivity)).trans_eq (mul_one _)
+    · simp
+  rw [sum_mean]
+  have bnd := Finset.sum_le_sum (s:=univ) (fun i _ ↦ column_mean P per a w i hz)
+  refine bnd.trans ?_
+  rw [← sum_filter,sum_const,nsmul_eq_mul,mul_one]
+end Branching.Program.Columns
+end
+
+noncomputable section
+namespace Branching.Program.Columns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Sample Witness Finset
+open scoped Classical
+variable {K I : Type}
+
+/-- The order of a sublist of a duplicate-free list is determined by the ambient list. -/
+theorem ordered {l z : List K} (nd : l.Nodup) (sub : z.Sublist l) :
+    l.filter (fun i ↦ decide (i ∈ z.toFinset)) = z := by
+  let p := fun i ↦ decide (i ∈ z.toFinset)
+  have h := sub.filter p
+  rw [List.filter_eq_self.mpr (show ∀ i ∈ z, p i = true by simp [p])] at h
+  have t : (l.filter p).toFinset = z.toFinset := by
+    ext i
+    simp [p]
+    exact fun e ↦ sub.subset e
+  symm
+  apply h.eq_of_length
+  rw [← List.toFinset_card_of_nodup (List.filter_sublist.nodup nd),t,
+    List.toFinset_card_of_nodup (sub.nodup nd)]
+
+/-- Replace ordered samples by subsets of the same size without a factorial factor. -/
+theorem ordered_sum {l : List K} (nd : l.Nodup) (u : ℕ) (f : Finset K → ℚ) :
+    ∑ z ∈ (choices l u).toFinset, f z.toFinset =
+      ∑ B ∈ l.toFinset.powersetCard u, f B := by
+  have sub {z} (h : z ∈ (choices l u).toFinset) :=
+    mem_choices.mp (List.mem_toFinset.mp h)
+  refine sum_bij (fun z _ ↦ z.toFinset) ?_ ?_ ?_ (fun _ _ ↦ rfl)
+  · intro z h
+    rw [mem_powersetCard,List.toFinset_card_of_nodup ((sub h).1.nodup nd)]
+    exact ⟨fun _ e ↦ List.mem_toFinset.mpr ((sub h).1.subset (List.mem_toFinset.mp e)),
+      (sub h).2⟩
+  · intro a ha b hb h
+    rw [← ordered nd (sub ha).1,h,ordered nd (sub hb).1]
+  · intro b h
+    obtain ⟨hb,sz⟩ := mem_powersetCard.mp h
+    let z := l.filter (fun i ↦ decide (i ∈ b))
+    have e : z.toFinset = b := by
+      ext i
+      simp [z]
+      exact fun hi ↦ List.mem_toFinset.mp (hb hi)
+    refine ⟨z,List.mem_toFinset.mpr (mem_choices.mpr ⟨List.filter_sublist,?_⟩),e⟩
+    rw [← List.toFinset_card_of_nodup (List.filter_sublist.nodup nd),e,sz]
+
+end Branching.Program.Columns
+end
+
+noncomputable section
+namespace Branching.Program.Columns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Sample Witness Finset
+open scoped Classical
+variable {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ}
+
+/-- Two distinct masks give a nonzero rational phase with a simple pole. -/
+theorem separated [Fintype K] (per : ∀ x : K, x^(2^(m+1)) = x)
+    (size : Fintype.card K = 2^(m+1)) {a w : I → K} (hi : Function.Injective a)
+    (hw : ∀ i, w i ≠ 0) (small : (4096*Fintype.card I)^2 ≤ 2^(m+1))
+    (f g : Bits I) (ne : f ≠ g) :
+    ∑ x, (if vanishes (m+1) a w f x then (1:ℝ) else -1) *
+      (if vanishes (m+1) a w g x then (1:ℝ) else -1) ≤ Fintype.card K / (128:ℝ) := by
+  let c (i : I) := residue w f i + residue w g i
+  have nz : c ≠ 0 := by
+    intro h
+    apply ne
+    funext i
+    have e := congrFun h i
+    cases u : f i <;> cases v : g i <;> first | rfl | simp [c,residue,u,v,hw] at e
+  have t := le_trans (le_abs_self _) (PoleEstimate.trace_bound per size hi nz small 0)
+  rw [size,Nat.cast_pow,Nat.cast_ofNat]
+  refine le_trans (le_of_eq (sum_congr rfl ?_)) t
+  intro x _
+  simp only [PoleEstimate.testBitAt,c,add_mul,sum_add_distrib,zero_mul,add_zero,
+    tr_add per,vanishes,phase]
+  cases tr (m+1) (∑ i, residue w f i * (1 / (a i + x))) <;>
+    cases tr (m+1) (∑ i, residue w g i * (1 / (a i + x))) <;> norm_num
+
+/-- A good rectangle leaves at least 64J live row coordinates. -/
+theorem active (P : Parts K) {y : List K} (hy : y.Sublist P.y) {s j : ℕ}
+    (len : y.length = 2048*j) (hs : 2*s ≤ j) (r : P.Four) (h : sized P s r)
+    (hr : P.Good r) :
+    ∃ a : Fin (64*j) → K, Function.Injective a ∧ (∀ i, a i ∈ y) ∧
+      ∀ i, Pole.weight (P.dx r) (P.dy r) (a i) ≠ 0 := by
+  have sep (x : K) (hx : x ∈ y) : x ∉ P.dx r ∧ x ∉ P.dy r := by
+    have out (u : P.Dir) : x ∉ u.val :=
+      fun h ↦ P.yu x (hy.subset hx) (u.property.subset h)
+    exact ⟨Pole.delta_out (out _) (out _),Pole.delta_out (out _) (out _)⟩
+  obtain ⟨v,hv,good,lenv⟩ := Pole.live_rows (P.dx r) (P.dy r) y
+    (Pole.delta_nodup _ _ (r.2.2.property.nodup P.hu))
+    (Pole.delta_nodup _ _ (r.1.2.property.nodup P.hu)) hr.1 hr.2.1 hr.2.2 (hy.nodup P.hy) sep
+  have x : (P.dx r).length ≤ 2*s := by
+    refine Nat.le_trans (Pole.delta_length _ _) ?_
+    rw [h.2.2.1,h.2.2.2]
+    omega
+  have q : (P.dy r).length ≤ 2*s := by
+    refine Nat.le_trans (Pole.delta_length _ _) ?_
+    rw [h.1,h.2.1]
+    omega
+  let k (i : Fin (64*j)) : Fin v.length := ⟨i.val,by omega⟩
+  refine ⟨fun i ↦ v.get (k i),?_,fun i ↦ hv.subset (v.get_mem _),fun i ↦ good _ (v.get_mem _)⟩
+  intro i j h
+  exact Fin.ext (congrArg (@Fin.val v.length) ((hv.nodup (hy.nodup P.hy)).get_inj_iff.mp h))
+end Branching.Program.Columns
+end
+
+noncomputable section
+namespace Branching.Program.Columns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Sample Witness Finset
+open scoped Classical
+variable {K I : Type} [Field K] [CharP K 2] [Fintype I] {m : ℕ}
+
+/-- Express an unnormalized sample count by summing over its support. -/
+theorem support_sum {X : Type} [DecidableEq X] {l : List X} (nd : l.Nodup) (f : X → ℚ) :
+    Mass.count l f = ∑ z ∈ l.toFinset, f z := by
+  induction l with
+  | nil => simp [Mass.count_nil]
+  | cons a l ih =>
+    obtain ⟨ha,h⟩ := List.nodup_cons.mp nd
+    rw [Mass.count_cons,ih h,List.toFinset_cons,sum_insert (by simpa)]
+
+/-- The canonical trace bound rules out a large signed average for every residual gate. -/
+theorem sample_bound [Fintype K] (P : Parts K)
+    (per : ∀ x : K, x^(2^(m+1)) = x) (size : Fintype.card K = 2^(m+1))
+    {j : ℕ} (jp : 2 ≤ j) (small : (2^18*j)^2 ≤ 2^(m+1))
+    (pool : Fintype.card K ≤ 16*P.z.length) : ¬ ColumnExcess P (m+1) j := by
+  rintro ⟨s,b,r,y,G,hz,hs,hr,h,hy,len,blind,ex⟩
+  obtain ⟨a,hi,ha,hw⟩ := active P hy len hs r h hr
+  let w (i : Fin (64*j)) := Pole.weight (P.dx r) (P.dy r) (a i)
+  let u : Finset (Bits (Fin (64*j))) := univ
+  let v := P.z.toFinset
+  let good := vanishes (m+1) a w
+  let f (i : Bits (Fin (64*j))) (x : K) := if good i x then (1:ℝ) else -1
+  let cnt (B : Finset K) := (u.filter fun i ↦ ∀ k ∈ B, good i k).card
+  have card : u.card = 2^(64*j) := by
+    simp [u,Bits]
+  have z : v.card = P.z.length := List.toFinset_card_of_nodup P.hz
+  have sz : (4096*Fintype.card (Fin (64*j)))^2 ≤ 2^(m+1) := by
+    rw [Fintype.card_fin,← mul_assoc]
+    exact small
+  have est : 2^(32*j) * (∑ B ∈ v.powersetCard (2048*j), cnt B) ≤
+      u.card * v.card.choose (2048*j) :=
+    ColumnSampling.kernel_bound u v f good jp card (by omega) (by rwa [z])
+      (fun _ _ _ ↦ rfl) (fun i _ l _ ne ↦ separated per size hi hw sz i l ne)
+  let l := choices P.z (2048*j)
+  have nd : l.Nodup := choices_nodup P.hz _
+  have eq : Mass.size l = v.card.choose (2048*j) := by
+    unfold Mass.size
+    rw [support_sum nd]
+    unfold l
+    rw [ordered_sum P.hz (2048*j) (fun _ ↦ 1),sum_const,card_powersetCard]
+    simp [v]
+  have pos : (0:ℚ) < Mass.size l := by
+    rw [eq]
+    exact_mod_cast Nat.choose_pos (by omega)
+  have up : (u.card:ℚ) * Mass.count l (fun z ↦ signed_rectangle P b r (m+1) (G z)) ≤
+      ∑ B ∈ v.powersetCard (2048*j), (cnt B:ℚ) := by
+    rw [support_sum nd]
+    unfold l
+    rw [mul_sum,← ordered_sum P.hz (2048*j) (fun B ↦ (cnt B:ℚ))]
+    refine Finset.sum_le_sum (s:=(choices P.z (2048*j)).toFinset) ?_
+    intro z h
+    have hh := row_average P per a r w (fun _ ↦ rfl) b hy ha (blind z)
+      (mem_choices.mp (List.mem_toFinset.mp h)).1
+    unfold cnt u good
+    apply le_trans hh
+    apply le_of_eq
+    congr 2
+    ext i
+    simp only [mem_filter,mem_univ,true_and]
+  have tot : (2:ℚ)^(32*j) * (∑ B ∈ v.powersetCard (2048*j), (cnt B:ℚ)) ≤
+      u.card * Mass.size l := by rw [eq]; exact_mod_cast est
+  have ub := (mul_le_mul_of_nonneg_left up (by positivity : (0:ℚ) ≤ 2^(32*j))).trans tot
+  apply (not_le.mpr ex)
+  rw [draw, Mass.uniform_eval,Dyadic.tiny,Dyadic.big]
+  have pu : (0:ℚ) < u.card := by rw [card]; positivity
+  change (Mass.size l)⁻¹ * Mass.count l _ ≤ _
+  rw [inv_mul_le_iff₀ pos,← div_eq_mul_inv,le_div_iff₀ (by positivity)]
+  apply le_of_mul_le_mul_left _ pu
+  linarith only [ub]
+end Branching.Program.Columns
+end
+
+noncomputable section
+namespace Branching.Program.SuperlinearTime
+open Branching.Program Family Family.Canonical Strong Witness Witness.Graph
+open scoped Classical
+attribute [local instance] Canonical.irr Canonical.charTwo
+set_option exponentiation.threshold 400
+
+/-- The canonical table admits no exceptional rectangle, at any length. -/
+theorem no_excess (N : ℕ) : ¬ excess N := by
+  rintro ⟨J,jp,small,ex⟩
+  have ge : 5 ≤ N := by
+    by_contra! e
+    have b : (2^18*2)^2 ≤ (2^18*J)^2 :=
+      Nat.pow_le_pow_left (Nat.mul_le_mul_left _ jp) 2
+    have h : 2^degree N ≤ 4 := by interval_cases N <;> decide
+    omega
+  let := Nat.finite_of_card_ne_zero (by rw [order_field]; positivity : Nat.card (K N) ≠ 0)
+  let := Fintype.ofFinite (K N)
+  have card : Fintype.card (K N) = 2^degree N := by
+    rw [← Nat.card_eq_fintype_card,order_field]
+  exact Columns.sample_bound (m:=(N-1).log2) (table N).parts (UnitRow.periodic N)
+    card jp small (by rw [card,Chart.right_count]; exact Family.room ge) ex
+
+/-- All error budgets, for an arbitrary nonempty set of short correct inputs.
+    Here B is D in the paper, and budgetRatio is D divided by S plus the deficit plus two.
+The two-color argument gives rootRate x = sqrt(log x) / log(log x).
+The absolute loss comes from the scale inversion and rounding in deadline_alternative. -/
+theorem full_budget :
+    ∃ R₀ : ℝ, ∀ {N B T : ℕ} {Q : Type} [Fintype Q] (G : Graph (Fin N) Q)
+      (b : Bool) (S : ℝ), B ≤ N → (Fintype.card Q : ℝ) ≤ (2:ℝ)^S →
+      ((events (fun x ↦ G.Short T x ∧ quartic N x ≠ b)).card : ℝ) ≤ (2:ℝ)^((N:ℝ)-B) →
+      ∀ L : Finset (Fin N → Bool), L.Nonempty →
+      (∀ x ∈ L, quartic N x = b ∧ G.Short T x) → R₀ ≤ budgetRatio N B S L.card →
+      (N:ℝ) * rootRate (budgetRatio N B S L.card) / 2^301 ≤ T := by
+  obtain ⟨r,h⟩ := deadline_alternative
+  refine ⟨r,?_⟩
+  intro N B T Q fq G b S cap sz err L ne ok large
+  exact (h G b S cap sz err L ne ok large).resolve_right (no_excess N)
+
+end Branching.Program.SuperlinearTime
+end
+
+/-! ## Trace-matrix moments and tagged returns -/
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Finset Real
+open scoped Classical
+variable {Z K : Type} [Fintype Z] {n : ℕ}
+
+/-- Counting measure used for row translations. -/
+def counting (Z : Type) [Fintype Z] : Mass Z where
+  eval f := ∑ z, f z
+  add _ _ := sum_add_distrib
+  scale _ _ := (mul_sum ..).symm
+  mono _ _ h := sum_le_sum fun i _ ↦ h i
+
+/-- A map preserving all rational sums is a permutation. -/
+theorem permutation (u : Z → Z) (h : Preserves (counting Z) u) :
+    Function.Bijective u := by
+  apply Finite.surjective_iff_bijective.mp
+  intro y
+  by_contra e
+  push Not at e
+  have p := h (fun t ↦ if t = y then 1 else 0)
+  simp [counting,e] at p
+
+/-- Exponential moment of a fair sign. -/
+theorem exp_pair (x : ℝ) : exp x + exp (-x) ≤ 2*exp (x^2) := by
+  rcases le_or_gt |x| 1 with h | h
+  · have a := (abs_le.mp (abs_exp_sub_one_sub_id_le h)).2
+    have b := (abs_le.mp (abs_exp_sub_one_sub_id_le (x:=-x) (by rwa [abs_neg]))).2
+    linarith only [a,b,Real.add_one_le_exp (x^2)]
+  have a : |x| ≤ x^2 := by nlinarith [sq_abs x]
+  rw [two_mul]
+  exact add_le_add (exp_le_exp.mpr ((le_abs_self x).trans a))
+    (exp_le_exp.mpr ((neg_le_abs x).trans a))
+
+/-- Encode a parity test as a real character. -/
+def parity (b : Bool) : ℝ := if b then -1 else 1
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Finset Real
+open scoped Classical
+variable {Z K : Type} [Fintype Z] {n : ℕ}
+
+/-- Upper triangular pivot actions suffice for a bound on the exponential moment. -/
+theorem pivot_moment (h : Z → Fin n → Bool) (v : Bias.Toggles (counting Z) h) (x : ℝ) :
+    (∑ z, exp (x*(∑ i, parity (h z i)) - n*x^2)) ≤ Fintype.card Z := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    obtain ⟨u,hu,e,t⟩ := v 0
+    let g := Equiv.ofBijective u (permutation u hu)
+    let f (z : Z) := exp (x * (∑ i, parity (h z i)) - (↑(n+1):ℝ)*x^2)
+    let b (z : Z) := exp (x * (∑ i : Fin n, parity (h z i.succ)) - n*x^2)
+    have p (z : Z) : f z + f (g z) ≤ 2*b z := by
+      have en : exp (x*parity (h z 0)) + exp (x*parity (!(h z 0))) ≤ 2*exp (x^2) := by
+        cases h z 0 <;> simp [parity] <;> linarith [exp_pair x]
+      change f z + f (u z) ≤ _
+      unfold f
+      rw [Fin.sum_univ_succ,Fin.sum_univ_succ,e]
+      simp only [t z _ (Fin.succ_pos _),mul_add,add_sub_assoc]
+      rw [Real.exp_add,Real.exp_add,← add_mul]
+      refine le_trans (mul_le_mul_of_nonneg_right en (exp_pos _).le) ?_
+      rw [mul_assoc,← Real.exp_add]
+      unfold b
+      push_cast
+      exact le_of_eq (by ring_nf)
+    have a := sum_le_sum (s:=univ) fun z _ ↦ p z
+    rw [sum_add_distrib,Equiv.sum_comp g f,← mul_sum] at a
+    have q : ∑ z, b z ≤ (Fintype.card Z : ℝ) := ih _ (Bias.toggle_tail v)
+    change ∑ z, f z ≤ _
+    linarith
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Finset Real
+open scoped Classical
+variable {Z K : Type} [Fintype Z] {n : ℕ}
+
+/-- If some pivot index were repeated, one action would both fix and flip it. -/
+theorem distinct [Nonempty Z] (h : Z → K → Bool) (a : Fin n → K)
+    (v : Bias.Toggles (counting Z) (fun z i ↦ h z (a i))) : Function.Injective a := by
+  have ne (i j : Fin n) (ij : i < j) (e : a i = a j) : False := by
+    obtain ⟨u,_,p,q⟩ := v i
+    obtain ⟨z⟩ := ‹Nonempty Z›
+    have b := p z
+    dsimp at b q
+    rw [e,q z j ij] at b
+    cases r : h z (a j) <;> simp [r] at b
+  intro i j e
+  rcases lt_trichotomy i j with u|u|u
+  · exact (ne _ _ u e).elim
+  · exact u
+  · exact (ne _ _ u e.symm).elim
+
+/-- Extract a group of rows with triangular translations from a trace matrix. -/
+theorem group_of_rows [Nonempty Z] [Field K] [CharP K 2] {m : ℕ}
+    (per : ∀ z : K, z^(2^m) = z) (h : Z → K → Bool) (w : K → K)
+    (s c : Finset K) (sep : Disjoint s c) (size : s.card ≤ c.card)
+    (cap : c.card ≤ 2^m)
+    (move : ∀ k ∈ c, ∃ u : Z ≃ Z, ∀ z i, i ∈ s →
+      h (u z) i = (h z i ^^ tr m (w i/(i+k))))
+    (large : 256 * 2^m ≤ s.card * s.card)
+    (nz : 2*(s.filter fun i ↦ w i = 0).card ≤ s.card) :
+    ∃ b : Finset K, b ⊆ s ∧ s.card ≤ 64*b.card ∧
+      ∀ x : ℝ, (∑ z, exp (x*(∑ i ∈ b, parity (h z i)) - b.card*x^2)) ≤ Fintype.card Z := by
+  let r := s.filter (fun i ↦ w i ≠ 0)
+  have inc : r ⊆ s := filter_subset _ _
+  have count : s.card ≤ 2*r.card := by
+    have t : (s.filter fun i ↦ w i = 0).card + r.card = s.card :=
+      card_filter_add_card_filter_not (fun i ↦ w i = 0)
+    omega
+  obtain ⟨d,dc,cd⟩ := exists_subset_card_eq ((card_le_card inc).trans size)
+  let B : Block K m r.card :=
+    ⟨r.toList,d.toList,nodup_toList _,nodup_toList _,length_toList _,by rw [length_toList,cd],
+      fun a ha hb ↦ disjoint_left.mp sep (inc (mem_toList.mp ha)) (dc (mem_toList.mp hb)),
+      w,fun _ hi ↦ (mem_filter.mp (mem_toList.mp hi)).2,
+      (card_le_card inc).trans (size.trans cap),by nlinarith [Nat.mul_le_mul count count],per⟩
+  have act : Actions (counting Z) B.xs B.ys B.matrix h (fun _ ↦ ()) := by
+    intro k hk
+    obtain ⟨u,e⟩ := move k (dc (mem_toList.mp hk))
+    exact ⟨u,fun f ↦ Equiv.sum_comp u f,fun _ ↦ rfl,
+      fun z i hi ↦ e z i (inc (mem_toList.mp hi))⟩
+  obtain ⟨a,ha,v⟩ := B.pivot_labels h act
+  have inj := distinct h a v
+  refine ⟨univ.image a,?_,?_,?_⟩
+  · intro i hi
+    obtain ⟨j,_,rfl⟩ := mem_image.mp hi
+    exact inc (mem_toList.mp (ha j))
+  · rw [card_image_of_injective _ inj,card_univ,Fintype.card_fin]
+    omega
+  · intro x
+    simp only [sum_image inj.injOn,card_image_of_injective _ inj,card_univ,Fintype.card_fin]
+    exact pivot_moment _ v x
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Finset Real
+open scoped Classical
+variable {Z K : Type} [Fintype Z] {n : ℕ}
+
+/-- Combine a pivot group with the remaining rows by convexity.
+The weight 1/128 is half the guaranteed fraction of pivots.
+For b ≤ 63a, the quadratic cost 128a + 256(128/127)b is at most 256(a+b). -/
+theorem join_groups (f g : Z → ℝ) {a b : ℕ} (size : b ≤ 63*a) (L : ℝ)
+    (first : ∀ x : ℝ, (∑ z, exp (x*f z - a*x^2)) ≤ Fintype.card Z)
+    (tail : ∀ x : ℝ, (∑ z, exp (x*g z - (256*b*x^2 + L*|x|))) ≤ Fintype.card Z)
+    (x : ℝ) :
+    (∑ z, exp (x*(g z+f z) - (256*(b+a:ℝ)*x^2 + L*|x|))) ≤ Fintype.card Z := by
+  let u (z : Z) := (128*x)*f z - a*(128*x)^2
+  let v (z : Z) := (128/127*x)*g z - (256*b*(128/127*x)^2 + L*|128/127*x|)
+  have c : (b:ℝ) ≤ 63*a := by exact_mod_cast size
+  have step (z : Z) : exp (x*(g z+f z) - (256*(b+a:ℝ)*x^2 + L*|x|)) ≤
+      1/128*exp (u z) + 127/128*exp (v z) := by
+    have convex := convexOn_exp.2 (Set.mem_univ (u z)) (Set.mem_univ (v z))
+      (by norm_num : (0:ℝ) ≤ 1/128) (by norm_num : (0:ℝ) ≤ 127/128) (by norm_num)
+    refine le_trans (exp_le_exp.mpr ?_) convex
+    unfold u v
+    simp only [smul_eq_mul,abs_mul,abs_of_pos (by norm_num : (0:ℝ) < 128/127)]
+    linarith only [mul_le_mul_of_nonneg_right c (_root_.sq_nonneg x),
+      mul_nonneg (Nat.cast_nonneg (α:=ℝ) a) (_root_.sq_nonneg x)]
+  refine le_trans (sum_le_sum (s:=univ) fun z _ ↦ step z) ?_
+  rw [sum_add_distrib,← mul_sum,← mul_sum]
+  have e : ∑ z, exp (u z) ≤ Fintype.card Z := first _
+  have d : ∑ z, exp (v z) ≤ Fintype.card Z := tail _
+  linarith only [e,d]
+
+/-- Peel groups of independent rows. The estimates hold without any
+independence between the groups. At most L rows are left untreated. -/
+theorem peel (h : Z → K → Bool) (s : Finset K) (L : ℝ)
+    (large : ∀ r ⊆ s, L < r.card →
+      ∃ b : Finset K, b ⊆ r ∧ r.card ≤ 64*b.card ∧
+        ∀ x : ℝ, (∑ z, exp (x*(∑ i ∈ b, parity (h z i)) - b.card*x^2)) ≤ Fintype.card Z)
+    (pos : 0 ≤ L) (x : ℝ) :
+    (∑ z, exp (x*(∑ i ∈ s, parity (h z i)) - (256*s.card*x^2 + L*|x|))) ≤
+      Fintype.card Z := by
+  induction s using Finset.strongInductionOn generalizing x with
+  | _ s ih =>
+    rcases le_or_gt (s.card:ℝ) L with low | high
+    · calc
+        _ ≤ ∑ _z : Z, (1:ℝ) := by
+          refine sum_le_sum fun z _ ↦ exp_le_one_iff.mpr ?_
+          have b : |∑ i ∈ s, parity (h z i)| ≤ (s.card:ℝ) := by
+            refine (abs_sum_le_sum_abs _ _).trans ?_
+            simp [parity,apply_ite abs]
+          have u := mul_le_mul_of_nonneg_left (b.trans low) (abs_nonneg x)
+          rw [← abs_mul] at u
+          exact sub_nonpos.mpr ((le_abs_self _).trans (u.trans (by
+            rw [mul_comm _ L]; exact le_add_of_nonneg_left (by positivity))))
+        _ = _ := by simp
+    obtain ⟨b,sub,card,moment⟩ := large s (Subset.refl s) high
+    have bpos : 0 < s.card := by exact_mod_cast (pos.trans_lt high)
+    have sub' : s \ b ⊆ s := sdiff_subset
+    have eq : (s \ b).card + b.card = s.card := by
+      rw [card_sdiff_of_subset sub,Nat.sub_add_cancel (card_le_card sub)]
+    have lt : s \ b ⊂ s := ssubset_iff_of_subset sub' |>.mpr (by
+      obtain ⟨i,hi⟩ := card_pos.mp (show 0 < b.card by omega)
+      exact ⟨i,sub hi,fun h ↦ (mem_sdiff.mp h).2 hi⟩)
+    have v := join_groups (fun z ↦ ∑ i ∈ b, parity (h z i))
+      (fun z ↦ ∑ i ∈ s \ b, parity (h z i)) (b:=(s \ b).card) (a:=b.card)
+      (by omega) L moment (fun u ↦ ih _ lt (fun r hr ↦ large r (hr.trans sub')) u) x
+    simpa only [sum_sdiff sub,← Nat.cast_add,eq] using v
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Finset Real
+open scoped Classical
+variable {Z K : Type} [Fintype Z] {n : ℕ}
+
+/-- A two-sided exponential estimate bounds the even moment. -/
+theorem even_power {x : ℝ} {d : ℕ} (dx : 0 < x) (hd : 0 < d) (f : Z → ℝ)
+    {c : ℝ} (p : (∑ z, exp (x*f z-c)) ≤ Fintype.card Z)
+    (q : (∑ z, exp (-x*f z-c)) ≤ Fintype.card Z) :
+    ∑ z, (f z)^d ≤ 2*Fintype.card Z*exp c*((d:ℝ)/x)^d := by
+  have pd : (0:ℝ) < d := by positivity
+  have w (z : Z) : f z ^ d ≤ (exp (x*f z-c)+exp (-x*f z-c))*exp c*((d:ℝ)/x)^d := by
+    have key : |f z| ≤ exp (x*|f z|/d) * ((d:ℝ)/x) := by
+      have e : |f z| = (x*|f z|/d) * ((d:ℝ)/x) := by field_simp
+      exact e.trans_le (mul_le_mul_of_nonneg_right
+        (le_trans (le_add_of_nonneg_right zero_le_one) (add_one_le_exp _)) (by positivity))
+    refine (le_abs_self _).trans ?_
+    rw [abs_pow]
+    refine (pow_le_pow_left₀ (abs_nonneg _) key _).trans ?_
+    rw [mul_pow,← Real.exp_nat_mul,mul_div_cancel₀ _ pd.ne',add_mul,
+      ← exp_add,← exp_add,sub_add_cancel,sub_add_cancel]
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    rcases le_total 0 (f z) with h|h
+    · rw [abs_of_nonneg h]
+      exact le_add_of_nonneg_right (exp_pos _).le
+    rw [abs_of_nonpos h,mul_neg,neg_mul]
+    exact le_add_of_nonneg_left (exp_pos _).le
+  refine (sum_le_sum (s:=univ) fun z _ ↦ w z).trans ?_
+  rw [← sum_mul,← sum_mul,sum_add_distrib,two_mul]
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (add_le_add p q) (exp_pos _).le) (by positivity)
+
+/-- Moment bound with the field size and exceptional rows already accounted for.
+At x = sqrt(t/n) the log cost is at most (256+32+64)t. -/
+theorem trace_moment [Nonempty Z] [Field K] [CharP K 2] {m t : ℕ}
+    (per : ∀ z : K, z^(2^m) = z) (h : Z → K → Bool) (w : K → K)
+    (s c : Finset K) (sep : Disjoint s c) (size : s.card ≤ c.card)
+    (cap : c.card ≤ 2^m) (pool : 2^m ≤ 16*s.card)
+    (move : ∀ k ∈ c, ∃ u : Z ≃ Z, ∀ z i, i ∈ s →
+      h (u z) i = (h z i ^^ tr m (w i/(i+k))))
+    (tp : 0 < t) (tn : t ≤ s.card) (bad : (s.filter fun i ↦ w i = 0).card ≤ 16*t) :
+    ∑ z, (∑ i ∈ s, parity (h z i))^(4*t) ≤
+      2*Fintype.card Z*exp (352*t:ℝ)*(16*(s.card:ℝ)*t)^(2*t) := by
+  let a := (s.card:ℝ)
+  let L := 32*(t:ℝ) + 64*√a
+  have pp : (0:ℝ) < t := by positivity
+  have atn : (t:ℝ) ≤ a := by unfold a; exact_mod_cast tn
+  have ap := pp.trans_le atn
+  let f (z : Z) := ∑ i ∈ s, parity (h z i)
+  have est (x : ℝ) : ∑ z, exp (x*f z - (256*a*x^2 + L*|x|)) ≤ Fintype.card Z := by
+    refine peel h s L ?_ (by unfold L; positivity) _
+    intro r rs large
+    apply group_of_rows per h w r c (Disjoint.mono_left rs sep) ((card_le_card rs).trans size)
+      cap (fun k hk ↦ ?_)
+    · have q : (256:ℝ)*(2:ℝ)^m ≤ (r.card:ℝ)*r.card := by
+        have le : (2:ℝ)^m ≤ 16*a := by unfold a; exact_mod_cast pool
+        unfold L at large
+        have h : 64*√a ≤ r.card := by linarith
+        nlinarith [sq_sqrt ap.le,mul_self_le_mul_self (by positivity) h]
+      exact_mod_cast q
+    · have sub := card_le_card (filter_subset_filter (fun i ↦ w i = 0) rs)
+      have b : 32*(t:ℝ) ≤ r.card := by unfold L at large; linarith [sqrt_nonneg a]
+      have d : 32*t ≤ r.card := by exact_mod_cast b
+      omega
+    · obtain ⟨u,e⟩ := move k hk
+      exact ⟨u,fun z i hi ↦ e z i (rs hi)⟩
+  let x := √((t:ℝ)/a)
+  have xp : 0 < x := by unfold x; positivity
+  have xx : x^2 = t/a := sq_sqrt (by positivity)
+  have x1 : x ≤ 1 := by nlinarith [(div_le_one ap).mpr atn]
+  have xa : √a*x = √(t:ℝ) := by
+    rw [show x = √((t:ℝ)/a) from rfl,← sqrt_mul ap.le,mul_div_cancel₀ _ ap.ne']
+  have small : 256*a*x^2 + L*|x| ≤ 352*(t:ℝ) := by
+    rw [xx,mul_assoc,mul_div_cancel₀ _ ap.ne',abs_of_pos xp]
+    unfold L
+    have b : √(t:ℝ) ≤ t := by
+      rw [Real.sqrt_le_iff]
+      exact ⟨pp.le,by nlinarith [show 1 ≤ (t:ℝ) by exact_mod_cast tp]⟩
+    nlinarith
+  have b := est (-x)
+  rw [neg_sq,abs_neg] at b
+  have ub := even_power xp (by omega : 0 < 4*t) f (est x) b
+  rw [show 4*t=2*(2*t) by omega,pow_mul] at ub
+  have sq : (((2*(2*t):ℕ):ℝ)/x)^2 = 16*a*t := by
+    rw [div_pow,xx]
+    push_cast
+    field_simp
+    ring
+  rw [sq,show 2*(2*t)=4*t by omega] at ub
+  exact ub.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (exp_le_exp.mpr small) (by positivity)) (by positivity))
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Finset Real
+open scoped Classical
+variable {Z K : Type} [Fintype Z] {n : ℕ}
+
+variable [Field K] [CharP K 2] {m : ℕ}
+
+/-- Evaluate a weighted trace row against a binary vector on the column pool. -/
+def rowTrace (m : ℕ) (c : Finset K) (w : K → K) (i : K) (z : ↥c → ZMod 2) :=
+  tr m (∑ k : ↥c, if z k = 0 then 0 else w i / (i + k.val))
+
+/-- Row evaluations respect addition of column vectors. -/
+theorem rowTrace_add (per : ∀ x : K, x^(2^m) = x) (c : Finset K) (w : K → K) (i : K)
+    (z y : ↥c → ZMod 2) :
+    rowTrace m c w i (z+y) = (rowTrace m c w i z ^^ rowTrace m c w i y) := by
+  unfold rowTrace
+  rw [← tr_add per,← sum_add_distrib]
+  congr 1
+  apply sum_congr rfl
+  intro k _
+  simp only [Pi.add_apply]
+  have aux (a b : ZMod 2) (v : K) :
+      (if a+b = 0 then 0 else v) = (if a = 0 then 0 else v) + if b = 0 then 0 else v := by
+    have vals (x : ZMod 2) : x = 0 ∨ x = 1 := by revert x; decide
+    rcases vals a with rfl|rfl <;> rcases vals b with rfl|rfl <;>
+      simp [CharTwo.add_self_eq_zero]
+  exact aux (z k) (y k) _
+
+/-- Flipping a unit vector translates all row evaluations by the indicated column. -/
+theorem rowTrace_move (per : ∀ x : K, x^(2^m) = x)
+    (c s : Finset K) (w : K → K) (k : K) (hk : k ∈ c) :
+    ∃ u : (↥c → ZMod 2) ≃ (↥c → ZMod 2), ∀ z i, i ∈ s →
+      rowTrace m c w i (u z) = (rowTrace m c w i z ^^ tr m (w i/(i+k))) := by
+  let j : ↥c := ⟨k,hk⟩
+  let e : ↥c → ZMod 2 := Pi.single j 1
+  refine ⟨Equiv.addRight e,?_⟩
+  intro z i _
+  change rowTrace m c w i (z+e) = _
+  rw [rowTrace_add per]
+  have a : rowTrace m c w i e = tr m (w i/(i+k)) := by
+    unfold rowTrace
+    rw [sum_eq_single j]
+    · simp [e,j]
+    · intro l _ ne
+      simp [e,Pi.single_eq_of_ne ne]
+    · simp
+  rw [a]
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Branching TraceBias TraceBias.Block TraceBias.Cube Finset Real
+open scoped Classical
+variable {Z K : Type} [Fintype Z] {n : ℕ}
+
+variable [Field K] [CharP K 2] {m t : ℕ}
+
+/-- The kernel event for a word of rows, with all repetitions counted. -/
+def null_word (m : ℕ) (s c : Finset K) (p q : List K) (a : Fin (4*t) → ↥s) :=
+  vanishes (fun (i : ↥s) z ↦ parity (rowTrace m c (Pole.weight p q) i.val z)) a
+
+/-- Count length-4t words in the left kernel of the mixed difference matrix.
+Only distinct nonempty directions and the canonical size inequalities are needed. -/
+theorem kernel_words (per : ∀ x : K, x^(2^m) = x)
+    (s c : Finset K) (sc : Disjoint s c) (size : s.card = c.card)
+    (cap : c.card ≤ 2^m) (pool : 2^m ≤ 16*s.card) (tp : 0 < t) (tn : t ≤ s.card)
+    (p q : List K) (hp : p.Nodup) (hq : q.Nodup) (np : p ≠ []) (nq : q ≠ [])
+    (nd : Pole.delta p q ≠ []) (lp : p.length ≤ 4*t) (lq : q.length ≤ 4*t)
+    (sep : ∀ i ∈ s, i ∉ p ∧ i ∉ q) :
+    ((univ.filter (null_word (t:=t) m s c p q)).card : ℝ) ≤
+      2*exp (352*t:ℝ)*(16*(s.card:ℝ)*t)^(2*t) := by
+  let w := Pole.weight p q
+  let v (i : ↥s) (z : ↥c → ZMod 2) := parity (rowTrace m c w i.val z)
+  have add (i : ↥s) (z y : ↥c → ZMod 2) : v i (z+y) = v i z * v i y := by
+    unfold v
+    rw [rowTrace_add per]
+    cases rowTrace m c w i.val z <;> cases rowTrace m c w i.val y <;> simp [parity]
+  obtain ⟨l,sub,good,len⟩ := Pole.live_rows p q s.toList hp hq np nq nd (nodup_toList _)
+    (fun i hi ↦ sep i (mem_toList.mp hi))
+  have is : l.toFinset ⊆ s.filter (fun i ↦ w i ≠ 0) := by
+    intro i hi
+    have e := List.mem_toFinset.mp hi
+    exact mem_filter.mpr ⟨mem_toList.mp (sub.subset e),good i e⟩
+  have bad : (s.filter fun i ↦ w i = 0).card ≤ 16*t := by
+    have u := card_le_card is
+    rw [List.toFinset_card_of_nodup (sub.nodup (nodup_toList _))] at u
+    have eq : (s.filter fun i ↦ w i = 0).card + (s.filter fun i ↦ w i ≠ 0).card = s.card :=
+      card_filter_add_card_filter_not (fun i ↦ w i = 0)
+    rw [length_toList] at len
+    omega
+  let h (z : ↥c → ZMod 2) (i : K) := rowTrace m c w i z
+  have u := trace_moment per h w s c sc size.le cap pool (rowTrace_move per c s w) tp tn bad
+  have sum (z : ↥c → ZMod 2) : (∑ i ∈ s, parity (h z i)) = ∑ i, v i z := by
+    rw [← sum_attach s]
+    rfl
+  simp_rw [sum] at u
+  rw [row_moment v add] at u
+  apply le_of_mul_le_mul_left _ (by positivity : (0:ℝ) < Fintype.card (↥c → ZMod 2))
+  refine u.trans_eq ?_
+  ring
+
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset Real
+open scoped Classical
+variable {X I : Type} [Fintype X] [Fintype I]
+
+/-- Unnormalized transition operator. Each letter acts by an involution. -/
+def advance (u : I → X → X) (f : X → ℝ) (x : X) := ∑ i, f (u i x)
+
+/-- Sum over all words of a fixed length, including repetitions. -/
+def paths (u : I → X → X) (f : X → ℝ) : ℕ → X → ℝ
+  | 0 => f
+  | j+1 => advance u (paths u f j)
+
+/-- Add a fair decision to stay at the current position. -/
+def lazyStep (u : I → X → X) (b : I × Bool) (x : X) := if b.2 then u b.1 x else x
+
+/-- Endpoint of a given word. -/
+def endpoint (u : I → X → X) : {t : ℕ} → (Fin t → I) → X → X
+  | 0, _, x => x
+  | _+1, l, x => endpoint u (Fin.tail l) (u (l 0) x)
+
+omit [Fintype X] in
+/-- The operator counts precisely all words of length t. -/
+theorem paths_eq (u : I → X → X) (f : X → ℝ) (t : ℕ) (x : X) :
+    paths u f t x = ∑ l : Fin t → I, f (endpoint u l x) := by
+  induction t generalizing x with
+  | zero => simp [paths,endpoint]
+  | succ t ih =>
+    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (t+1) ↦ I)),Fintype.sum_prod_type]
+    simp [paths,advance,ih,endpoint,Fin.consEquiv]
+
+/-- The bilinear pairing used to count returns to the same class. -/
+def dot (f g : X → ℝ) := ∑ x, f x * g x
+
+/-- Reversibility of a single step. -/
+theorem exchange {u : I → X → X} (sym : ∀ i, Function.Involutive (u i)) (f g : X → ℝ) :
+    dot f (advance u g) = dot (advance u f) g := by
+  simp only [dot,advance,mul_sum,sum_mul]
+  rw [sum_comm,sum_comm (s:=univ) (t:=univ) (f:=fun x i ↦ f (u i x)*g x)]
+  refine sum_congr rfl fun i _ ↦ ?_
+  exact Fintype.sum_equiv (Function.Involutive.toPerm _ (sym i)) _ _ fun x ↦ by
+    change f x * _ = f (u i (u i x)) * _
+    rw [sym i]
+    rfl
+
+/-- Interpolation for a nonnegative sequence satisfying the log convexity inequalities. -/
+theorem chord (a : ℕ → ℝ) (nn : ∀ j, 0 ≤ a j)
+    (cs : ∀ j, a (j+1)^2 ≤ a j * a (j+2))
+    {t : ℕ} {b : ℝ} (bp : 0 < b) (last : a t ≤ a 0*b^t) :
+    ∀ j ≤ t, a j ≤ a 0*b^j := by
+  induction t with
+  | zero => intro j hj; obtain rfl := Nat.eq_zero_of_le_zero hj; simp
+  | succ t ih =>
+    have prev : a t ≤ a 0*b^t := by
+      by_contra! e
+      have h : ∃ k < t, a k ≤ a 0*b^k ∧ a 0*b^(k+1) < a (k+1) := by
+        clear ih last
+        induction t with
+        | zero => simp at e
+        | succ t ih =>
+          rcases le_or_gt (a t) (a 0*b^t) with v | v
+          · exact ⟨t,by omega,v,e⟩
+          obtain ⟨k,u,w⟩ := ih v
+          exact ⟨k,by omega,w⟩
+      obtain ⟨k,hk,small,big⟩ := h
+      have step (n : ℕ) (hn : k ≤ n) :
+          a n*b < a (n+1) ∧ a 0*b^(n+1) < a (n+1) := by
+        induction n,hn using Nat.le_induction with
+        | base =>
+          rw [pow_succ] at big ⊢
+          exact ⟨lt_of_le_of_lt (by rw [← mul_assoc]; gcongr) big,big⟩
+        | succ n _ ih =>
+          have p := (mul_nonneg (nn n) bp.le).trans_lt ih.1
+          have w : a (n+1)*b < a (n+2) := by
+            by_contra! le
+            have u := mul_le_mul_of_nonneg_left le (nn n)
+            have z := mul_lt_mul_of_pos_right ih.1 p
+            nlinarith only [u,z,cs n]
+          refine ⟨w,?_⟩
+          rw [pow_succ,← mul_assoc]
+          exact (mul_lt_mul_of_pos_right ih.2 bp).trans w
+      exact (not_lt.mpr last) (step t hk.le).2
+    intro j hj
+    rcases eq_or_lt_of_le hj with rfl|lt
+    · exact last
+    exact ih prev _ (by omega)
+
+end Branching.ThreeReturns.Walk
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset Real
+open scoped Classical
+variable {X I : Type} [Fintype X] [Fintype I]
+
+variable {u : I → X → X}
+
+/-- Move a whole word across the pairing. -/
+theorem split_walk (sym : ∀ i, Function.Involutive (u i)) (f : X → ℝ) (a b : ℕ) :
+    dot (paths u f a) (paths u f b) = dot f (paths u f (a+b)) := by
+  induction a generalizing b with
+  | zero => simp [paths]
+  | succ a ih =>
+    rw [paths,← exchange sym]
+    exact (ih (b+1)).trans (by rw [show a+(b+1)=a+1+b by omega])
+
+/-- Control every shorter walk by the return sum at twice the prescribed length. -/
+theorem interpolate_walk (sym : ∀ i, Function.Involutive (u i)) (f : X → ℝ)
+    {t : ℕ} {b : ℝ} (bp : 0 < b)
+    (h : dot f (paths u f (2*t)) ≤ dot f f*b^(2*t)) (j : ℕ) (hj : j ≤ t) :
+    dot (paths u f j) f ≤ dot f f*b^j := by
+  let a (i : ℕ) := dot (paths u f i) (paths u f i)
+  have nn (i : ℕ) : 0 ≤ a i := sum_nonneg fun _ _ ↦ mul_self_nonneg _
+  have cs (i : ℕ) : a (i+1)^2 ≤ a i * a (i+2) := by
+    have e : a (i+1) = dot (paths u f i) (paths u f (i+2)) := by
+      unfold a
+      rw [split_walk sym,split_walk sym,show i+1+(i+1)=i+(i+2) by omega]
+    rw [e]
+    simpa only [a,dot,pow_two] using sum_mul_sq_le_sq_mul_sq univ
+      (paths u f i) (paths u f (i+2))
+  have l : a t ≤ a 0*(b^2)^t := by
+    unfold a
+    rw [split_walk sym,← pow_mul,← two_mul]
+    exact h
+  have n := chord a nn cs (by positivity : 0 < b^2) l j hj
+  have e : dot (paths u f j) f ^2 ≤ (dot f f*b^j)^2 := by
+    have r : dot (paths u f j) f ^2 ≤ a j * dot f f := by
+      simpa only [a,dot,pow_two] using sum_mul_sq_le_sq_mul_sq univ (paths u f j) f
+    refine r.trans (le_trans (mul_le_mul_of_nonneg_right n (nn 0)) ?_)
+    change (dot f f * (b^2)^j) * dot f f ≤ _
+    rw [← pow_mul,mul_comm 2 j,pow_mul]
+    exact le_of_eq (by ring)
+  exact le_of_sq_le_sq e (mul_nonneg (nn 0) (pow_nonneg bp.le _))
+
+/-- A lazy move either contributes an ordinary step or leaves the word unchanged. -/
+theorem lazy_recurrence (sym : ∀ i, Function.Involutive (u i)) (f g : X → ℝ) :
+    dot f (advance (lazyStep u) g) = Fintype.card I * dot f g + dot (advance u f) g := by
+  rw [← exchange sym]
+  have e (x : X) : advance (lazyStep u) g x = Fintype.card I*g x + advance u g x := by
+    simp [advance,lazyStep,Fintype.sum_prod_type,sum_add_distrib,add_comm]
+  simp only [dot,e,mul_add,mul_left_comm (f _) (Fintype.card I : ℝ),
+    sum_add_distrib,← mul_sum]
+
+/-- Average over all stay-or-move decisions by iterating the two-term recurrence. -/
+theorem lazy_bound (sym : ∀ i, Function.Involutive (u i)) (f : X → ℝ)
+    {t : ℕ} {b : ℝ} (bp : 0 < b)
+    (h : dot f (paths u f (2*t)) ≤ dot f f*b^(2*t)) :
+    dot f (paths (lazyStep u) f t) ≤ dot f f*(Fintype.card I + b)^t := by
+  have e (k j : ℕ) (lt : j+k ≤ t) :
+      dot (paths u f j) (paths (lazyStep u) f k) ≤
+        dot f f*b^j*(Fintype.card I + b)^k := by
+    induction k generalizing j with
+    | zero => simpa [paths] using interpolate_walk sym f bp h j (by omega)
+    | succ k ih =>
+      rw [paths,lazy_recurrence sym]
+      refine le_trans (add_le_add
+        (mul_le_mul_of_nonneg_left (ih j (by omega)) (Nat.cast_nonneg _))
+        (ih (j+1) (by omega))) ?_
+      exact le_of_eq (by ring)
+  simpa [paths] using e t 0 (by omega)
+
+end Branching.ThreeReturns.Walk
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset Real
+open scoped Classical
+variable {X I : Type} [Fintype X] [Fintype I]
+
+variable {C : Type} {t : ℕ}
+
+/-- Add a fixed color to the state. The walk never changes it. -/
+def lift (C : Type) (u : I → X → X) (i : I) (x : X × C) := (u i x.1,x.2)
+
+/-- Indicator that an input belongs to its tagged cell. -/
+def tag (s : Finset X) (c : X → C) (z : X × C) : ℝ :=
+  if z.1 ∈ s ∧ c z.1 = z.2 then 1 else 0
+
+/-- The tagged indicator has unit mass per starting point. -/
+theorem tagged_sum [Fintype C] (s : Finset X) (c : X → C) (g : X × C → ℝ) :
+    dot (tag s c) g = ∑ x ∈ s, g (x,c x) := by
+  rw [dot,Fintype.sum_prod_type]
+  simp only [tag,ite_mul,one_mul,zero_mul]
+  have q (x : X) : (∑ y, if x ∈ s ∧ c x = y then g (x,y) else 0) =
+      if x ∈ s then g (x,c x) else 0 := by
+    by_cases b : x ∈ s <;> simp [b]
+  simp only [q,← sum_filter,filter_mem_eq_inter,univ_inter]
+
+omit [Fintype I] [Fintype X] in
+/-- The endpoint carries the original tag. -/
+theorem endpoint_lift (u : I → X → X) (a : Fin t → I) (x : X) (y : C) :
+    endpoint (lift C u) a (x,y) = (endpoint u a x,y) := by
+  induction t generalizing x with
+  | zero => rfl
+  | succ n ih =>
+    simp only [endpoint,lift]
+    exact ih _ _
+
+/-- Count words taking x back to its own cell in the set s. -/
+def visits (u : I → X → X) (s : Finset X) (c : X → C) (t : ℕ) (x : X) :=
+  ∑ l : Fin t → I, tag s c (endpoint u l x,c x)
+
+/-- Count successful resamplings of a specified ordered set. -/
+def resample (u : I → X → X) (s : Finset X) (c : X → C) (x : X) (a : Fin t ↪ I) :=
+  ∑ b : Fin t → Bool, tag s c (endpoint (lazyStep u) (fun i ↦ (a i,b i)) x,c x)
+
+omit [Fintype X] in
+/-- The distinct-address strings are a subset of all lazy strings, at unit weight. -/
+theorem all_strings (u : I → X → X) (s : Finset X) (c : X → C) (x : X) :
+    (∑ a : Fin t ↪ I, resample u s c x a) ≤ visits (lazyStep u) s c t x := by
+  let e (p : (Fin t ↪ I) × (Fin t → Bool)) (k : Fin t) := (p.1 k,p.2 k)
+  have hi : Function.Injective e := by
+    intro p q h
+    exact Prod.ext (DFunLike.ext _ _ (fun k ↦ congrArg Prod.fst (congrFun h k)))
+      (funext fun k ↦ congrArg Prod.snd (congrFun h k))
+  let f (l : Fin t → I × Bool) := tag s c (endpoint (lazyStep u) l x,c x)
+  have b := sum_le_univ_sum_of_nonneg (s:=univ.image e) (f:=f) (by
+    intro l
+    unfold f tag
+    split <;> norm_num)
+  rw [sum_image hi.injOn,Fintype.sum_prod_type] at b
+  exact b
+
+/-- The lazy operator lifts to the tagged state space, including stays. -/
+theorem lazy_visits [Fintype C] (u : I → X → X) (s : Finset X) (c : X → C) (t : ℕ) :
+    dot (tag s c) (paths (lazyStep (lift C u)) (tag s c) t) =
+      ∑ x ∈ s, visits (lazyStep u) s c t x := by
+  have e : lazyStep (lift C u) = lift C (lazyStep u) := by
+    funext a x
+    simp only [lazyStep,lift]
+    split <;> rfl
+  rw [e,tagged_sum]
+  simp only [paths_eq,endpoint_lift,visits]
+
+end Branching.ThreeReturns.Walk
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset Real
+open scoped Classical
+variable {X I : Type} [Fintype X] [Fintype I]
+
+variable {C : Type} {t : ℕ}
+
+omit [Fintype X] in
+/-- In natural units, a lower bound for the mean logarithm of the
+remaining class size also bounds its arithmetic mean from below. -/
+theorem entropy_sum (s : Finset X) (f : X → ℝ) (a : ℝ)
+    (p : ∀ x ∈ s, 0 < f x) (avg : s.card*a ≤ ∑ x ∈ s, log (f x)) :
+    s.card * exp a ≤ ∑ x ∈ s, f x := by
+  have u (x : X) (hx : x ∈ s) : (log (f x)-a+1)*exp a ≤ f x := by
+    have b := mul_le_mul_of_nonneg_right (add_one_le_exp (log (f x)-a)) (exp_pos a).le
+    rwa [← exp_add,sub_add_cancel,exp_log (p x hx)] at b
+  have v := sum_le_sum u
+  rw [← sum_mul,sum_add_distrib,sum_sub_distrib,sum_const,sum_const,nsmul_eq_mul,
+    nsmul_eq_mul,mul_one] at v
+  exact (mul_le_mul_of_nonneg_right (by linarith) (exp_pos a).le).trans v
+
+/-- The cost of requiring t distinct letters can be absorbed in the entropy gain. -/
+theorem distinct_gain (n : ℕ) {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+    (small : 4*(t:ℝ) ≤ n*a) :
+    ((n:ℝ)+n*a/4)^t < (n.descFactorial t:ℝ)*exp (a*t) := by
+  have np : (0:ℝ) < n := pos_of_mul_pos_left
+    (lt_of_lt_of_le (by positivity) small) hp.le
+  have p : 0 < (n:ℝ)-t := by nlinarith
+  have le : t ≤ n+1 := by exact_mod_cast (by linarith : (t:ℝ) ≤ n+1)
+  have d : ((n:ℝ)-t)^t ≤ (n.descFactorial t:ℝ) := by
+    refine le_trans (b:=(↑(n+1-t):ℝ)^t) (pow_le_pow_left₀ p.le ?_ _) ?_
+    · rw [Nat.cast_sub le]
+      push_cast
+      linarith
+    · exact_mod_cast Nat.pow_sub_le_descFactorial n t
+  rw [mul_comm a _,exp_nat_mul]
+  calc
+    _ < (((n:ℝ)-t)*(a+1))^t := by
+      apply pow_lt_pow_left₀ _ (by positivity) ht.ne'
+      nlinarith
+    _ ≤ _ := by rw [mul_pow]; gcongr; exact add_one_le_exp _
+
+/-- Tagged returns under independent sampling with replacement. No assumption on the spectrum or a
+projection is needed. The logarithms in this statement are natural. -/
+theorem return_words [Fintype C] (u : I → X → X) (sym : ∀ i, Function.Involutive (u i))
+    (s : Finset X) (ne : s.Nonempty) (c : X → C)
+    {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+    (small : 4*(t:ℝ) ≤ Fintype.card I*a)
+    (pos : ∀ x ∈ s, ∀ l : Fin t ↪ I, 0 < resample u s c x l)
+    (retained : (s.card:ℝ)*Fintype.card (Fin t ↪ I)*(a*t) ≤
+      ∑ x ∈ s, ∑ l : Fin t ↪ I, log (resample u s c x l)) :
+    s.card*(Fintype.card I*a/4)^(2*t) < ∑ x ∈ s, visits u s c (2*t) x := by
+  let f := tag s c
+  let n := Fintype.card I
+  have d : dot f f = s.card := by
+    rw [show f = tag s c from rfl,tagged_sum]
+    simp [tag]
+  have np : (0:ℝ) < n := pos_of_mul_pos_left (by
+    unfold n; exact lt_of_lt_of_le (by positivity) small) hp.le
+  by_contra! fail
+  have h : dot f (paths (lift C u) f (2*t)) ≤ dot f f*(n*a/4)^(2*t) := by
+    rw [d,tagged_sum]
+    simpa only [visits,paths_eq,endpoint_lift] using fail
+  have inv (i : I) : Function.Involutive (lift C u i) := by intro x; simp [lift,sym i x.1]
+  have v := lazy_bound inv f (by positivity) h
+  rw [d,lazy_visits] at v
+  let pairs := s ×ˢ (univ : Finset (Fin t ↪ I))
+  have e : (pairs.card:ℝ) = (s.card:ℝ)*Fintype.card (Fin t ↪ I) := by
+    simp [pairs]
+  have b := entropy_sum pairs (fun p ↦ resample u s c p.1 p.2) (a*t)
+    (fun p hp ↦ pos p.1 (mem_product.mp hp).1 p.2)
+    (by rw [e,sum_product]; exact retained)
+  rw [sum_product,e,Fintype.card_embedding_eq,Fintype.card_fin,mul_assoc] at b
+  have l := (mul_lt_mul_of_pos_left (distinct_gain n hp hu ht small)
+    (by exact_mod_cast card_pos.mpr ne : (0:ℝ) < s.card)).trans_le b
+  exact (not_lt.mpr v) (l.trans_le (sum_le_sum fun x _ ↦ all_strings u s c x))
+
+end Branching.ThreeReturns.Walk
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset Real
+open scoped Classical
+variable {X I : Type}
+
+open TraceBias
+variable {C : Type} {t : ℕ}
+
+/-- Flip the indicated active bit and keep all other bits fixed. -/
+def bitStep (w : I ↪ X) (i : I) := Cube.flip (w i)
+
+/-- Apply the specified subset of a list of moves. -/
+def changeBits (w : I ↪ X) (l : Fin t → I) (b : Fin t → Bool) (x : Bits X) :=
+  endpoint (lazyStep (bitStep w)) (fun i ↦ (l i,b i)) x
+
+/-- All coordinates outside the listed positions are fixed. -/
+theorem unchanged (w : I ↪ X) (l : Fin t → I) (b : Fin t → Bool) (x : Bits X) (k : X)
+    (out : ∀ j, w (l j) ≠ k) : changeBits w l b x k = x k := by
+  induction t generalizing x with
+  | zero => rfl
+  | succ t ih =>
+    let y := lazyStep (bitStep w) (l 0,b 0) x
+    change changeBits w (fun i : Fin t ↦ l i.succ) (fun i ↦ b i.succ) y k = _
+    rw [ih _ _ _ (fun j ↦ out j.succ)]
+    unfold y lazyStep
+    split <;> simp [bitStep,Cube.flip,Ne.symm (out 0)]
+
+/-- For an injection each sampled bit has exactly one independent flip decision. -/
+theorem changed (w : I ↪ X) (l : Fin t → I) (hi : Function.Injective l)
+    (b : Fin t → Bool) (x : Bits X) (j : Fin t) :
+    changeBits w l b x (w (l j)) = (x (w (l j)) ^^ b j) := by
+  induction t generalizing x with
+  | zero => exact Fin.elim0 j
+  | succ t ih =>
+    let y := lazyStep (bitStep w) (l 0,b 0) x
+    change changeBits w (fun i : Fin t ↦ l i.succ) (fun i ↦ b i.succ) y _ = _
+    have ne (k : Fin t) : w (l k.succ) ≠ w (l 0) := fun e ↦
+      Fin.succ_ne_zero k (hi (w.injective e))
+    cases j using Fin.cases with
+    | zero =>
+      rw [unchanged _ _ _ _ _ ne]
+      cases e : b 0 <;> simp [y,lazyStep,e,bitStep,Cube.flip]
+    | succ i =>
+      rw [ih (fun i ↦ l i.succ) (fun _ _ e ↦ Fin.succ_injective t (hi e)) _ y i]
+      unfold y lazyStep
+      split <;> simp [bitStep,Cube.flip,ne i]
+
+/-- The residual cell of x for a choice of t distinct active coordinates. -/
+def cell (w : I ↪ X) (s : Finset (Bits X)) (c : Bits X → C)
+    (x : Bits X) (l : Fin t ↪ I) :=
+  s.filter (fun y ↦ c y = c x ∧ ∀ k, (∀ j, w (l j) ≠ k) → y k = x k)
+
+/-- Counting flip decisions counts each point in the residual cell exactly once. -/
+theorem cell_eq (w : I ↪ X) (s : Finset (Bits X)) (c : Bits X → C)
+    (x : Bits X) (l : Fin t ↪ I) :
+    resample (bitStep w) s c x l = ((cell w s c x l).card : ℝ) := by
+  let f := fun b : Fin t → Bool ↦ changeBits w l b x
+  let d := univ.filter fun b ↦ f b ∈ s ∧ c (f b) = c x
+  have count : resample (bitStep w) s c x l = (d.card : ℝ) := by
+    change (∑ b, if f b ∈ s ∧ c (f b) = c x then (1:ℝ) else 0) = _
+    rw [← sum_filter,sum_const,nsmul_eq_mul,mul_one]
+  have inj : Function.Injective f := by
+    intro a b h
+    funext i
+    have t := congrFun h (w (l i))
+    unfold f at t
+    rw [changed w l l.injective,changed w l l.injective] at t
+    exact Bool.xor_right_inj.mp t
+  have e : d.image f = cell w s c x l := by
+    ext z
+    constructor
+    · intro h
+      obtain ⟨b,hb,rfl⟩ := mem_image.mp h
+      obtain ⟨u,v⟩ := (mem_filter.mp hb).2
+      exact mem_filter.mpr ⟨u,v,fun k hk ↦ unchanged w l b x k hk⟩
+    intro h
+    obtain ⟨u,v,p⟩ := mem_filter.mp h
+    let b (i : Fin t) := x (w (l i)) ^^ z (w (l i))
+    have a : f b = z := by
+      funext k
+      by_cases hk : ∀ i, w (l i) ≠ k
+      · exact (unchanged w l b x k hk).trans (p k hk).symm
+      push Not at hk
+      obtain ⟨j,rfl⟩ := hk
+      unfold f
+      rw [changed w l l.injective]
+      simp [b]
+    exact mem_image.mpr ⟨b,mem_filter.mpr ⟨mem_univ _,by rw [a]; exact ⟨u,v⟩⟩,a⟩
+  rw [count,← e,card_image_of_injective _ inj]
+
+end Branching.ThreeReturns.Walk
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset Real
+open scoped Classical
+variable {X I : Type} [Fintype X] [Fintype I]
+
+open TraceBias
+variable {C : Type} [Fintype C] {t : ℕ}
+
+/-- A lower bound on mean log cell size gives a starting point with a large
+return probability for a string of 2t independent uniform flips. -/
+theorem return_from_entropy (w : I ↪ X) (s : Finset (Bits X)) (ne : s.Nonempty)
+    (c : Bits X → C) {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+    (small : 4*(t:ℝ) ≤ Fintype.card I*a)
+    (retained : (s.card:ℝ)*Fintype.card (Fin t ↪ I)*(a*t) ≤
+      ∑ x ∈ s, ∑ l : Fin t ↪ I, log ((cell w s c x l).card : ℝ)) :
+    ∃ x ∈ s, ((Fintype.card I:ℝ)*a/4)^(2*t) <
+      ((univ.filter fun d : Fin (2*t) → I ↦
+        endpoint (bitStep w) d x ∈ s ∧ c (endpoint (bitStep w) d x) = c x).card : ℝ) := by
+  have p (x : Bits X) (hx : x ∈ s) (l : Fin t ↪ I) : 0 < resample (bitStep w) s c x l := by
+    rw [cell_eq]
+    exact_mod_cast card_pos.mpr (show (cell w s c x l).Nonempty from
+      ⟨x,by simp [cell,hx]⟩)
+  have key := return_words (bitStep w) (fun i ↦ Cube.flip_flip (w i)) s ne c hp hu ht small p
+    (by simp_rw [cell_eq]; exact retained)
+  by_contra! fail
+  apply (not_le.mpr key)
+  calc
+    _ ≤ ∑ _x ∈ s, ((Fintype.card I:ℝ)*a/4)^(2*t) := by
+      apply sum_le_sum
+      intro x hx
+      apply le_trans _ (fail x hx)
+      rw [← Finset.sum_boole]
+      exact le_of_eq (Finset.sum_congr rfl fun i _ ↦ by
+        unfold tag; split_ifs <;> rfl)
+    _ = _ := by rw [sum_const,nsmul_eq_mul]
+
+end Branching.ThreeReturns.Walk
+end
+
+/-! ## Ordered endpoint classes and the signed splice average -/
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open TraceBias Finset
+open scoped Classical
+variable {I Q A : Type} {G : Graph I Q} {q : Q} {x : Bits I} {l : List ℕ} {ts : List Q}
+
+/-- A word assignment for a particular input, indexed by the remaining slot count. -/
+def reads (G : Graph I Q) (x : Bits I) (f : ℕ → Word I) : Q → List ℕ → List Q → Prop
+  | q, [], ts => ts = [] ∧ q = G.sink
+  | q, a::l, t::ts => G.Piece a q t (f l.length) ∧ Fits x (f l.length) ∧ reads G x f t l ts
+  | _, _::_, [] => False
+
+/-- Later choices of words in other slots do not affect an existing assignment. -/
+theorem reads_congr {f g : ℕ → Word I} (h : G.reads x f q l ts)
+    (e : ∀ j < l.length, f j = g j) : G.reads x g q l ts := by
+  induction l generalizing q ts with
+  | nil => exact h
+  | cons a l ih =>
+    cases ts with
+    | nil => exact h
+    | cons z ts =>
+      rw [reads] at h ⊢
+      rw [e _ (by simp)] at h
+      exact ⟨h.1,h.2.1,ih h.2.2 (fun j hj ↦ e j (by simp; omega))⟩
+
+/-- Equality on the two neighbors of each slot supplies a common word. -/
+theorem shared_of_labels (z : Fin 3 → Bits I) (v : Bits I → ℕ → Word I) (c : ℕ → Fin 3)
+    (ok : ∀ i, G.reads (z i) (v (z i)) q l ts)
+    (eq : ∀ j < l.length, ∀ i k, i ≠ c j → k ≠ c j → v (z i) j = v (z k) j) :
+    G.shared z c q l ts := by
+  induction l generalizing q ts with
+  | nil => exact ok 0
+  | cons a l ih =>
+    cases ts with
+    | nil => exact ok 0
+    | cons t ts =>
+      have p (i) := ok i
+      simp only [reads] at p
+      have alt : ∀ k : Fin 3, ∃ i, i ≠ k := by decide
+      obtain ⟨i,hi⟩ := alt (c l.length)
+      refine ⟨⟨_,(p i).1,?_⟩,ih (fun i ↦ (p i).2.2) (fun j hj ↦ eq j (by simp; omega))⟩
+      intro k hk
+      rw [eq l.length (by simp) i k hi hk]
+      exact (p k).2.1
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open TraceBias Finset
+open scoped Classical
+variable {I Q A : Type} {G : Graph I Q} {q : Q} {x : Bits I} {l : List ℕ} {ts : List Q}
+
+/-- Membership of all three neighbors, and equality of the two visible labels per slot. -/
+def spliceEvent (s : Finset (Bits I)) (v : Bits I → ℕ → Word I) (c : ℕ → Fin 3)
+    (p : ℕ) (z : Fin 3 → Bits I) : Prop :=
+  (∀ i, z i ∈ s) ∧ ∀ j < p, ∀ i k, i ≠ c j → k ≠ c j → v (z i) j = v (z k) j
+
+/-- A string returns to the same disclosed word tuple. -/
+def success [Fintype A] (s : Finset (Bits I)) (v : Bits I → ℕ → Word I)
+    (c : ℕ → Fin 3) (p : ℕ) (z : Bits I → Fin 3 → A → Bits I) (x : Bits I) (i : Fin 3) :=
+  univ.filter fun a ↦ z x i a ∈ s ∧ ∀ j < p, i ≠ c j → v (z x i a) j = v x j
+
+/-- Count triples satisfying the splice event at a fixed center. -/
+def triples [Fintype A] (s : Finset (Bits I)) (v : Bits I → ℕ → Word I)
+    (c : ℕ → Fin 3) (p : ℕ) (z : Bits I → Fin 3 → A → Bits I) (x : Bits I) :=
+  univ.filter fun d : Fin 3 → A ↦ spliceEvent s v c p (fun i ↦ z x i (d i))
+
+/-- Return conditions on three independent strings suffice pointwise. -/
+theorem triple_count [Fintype A] (s : Finset (Bits I)) (v : Bits I → ℕ → Word I)
+    (c : ℕ → Fin 3) (p : ℕ) (z : Bits I → Fin 3 → A → Bits I)
+    {r : ℕ} (h : ∀ i, r ≤ (success s v c p z x i).card) :
+    r^3 ≤ (triples s v c p z x).card := by
+  let sets := success s v c p z x
+  have sub : Fintype.piFinset sets ⊆ triples s v c p z x := by
+    intro d hd
+    have good (i) := (mem_filter.mp (Fintype.mem_piFinset.mp hd i)).2
+    refine mem_filter.mpr ⟨mem_univ _,fun i ↦ (good i).1,?_⟩
+    intro j hj i k hi hk
+    exact ((good i).2 j hj hi).trans ((good k).2 j hj hk).symm
+  refine le_trans ?_ (card_le_card sub)
+  rw [Fintype.card_piFinset]
+  have a := Finset.prod_le_prod (s:=(univ : Finset (Fin 3))) (f:=fun _ ↦ r)
+    (g:=fun i ↦ (sets i).card) (fun i _ ↦ h i)
+  simpa using a
+
+/-- The contribution of all timely errors is at most one triple space per input. -/
+theorem signed_splice [Fintype A] [Fintype I] (s good : Finset (Bits I))
+    (v : Bits I → ℕ → Word I) (c : ℕ → Fin 3) (z : Bits I → Fin 3 → A → Bits I)
+    (target : Bits I → Prop) {r T : ℕ} (budget : l.sum = T)
+    (valid : ∀ y ∈ s, G.reads y (v y) G.source l ts)
+    (away : ∀ y i k, i ≠ k → ∀ a b j, y j = z y i a j ∨ y j = z y k b j)
+    (pos : ∀ y ∈ good, target y)
+    (many : ∀ y ∈ good, ∀ i, r ≤ (success s v c l.length z y i).card) :
+    (good.card:ℝ)*r^3 -
+      (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card * (Fintype.card A:ℝ)^3 ≤
+        ∑ y, (if target y then (1:ℝ) else -1)*(triples s v c l.length z y).card := by
+  let n := Fintype.card A
+  let V := triples s v c l.length z
+  have cover (y : Bits I) (h : ¬ G.Short T y) : (V y).card = 0 := by
+    by_contra! bad
+    obtain ⟨d,hd⟩ := card_pos.mp (Nat.pos_of_ne_zero bad)
+    obtain ⟨m,e⟩ := (mem_filter.mp hd).2
+    exact h (splice_deadline budget (z:=fun i ↦ z y i (d i))
+      (fun i k u ↦ away y i k u _ _)
+      (shared_of_labels _ v c (fun i ↦ valid _ (m i)) e))
+  have pt (y : Bits I) : (if y ∈ good then (r:ℝ)^3 else 0) -
+      (if G.Short T y ∧ ¬target y then (n:ℝ)^3 else 0) ≤
+      (if target y then (1:ℝ) else -1)*(V y).card := by
+    have total : (V y).card ≤ n^3 := by
+      simpa [n,Fintype.card_fun] using (card_le_univ (V y))
+    by_cases g : y ∈ good
+    · have b := triple_count s v c l.length z (many y g)
+      rw [ite_eq_left g,ite_eq_left (pos y g),ite_eq_right (by simp [pos y g]),one_mul,sub_zero]
+      exact_mod_cast b
+    rw [ite_eq_right g]
+    by_cases t : target y
+    · simp [t]
+    by_cases short : G.Short T y
+    · simp [t,short]
+      exact_mod_cast total
+    simp [t,short,cover y short]
+  have h := sum_le_sum (s:=univ) fun y _ ↦ pt y
+  rw [sum_sub_distrib,← sum_filter,← sum_filter,filter_mem_eq_inter,univ_inter,
+    sum_const,sum_const,nsmul_eq_mul,nsmul_eq_mul] at h
+  exact h
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open TraceBias Finset
+open scoped Classical
+variable {I Q A : Type} {G : Graph I Q} {q : Q} {x : Bits I} {l : List ℕ} {ts : List Q}
+
+/-- Choose a large common endpoint class, including when the graph has cycles.
+The class is selected before any coloring or perturbation. -/
+theorem endpoint_class [Fintype Q] (s : Finset (Bits I)) (ne : s.Nonempty)
+    {T : ℕ} (short : ∀ x ∈ s, G.Short T x) {p : ℕ} (hp : 0 < p) :
+    ∃ (l : List ℕ) (ts : List Q) (a : Finset (Bits I)), l.length = p ∧
+      l.sum = T ∧ (∀ i ∈ l, i ≤ (T+p-1)/p) ∧ ts.length = p ∧ a ⊆ s ∧
+      a.Nonempty ∧ s.card ≤ Fintype.card Q^p*a.card ∧
+      ∀ x ∈ a, G.timed x G.source l ts := by
+  obtain ⟨l,len,bu,cap⟩ := balanced_slots T p hp
+  have word (x : Bits I) : ∃ r : Fin p → Q,
+      x ∈ s → G.timed x G.source l (List.ofFn r) := by
+    by_cases hx : x ∈ s
+    · obtain ⟨v,b,h,d⟩ := short x hx
+      have e : l ≠ [] := by intro emp; rw [emp,List.length_nil] at len; omega
+      obtain ⟨ts,tl,ok⟩ := segment_by_capacity b h l e (d.trans_eq bu.symm)
+      have u : ∃ r : Fin p → Q, List.ofFn r = ts := by
+        have pl : p = ts.length := (tl.trans len).symm
+        clear hp cap len tl
+        subst p
+        exact ⟨ts.get,List.ofFn_get _⟩
+      obtain ⟨r,er⟩ := u
+      exact ⟨r,fun _ ↦ by rwa [er]⟩
+    exact ⟨fun _ ↦ G.source,fun z ↦ (hx z).elim⟩
+  choose f hf using word
+  let a (r : Fin p → Q) := s.filter fun x ↦ f x = r
+  let _ : Nonempty Q := ⟨G.source⟩
+  obtain ⟨r,_,top⟩ := exists_max_image univ (fun r ↦ (a r).card) univ_nonempty
+  have b : s.card ≤ Fintype.card Q^p * (a r).card := by
+    have h := sum_le_sum (s:=univ) fun z hz ↦ top z hz
+    unfold a at h ⊢
+    rw [sum_card_fiberwise_eq_card_filter,sum_const,smul_eq_mul,card_univ] at h
+    simpa [Fintype.card_fun] using h
+  refine ⟨l,List.ofFn r,a r,len,bu,cap,List.length_ofFn,filter_subset _ _,?_,b,?_⟩
+  · apply card_pos.mp
+    by_contra! h
+    rw [Nat.eq_zero_of_le_zero h,mul_zero] at b
+    exact (card_pos.mpr ne).not_ge b
+  · intro x hx
+    obtain ⟨u,v⟩ := mem_filter.mp hx
+    rw [← v]
+    exact hf x u
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open TraceBias Finset
+open scoped Classical
+variable {I Q A : Type} {G : Graph I Q} {q : Q} {x : Bits I} {l : List ℕ} {ts : List Q}
+
+/-- Choose the first compatible word at each slot. A later class must
+disagree with at least one test in the earlier word. -/
+theorem ordered_words (s : Finset (Bits I)) (ne : s.Nonempty)
+    (all : ∀ y ∈ s, G.timed y q l ts) :
+    ∃ v : Bits I → ℕ → Word I, (∀ y ∈ s, G.reads y (v y) q l ts) ∧
+      ∀ j < l.length, ∀ y ∈ s, ∀ z ∈ s,
+        WellOrderingRel (v y j) (v z j) → ¬Fits z (v y j) := by
+  induction l generalizing q ts with
+  | nil => exact ⟨fun _ _ ↦ [],all,by simp⟩
+  | cons a l ih =>
+    cases ts with
+    | nil =>
+      obtain ⟨y,hy⟩ := ne
+      exact False.elim (all y hy)
+    | cons t ts =>
+      have ext (y : Bits I) (hy : y ∈ s) : G.timed y t l ts := (all y hy).2
+      obtain ⟨v,valid,ord⟩ := ih ext
+      have first (y : Bits I) : ∃ f : Word I, y ∈ s → G.Piece a q t f ∧ Fits y f ∧
+          ∀ g, G.Piece a q t g → Fits y g → ¬ WellOrderingRel g f := by
+        by_cases hy : y ∈ s
+        · have wf : WellFounded (@WellOrderingRel (Word I)) := IsWellOrder.wf
+          obtain ⟨f,⟨p,b⟩,e⟩ := wf.has_min {f | G.Piece a q t f ∧ Fits y f} (all y hy).1
+          exact ⟨f,fun _ ↦ ⟨p,b,fun g u z ↦ e g ⟨u,z⟩⟩⟩
+        exact ⟨[],fun u ↦ (hy u).elim⟩
+      choose f hf using first
+      refine ⟨fun y j ↦ if j = l.length then f y else v y j,?_,?_⟩
+      · intro y hy
+        rw [reads]
+        simp only [↓reduceIte]
+        exact ⟨(hf y hy).1,(hf y hy).2.1,reads_congr (valid y hy) (fun j hj ↦ by simp [hj.ne])⟩
+      · intro j hj y hy z hz
+        by_cases e : j = l.length
+        · simp only [e,↓reduceIte]
+          exact fun u b ↦ (hf z hz).2.2 _ (hf y hy).1 b u
+        simp only [ite_eq_right e]
+        exact ord j (by simp at hj; omega) y hy z hz
+
+/-- The actual length of all selected words respects the original test budget. -/
+theorem total_words {v : ℕ → Word I} (h : G.reads x v q l ts) :
+    (∑ j ∈ range l.length, (v j).length) ≤ l.sum := by
+  induction l generalizing ts q with
+  | nil => simp
+  | cons a l ih =>
+    cases ts with
+    | nil => exact False.elim h
+    | cons t ts =>
+      rw [reads] at h
+      rw [List.length_cons,sum_range_succ,List.sum_cons,add_comm a]
+      exact Nat.add_le_add (ih h.2.2) h.1.2
+
+/-- Endpoint selection and ordered certificates from just the positive witnesses. -/
+theorem endpoint_words [Fintype Q] (s : Finset (Bits I)) (ne : s.Nonempty)
+    {T : ℕ} (short : ∀ y ∈ s, G.Short T y) {p : ℕ} (hp : 0 < p) :
+    ∃ (l : List ℕ) (ts : List Q) (a : Finset (Bits I)) (v : Bits I → ℕ → Word I),
+      l.length = p ∧ l.sum = T ∧ (∀ i ∈ l, i ≤ (T+p-1)/p) ∧ ts.length = p ∧
+      a ⊆ s ∧ a.Nonempty ∧ s.card ≤ Fintype.card Q^p*a.card ∧
+      (∀ y ∈ a, G.reads y (v y) G.source l ts) ∧
+      (∀ y ∈ a, (∑ j ∈ range p, (v y j).length) ≤ T) ∧
+      ∀ j < p, ∀ y ∈ a, ∀ z ∈ a, WellOrderingRel (v y j) (v z j) → ¬Fits z (v y j) := by
+  obtain ⟨b,r,d,len,cap,slots,lr,sub,non,card,ok⟩ := endpoint_class s ne short hp
+  obtain ⟨v,hv,order⟩ := ordered_words d non ok
+  refine ⟨b,r,d,v,len,cap,slots,lr,sub,non,card,hv,?_,len ▸ order⟩
+  intro y hy
+  rw [← len,← cap]
+  exact total_words (hv y hy)
+
+end Branching.Program.Witness.Graph
 end

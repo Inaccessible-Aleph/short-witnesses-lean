@@ -1,15 +1,18 @@
-# Results and proof coverage
+# Theorem statements and proof coverage
 
-The [preceding public text](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/e994f5e729480a7b385e03535d36a80953f418c5) is the baseline for the [source comparison](evidence/comparison.json). The main article has 25 numbered statements. The companion has seven. The companion source and its 80-module closure are unchanged.
+The [previous article](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/36b3e7701afeea2e054b38c1907d98307fab1c09) and the current article use the same quartic, coordinate ordering, test cost and definition of a timely error. The [source comparison](evidence/comparison.json) records changes to statement bodies, proof environments and formulas. The [formalization map](FORMALIZATION.md) gives the mathematical scope of the proof library.
 
-## Main paper
+| Result | Earlier article | Present article | Lean |
+| --- | --- | --- | --- |
+| Theorem 1, common deadline | N √(ln R_D) / ln ln R_D in order of growth | N √(ln R_D) | Earlier rate proved from the graph for every D. Several components of the stronger proof are checked. |
+| Corollary 3 | Earlier cutoff | Larger cutoff, including the joint exceptional bound | Earlier cutoff for an individual graph. |
+| Lemma 4 | A two-color extraction | Three simultaneous returns | Ordered words in a common endpoint class, mean distance, return from entropy and signed splice count. The full entropy conditioning and common coloring remain on paper. |
+| Lemma 8 | An endpoint selected by the schedule | A prescribed time and density | Proved with the mean charge. |
+| Theorem 2 and Corollaries 4–5 | State prediction, weighted selection and information | Same statements | The original type digests and dependency checks are retained. |
+| Proposition 6 and the following volume formula | Graph proved, slice factors left unevaluated in Lean | Same graph and asymptotic, including radius zero | Uniform volume theorem with complete twisted character sums. |
+| Section 10 | Conditional routes to improved rates | Transfer at constant disclosure time | The possible exponent 2/3 is conditional. |
+| Companion paper | 7 numbered statements | Unchanged text and PDF | Unchanged sources, 126 checked entries and 12 applications. |
 
-* Theorem 1 and Lemma 6 state the full variable error range. The endpoint and entropy arguments use a working scale selected before the mask. The small-scale proof fixes the surviving rows independently of the column sample and bounds the blue tests before averaging the kernel size.
-* Corollary 5 charges the weighted sum of the individual selector errors. The accompanying finite information bound applies to a channel that sees the input. The selector must be sound on every input it selects.
-* Proposition 6 supplies a single deterministic evaluator for all radii. Section 10 computes the signed correction to its fast-input count using the binary order of the field elements.
-* The light-tail result in §8.3 has an additional, explicit tail condition. The main theorem uses the mean-load estimate. The recutting obstruction in §10 preserves the order of tests and the number of slots.
-* The [formalization map](FORMALIZATION.md) separates the graph reduction from the remaining finite-field arguments. The proof of the full-range theorem and the exact slice bias use mathematics outside the formal development.
+The main article now has 22 numbered statements and 20 explicit proof environments. Some arguments, including much of the proof of Theorem 1, are written directly in the text. In particular the **definition** of the deadline function immediately preceding Theorem 1 changes. The body of the theorem alone is identical. The comparison checks the two definitions separately. It also checks label uniqueness, unresolved references, the sets of cited keys, the bibliographies and the companion source. A matching text digest establishes textual identity only.
 
-## Reproduction
-
-With the baseline commit available locally, run `python -B -X utf8 scripts/compare_papers.py` from the repository root. Use `--baseline DIRECTORY` to point to the two preceding standalone TeX files when working from an archive. The optional `--anonymous FILE` compares the supplied text with the author-free rendering of the signed source. The comparison checks statement labels and numbers, proof boundaries, citations, formula counts and the unchanged companion. Mathematical validity is checked separately.
+Run `python -B -X utf8 scripts/compare_papers.py` with the baseline commit available. For a source archive use `--baseline PATH` with the earlier pair of source files. The optional `--anonymous PATH` compares a supplied anonymous manuscript to the deterministic transform of the signed source. The `--json` option emits the comparison record.

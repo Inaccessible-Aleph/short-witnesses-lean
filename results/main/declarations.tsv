@@ -25,8 +25,8 @@ Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.p
 Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.power_fraction
 Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.power_every
 Earlier double logarithm	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
-§1 T1 C3	ShortFilter	CutoffEstimates.filter_iff
-§1 T1 C3	ShortFilter	CutoffEstimates.filter_short
+§9.3	ShortFilter	CutoffEstimates.filter_iff
+§9.3	ShortFilter	CutoffEstimates.filter_short
 Earlier double logarithm	WitnessBounds	Branching.Program.WitnessBounds.atCutoff
 Earlier double logarithm	WitnessBounds	Branching.Program.WitnessBounds.bothTails
 §1 T2 C4	MainResults	Branching.Program.MainTheorems.finite_bias
@@ -50,86 +50,86 @@ Earlier double logarithm	WitnessBounds	Branching.Program.WitnessBounds.bothTails
 §2–§3 A.1	BinaryTraceRank	Branching.Program.BinaryRank.binary_rank
 §2–§3 A.1	BinaryTraceRank	Branching.Program.BinaryRank.factor
 §8.1 positive marginals	OrderedEntropy	Branching.Program.Ordered.certificate_cost
-§4 §8.1–2 C.1 §9.4	UniformEntropy	Branching.Program.Ordered.uniform_cost
-§4 §8.1–2 C.1 §9.4	CertificateSeparation	Branching.Program.Information.Invisible.lemma4
-§4 §8.1–2 C.1 §9.4	ContinuousClock	Branching.Program.ClockEntropy.clock_lemma4
-§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.step
-§4 §8.1–2 C.1 §9.4	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.step
-§4 §8.1–2 C.1 §9.4	EntropyCurve	Branching.Program.ClockEntropy.Model.step
-§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.entropy_sqrt
-§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.jensen
-§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.reverse_experiment
-§4 §8.1–2 C.1 §9.4	EntropyDisclosure	Disclosure.truncate
-§4 §8.1–2 C.1 §9.4	TruncatedEntropy	Branching.Program.ClockEntropy.Model.truncate
-§4 §8.1–2 C.1 §9.4	Sampling	SamplingBounds.sampling
-§4 §8.1–2 C.1 §9.4	Sampling	SamplingBounds.many_changes
-§4 §8.1–2 C.1 §9.4	ClockLemma	ClockEstimates.clockSeparation
-§5–7 §9.4 A.2	TrajectoryTests	Branching.Program.Transcript.one_record
-§5–7 §9.4 A.2	SamplingTables	Branching.Program.Quartic.SparseTable.Menu.normalize
-§5–7 §9.4 A.2	TableCosts	Branching.Program.unsampled_bias
-§5–7 §9.4 A.2	PredictionTradeoffs	Branching.Program.unsampled_time
-§5–7 §9.4 A.2	TableCosts	Branching.Program.dense_bias
-§5–7 §9.4 A.2	PredictionTradeoffs	Branching.Program.dense_time
-§5–7 §9.4 A.2	TableCosts	Branching.Program.sparse_bias
-§5–7 §9.4 A.2	SeedAveraging	Branching.Program.real_observer
-§5–7 §9.4 A.2	SeedAveraging	Branching.Program.rational_score
-§5–7 §9.4 A.2	SeedAveraging	Branching.Program.mix_bound
-§5–7 §9.4 A.2	RandomizedPrediction	Branching.Program.seeded_time
-§5–7 §9.4 A.2	PredictionTail	Branching.Program.no_table
-§5–7 §9.4 A.2	StateMenu	Branching.Program.menu_state
-§5–7 §9.4 A.2	Events	Events.both
-§5–7 §9.4 A.2	ProductLaw	Branching.Program.Read.holder
-§5–7 §9.4 A.2	ReadTail	Branching.Program.Read.lower_tail
-§5–7 §9.4 A.2	ReadColoring	Branching.Program.Read.coloring
-§5–7 §9.4 A.2	ColoringAccuracy	Branching.Program.Read.accuracy
-§5–7 §9.4 A.2	PredictionLimits	Branching.Program.dense_limit
-§5–7 §9.4 A.2	PredictionLimits	Branching.Program.unsampled_limit
-§5–7 §9.4 A.2	BlockCancellation	Branching.Program.Parts.block_both_signs
+§8.1–2	UniformEntropy	Branching.Program.Ordered.uniform_cost
+Earlier two-color masks	CertificateSeparation	Branching.Program.Information.Invisible.lemma4
+Earlier two-color masks	ContinuousClock	Branching.Program.ClockEntropy.clock_lemma4
+Earlier two-color masks	EntropyDisclosure	Disclosure.step
+Earlier two-color masks	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.step
+Earlier two-color masks	EntropyCurve	Branching.Program.ClockEntropy.Model.step
+Earlier two-color masks	EntropyDisclosure	Disclosure.entropy_sqrt
+Earlier two-color masks	EntropyDisclosure	Disclosure.jensen
+Earlier two-color masks	EntropyDisclosure	Disclosure.reverse_experiment
+Earlier two-color masks	EntropyDisclosure	Disclosure.truncate
+Earlier two-color masks	TruncatedEntropy	Branching.Program.ClockEntropy.Model.truncate
+Earlier two-color masks	Sampling	SamplingBounds.sampling
+Earlier two-color masks	Sampling	SamplingBounds.many_changes
+Earlier two-color masks	ClockLemma	ClockEstimates.clockSeparation
+§5–7 §9.4 A.3	TrajectoryTests	Branching.Program.Transcript.one_record
+§5–7 §9.4 A.3	SamplingTables	Branching.Program.Quartic.SparseTable.Menu.normalize
+§5–7 §9.4 A.3	TableCosts	Branching.Program.unsampled_bias
+§5–7 §9.4 A.3	PredictionTradeoffs	Branching.Program.unsampled_time
+§5–7 §9.4 A.3	TableCosts	Branching.Program.dense_bias
+§5–7 §9.4 A.3	PredictionTradeoffs	Branching.Program.dense_time
+§5–7 §9.4 A.3	TableCosts	Branching.Program.sparse_bias
+§5–7 §9.4 A.3	SeedAveraging	Branching.Program.real_observer
+§5–7 §9.4 A.3	SeedAveraging	Branching.Program.rational_score
+§5–7 §9.4 A.3	SeedAveraging	Branching.Program.mix_bound
+§5–7 §9.4 A.3	RandomizedPrediction	Branching.Program.seeded_time
+§5–7 §9.4 A.3	PredictionTail	Branching.Program.no_table
+§5–7 §9.4 A.3	StateMenu	Branching.Program.menu_state
+§5–7 §9.4 A.3	Events	Events.both
+§5–7 §9.4 A.3	ProductLaw	Branching.Program.Read.holder
+§5–7 §9.4 A.3	ReadTail	Branching.Program.Read.lower_tail
+§5–7 §9.4 A.3	ReadColoring	Branching.Program.Read.coloring
+§5–7 §9.4 A.3	ColoringAccuracy	Branching.Program.Read.accuracy
+§5–7 §9.4 A.3	PredictionLimits	Branching.Program.dense_limit
+§5–7 §9.4 A.3	PredictionLimits	Branching.Program.unsampled_limit
+§5–7 §9.4 A.3	BlockCancellation	Branching.Program.Parts.block_both_signs
 Earlier grid	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.finite_time_bound
 Earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.time_bound
 Earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.rate_bound
 Earlier grid	WitnessBounds	Branching.Program.WitnessBounds.mesh
 Earlier grid	WitnessBounds	Branching.Program.WitnessBounds.correlated
-§8.3 local estimate	LocalEntropyBound	Branching.Program.ClockEntropy.local_entropy_step
-§9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_interval
-§9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_error
-§9.3 B	CutoffBounds	CutoffBounds.finite_count
+§9.3 two-color bound	LocalEntropyBound	Branching.Program.ClockEntropy.local_entropy_step
+Earlier fixed-layer estimates	FiniteInterval	Branching.Program.FiniteInterval.fixed_interval
+Earlier fixed-layer estimates	FiniteInterval	Branching.Program.FiniteInterval.fixed_error
+Earlier fixed-layer estimates	CutoffBounds	CutoffBounds.finite_count
 Earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.advance_grid
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.advance_grid
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.select_layer
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.obtain_layer_size
-C.2	QuarticPrediction	Branching.Program.Family.Uniform.full_scale
-C.2	BitComplexity	Branching.Program.Unary.polynomial_bits
-C.2	TuringSimulation	Branching.Program.TuringSimulation.instruction
-C.2	TuringSimulation	Branching.Program.TuringSimulation.exact_time
-C.2	TuringSimulation	Branching.Program.TuringSimulation.polynomial_time
-C.2	FieldOperations	Branching.Program.FieldOperations.direct_eq
-C.2	FieldOperations	Branching.Program.FieldOperations.exact_cost
-C.2	FieldOperations	Branching.Program.FieldOperations.quadratic
-C.2	PolynomialTime	MachineComplexity.complexity
-C.2	LocalTransition	Branching.Program.TuringSimulation.localTransition
+Appendix B	QuarticPrediction	Branching.Program.Family.Uniform.full_scale
+Appendix B	BitComplexity	Branching.Program.Unary.polynomial_bits
+Appendix B	TuringSimulation	Branching.Program.TuringSimulation.instruction
+Appendix B	TuringSimulation	Branching.Program.TuringSimulation.exact_time
+Appendix B	TuringSimulation	Branching.Program.TuringSimulation.polynomial_time
+Appendix B	FieldOperations	Branching.Program.FieldOperations.direct_eq
+Appendix B	FieldOperations	Branching.Program.FieldOperations.exact_cost
+Appendix B	FieldOperations	Branching.Program.FieldOperations.quadratic
+Appendix B	PolynomialTime	MachineComplexity.complexity
+Appendix B	LocalTransition	Branching.Program.TuringSimulation.localTransition
 §10 P5 full sequence	PrefixErrorRates	Branching.Program.Example.subexponential_explicit
 §10 P5–6	ZeroFibers	Branching.Program.ZeroSlice.finite_zero
 Earlier double logarithm	UnitVectorThreshold	Branching.Program.LinearSlice.unit_vector_threshold
 Earlier double logarithm	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.excluded_exponent
 §10 P5–6	LinearCount	Branching.Program.LinearSlice.one
-§5–7 §9.4 A.2	LayeredPrediction	Branching.Program.Layers.simulation
-§5–7 §9.4 A.2	ColoringAccuracy	Branching.Program.Read.quarter
-§5–7 §9.4 A.2	ColoringAccuracy	Branching.Program.Read.floor_room
-§5–7 §9.4 A.2	TrajectoryTests	Branching.Program.Transcript.two_trees
-§5–7 §9.4 A.2	TrajectoryTests	Branching.Program.Transcript.see
-§5–7 §9.4 A.2	LayeredPrediction	Branching.Program.Layers.polynomial_space
+§5–7 §9.4 A.3	LayeredPrediction	Branching.Program.Layers.simulation
+§5–7 §9.4 A.3	ColoringAccuracy	Branching.Program.Read.quarter
+§5–7 §9.4 A.3	ColoringAccuracy	Branching.Program.Read.floor_room
+§5–7 §9.4 A.3	TrajectoryTests	Branching.Program.Transcript.two_trees
+§5–7 §9.4 A.3	TrajectoryTests	Branching.Program.Transcript.see
+§5–7 §9.4 A.3	LayeredPrediction	Branching.Program.Layers.polynomial_space
 §5–7 polynomial width	LayeredPrediction	Branching.Program.Layers.polynomial_width
-§4 §8.1–2 C.1 §9.4	InvisibleChanges	Branching.Program.Information.Invisible.uniform_formula
-§4 §8.1–2 C.1 §9.4	ClockEntropy	Branching.Program.ClockEntropy.Model.ordered
-§4 §8.1–2 C.1 §9.4	DisclosureTime	Branching.Program.Clock.retention_derivative
-§4 §8.1–2 C.1 §9.4	DisclosureTime	Branching.Program.Clock.common_scale
+Earlier two-color masks	InvisibleChanges	Branching.Program.Information.Invisible.uniform_formula
+§8.1–2	ClockEntropy	Branching.Program.ClockEntropy.Model.ordered
+§8.1–2	DisclosureTime	Branching.Program.Clock.retention_derivative
+§8.1–2	DisclosureTime	Branching.Program.Clock.common_scale
 Earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid
-§9.3 B	FixedSizeMasks	Branching.Program.ClockEntropy.Model.fixed_grid
-§9.3 B	LayerInterval	Branching.Program.ClockEntropy.Model.fixed_slots
+Earlier fixed-layer estimates	FixedSizeMasks	Branching.Program.ClockEntropy.Model.fixed_grid
+Earlier fixed-layer estimates	LayerInterval	Branching.Program.ClockEntropy.Model.fixed_slots
 Earlier grid	SuperlinearTime	Branching.Program.SuperlinearTime.finite_clock_bound
 Earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
-C.2	TuringMachine	Branching.Program.TuringSimulation.finite_control
+Appendix B	TuringMachine	Branching.Program.TuringSimulation.finite_control
 §1 C1	WitnessLowerBound	Branching.Program.linearDeadline
 §1.3	CorrelationPrecision	Branching.Program.Precision.exponent
 §1.3 numerical implication	CorrelationPrecision	Branching.Program.Precision.timeBound
@@ -141,8 +141,8 @@ Earlier fourth-root estimate	RationalClock	Branching.Program.ClockEntropy.Ramp.t
 Earlier fourth-root estimate	ClockReserve	Branching.Program.ClockEntropy.Ramp.coefficient
 Earlier fourth-root estimate	MaskPropagation	Branching.Program.ClockEntropy.Model.advanceSupport
 Earlier fourth-root estimate	MaskPropagation	Branching.Program.ClockEntropy.Model.sweep
-§8.3	LogDistance	Disclosure.logDistance
-§8.3	LogDistance	Branching.Program.ClockEntropy.Model.logExtraction
+§9.3 two-color bound	LogDistance	Disclosure.logDistance
+§9.3 two-color bound	LogDistance	Branching.Program.ClockEntropy.Model.logExtraction
 Earlier fourth-root estimate	QuarticScale	Branching.Program.Strong.QuarticScales.costs
 Earlier fourth-root estimate	SupportExtraction	Branching.Program.Strong.QuarticScales.terminal
 Earlier fourth-root estimate	SupportExtraction	Branching.Program.Strong.QuarticScales.extract
@@ -154,8 +154,8 @@ Earlier fourth-root estimate	FourthRootTime	Branching.Program.WitnessTimeBounds.
 Earlier fourth-root estimate	EarlyCoverage	Branching.Program.SuperlinearTime.Early.power_fraction
 Earlier fourth-root estimate	CommonDeadline	Branching.Program.WitnessTimeBounds.earlyTail
 Earlier fourth-root estimate	CommonDeadline	Branching.Program.SuperlinearTime.Early.everyPath
-§8.3	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootCharge
-§8.3	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootStep
+§9.3 two-color bound	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootCharge
+§9.3 two-color bound	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.squareRootStep
 Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMarginal.Law.relativeCharge
 §1.3	LayerOverhead	Branching.Program.Precision.layerOverhead
 §8.3	WeightedDisclosure	Branching.Program.Protection.split
@@ -181,21 +181,21 @@ Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMar
 §8.3	EntropyPropagation	Branching.Program.Protection.Schedule.meanStart
 §8.3	EntropyPropagation	Branching.Program.Protection.Schedule.propagateMean
 §8.3	EntropyPropagation	Branching.Program.Protection.Schedule.propagate
-§8.3	PropagationScale	Branching.Program.Information.linearSpacing
-§8.3	PropagationScale	Branching.Program.Information.linearRoom
-§8.3	PropagationScale	Branching.Program.Strong.PropagationScales.budgets
-§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.terminal
-§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.extract
-§8.3	ProtectedExtraction	Branching.Program.Strong.finite_graph_protected
-§8.3	ProtectedExtraction	Branching.Program.Strong.finite_cube_protected
-§8.3	SquareRootTime	Branching.Program.SuperlinearTime.invertPropagation
-§8.3	SquareRootTime	Branching.Program.SuperlinearTime.finite_protected_bound
-§8.3	SquareRootTime	Branching.Program.SuperlinearTime.protected_lower_bound
-§1 T1	SquareRootTime	Branching.Program.WitnessTimeBounds.protectedDeadline
-§1 C3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.power_fraction
-§1 C3	ProtectedCoverage	Branching.Program.WitnessTimeBounds.protectedTail
-§1 C3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.everyPath
-§8.3 C3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.window_test
+§9.3 two-color bound	PropagationScale	Branching.Program.Information.linearSpacing
+§9.3 two-color bound	PropagationScale	Branching.Program.Information.linearRoom
+§9.3 two-color bound	PropagationScale	Branching.Program.Strong.PropagationScales.budgets
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.PropagationScales.terminal
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.PropagationScales.extract
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.finite_graph_protected
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.finite_cube_protected
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.invertPropagation
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.finite_protected_bound
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.protected_lower_bound
+§9.3 two-color bound	SquareRootTime	Branching.Program.WitnessTimeBounds.protectedDeadline
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.power_fraction
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.WitnessTimeBounds.protectedTail
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.everyPath
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.window_test
 §10 P6	NineRowCutoff	Branching.Program.Nine.exclusion
 §10 P5	ErrorThreshold	Branching.Program.Example.criterion
 §1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.gap_le
@@ -210,17 +210,17 @@ Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMar
 §10 P7	ComplementaryLabels	Branching.Program.Complementary.gaps
 §10 P7	ComplementaryLabels	Branching.Program.Complementary.coefficient
 §1 C5	DeterministicCover	Branching.Program.Selectors.sampling_limit
-§8.3 L6	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_terminal
-§8.3 L6	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_distance
-§8.3 L6	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_extract
-§8.3 L6	ProtectedExtraction	Branching.Program.Strong.scaled_graph
-§8.3 L6	ProtectedExtraction	Branching.Program.Strong.scaled_cube
-§1 T1 §8.3	SquareRootTime	Branching.Program.SuperlinearTime.dyadic_error
-§1 T1 §8.3	SquareRootTime	Branching.Program.SuperlinearTime.scale_bound
-§1 T1 §8.3	SquareRootTime	Branching.Program.SuperlinearTime.precision_deadline
-§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.precision_count
-§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.precision_fraction
-§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.common_fiber
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_terminal
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_distance
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.PropagationScales.scaled_extract
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.scaled_graph
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.scaled_cube
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.dyadic_error
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.scale_bound
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.precision_deadline
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.precision_count
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.precision_fraction
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.common_fiber
 §1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.weighted_errors
 §1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.atom
 §1 C5 §6.3	DeterministicCover	Branching.Program.Selectors.group_cost
@@ -241,8 +241,8 @@ Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMar
 §10	ComplementaryLabels	Branching.Program.OrderedSlots.choose_bound
 §10	ComplementaryLabels	Branching.Program.OrderedSlots.returns
 §10	ComplementaryLabels	Branching.Program.OrderedSlots.obstruction
-§1 C1	SquareRootTime	Branching.Program.SuperlinearTime.linear_precision
-§1 C3 §8.3	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.common_input
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.linear_precision
+§9.3 two-color bound	ProtectedCoverage	Branching.Program.SuperlinearTime.Protected.common_input
 §1 C5	DeterministicCover	Branching.Program.Selectors.bit_cost
 §1 C5	DeterministicCover	Branching.Program.Selectors.list_size
 §1 C5	DeterministicCover	Branching.Program.Selectors.information_bits
@@ -261,22 +261,139 @@ Earlier fourth-root estimate	MaskCharges	Branching.Program.ClockEntropy.EqualMar
 §10 P6	UnitVectorThreshold	Branching.Program.SparseRows.slice_sum
 §10 P6	UnitVectorThreshold	Branching.Program.SparseRows.normalized
 §10 P6	UnitVectorThreshold	Branching.Program.SparseRows.early_ratio
-§3	WitnessCovers	Branching.Program.ColumnSampling.norm_bound
-§3	WitnessCovers	Branching.Program.ColumnSampling.exceptional
-§3	WitnessCovers	Branching.Program.ColumnSampling.survivor_sum
-§3	WitnessCovers	Branching.Program.ColumnSampling.sampling
-§3	WitnessCovers	Branching.Program.ColumnSampling.kernel_bound
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.norm_bound
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.exceptional
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.survivor_sum
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.sampling
+Earlier column estimates	WitnessCovers	Branching.Program.ColumnSampling.kernel_bound
 §10 P6	WitnessCovers	Branching.Program.Selectors.cube_balance
 §10 P6	WitnessCovers	Branching.Program.SparseRows.expansion
 §10 P6	WitnessCovers	Branching.Program.SparseRows.product_sign
-§3	ProtectedExtraction	Branching.Program.Witness.signed_fourth
-§3	ProtectedExtraction	Branching.Program.Witness.column_average
-§3	ProtectedExtraction	Branching.Program.Witness.Split.column_cap
-§8.3	ProtectedExtraction	Branching.Program.Information.column_excess
-§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.truncate
-§8.3	ProtectedExtraction	Branching.Program.Strong.PropagationScales.few_poles
-§8.3	ProtectedExtraction	Branching.Program.Strong.short_columns
-§8.3	ProtectedExtraction	Branching.Program.Strong.budget_alternative
-§1 T1(ii) §8.3	SquareRootTime	Branching.Program.SuperlinearTime.invertBudget
-§1 T1(ii) §8.3	SquareRootTime	Branching.Program.SuperlinearTime.budget_bound
-§1 T1(ii) §8.3	SquareRootTime	Branching.Program.SuperlinearTime.deadline_alternative
+Earlier column estimates	ProtectedExtraction	Branching.Program.Witness.signed_fourth
+Earlier column estimates	ProtectedExtraction	Branching.Program.Witness.column_average
+Earlier column estimates	ProtectedExtraction	Branching.Program.Witness.Split.column_cap
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Information.column_excess
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.PropagationScales.truncate
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.PropagationScales.few_poles
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.short_columns
+§9.3 two-color bound	ProtectedExtraction	Branching.Program.Strong.budget_alternative
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.invertBudget
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.budget_bound
+§9.3 two-color bound	SquareRootTime	Branching.Program.SuperlinearTime.deadline_alternative
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.balanced_slots
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.segment_by_capacity
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.shared_walk
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.splice_deadline
+§4.2	WitnessCovers	Branching.ThreeReturns.color_variance
+§4.2	WitnessCovers	Branching.ThreeReturns.distance_bound
+§4.2	WitnessCovers	Branching.ThreeReturns.nearest
+§4.2	WitnessCovers	Branching.ThreeReturns.prescribed_size
+§4.3	WitnessCovers	Branching.ThreeReturns.remove_pair
+§4.3	WitnessCovers	Branching.ThreeReturns.cube
+§4.3	WitnessCovers	Branching.ThreeReturns.row_orthogonal
+§4.3	WitnessCovers	Branching.ThreeReturns.row_moment
+§4.3	WitnessCovers	Branching.ThreeReturns.square_root_rate
+§8.3	WitnessCovers	Branching.Program.Protection.Schedule.density_mono
+§8.3	WitnessCovers	Branching.Program.Protection.Schedule.prescribedTime
+§10 P6	WitnessCovers	Branching.Program.SparseRows.character_add
+§10 P6	WitnessCovers	Branching.Program.SparseRows.image_flip
+§10 P6	WitnessCovers	Branching.Program.SparseRows.quartic_sign
+§10 P6	WitnessCovers	Branching.Program.SparseRows.dual_sum
+§10 P6	WitnessCovers	Branching.Program.SparseRows.support_zero_mass
+§10 P6	WitnessCovers	Branching.Program.SparseRows.layer_sum
+§10 P6	WitnessCovers	Branching.Program.SparseRows.signed_count
+§10 P6	WitnessCovers	Branching.Program.SparseRows.slice_bias
+§10 P6	WitnessCovers	Branching.Program.SparseRows.volume_sum
+§10 P6	WitnessCovers	Branching.Program.SparseRows.support_bound
+§10 P6	WitnessCovers	Branching.Program.SparseRows.volume_error
+§10 P6	WitnessCovers	Branching.Program.SparseRows.wave_complete
+§10 P6	WitnessCovers	Branching.Program.SparseRows.restrict_sum
+§10 P6	WitnessCovers	Branching.Program.SparseRows.full_list
+§10 P6	WitnessCovers	Branching.Program.SparseRows.aligned
+§10 P6	WitnessCovers	Branching.Program.SparseRows.contains_interval
+§10 P6	WitnessCovers	Branching.Program.SparseRows.block_width
+§10 P6	WitnessCovers	Branching.Program.SparseRows.block_separates
+§10 P6	WitnessCovers	Branching.Program.SparseRows.radius_bound
+§10 P6	WitnessCovers	Branching.Program.SparseRows.sparse_distribution
+A.2	WitnessCovers	Branching.Program.PoleEstimate.shift_width
+A.2	WitnessCovers	Branching.Program.PoleEstimate.shift_spec
+A.2	WitnessCovers	Branching.Program.PoleEstimate.rect_width
+A.2	WitnessCovers	Branching.Program.PoleEstimate.rect_sub
+A.2	WitnessCovers	Branching.Program.PoleEstimate.rect_spec
+A.2	WitnessCovers	Branching.Program.PoleEstimate.rect_degree
+A.2	WitnessCovers	Branching.Program.PoleEstimate.index_unique
+A.2	WitnessCovers	Branching.Program.PoleEstimate.rect_order
+A.2	WitnessCovers	Branching.Program.PoleEstimate.rect_nonzero
+A.2	WitnessCovers	Branching.Program.PoleEstimate.low_zero
+A.2	WitnessCovers	Branching.Program.PoleEstimate.interpolate
+A.2	WitnessCovers	Branching.Program.PoleEstimate.vanishing_bound
+A.2	WitnessCovers	Branching.Program.PoleEstimate.jet
+A.2	WitnessCovers	Branching.Program.PoleEstimate.auxiliary
+A.2	WitnessCovers	Branching.Program.PoleEstimate.split_trace
+A.2	WitnessCovers	Branching.Program.PoleEstimate.deg_low
+A.2	WitnessCovers	Branching.Program.PoleEstimate.deg_num
+A.2	WitnessCovers	Branching.Program.PoleEstimate.value_at_pole
+A.2	WitnessCovers	Branching.Program.PoleEstimate.value_off
+A.2	WitnessCovers	Branching.Program.PoleEstimate.high_flat
+A.2	WitnessCovers	Branching.Program.PoleEstimate.parameter_count
+A.2	WitnessCovers	Branching.Program.PoleEstimate.count_zeros
+A.2	WitnessCovers	Branching.Program.PoleEstimate.deg_frac
+A.2	WitnessCovers	Branching.Program.PoleEstimate.denominator_order
+A.2	WitnessCovers	Branching.Program.PoleEstimate.frac_pole
+A.2	WitnessCovers	Branching.Program.PoleEstimate.frac_eval
+A.2	WitnessCovers	Branching.Program.PoleEstimate.trace_count
+A.2	WitnessCovers	Branching.Program.PoleEstimate.trace_bound
+§10 P6	WitnessCovers	Branching.Program.SparseRows.complete_sum
+§10 P6	WitnessCovers	Branching.Program.SparseRows.fast_inputs
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.restrict_mean
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.sum_mean
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.switch
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.character_sum
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.column_mean
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.row_average
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.ordered
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.ordered_sum
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.separated
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.active
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.support_sum
+§9.3 two-color bound	WitnessCovers	Branching.Program.Columns.sample_bound
+§9.3 two-color bound	WitnessCovers	Branching.Program.SuperlinearTime.no_excess
+§9.3 two-color bound	WitnessCovers	Branching.Program.SuperlinearTime.full_budget
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.paths_eq
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.exchange
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.chord
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.split_walk
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.interpolate_walk
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.lazy_recurrence
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.lazy_bound
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.tagged_sum
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.endpoint_lift
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.all_strings
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.lazy_visits
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.entropy_sum
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.distinct_gain
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.return_words
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.unchanged
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.changed
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.cell_eq
+§4.2	WitnessCovers	Branching.ThreeReturns.Walk.return_from_entropy
+§4.3	WitnessCovers	Branching.ThreeReturns.permutation
+§4.3	WitnessCovers	Branching.ThreeReturns.exp_pair
+§4.3	WitnessCovers	Branching.ThreeReturns.pivot_moment
+§4.3	WitnessCovers	Branching.ThreeReturns.distinct
+§4.3	WitnessCovers	Branching.ThreeReturns.group_of_rows
+§4.3	WitnessCovers	Branching.ThreeReturns.join_groups
+§4.3	WitnessCovers	Branching.ThreeReturns.peel
+§4.3	WitnessCovers	Branching.ThreeReturns.even_power
+§4.3	WitnessCovers	Branching.ThreeReturns.trace_moment
+§4.3	WitnessCovers	Branching.ThreeReturns.rowTrace_add
+§4.3	WitnessCovers	Branching.ThreeReturns.rowTrace_move
+§4.3	WitnessCovers	Branching.ThreeReturns.kernel_words
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.reads_congr
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.endpoint_class
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.ordered_words
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.total_words
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.endpoint_words
+§4.3	WitnessCovers	Branching.Program.Witness.Graph.shared_of_labels
+§4.3	WitnessCovers	Branching.Program.Witness.Graph.triple_count
+§4.3	WitnessCovers	Branching.Program.Witness.Graph.signed_splice
