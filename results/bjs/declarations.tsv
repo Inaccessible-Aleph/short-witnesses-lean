@@ -116,3 +116,12 @@ T1	VolumeGrowth	Branching.Program.Encoded.Optimum.gap
 T1	VolumeGrowth	Branching.Program.Encoded.Optimum.nearMinimum
 T1	VolumeGrowth	Branching.Program.Encoded.Optimum.linearSlack
 T1	CodebookCoverage	Branching.Program.Encoded.Optimum.codebook
+§5 greatest prime	BinaryExtremes	Branching.Program.Encoded.greatestPrimeRate
+§1 §6 labels	BinaryExtremes	Branching.Program.Encoded.Optimum.relabel
+§1 §6 labels	BinaryExtremes	Branching.Program.Encoded.Optimum.profile
+§1 §6 labels	BinaryExtremes	Branching.Program.Encoded.Optimum.onlyLine
+§1 §6 labels	BinaryExtremes	Branching.Program.Encoded.Optimum.ordinaryEmpty
+§1 §6 labels	BinaryExtremes	Branching.Program.Encoded.Optimum.switchedAxes
+§1 §6 labels	BinaryExtremes	Branching.Program.Encoded.Optimum.switchedCount
+§1 §6 labels	BinaryExtremes	Branching.Program.Encoded.Optimum.labelDependence
+§5 greatest prime	BinaryExtremes	Branching.Program.Encoded.greatestPrimeLimit

@@ -1052,3 +1052,70 @@ Branching.Program.Encoded.Optimum.codebook {n q w : ℕ} [Fact (Nat.Prime q)] (s
             ∀ (b : ZMod q) (u : ℕ),
               1 ≤ u → 4 * u ≤ n → n * w + u * (n * c b) ≤ u * T → 1 ≤ L ∧ U ≤ 2 ^ ((3 + 8 * u) * w) * L
 'Branching.Program.Encoded.Optimum.codebook' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.greatestPrimeRate {θ δ η ε : ℝ} (half : 1 / 2 ≤ θ) (lt : θ < 1)
+  (interval : Branching.Program.Encoded.HarmonicBound.Separation.Transfer.LeftInterval θ) (low : 0 < η) (small : δ < 1)
+  (fit : η ≤ δ) (edge : η ≤ (1 - δ) / θ) (ep : 0 < ε) :
+  ∀ᶠ (d : ℕ) in Filter.atTop,
+    have n := 2 ^ d;
+    have q := Branching.Program.Encoded.HarmonicBound.Separation.lastPrime n;
+    ∃ (_prime : Fact (Nat.Prime q)),
+      n < q ∧
+        q < 2 * n ∧
+          (∀ p < 2 * n, Nat.Prime p → p ≤ q) ∧
+            Nat.clog 2 q = d + 1 ∧
+              Branching.Program.Encoded.HarmonicBound.BinaryAchieved q n δ η (η + ε) False ∧
+                Branching.Program.Encoded.HarmonicBound.Separation.Ceiling q n (d + 1) δ η η (ε * ↑(n * (d + 1)))
+'Branching.Program.Encoded.greatestPrimeRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.relabel {K L : Type} [Field K] [Fintype L] {enc : K → L → Bool}
+  (inj : Function.Injective enc) (e : Equiv.Perm K) (x : K) :
+  Branching.Program.Encoded.Optimum.cost (enc ∘ ⇑e) ⋯ x = Branching.Program.Encoded.Optimum.cost enc inj (e x)
+'Branching.Program.Encoded.Optimum.relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.profile (x : Branching.Program.Encoded.Optimum.Five) :
+  Branching.Program.Encoded.Optimum.cost Branching.Program.Encoded.Optimum.word
+      Branching.Program.Encoded.Optimum.wordInj x =
+    if x = 4 then 1 else if x = 0 then 3 else 2
+'Branching.Program.Encoded.Optimum.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.onlyLine {enc : Branching.Program.Encoded.Optimum.Five → Fin 3 → Bool}
+  (inj : Function.Injective enc) {a : Branching.Program.Encoded.Optimum.Five}
+  (cheap :
+    ∀ (x : Branching.Program.Encoded.Optimum.Five),
+      1 ≤ Branching.Program.Encoded.Optimum.cost enc inj x ∧
+        (Branching.Program.Encoded.Optimum.cost enc inj x = 1 ↔ x = a))
+  {x : Branching.Program.Encoded.Optimum.Point}
+  (h : Branching.Program.Encoded.Optimum.Eligible Branching.Program.Encoded.Optimum.form enc inj 3 x) :
+  (Branching.Program.Encoded.quad Branching.Program.Encoded.Optimum.form fun x => a) = 0 ∧
+    ∃ i, ∀ (j : Fin 4), j ≠ i → x j = a
+'Branching.Program.Encoded.Optimum.onlyLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.ordinaryEmpty :
+  (Branching.Program.Encoded.Optimum.certified Branching.Program.Encoded.Optimum.form
+        Branching.Program.Encoded.Optimum.word Branching.Program.Encoded.Optimum.wordInj 3).card =
+    0
+'Branching.Program.Encoded.Optimum.ordinaryEmpty' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.switchedAxes :
+  Branching.Program.Encoded.Optimum.certified Branching.Program.Encoded.Optimum.form
+      (Branching.Program.Encoded.Optimum.word ∘ ⇑Branching.Program.Encoded.Optimum.exchange)
+      Branching.Program.Encoded.Optimum.permInj 3 =
+    Branching.Program.Encoded.Optimum.axes
+'Branching.Program.Encoded.Optimum.switchedAxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.switchedCount :
+  (Branching.Program.Encoded.Optimum.certified Branching.Program.Encoded.Optimum.form
+        (Branching.Program.Encoded.Optimum.word ∘ ⇑Branching.Program.Encoded.Optimum.exchange)
+        Branching.Program.Encoded.Optimum.permInj 3).card =
+    17
+'Branching.Program.Encoded.Optimum.switchedCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.Optimum.labelDependence :
+  (∀ (x : Branching.Program.Encoded.Optimum.Five),
+      Branching.Program.Encoded.Optimum.cost
+          (Branching.Program.Encoded.Optimum.word ∘ ⇑Branching.Program.Encoded.Optimum.exchange)
+          Branching.Program.Encoded.Optimum.permInj x =
+        Branching.Program.Encoded.Optimum.cost Branching.Program.Encoded.Optimum.word
+          Branching.Program.Encoded.Optimum.wordInj (Branching.Program.Encoded.Optimum.exchange x)) ∧
+    Branching.Program.Encoded.Optimum.ExactCount Branching.Program.Encoded.Optimum.word 0 ∧
+      Branching.Program.Encoded.Optimum.ExactCount
+        (Branching.Program.Encoded.Optimum.word ∘ ⇑Branching.Program.Encoded.Optimum.exchange) 17
+'Branching.Program.Encoded.Optimum.labelDependence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Encoded.greatestPrimeLimit {θ δ η : ℝ} (half : 1 / 2 ≤ θ) (lt : θ < 1)
+  (interval : Branching.Program.Encoded.HarmonicBound.Separation.Transfer.LeftInterval θ) (low : 0 < η) (small : δ < 1)
+  (fit : η ≤ δ) (edge : η ≤ (1 - δ) / θ) :
+  Filter.Tendsto (Branching.Program.Encoded.greatestExponent δ η) Filter.atTop (nhds η)
+'Branching.Program.Encoded.greatestPrimeLimit' depends on axioms: [propext, Classical.choice, Quot.sound]

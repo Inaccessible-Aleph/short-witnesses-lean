@@ -28,6 +28,19 @@ roots = [
 [[lean_lib]]
 name = "ShortWitnesses"
 roots = [
+  "ClockReserve",
+  "CommonDeadline",
+  "EarlyCoverage",
+  "EntropyEnvelope",
+  "FourthRootTime",
+  "LogDistance",
+  "MaskPropagation",
+  "QuarticScale",
+  "RationalClock",
+  "RelativeCost",
+  "RelativeEntropy",
+  "SegmentObstruction",
+  "SupportExtraction",
   "AlgebraicNormalForm",
   "BinaryInterpretation",
   "BinaryTraceRank",
@@ -300,6 +313,7 @@ roots = [
 name = "QuadraticCoverage"
 roots = [
   "BinaryCells",
+  "BinaryExtremes",
   "BinaryVolume",
   "BitEntropy",
   "BitRank",

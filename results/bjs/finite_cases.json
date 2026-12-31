@@ -274,6 +274,34 @@
     "numerator": 3872690054196265271,
     "denominator": 12
   },
+  "five_word_example": [
+    {
+      "words": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "assignments": 2049,
+      "nonempty": 1885,
+      "sound": 0,
+      "covered": 0
+    },
+    {
+      "words": [
+        4,
+        1,
+        2,
+        3,
+        0
+      ],
+      "assignments": 2049,
+      "nonempty": 1885,
+      "sound": 4,
+      "covered": 17
+    }
+  ],
   "dominant": [
     {
       "n": 8,

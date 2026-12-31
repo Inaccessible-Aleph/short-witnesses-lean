@@ -1,10 +1,12 @@
-80 modules, 2070 theorem entries, 2869 distinct constants
+81 modules, 2100 theorem entries, 2909 distinct constants
 26 unsafe or partial entries excluded. 1 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 2070, visited 29676
+theorem roots 2100, visited 29738
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.Encoded.greatestPrimeLimit, 4 required dependencies
+PASS Branching.Program.Encoded.Optimum.labelDependence, 6 required dependencies
 PASS Branching.Program.Encoded.Applications.sharedBudget, 3 required dependencies
 PASS Branching.Program.Encoded.Optimum.codebook, 10 required dependencies
 PASS Branching.Program.Encoded.Applications.weightedGap, 3 required dependencies

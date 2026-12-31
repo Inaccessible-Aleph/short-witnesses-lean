@@ -1261,3 +1261,202 @@ Branching.Program.Precision.timeBound {α γ β a : ℝ} (pos : 0 < α) (range :
                       have k := ↑⌈α * v⌉₊;
                       (T ≤ α * n * v → δ ≤ 2 ^ (-(γ * n * 2 ^ (-(9 * k)) / k ^ 74))) → a * N * r < T
 'Branching.Program.Precision.timeBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Ordered.Relative.relative_cost {a A ε : ℝ} (large : 1 ≤ A) (ep : 0 < ε) (el : ε ≤ 1) (ha : 1 / 2 ≤ a)
+  (ha' : a < 1) (fit : 32 * A * (1 - a) ≤ ε) {q : ℝ} (hq : 0 ≤ q) (hq' : q ≤ 1) :
+  q * Branching.Program.Ordered.cost a q ≤ (1 + ε) * Branching.Program.Ordered.binary q + 8 / Real.log 2 * Real.exp (-A)
+'Branching.Program.Ordered.Relative.relative_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.relative_price_symbol {ε : ℝ} {n p : ℕ}
+  (M : Branching.Program.ClockEntropy.Model n p) {s h r a : ℝ} (hs : 0 ≤ s) (ha : 1 / 2 ≤ a) (hu : a < 1)
+  (large : 1 ≤ s * r) (ep : 0 < ε) (el : ε ≤ 1) (fit : 32 * (s * r) * (1 - a) ≤ ε) (hh : 0 ≤ h) (hr : 0 ≤ r)
+  {X : Branching.Program.Ordered.Cell (Fin n)} (ne : Finset.Nonempty X) (B : List (Fin p)) (k : Fin n)
+  (miss : ∀ x ∈ X, ¬M.Hit B x k) (b : Bool) :
+  M.claim X k b h * Branching.Program.Ordered.cost a (Branching.Program.ClockEntropy.freq X k b) ≤
+    h * r * (1 + ε) * Branching.Program.ClockEntropy.Hbit X k +
+        2 * (1 / Real.log 2) * (Real.exp (-(s * r)) + s * r * M.unpaid X k b r B) +
+      8 / Real.log 2 * Real.exp (-(s * r))
+'Branching.Program.ClockEntropy.Model.relative_price_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.relative_step {ε : ℝ} {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p)
+  {s h r a t : ℝ} (hs : 0 ≤ s) (hr : 0 ≤ r) (hh : 0 ≤ h) (ha : 1 / 2 ≤ a) (hu : a < 1) (large : 1 ≤ s * r) (ep : 0 < ε)
+  (el : ε ≤ 1) (fit : 32 * (s * r) * (1 - a) ≤ ε) (ht : 0 < t) (tu : t ≤ 1) (u : 0 < M.U.card) :
+  (1 - 2 * (h * r) * (1 + ε)) * M.F s t - 2 * (1 / Real.log 2) * ((2 + s * r) * Real.exp (-(s * r))) -
+        (2 * (h * r) * (1 + ε) + a / (1 - a)) * M.G s t -
+      2 * (8 / Real.log 2 * Real.exp (-(s * r))) ≤
+    M.F (s + h) t
+'Branching.Program.ClockEntropy.Model.relative_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.support {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p) {s a b lam y : ℝ}
+  (u : 0 < M.U.card) (hs : 0 ≤ s) (neg : b ≤ 0) (room : y < lam * (b - a)) (start : M.Supports s a b lam y) :
+  ∃ x ∈ Set.Icc a b,
+    Real.exp (-y) ≤ Real.exp (-lam * (x - a)) * M.F s (Real.exp x) ∧ M.G s (Real.exp x) ≤ lam * M.F s (Real.exp x)
+'Branching.Program.ClockEntropy.Model.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Ramp.tick {v U K : ℝ} (hk : 0 < K) (hv : 65536 ≤ v) (hi : v ≤ U) :
+  0 < Branching.Program.ClockEntropy.Ramp.time K v U ∧
+    Branching.Program.ClockEntropy.Ramp.time K v U ≤
+        Branching.Program.ClockEntropy.Ramp.time K (Branching.Program.ClockEntropy.Ramp.step v U) U ∧
+      (Branching.Program.ClockEntropy.Ramp.time K (Branching.Program.ClockEntropy.Ramp.step v U) U -
+            Branching.Program.ClockEntropy.Ramp.time K v U) *
+          (2 * v ^ 4) ≤
+        Branching.Program.ClockEntropy.Ramp.time K v U *
+          ((1 - 10 * Branching.Program.ClockEntropy.Ramp.tol v U) * Branching.Program.ClockEntropy.Ramp.tol v U)
+'Branching.Program.ClockEntropy.Ramp.tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Ramp.coefficient {v U s h r ε : ℝ} (hv : 65536 ≤ v) (hi : v ≤ U)
+  (eq : ε = Branching.Program.ClockEntropy.Ramp.tol v U) (hs : 0 < s) (_hh : 0 ≤ h) (hr : 0 ≤ r)
+  (cost : s * r = v ^ 4 + v ^ 2) (dur : h * (2 * v ^ 4) ≤ s * ((1 - 10 * ε) * ε)) :
+  have c := 2 * (h * r) * (1 + ε);
+  have a := 1 - ε / (32 * (s * r));
+  1 / 2 ≤ a ∧
+    a < 1 ∧ 32 * (s * r) * (1 - a) ≤ ε ∧ c ≤ ε - 5 * ε ^ 2 ∧ (c + a / (1 - a)) * (1 / (2 ^ 40 * U ^ 4)) ≤ ε ^ 2
+'Branching.Program.ClockEntropy.Ramp.coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.advanceSupport {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p)
+  {K v U a b : ℝ} (u : 0 < M.U.card) (hk : 0 < K) (hv : 65536 ≤ v) (hi : v ≤ U) (neg : b ≤ 0)
+  (room : U ^ 4 < 1 / (2 ^ 40 * U ^ 4) * (b - a))
+  (old : M.Supports (Branching.Program.ClockEntropy.Ramp.time K v U) a b (1 / (2 ^ 40 * U ^ 4)) (v ^ 4)) :
+  M.Supports (Branching.Program.ClockEntropy.Ramp.time K (Branching.Program.ClockEntropy.Ramp.step v U) U) a b
+    (1 / (2 ^ 40 * U ^ 4)) (Branching.Program.ClockEntropy.Ramp.step v U ^ 4)
+'Branching.Program.ClockEntropy.Model.advanceSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.sweep {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p) {K U a b : ℝ}
+  (u : 0 < M.U.card) (hk : 0 < K) (hi : 65536 ≤ U) (ab : a ≤ b) (neg : b ≤ 0)
+  (room : U ^ 4 < 1 / (2 ^ 40 * U ^ 4) * (b - a)) (bu : M.Budget K) (initial : 8 * M.delta ≤ M.size (Real.exp a)) :
+  ∃ x ∈ Set.Icc a b, ∃ s, 0 ≤ s ∧ U ^ 2 / (2 ^ 44 * K) ≤ s ∧ Real.exp (-(16 * U ^ 4)) ≤ M.F s (Real.exp x)
+'Branching.Program.ClockEntropy.Model.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disclosure.logDistance {u : ℕ} {t lam C : ℝ} (pos : 0 < C) (p : Real.exp (-C) ≤ lam / 4) (ht : 0 ≤ t) (hl : 0 < lam)
+  (large : 4 ≤ lam * (↑u * t)) (J : Finset ℕ) (P : ℕ → ℝ) (cut : ∀ j ∈ J, ↑j ≤ 2 * (↑u * t)) (cap : ∀ j ∈ J, P j ≤ 1)
+  (lower : Real.exp (lam * (↑u * t)) - 1 ≤ ∑ j ∈ J, ↑(u.choose j) * t ^ j * P j) :
+  ∃ j ∈ J, lam / (4 * C) * (↑u * t) ≤ ↑j ∧ ↑j ≤ 2 * (↑u * t) ∧ Real.exp (-C * ↑j) ≤ P j
+'Disclosure.logDistance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.logExtraction {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p)
+  {t w δ s C : ℝ} (pos : 0 < C) (penalty : Real.exp (-C) ≤ Branching.Program.ClockEntropy.Model.rate w / 4) (hs : 0 ≤ s)
+  (ht : 0 ≤ t) (hu : t ≤ 1) (hd : 0 < δ) (m : 0 < M.size t) (hw : 0 < w) (large : 8 ≤ M.size t * w)
+  (big : 4 ≤ Branching.Program.ClockEntropy.Model.rate w * M.size t) (many : 16 ≤ δ ^ 2 * ↑p * w)
+  (endtime : 2 * Real.exp (-s) ≤ δ) (ent : w ≤ M.F s t) :
+  ∃ B j,
+    ↑B.toFinset.card ≤ δ * ↑p ∧
+      j ≤ M.U.card ∧
+        Branching.Program.ClockEntropy.Model.rate w / (4 * C) * M.size t ≤ ↑j ∧
+          ↑j ≤ 2 * M.size t ∧ Real.exp (-C * ↑j) ≤ M.probability B j
+'Branching.Program.ClockEntropy.Model.logExtraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Strong.QuarticScales.costs {H m D p E : ℕ} (c : Branching.Program.Strong.QuarticScales H m D p E) :
+  18 * D ≤ E ∧
+    2 * D ≤ Branching.Program.Information.spacing (Nat.log 2 D + 7) ∧
+      2 ^ Branching.Program.Information.demand (Nat.log 2 D) ≤ E
+'Branching.Program.Strong.QuarticScales.costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Strong.QuarticScales.terminal {H m D p E N : ℕ} (c : Branching.Program.Strong.QuarticScales H m D p E)
+  (M : Branching.Program.ClockEntropy.Model N p) (pos : 0 < N) (all : 0 < M.U.card) (budget : M.Budget ↑H)
+  (tail : M.edge ≤ -2 * Real.log ↑E) (tiny : Real.exp M.edge ≤ 1 / 8) :
+  ∃ x ∈ Set.Ioo (2 * M.edge) M.edge,
+    ∃ s, 0 ≤ s ∧ 2 * Real.exp (-s) ≤ 1 / ↑H ∧ Real.exp (-(16 * ↑m ^ 2)) ≤ M.F s (Real.exp x)
+'Branching.Program.Strong.QuarticScales.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Strong.QuarticScales.extract {H m D p E d S : ℕ}
+  (c : Branching.Program.Strong.QuarticScales H m D p E) {K : Type} (A : Branching.Program.Strong.Slice K p)
+  (large : E ^ 32 * (S + d + 2) ≤ A.all.length) (rows : A.all.length ≤ 9 * A.us.length)
+  (density :
+    Branching.Program.Dyadic.big A.all.length ≤
+      Branching.Program.Dyadic.big (d + S * p + 1) * Branching.Program.Information.card A.ls)
+  {a : ℕ} (budget : Branching.Program.Information.Budget A.T (Branching.Program.Information.indices p) A.ls A.all a)
+  (cap : p * a ≤ H * A.us.length) :
+  ∃ B j,
+    B.toFinset.card * H ≤ p ∧
+      A.all.length ≤ j ^ 2 ∧
+        j * E ^ 2 ≤ 2 * A.all.length ∧
+          Branching.Program.Dyadic.big A.all.length ≤
+              Branching.Program.Dyadic.big (D * j) * Branching.Program.Information.card A.ls ∧
+            Branching.Program.Dyadic.tiny (D * j) * Branching.Program.Information.card A.ls ≤
+              Branching.Program.Information.separated A.us A.T (Branching.Program.Strong.Slice.reds B) A.ls j (j / 2)
+'Branching.Program.Strong.QuarticScales.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Strong.finite_graph_ramp {H m D p E n t S d k : ℕ} {K Q : Type} [Field K] [Grind.IsCharP K 2]
+  {P : Branching.Program.Parts K} (c : Branching.Program.Strong.QuarticScales H m D p E) (ht : 2 ^ 20 * (t + 1) ≤ H)
+  (G : Branching.Program.Witness.Graph K Q) (data : Branching.Program.Quartic.Data P k n 1) (nd : P.all.Nodup)
+  (sub : P.u.Sublist P.all) (nn : 5 ≤ P.all.length) (len : P.all.length ≤ 9 * n) (ok : G.Legal P) (qs : List Q)
+  (all : ∀ (q : Q), q ∈ qs) (size : qs.length ≤ 2 ^ S)
+  (good : Branching.Program.Dyadic.tiny d ≤ Branching.Program.Witness.Graph.mass P (G.Short (t * P.all.length)))
+  (value : Bool)
+  (err : Branching.Program.Information.wrong P G k value ≤ Branching.Program.Dyadic.tiny (P.all.length / H)) :
+  P.all.length < E ^ 32 * (S + d + 2)
+'Branching.Program.Strong.finite_graph_ramp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Strong.finite_cube_ramp {N H m D p E S d t : ℕ} {Q : Type} [Fintype Q] (hn : 5 ≤ N)
+  (G : Branching.Program.Witness.Graph (Fin N) Q) (value : Bool) (size : Fintype.card Q ≤ 2 ^ S)
+  (c : Branching.Program.Strong.QuarticScales H m D p E) (ht : 2 ^ 20 * (t + 1) ≤ H)
+  (good : (2 ^ d)⁻¹ ≤ Branching.Program.MainTheorems.probability (G.Short (t * N)))
+  (err :
+    (Branching.Program.MainTheorems.probability fun x =>
+        G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ value) ≤
+      (2 ^ (N / H))⁻¹) :
+  N < E ^ 32 * (S + d + 2)
+'Branching.Program.Strong.finite_cube_ramp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.finite_ramp_bound {N T m D p E : ℕ} {Q : Type} [Fintype Q] {η S : ℝ}
+  (c : Branching.Program.Strong.QuarticScales (Branching.Program.SuperlinearTime.time_allowance N T η) m D p E)
+  (hn : 5 ≤ N) (pos : 0 < η) (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (hs : 0 ≤ S)
+  (size : ↑(Fintype.card Q) ≤ 2 ^ S)
+  (err :
+    ↑(Branching.Program.events fun x => G.Accepts x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b).card ≤
+      2 ^ ((1 - η) * ↑N))
+  (L : Finset (Branching.TraceBias.Bits (Fin N))) (ne : L.Nonempty)
+  (one : ∀ x ∈ L, Branching.Program.Family.Canonical.quartic N x = b ∧ G.Short T x) :
+  ↑N ≤ ↑E ^ 32 * (S + Branching.Program.deficit N L.card + 4)
+'Branching.Program.SuperlinearTime.finite_ramp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.invertRamp {H m D p E : ℕ} (c : Branching.Program.Strong.QuarticScales H m D p E)
+  {x : ℝ} (x₀ : 0 < x) (hx : 1 ≤ Real.log x) (hL : 1 ≤ Real.log (Real.log x)) (bound : x ≤ 2 * ↑E ^ 32) :
+  Branching.Program.SuperlinearTime.fourthRate x ≤ 2 ^ 65 * ↑H
+'Branching.Program.SuperlinearTime.invertRamp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.WitnessTimeBounds.sameDeadline (η : ℝ) (hη : 0 < η) :
+  ∃ R₀,
+    ∀ {N T : ℕ} {Q : Type} [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin N) Q) (b : Bool) (S : ℝ),
+      ↑(Fintype.card Q) ≤ 2 ^ S →
+        (Branching.Program.WitnessEvents.count fun x =>
+              Branching.Program.WitnessEvents.within G T x ∧ Branching.Program.Family.Canonical.quartic N x ≠ b) ≤
+            2 ^ ((1 - η) * ↑N) →
+          ∀ (L : Finset (Branching.Program.WitnessEvents.Input N)),
+            L.Nonempty →
+              (∀ x ∈ L,
+                  Branching.Program.Family.Canonical.quartic N x = b ∧ Branching.Program.WitnessEvents.within G T x) →
+                R₀ ≤ Branching.Program.WitnessEvents.ratio N S L →
+                  ↑N *
+                        (√√(Real.log (Branching.Program.WitnessEvents.ratio N S L)) /
+                          Real.log (Real.log (Branching.Program.WitnessEvents.ratio N S L))) /
+                      2 ^ 86 ≤
+                    ↑T
+'Branching.Program.WitnessTimeBounds.sameDeadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.Early.power_fraction (η C α : ℝ) (pos : 0 < η) (lo : 0 < α) (hi : α < 1) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {T : ℕ} {Q : Type} [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin n) Q) (b : Bool),
+      ↑T <
+          Branching.Program.SuperlinearTime.Early.atRate
+            (Branching.Program.SuperlinearTime.Early.exponent ((1 + α) / 2)) n →
+        ↑(Fintype.card Q) ≤ ↑n ^ C →
+          ↑(Branching.Program.events fun x => G.Short T x ∧ Branching.Program.Family.Canonical.quartic n x ≠ b).card ≤
+              2 ^ ((1 - η) * ↑n) →
+            (Branching.Program.fiber n b).Nonempty ∧
+              ↑(Branching.Program.Time.quick G b T).card / ↑(Branching.Program.fiber n b).card < 2 ^ (-↑n ^ α)
+'Branching.Program.SuperlinearTime.Early.power_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.WitnessTimeBounds.earlyTail {a : ℝ → ℝ} (ha : Filter.Tendsto a Filter.atTop Filter.atTop) (η : ℝ)
+  (hη : 0 < η) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {T : ℕ} {Q : Type} [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin n) Q) (b : Bool) (S : ℝ),
+      ↑T < ↑n * (√√(a ↑n) / Real.log (a ↑n)) / 2 ^ 88 →
+        ↑(Fintype.card Q) ≤ 2 ^ S →
+          (Branching.Program.WitnessEvents.count fun x =>
+                Branching.Program.WitnessEvents.within G T x ∧ Branching.Program.Family.Canonical.quartic n x ≠ b) ≤
+              2 ^ ((1 - η) * ↑n) →
+            (∃ x, Branching.Program.Family.Canonical.quartic n x = b) ∧
+              (Branching.Program.WitnessEvents.count fun x =>
+                      Branching.Program.Family.Canonical.quartic n x = b ∧
+                        Branching.Program.WitnessEvents.within G T x) /
+                    2 ^ n <
+                  2 ^ (S + 2 - ↑n / Real.exp (a ↑n)) ∧
+                ((Branching.Program.WitnessEvents.count fun x =>
+                      Branching.Program.Family.Canonical.quartic n x = b ∧
+                        Branching.Program.WitnessEvents.within G T x) /
+                    Branching.Program.WitnessEvents.count fun x => Branching.Program.Family.Canonical.quartic n x = b) <
+                  2 ^ (S + 6 - ↑n / Real.exp (a ↑n))
+'Branching.Program.WitnessTimeBounds.earlyTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.Early.everyPath (C α : ℝ) (lo : 0 < α) (hi : α < 1) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (Q : Type) [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin n) Q) (b : Bool),
+      ↑(Fintype.card Q) ≤ ↑n ^ C →
+        (∀ (x : Branching.TraceBias.Bits (Fin n)), G.Accepts x ↔ Branching.Program.Family.Canonical.quartic n x = b) →
+          (Branching.Program.fiber n b).Nonempty ∧
+            ∀
+              u ≤
+                Branching.Program.SuperlinearTime.Early.atRate
+                  (Branching.Program.SuperlinearTime.Early.exponent ((1 + α) / 2)) n,
+              ↑(Branching.Program.Time.exceptions G b u).card / ↑(Branching.Program.fiber n b).card < 2 ^ (-↑n ^ α)
+'Branching.Program.SuperlinearTime.Early.everyPath' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -4,7 +4,7 @@ Jiale Tang · Southern University of Science and Technology · 31 December 2026
 
 | Paper | PDF | Standalone LaTeX |
 | --- | --- | --- |
-| Short Witnesses and State Prediction in Boolean Branching Programs | [33 pages](output/pdf/short-witnesses.pdf) | [main.tex](main.tex) |
+| Short Witnesses and State Prediction in Boolean Branching Programs | [34 pages](output/pdf/short-witnesses.pdf) | [main.tex](main.tex) |
 | Bit-Test Coverage for the Beame–Jayram–Saks Quadratic | [12 pages](output/pdf/bjs-quadratic-coverage.pdf) | [bjs-quadratic-coverage.tex](bjs-quadratic-coverage.tex) |
 
 [Statement comparison](COMPARISON.md) · [Formalization map](FORMALIZATION.md) · [Contribution record](PROVENANCE.md)
@@ -13,23 +13,23 @@ Jiale Tang · Southern University of Science and Technology · 31 December 2026
 
 [Theorem 1](output/pdf/short-witnesses.pdf#page=2) charges both successes and errors by **the same deadline**. For either fiber of the quartic, let a program with at most $2^S$ vertices cover $2^{N-d}$ positives with at most $2^{(1-\eta)N}$ errors by time $T$, for fixed $\eta>0$. With $R=N/(S+d+2)$ tending to infinity, it requires
 
-$$T=\Omega\left(N\frac{\sqrt{\ln\ln R}}{\ln\ln\ln R}\right).$$
+$$T=\Omega\left(N\frac{(\ln R)^{1/4}}{\ln\ln R}\right).$$
 
-Any fixed linear test budget forces $S+d=\Omega(N)$. [Corollary 3](output/pdf/short-witnesses.pdf#page=3) gives the exceptional fraction for early positives. [Section 1.3](output/pdf/short-witnesses.pdf#page=4) discusses Xiao and Huang’s earlier solution to the two Jukna problems and the SCPmath working paper on distinct rereads.
+Any fixed linear test budget forces $S+d=\Omega(N)$. [Corollary 3](output/pdf/short-witnesses.pdf#page=3) gives the exceptional fraction for early positives. In a polynomial-size exact graph, for each fixed $0<\alpha<1$, all but a $2^{-N^\alpha}$ fraction of positives require $\Omega_\alpha(N(\ln N)^{1/4}/\ln\ln N)$ tests on every accepting path. [Section 1.3](output/pdf/short-witnesses.pdf#page=4) discusses Xiao and Huang’s earlier solution to the two Jukna problems and the SCPmath working paper on distinct rereads.
 
-[Theorem 2](output/pdf/short-witnesses.pdf#page=3) bounds prediction from the final state on uniform inputs. The same polynomial has degree four in all its input variables and supports both results. [Kernel R](https://doi.org/10.5281/zenodo.25227544) obtained a logarithmic time–space bound on a different explicit family. [Table 1 and its discussion](output/pdf/short-witnesses.pdf#page=5) derive the small-advantage consequence of that preprint and explain the overlap in methods. [Proposition 2](output/pdf/short-witnesses.pdf#page=11) specifies the advantage required for the proof without a visit table.
+[Theorem 2](output/pdf/short-witnesses.pdf#page=3) bounds prediction from the final state on uniform inputs. The same polynomial has degree four in all its input variables and supports both results. [Kernel R](https://doi.org/10.5281/zenodo.25227544) obtained a logarithmic time–space bound on a different explicit family. [Table 1 and its discussion](output/pdf/short-witnesses.pdf#page=5) derive the small-advantage consequence of that preprint and explain the overlap in methods. [Proposition 2](output/pdf/short-witnesses.pdf#page=12) specifies the advantage required for the proof without a visit table.
 
-[Theorem 1 of the companion](output/pdf/bjs-quadratic-coverage.pdf#page=2) estimates optimal zero-error coverage from the costs of isolating individual words in a fixed common injective code. At logarithmic word length the log-count gap is $O(\log^2 n)$ above the stated threshold and $O_\varepsilon(\log n)$ with constant fractional slack. There is no graph size constraint. [Proposition 1](output/pdf/bjs-quadratic-coverage.pdf#page=4) allows collisions and charges the part above volume $q2^n$ at most $(7/4+2/(3\sqrt n))E$, where $E$ counts all distinct false positives by the same deadline. [Proposition 5](output/pdf/bjs-quadratic-coverage.pdf#page=10) gives the exact soundness criterion.
+[Theorem 1 of the companion](output/pdf/bjs-quadratic-coverage.pdf#page=2) estimates optimal zero-error coverage from the costs of isolating individual words in a fixed common injective code. At logarithmic word length the log-count gap is $O(\log^2 n)$ above the stated threshold and $O_\varepsilon(\log n)$ with constant fractional slack. There is no graph size constraint. [Proposition 1](output/pdf/bjs-quadratic-coverage.pdf#page=4) allows collisions and charges the part above volume $q2^n$ at most $(7/4+2/(3\sqrt n))E$, where $E$ counts all distinct false positives by the same deadline. [Proposition 5](output/pdf/bjs-quadratic-coverage.pdf#page=11) gives the exact soundness criterion. [Two codes with the same cost distribution](output/pdf/bjs-quadratic-coverage.pdf#page=3) have exact optima 0 and 17 at three tests. For ordinary binary digits at the greatest prime in $(n,2n)$ the [optimal coverage exponent](output/pdf/bjs-quadratic-coverage.pdf#page=10) is $\eta$ throughout $0<\eta\le\min\{\delta,(1-\delta)/\theta\}$ under the stated prime-interval hypothesis.
 
 ## Choose a proof development
 
 | Command | Lean entry point | Modules | Indexed declarations | Graph applications | Dependency checks |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `main` | [ShortWitnesses](lean/ShortWitnesses.lean) | 279 | [134](results/main/declarations.tsv) | 0 | 12 |
-| `bjs` | [QuadraticCoverage](lean/QuadraticCoverage.lean) | 79 | [117](results/bjs/declarations.tsv) | [12](results/bjs/Applications.lean) | 23 |
-| `all` | Both | 345 | 251 | 12 | 35 |
+| `main` | [CommonDeadline](lean/CommonDeadline.lean) | 292 | [155](results/main/declarations.tsv) | 0 | 15 |
+| `bjs` | [BinaryExtremes](lean/BinaryExtremes.lean) | 80 | [126](results/bjs/declarations.tsv) | [12](results/bjs/Applications.lean) | 25 |
+| `all` | Both | 359 | 281 | 12 | 40 |
 
-The two entry points share 13 modules. The module counts above cover the libraries. The quadratic and combined kernel reports count one additional object for the twelve proofs in `Applications.lean`, giving 80 and 346 objects respectively. Each index gives the section or proposition, the defining module and the fully qualified name of each result. [FORMALIZATION.md](FORMALIZATION.md) explains the mathematical scope, including the external inputs for the prime-interval results.
+The two entry points share 13 modules. The module counts above cover the libraries. The quadratic and combined kernel reports count one additional object for the twelve proofs in `Applications.lean`, giving 81 and 360 objects respectively. Each index gives the section or proposition, the defining module and the fully qualified name of each result. [FORMALIZATION.md](FORMALIZATION.md) explains the mathematical scope, including the external inputs for the prime-interval results.
 
 ## Reproduce the proofs
 
@@ -62,7 +62,7 @@ The [record](evidence/summary.json) covers one build starting with zero project 
 
 ## Reading the source
 
-The direct [linear-budget proof](lean/WitnessLowerBound.lean) makes the common cutoff explicit. For example, [StrongModel](lean/StrongModel.lean) converts the historical ordinary read-once model, [ShortWitness](lean/ShortWitness.lean) gives the read-bound application, and [CutoffBounds](lean/CutoffBounds.lean) gives the finite counting bound. [QuarticPrediction](lean/QuarticPrediction.lean) and [StatePrediction](lean/StatePrediction.lean) address the prediction theorem. The two entry points contain imports only.
+The direct [linear-budget proof](lean/WitnessLowerBound.lean) makes the common cutoff explicit. For example, [StrongModel](lean/StrongModel.lean) converts the historical ordinary read-once model, [ShortWitness](lean/ShortWitness.lean) gives the read-bound application, and [CutoffBounds](lean/CutoffBounds.lean) gives the finite counting bound. [QuarticPrediction](lean/QuarticPrediction.lean) and [StatePrediction](lean/StatePrediction.lean) address the prediction theorem. [FourthRootTime](lean/FourthRootTime.lean) gives Theorem 1. Its proof goes through [MaskPropagation](lean/MaskPropagation.lean), [LogDistance](lean/LogDistance.lean) and [SegmentObstruction](lean/SegmentObstruction.lean). [CommonDeadline](lean/CommonDeadline.lean) states the two fractions in Corollary 3. [BinaryExtremes](lean/BinaryExtremes.lean) contains the two additional results for the companion.
 
 Run `pdflatex -no-shell-escape main.tex` three times to typeset the main article. The companion uses `bjs-quadratic-coverage.tex` and includes its own bibliography. The command `python -B -X utf8 scripts/anonymous.py` writes the unsigned main source to standard output. The public repository and its history identify the author.
 

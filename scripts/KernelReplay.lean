@@ -42,9 +42,9 @@ unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let scope := args.headD ""
   let expected ← match scope with
-    | "main" => pure 279
-    | "bjs" => pure 80
-    | "all" => pure 346
+    | "main" => pure 292
+    | "bjs" => pure 81
+    | "all" => pure 360
     | _ => throw (IO.userError "choose main, bjs or all")
   let path : System.FilePath := (args.drop 1).headD "objects"
   let mut project : NameSet := {}
@@ -109,6 +109,18 @@ unsafe def main (args : List String) : IO Unit := do
       if !c.isUnsafe && !c.isPartial then roots := roots.insert name
   checkAxioms checked roots
   let coverage := [
+    (`Branching.Program.Encoded.greatestPrimeLimit,
+      [`Branching.Program.Encoded.greatestPrimeRate,
+       `Branching.Program.Encoded.maximumCoverage,
+       `Branching.Program.Encoded.HarmonicBound.Separation.Transfer.right_rate,
+       `Branching.Program.Encoded.HarmonicBound.Separation.error_closed]),
+    (`Branching.Program.Encoded.Optimum.labelDependence,
+      [`Branching.Program.Encoded.Optimum.relabel,
+       `Branching.Program.Encoded.Optimum.codebook,
+       `Branching.Program.Encoded.Optimum.ordinaryEmpty,
+       `Branching.Program.Encoded.Optimum.switchedCount,
+       `Branching.Program.Encoded.Optimum.onlyLine,
+       `Branching.Program.Encoded.Optimum.cost_formula]),
     (`Branching.Program.Encoded.Applications.sharedBudget,
       [`Branching.Program.Encoded.Applications.promiseCertificates,
        `Branching.Program.Encoded.Coding.acyclic,
@@ -242,6 +254,35 @@ unsafe def main (args : List String) : IO Unit := do
        `Branching.Program.Encoded.HarmonicBound.Separation.Transfer.least,
        `Branching.Program.Encoded.HarmonicBound.PrimeWindows.from_upper])]
   let boolean := [
+    (`Branching.Program.WitnessTimeBounds.sameDeadline,
+      [`Branching.Program.SuperlinearTime.invertRamp,
+       `Branching.Program.SuperlinearTime.finite_ramp_bound,
+       `Branching.Program.Strong.finite_cube_ramp,
+       `Branching.Program.Strong.finite_graph_ramp,
+       `Branching.Program.Strong.QuarticScales.extract,
+       `Branching.Program.Strong.QuarticScales.terminal,
+       `Branching.Program.ClockEntropy.Model.sweep,
+       `Branching.Program.ClockEntropy.Model.support,
+       `Branching.Program.ClockEntropy.Model.derivative,
+       `Branching.Program.ClockEntropy.Model.relative_step,
+       `Branching.Program.Ordered.Relative.relative_cost,
+       `Branching.Program.ClockEntropy.Ramp.tick,
+       `Branching.Program.ClockEntropy.Ramp.coefficient,
+       `Branching.Program.ClockEntropy.Model.logExtraction,
+       `Disclosure.logDistance,
+       `Branching.Program.Information.impossible_match,
+       `CutoffEstimates.filter_iff,
+       `CutoffEstimates.filter_short]),
+    (`Branching.Program.WitnessTimeBounds.earlyTail,
+      [`Branching.Program.SuperlinearTime.Early.sharp_count,
+       `Branching.Program.SuperlinearTime.Early.sharp_fraction,
+       `Branching.Program.SuperlinearTime.ramp_lower_bound]),
+    (`Branching.Program.SuperlinearTime.Early.everyPath,
+      [`Branching.Program.SuperlinearTime.Early.power_fraction,
+       `Branching.Program.Time.strict_integer,
+       `Branching.Program.SuperlinearTime.Early.power_count,
+       `Branching.Program.SuperlinearTime.Early.sharp_count,
+       `Branching.Program.SuperlinearTime.ramp_lower_bound]),
     (`Branching.Program.Precision.timeBound,
       [`Branching.Program.Precision.exponent]),
     (`Branching.Program.linearDeadline,

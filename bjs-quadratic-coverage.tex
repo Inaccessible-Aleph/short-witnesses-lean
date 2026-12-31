@@ -94,6 +94,8 @@ How many zeros of the Beame--Jayram--Saks quadratic can be
 certified by \(T\) tests of individual bits? For a common injective
 word code we estimate the optimum at unrestricted graph size from
 the distribution of minimum witness-set sizes of the codewords.
+Relabeling a five-word code can change exact coverage from zero
+to seventeen without changing this distribution.
 With no short errors, the logarithms of the upper and lower counts
 differ by \(O(\log^2 n)\) for logarithmic word length once the budget pays for two full words and
 \(n-2\) cheapest words. A fixed positive fraction of slack reduces
@@ -102,7 +104,9 @@ For ordinary binary digits the least and greatest primes in
 \((n,2n)\) give the same word length for dyadic \(n\). Yet the
 greatest prime gives exponentially smaller optimal coverage at
 every fixed time fraction in \((21/40,1)\), and zero coverage
-below \(19/40\) for all large \(n\).
+below \(19/40\) for all large \(n\). We also determine the optimal
+exponent at the greatest prime when the allowed short errors
+determine it, including part of this separation range.
 
 With \(E\) distinct false positives by the same deadline, even
 noninjective local tests give a bound by a count of small products
@@ -122,8 +126,11 @@ Both choices give the same binary word length \(\ell=\log n+1\)
 and hence the same input length \(M=n\ell\). Yet with ordinary digits,
 \(3M/5\) tests and no short errors, the optimal fraction of legal
 positives covered is \(2^{-(2/5+o(1))M}\) at \(q_-\) and at most
-\(2^{-(16/21)M+O(n)}\) at \(q_+\). All logarithms are binary except
-\(\ln\).
+\(2^{-(16/21)M+O(n)}\) at \(q_+\). Now allow up to \(2^{M/2}\)
+distinct short errors. The optimal exponents at the two primes
+are exactly \(2/5\) and \(1/2\), respectively, on the scale \(M\).
+This comparison concerns unrestricted graph size. All logarithms
+are binary except \(\ln\).
 
 \pp{A witness cuts out a product}
 A graph has a source and an accepting sink. Each edge is silent or
@@ -223,11 +230,27 @@ and \(k=4u\) work since \(m(a-1)+2\ell\le n\ell/u\).
 For \(\ell=O(\log n)\) these gaps are \(O(\log^2 n)\) and
 \(O_\eps(\log n)\) at slack \(\eps n\ell\), respectively, taking
 \(u=\ce{1/\eps}\) in the latter case. Below the first threshold the
-lower count can vanish. Proposition~\ref{priced} gives the exact
-criterion even there, including the possible free coordinate.
+lower count can vanish. There is an exact criterion at every budget
+(Proposition~\ref{priced}). Either isolate every symbol, or leave a
+single coordinate free along a line of zeros and isolate all other
+symbols. Thus the assignment of costs to field elements still matters.
 Proposition~\ref{codetight} embeds a constant-weight family
 of Cohen, Randriam and Z\'emor~\cite[Proposition~1]{crz} into a
 full code and reserves two symbols for completion.
+
+\pp{Why labels matter}\phantomsection\label{relabel}
+Take \(n=4,q=5,\ell=3,T=3\). In ordinary binary order the five
+words have costs \(3,2,2,2,1\) by Proposition~\ref{priced}.
+Swap the words of \(0\) and \(4\). Both codes have
+\(P_c(z)=z+3z^2+z^3\), but their optima are \(0\) and \(17\).
+Indeed a sound witness must leave one coordinate free and fix
+all three others to the uniquely cheapest symbol. Before the
+swap every such line contains \(4\mathbf 1\). Since the sum of
+the off-diagonal signs is \(4\), \(Q(4\mathbf 1)=64\ne0\) in
+\(\F_5\). After the swap the possible lines are the four coordinate
+axes. All lie in the zero set and their union has \(1+4(5-1)=17\)
+points, attainable by a single graph. This example lies below the
+budget at which Theorem~\ref{volume} guarantees a positive lower count.
 
 \pp{Shared errors}
 With errors a certificate may leave many words undetermined.
@@ -327,7 +350,8 @@ right side is \(o(\sqrt{\log n})\), while
  =q^{-n(\delta_q(g)-\delta_q(f))}
  \le 2^{-\Omega(n\sqrt{\log n})}.
 \]
-The inclusion \(g\le f\) is used only in comparing pseudo-rectangles.
+The inclusion \(g\le f\) ensures that the covered inputs are zeros
+of the quadratic and justifies the comparison of pseudo-rectangles.
 BJS also explain the small-alphabet obstruction after Corollary~3.
 
 \section{Bit tests with short errors}\label{bjsbits}
@@ -634,13 +658,11 @@ If \(T=o(M)\), letting \(\delta\downarrow0\) in the first row gives
 \(-\min(1,\eta)M+o(M)\) for an upper bound on the logarithm of the covered fraction.
 \end{proof}
 
-\pp{A finite comparison}
-Take \(n=16,\ q=17,\ T=2\) and allow \(E_0=17^{14}\) errors.
-Then \(D_T=3241\). At the same threshold \(q2^n\), the two
-upper bounds are \(17\cdot2^{16}D_T\) plus \(23E_0/12\) with
-the discount or \(26E_0/12\) without it. Both are below
-\(16\cdot17^{14}\le|P|\), and the discount saves \(E_0/4\).
-The comparison uses an error budget, with no assertion of equality.
+The improvement in \(\kappa_n\) compares charges at the same
+product threshold. It does not give a lower bound on the best
+possible coefficient. In particular, when two whole symbols
+must remain untested, counting the zeros on their affine slices
+can give a much stronger obstruction.
 
 \pp{A refinement via irredundant subcubes}
 The dimension argument is the indicator method attributed to
@@ -854,11 +876,32 @@ eventually at most \(aM\). Use Proposition~\ref{digittight}(ii)
 with \(\varepsilon=a\) for the other direction.
 \end{proof}
 
-When \(\theta<\delta<1\) and \(0<\eta\le1-\delta\),
-Proposition~\ref{digittight}(i) applies at both primes. With this
-error allowance the optimal exponent is \(\eta\) at both, including
-equality. In the strict separation range the optimal exponent at
-\(q_+\) remains open.
+\pp{Where the greatest-prime rate is exact}\phantomsection\label{greatest}
+Let \(Z_+(\delta,\eta)\) be the maximum of \(|A_+|/|P|\) at
+\(q_+\) over all graphs and integer cutoffs \(T\le\delta M\) with
+\(E\le2^{(1-\eta)M}\), for the ordinary binary code.
+Under \(I_\theta\) with \(1/2\le\theta<1\), we have
+\begin{equation}\label{matching}
+ \lim_{n\to\infty}\frac{-\log Z_+(\delta,\eta)}{M}=\eta
+ \quad\text{if}\quad 0<\delta<1,\qquad
+ 0<\eta\le\min\{\delta,(1-\delta)/\theta\}.
+\end{equation}
+The limit is along powers of two. Indeed, for every fixed
+\(\varepsilon>0\), eventually
+\[
+ 2^{-(\eta+\varepsilon)M}\le Z_+(\delta,\eta)
+ \le 2^{-\eta M+3\ell+7n+2}.
+\]
+The construction of Proposition~\ref{digittight}(i) uses only
+\(\eta\le\delta\). The upper bound above uses only
+\(\eta\le(1-\delta)/\theta\) in Proposition~\ref{digitsep}.
+Both comparisons allow equality and the remainder is \(o(M)\).
+The two primes can therefore have different \emph{known} exponents.
+For \(\theta=21/40,\delta=3/5\) and \(2/5<\eta\le3/5\), they are
+\(2/5\) at \(q_-\) and \(\eta\) at \(q_+\), by
+Propositions~\ref{codeupper} and~\ref{digittight} and \eqref{matching}.
+This calculation does not determine the sound optimum at \(q_+\)
+in the strict separation range.
 
 \section{The exact cost of a sound witness}\label{soundcost}
 \sectionmark{The exact cost of a sound witness}
@@ -938,34 +981,31 @@ hypothesis.
 
 \section{Scope and verification}
 \sectionmark{Scope and verification}
-At \(\delta=1/2\) the construction for freely chosen codes rules out
-an exponential loss with fixed positive rate, but it gives no constant
-coverage guarantee. Theorem~\ref{volume} estimates each codebook
-from its cost distribution, leaving open a uniform limiting exponent
-at the greatest prime. The spectral coefficient concerns the fixed
-threshold \(q2^n\). We do not know the best such coefficient.
+At \(\delta=1/2\) the freely chosen codes rule out an exponential
+loss with fixed positive rate, but give no constant coverage guarantee.
+At \(q_+\), determining the exponent outside \eqref{matching}
+remains open in general. In particular, how much does the precise
+binary expansion of the prime gap matter for sound witnesses above
+the zero-coverage threshold? A second question is whether the
+attainable rates at \(3M/5\) persist for polynomial-size graphs.
+The spectral coefficient concerns the threshold \(q2^n\).
+Its optimal value is unknown.
 
 The \href{https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/short-witnesses}{Lean supplement}
-provides a separate entry point for this article. The check builds
-79 modules and verifies 117 indexed declarations. Twelve further
-applications include the shared maximum over exceptional sets, both
-subcube bounds and the moment estimate at a given prime gap.
-The codebook theorem combines a finite maximizing graph with both
-count bounds and their multiplicative ratios. Lean counts tuples
-directly, with an explicit offset for two full words. The spectral
-proof weights actual restorations before summing over errors.
-The index in \code{results/bjs/declarations.tsv} gives the module and
-theorem name for each result. Run the following command from the
-repository root with Git, Python 3.10 or later and elan.
+checks 80 modules, 126 indexed declarations and twelve explicit
+graph applications. These include the common exception set, the
+spectral discount, attainment and convergence in \eqref{matching},
+and the two exact graph optima in the five-word
+example. See \code{results/bjs/declarations.tsv}. From the repository
+root with Git, Python 3.10 or later and elan, run
 \begin{quote}
 \verb|python -B -X utf8 scripts/verify.py bjs --fetch|
 \end{quote}
-The symbol-program simulation is checked separately from the external
-BJS decomposition theorem. The finite counting arguments use no
-prime-interval hypothesis. The transfer results accept \(I_\theta\)
-as a premise, leaving the analytic number theory outside Lean.
+The simulation is verified separately from the external BJS theorem.
+The finite estimates need no prime hypothesis beyond the specified
+field size and primality. The asymptotic transfers take \(I_\theta\)
+as a premise. Analytic number theory remains external.
 
-\clearpage
 \section*{AI Disclosure}
 \markboth{Disclosure and references}{}
 The sole author used OpenAI Codex (GPT-6.3 Astra) in the research,

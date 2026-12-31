@@ -1,23 +1,29 @@
 # Changes to the two papers
 
-The [previous public text](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/df1daad9a0eee522392d0569a7f657103af29124) is the baseline. The [comparison record](evidence/comparison.json) lists each numbered statement by label, old and new position, source line and digest. The [proof guide](FORMALIZATION.md) describes the assumptions and the scope of the Lean checks.
+This comparison uses [commit 488cb338](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/488cb338a72dc97a3b8b774eb816dc12b17e7f13). The [source comparison](evidence/comparison.json) records the positions and digests of the numbered statements and proofs. The [Lean guide](FORMALIZATION.md) explains the mathematical scope of verification.
 
 ## Short witnesses and state prediction
 
-* Theorem 1 and its corollaries keep their statements. A positive needs one accepting witness by time T. Only negatives accepted by that same T are charged. Section 8.3 distinguishes the original graph from the filtered graph before bounding the error from splicing.
-* Section 1.3 compares the layered model of [Kernel R](https://doi.org/10.5281/zenodo.25227544) with total states. The first inequality in its Theorem 10 yields the precision row of Table 1 after increasing the width allowance. [CorrelationPrecision](lean/CorrelationPrecision.lean) derives the numerical consequence with the external inequality as a hypothesis. The earlier bound is on a different explicit family. The discussion separates the degree of the data polynomial at fixed coefficients from the degree in all input bits.
-* Proposition 2 now states its advantage premise. With only the growth conditions, a halting one-state machine at time zero and a target of one half would invalidate the time implication. The proof already used the actual readout advantage. The finite bound (12), Theorem 2 and Corollary 4 are unchanged.
-* The introductory comparison and Sections 5–7 identify the shared proof steps. The same uniform degree-four function supports the two main theorems. The witness argument uses the first matching word for one color and existential acceptance for the other.
+* **Theorem 1.** The multiplier √(ln ln R)/ln ln ln R becomes (ln R)^(1/4)/ln ln R for the same quartic, either target and the same set of admissible graphs. The same deadline bounds one witness per covered positive and counts distinct negative inputs. Long witnesses for other inputs do not enter the hypotheses.
+* **Corollary 3.** At the new time scale the denominator in the tail exponent is exp(a(N)). The two probability bounds use different denominators for the sample space. With polynomial size, choosing γ = (1+α)/2 works for each fixed 0 < α < 1. The constant for the resulting time bound can depend on α.
+* **Lemmas 6–8.** Price an unpredictable literal relative to its entropy. Maximize weighted entropy over log retention density at each step and control the marginal gap at the maximum. A generating function then selects a distance with logarithmic loss per changed coordinate. One set of blue segments works throughout the distance sum. The earlier finite grid argument remains available in Lean.
+* **Prediction.** Proposition 3 now computes the missing mass using a single exceptional event. Recoloring preserves the three block totals, so the normalization is determined before the local tests. Theorem 2, Proposition 2 and the precision comparison with [Kernel R](https://doi.org/10.5281/zenodo.25227544) have unchanged statements.
 
 ## Bit-test coverage
 
-* Theorem 1 estimates the optimum for a fixed injective code, including codes with unequal isolation costs. With no short error there is at most one unrestricted coordinate. Dropping it bounds the count above. Two reserved coordinates give the lower bound. [CodebookCoverage](lean/CodebookCoverage.lean) combines attainment and the two estimates without a prime-interval assumption.
-* Proposition 1 changes the error coefficient above volume q·2ⁿ from 2 + 2/(3√n) to 7/4 + 2/(3√n). [WeightedCharges](lean/WeightedCharges.lean) treats the entire graph at its original cutoff. The formula uses the real error count, even when some field vectors have equal encodings. The earlier unweighted estimate remains available. The smaller threshold q and the exponent comparisons are unchanged.
-* Propositions 2–6 keep their statements. In particular, the greatest-prime exponent in Proposition 4 is an upper bound on the covered fraction. The certificate obstruction and the two completion coordinates explain why the logarithms in Theorem 1 are only taken above the indicated threshold.
-* [Applications](results/bjs/Applications.lean) adds maximization over one common exceptional set, a weighted subcube bound and the corresponding prime-gap application. An opposite-label collision left in the promise gives infinite certificate cost for the affected positive.
+The seven numbered statements retain their hypotheses and conclusions. Two additions outside their statement environments are indexed separately.
 
-## Checking the comparison
+* [Section 5](output/pdf/bjs-quadratic-coverage.pdf#page=10) intersects the error construction with the greatest-prime estimate. Assuming the left prime-interval input, the optimum has exponent η whenever 0 < η ≤ min{δ,(1−δ)/θ}. The arbitrary-slack statement includes equality in both comparisons. The zero-error problem in the strict separation range remains open.
+* [Section 1](output/pdf/bjs-quadratic-coverage.pdf#page=3) and Proposition 5 give exact graph optima of 0 and 17 for two labelings of the same five words. The cost distribution alone loses the location of the cheapest field element. The example lies below the threshold in Theorem 1.
 
-Run `python -B -X utf8 scripts/compare_papers.py` from a checkout with the baseline commit. Alternatively use `--baseline DIRECTORY` with the two old TeX files. The optional `--anonymous FILE` compares a supplied anonymous source with the output of [anonymous.py](scripts/anonymous.py).
+The earlier weighted Sylvester coefficient and the codebook volume bounds are retained. Neither of the new deductions changes the list of external results used by the papers.
 
-The script checks the 28 statements and 27 explicit proof environments, cross-references and bibliographies. It identifies changed source text. It does not establish logical equivalence or include every argument written outside a proof environment. The two Lean indices contain every previous entry with the same type digest. The new entries and the additional graph applications are listed in the current type manifests.
+## Reproducing the source comparison
+
+In a checkout containing the preceding commit, run
+
+```sh
+python -B -X utf8 scripts/compare_papers.py
+```
+
+For a source archive, pass `--baseline PATH` with the directory containing the two previous TeX files. The optional flag `--anonymous PATH` compares the supplied main manuscript with the anonymous rendering. Use `--json` to reproduce the detailed record. This checks source changes, labels, citations and references. Mathematical correctness is addressed separately by the proofs and the kernel checks.

@@ -16,19 +16,19 @@ location	module	declaration
 §1 C1–2	StrongModel	Branching.Program.StrongModel.ordinaryReadOnce
 §1 C1–2	ShortWitness	Branching.Program.ShortWitness.readKVertices
 §1 C1–2	CanonicalBounds	Branching.Program.Family.Canonical.target_B
-§1 T1 C3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.time_lower_bound
-§1 T1 C3	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.joint_tail_bounds
-§1 T1 C3	PowerLowerBound	Branching.Program.WitnessTimeBounds.power_lower_bound
-§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_bound
-§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_exact
-§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_count
-§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_fraction
-§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.power_every
-§1 T1 C3	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
+§9.4 earlier rate	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.time_lower_bound
+§9.4 earlier rate	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.joint_tail_bounds
+§9.4 earlier rate	PowerLowerBound	Branching.Program.WitnessTimeBounds.power_lower_bound
+§9.4 earlier rate	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_bound
+§9.4 earlier rate	ExceptionalFraction	Branching.Program.SuperlinearTime.joint_exact
+§9.4 earlier rate	ExceptionalFraction	Branching.Program.SuperlinearTime.power_count
+§9.4 earlier rate	ExceptionalFraction	Branching.Program.SuperlinearTime.power_fraction
+§9.4 earlier rate	ExceptionalFraction	Branching.Program.SuperlinearTime.power_every
+§9.4 earlier rate	ExceptionalFraction	Branching.Program.SuperlinearTime.sharp_every
 §1 T1 C3	ShortFilter	CutoffEstimates.filter_iff
 §1 T1 C3	ShortFilter	CutoffEstimates.filter_short
 §1 T1 C3	WitnessBounds	Branching.Program.WitnessBounds.atCutoff
-§1 T1 C3	WitnessBounds	Branching.Program.WitnessBounds.bothTails
+§9.4 earlier rate	WitnessBounds	Branching.Program.WitnessBounds.bothTails
 §1 T2 C4	MainResults	Branching.Program.MainTheorems.finite_bias
 §1 T2 C4	BooleanLowerBounds	Branching.Program.BooleanLowerBounds.predictionTime
 §1 T2 C4	ShortWitness	Branching.Program.ShortWitness.jointCounts
@@ -85,19 +85,19 @@ location	module	declaration
 §5–7 §9.4 A.2	PredictionLimits	Branching.Program.dense_limit
 §5–7 §9.4 A.2	PredictionLimits	Branching.Program.unsampled_limit
 §5–7 §9.4 A.2	BlockCancellation	Branching.Program.Parts.block_both_signs
-§8.3 §9.3 B	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.finite_time_bound
-§8.3 §9.3 B	ExceptionalFraction	Branching.Program.SuperlinearTime.time_bound
-§8.3 §9.3 B	ExceptionalFraction	Branching.Program.SuperlinearTime.rate_bound
-§8.3 §9.3 B	WitnessBounds	Branching.Program.WitnessBounds.mesh
-§8.3 §9.3 B	WitnessBounds	Branching.Program.WitnessBounds.correlated
-§8.3 §9.3 B	LocalEntropyBound	Branching.Program.ClockEntropy.local_entropy_step
-§8.3 §9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_interval
-§8.3 §9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_error
-§8.3 §9.3 B	CutoffBounds	CutoffBounds.finite_count
-§8.3 §9.3 B	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.advance_grid
-§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Model.advance_grid
-§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Model.select_layer
-§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Model.obtain_layer_size
+§9.4 earlier grid	WitnessTimeBounds	Branching.Program.WitnessTimeBounds.finite_time_bound
+§9.4 earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.time_bound
+§9.4 earlier grid	ExceptionalFraction	Branching.Program.SuperlinearTime.rate_bound
+§9.4 earlier grid	WitnessBounds	Branching.Program.WitnessBounds.mesh
+§9.4 earlier grid	WitnessBounds	Branching.Program.WitnessBounds.correlated
+§8.3 local estimate	LocalEntropyBound	Branching.Program.ClockEntropy.local_entropy_step
+§9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_interval
+§9.3 B	FiniteInterval	Branching.Program.FiniteInterval.fixed_error
+§9.3 B	CutoffBounds	CutoffBounds.finite_count
+§9.4 earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.advance_grid
+§9.4 earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.advance_grid
+§9.4 earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.select_layer
+§9.4 earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Model.obtain_layer_size
 C.2	QuarticPrediction	Branching.Program.Family.Uniform.full_scale
 C.2	BitComplexity	Branching.Program.Unary.polynomial_bits
 C.2	TuringSimulation	Branching.Program.TuringSimulation.instruction
@@ -124,12 +124,33 @@ C.2	LocalTransition	Branching.Program.TuringSimulation.localTransition
 §4 §8.1–2 C.1 §9.4	ClockEntropy	Branching.Program.ClockEntropy.Model.ordered
 §4 §8.1–2 C.1 §9.4	DisclosureTime	Branching.Program.Clock.retention_derivative
 §4 §8.1–2 C.1 §9.4	DisclosureTime	Branching.Program.Clock.common_scale
-§8.3 §9.3 B	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid
-§8.3 §9.3 B	FixedSizeMasks	Branching.Program.ClockEntropy.Model.fixed_grid
-§8.3 §9.3 B	LayerInterval	Branching.Program.ClockEntropy.Model.fixed_slots
-§8.3 §9.3 B	SuperlinearTime	Branching.Program.SuperlinearTime.finite_clock_bound
-§8.3 §9.3 B	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
+§9.4 earlier grid	EqualMarginal	Branching.Program.ClockEntropy.EqualMarginal.Law.entropy_grid
+§9.3 B	FixedSizeMasks	Branching.Program.ClockEntropy.Model.fixed_grid
+§9.3 B	LayerInterval	Branching.Program.ClockEntropy.Model.fixed_slots
+§9.4 earlier grid	SuperlinearTime	Branching.Program.SuperlinearTime.finite_clock_bound
+§9.4 earlier grid	VariableClockGrid	Branching.Program.ClockEntropy.Mesh.initial
 C.2	TuringMachine	Branching.Program.TuringSimulation.finite_control
 §1 C1	WitnessLowerBound	Branching.Program.linearDeadline
 §1.3	CorrelationPrecision	Branching.Program.Precision.exponent
 §1.3	CorrelationPrecision	Branching.Program.Precision.timeBound
+§8.3	RelativeCost	Branching.Program.Ordered.Relative.relative_cost
+§8.3	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_price_symbol
+§8.3	RelativeEntropy	Branching.Program.ClockEntropy.Model.relative_step
+§8.3	EntropyEnvelope	Branching.Program.ClockEntropy.Model.support
+§8.3	RationalClock	Branching.Program.ClockEntropy.Ramp.tick
+§8.3	ClockReserve	Branching.Program.ClockEntropy.Ramp.coefficient
+§8.3	MaskPropagation	Branching.Program.ClockEntropy.Model.advanceSupport
+§8.3	MaskPropagation	Branching.Program.ClockEntropy.Model.sweep
+§8.3	LogDistance	Disclosure.logDistance
+§8.3	LogDistance	Branching.Program.ClockEntropy.Model.logExtraction
+§8.3	QuarticScale	Branching.Program.Strong.QuarticScales.costs
+§8.3	SupportExtraction	Branching.Program.Strong.QuarticScales.terminal
+§8.3	SupportExtraction	Branching.Program.Strong.QuarticScales.extract
+§8.3	SegmentObstruction	Branching.Program.Strong.finite_graph_ramp
+§8.3	SegmentObstruction	Branching.Program.Strong.finite_cube_ramp
+§8.3	FourthRootTime	Branching.Program.SuperlinearTime.finite_ramp_bound
+§8.3	FourthRootTime	Branching.Program.SuperlinearTime.invertRamp
+§1 T1	FourthRootTime	Branching.Program.WitnessTimeBounds.sameDeadline
+§1 C3	EarlyCoverage	Branching.Program.SuperlinearTime.Early.power_fraction
+§1 C3	CommonDeadline	Branching.Program.WitnessTimeBounds.earlyTail
+§1 C3	CommonDeadline	Branching.Program.SuperlinearTime.Early.everyPath

@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 LEAN = ROOT / 'lean'
 RESULTS = ROOT / 'results'
-TARGETS = {'main': ('ShortWitnesses', 279, 134), 'bjs': ('QuadraticCoverage', 79, 117)}
+TARGETS = {'main': ('CommonDeadline', 292, 155), 'bjs': ('BinaryExtremes', 80, 126)}
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
 
@@ -74,8 +74,8 @@ def select(scope):
     names = [n for rows in claims.values() for _, _, n in rows]
     require(len(set(names)) == len(names), 'Duplicate declaration')
     if scope == 'all':
-        require(selected == files.keys() and len(selected) == 345, 'Incomplete module coverage')
-        require(len(names) == 251, 'Incomplete declaration coverage')
+        require(selected == files.keys() and len(selected) == 359, 'Incomplete module coverage')
+        require(len(names) == 281, 'Incomplete declaration coverage')
     libs = set().union(*(imports[m] for m in selected)) - selected
     require(all(i == 'Std' or i.startswith('Mathlib.') for i in libs), 'Unexpected import')
     sources = {m: files[m] for m in sorted(selected)}
@@ -252,7 +252,7 @@ def check_proofs(args, tmp, env, files, groups, libs, sources, obj, report):
         paths.append(applications(args, tmp, obj, env, libs))
     output = run([args.lean, '--run', 'KernelReplay.lean', args.scope, *paths],
                  ROOT/'scripts', lean_env(env, *libs))
-    chains = {'main': 12, 'bjs': 23, 'all': 35}[args.scope]
+    chains = {'main': 15, 'bjs': 25, 'all': 40}[args.scope]
     require('PASS kernel replay' in output and output.count('required dependencies') == chains,
             'Incomplete replay or dependency report')
     print(output, end='', flush=True)

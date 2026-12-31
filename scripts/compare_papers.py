@@ -9,10 +9,10 @@ import re
 import subprocess
 from anonymous import anonymous
 
-BASE = 'df1daad9a0eee522392d0569a7f657103af29124'
+BASE = '488cb338a72dc97a3b8b774eb816dc12b17e7f13'
 ORIGINALS = {
-    'main.tex': 'd9e690dff2f05e64ae644e3a23f4ff87832d4939b26e0b3fbcc3d2e7c1e630bc',
-    'bjs-quadratic-coverage.tex': '78d1ebc88b34cf8b15a7588be4b277c2f953673a39e919cab7a5110460ba98d6',
+    'main.tex': 'be4ececd5ea40a1691769918a5aeea04cd29a11bb653e89ceba0a1cd8c65116e',
+    'bjs-quadratic-coverage.tex': 'fa53bd95473ec2715e4bf8b70b1febd1d47d57e679cc74233a8ead611f48f0a2',
 }
 ENVS = ('theorem', 'corollary', 'lemma', 'proposition')
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,49 +83,37 @@ def check_references(s):
 def compare(file, original, revised):
     check(sha(original) == ORIGINALS[file], 'Incorrect baseline for ' + file)
     main = file == 'main.tex'
-    allowed = {'without'} if main else {'codeupper'}
+    allowed = {'time','early','clockfinite','gridlemma','selectdistance'} if main else set()
     a, b = statements(original), statements(revised)
-    added = set() if main else {'volume'}
-    check(a.keys() | added == b.keys() and len(b) == (21 if main else 7), 'Statement labels')
+    check(a.keys() == b.keys() and len(b) == (21 if main else 7), 'Statement labels')
     check({k for k in a if a[k][2] != b[k][2]} == allowed, 'Unexpected statement edit')
     records = []
     for k, (env, n, text, at) in b.items():
-        if k in added:
-            check((env,n) == ('theorem',1), 'Number of the codebook theorem')
-            prior, same = None, False
-        else:
-            prev, number, before, old_line = a[k]
-            check((env,n) == (prev,number), 'Unexpected renumbering of ' + k)
-            prior, same = [prev, number, old_line], before == text
-        records.append(dict(label=k, before=prior, after=[env, n, at],
-                            unchanged=same, sha256=sha(text)))
+        prev, number, before, old_line = a[k]
+        check((env,n) == (prev,number), 'Unexpected renumbering of ' + k)
+        records.append(dict(label=k, before=[prev, number, old_line], after=[env,n,at],
+                            unchanged=before == text, sha256=sha(text)))
     old, new = proofs(original), proofs(revised)
-    offset = 0 if main else 1
-    check(len(old) == (20 if main else 6) and len(new) == len(old)+offset, 'Proof count')
-    edited = {i for i, (x, y) in enumerate(zip(old, new[offset:]), 1) if x[0] != y[0]}
-    check(edited == (set() if main else {1}), f'Unexpected proof edits in {file} at {sorted(edited)}')
-    proof_data = [dict(position=i, line=at, previous=i-offset if i>offset else None,
-                       unchanged=i>offset and i-offset not in edited, sha256=sha(body))
+    check(len(old) == len(new) == (20 if main else 7), 'Proof count')
+    edited = {i for i, (x,y) in enumerate(zip(old,new), 1) if x[0] != y[0]}
+    expected = {6,12,13,14,15,16} if main else set()
+    check(edited == expected, f'Unexpected proof edits in {file} at {sorted(edited)}')
+    proof_data = [dict(position=i, line=at, previous=i, unchanged=i not in edited, sha256=sha(body))
                   for i, (body, at) in enumerate(new, 1)]
-    additions = {'kernel'} if main else set()
-    check(citations(revised) == citations(original) | additions, 'References changed')
-    for k, v in bibliography(original).items():
-        if k == 'crz' and not main:
-            check('978-3-540-87448-5_5' in bibliography(revised)[k], 'Missing conference citation')
-        else:
-            check(bibliography(revised)[k] == v, 'Changed reference ' + k)
+    check(citations(revised) == citations(original), 'Citations changed')
+    check(bibliography(revised) == bibliography(original), 'Bibliography changed')
     labels, references = check_references(revised)
     before = collections.Counter(maths(original))
     after = collections.Counter(maths(revised))
     check(all(s in revised for s in (
-        (r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-45}', r'B_a=(c_\star/4)', r'M=2^{A_q}',
-         r'\label{oldStep}', r'\psi(y)\le 2^{45}T/N', 'scripts/verify.py main --fetch')
+        (r'\label{filter}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\beta/9-o(1)', r'c_\star=2^{-86}', r'B_a=(c_\star/4)', r'M=2^{A_q}',
+         r'\label{oldStep}', r'\psi(y)\le 2^{86}T/N', r'\label{relativeprice}', r'\label{supportgap}', r'\label{rampstep}', 'scripts/verify.py main --fetch')
         if main else
         (r'\kappa_n=\frac74+\frac{2}{3\sqrt n}', r'\label{charge-tangent}',
-         r'C_D(x)\le T', r'H^\top H=nI', r'3\ell+7n+2', r'\label{discount}', r'\label{compatible}', r'\label{sandwich}', 'scripts/verify.py bjs --fetch')
+         r'C_D(x)\le T', r'H^\top H=nI', r'3\ell+7n+2', r'\label{discount}', r'\label{compatible}', r'\label{sandwich}', r'\label{matching}',r'\label{relabel}',r'1+4(5-1)=17','scripts/verify.py bjs --fetch')
     )), 'Missing mathematical or reproduction text')
     if main:
-        check(revised.count(r'\eqref{oldStep}') == 2 and 'H(q)' not in revised,
+        check(revised.count(r'\eqref{oldStep}') == 3 and 'H(q)' not in revised,
               'Check the alternative entropy estimate and discrete scale')
         check(r'Theorem~\ref{thmb}' not in revised and r'Corollary~\ref{time}' not in revised,
               'Inconsistent theorem name')

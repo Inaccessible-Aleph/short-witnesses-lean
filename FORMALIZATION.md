@@ -1,8 +1,8 @@
 # Guide to the Lean proofs
 
-The [short-witness index](results/main/declarations.tsv) records 134 declarations for [ShortWitnesses](lean/ShortWitnesses.lean). The [quadratic index](results/bjs/declarations.tsv) records 117 declarations for [QuadraticCoverage](lean/QuadraticCoverage.lean). Each row lists the location in that article, the defining module and the qualified name. T, C, L and P denote theorems, corollaries, lemmas and propositions. The twelve additional results for graphs belong to the quadratic article.
+The [short-witness index](results/main/declarations.tsv) records 155 declarations for [CommonDeadline](lean/CommonDeadline.lean). The [quadratic index](results/bjs/declarations.tsv) records 126 declarations for [BinaryExtremes](lean/BinaryExtremes.lean). Each row lists the location in that article, the defining module and the qualified name. T, C, L and P denote theorems, corollaries, lemmas and propositions. The twelve additional results for graphs belong to the quadratic article.
 
-The two import closures have 279 and 79 modules and share 13. Their union has 345 modules. Only the quadratic and combined commands import the graph applications during verification. The index includes intermediate results in stronger forms or equivalent normalizations. The table below gives some routes through the main paper.
+The two import closures have 292 and 80 modules and share 13. Their union has 359 modules. Only the quadratic and combined commands import the graph applications during verification. The index includes intermediate results in stronger forms or equivalent normalizations. The table below gives some routes through the main paper.
 
 | Location | Argument |
 | --- | --- |
@@ -21,7 +21,7 @@ The following table gives implementation details for mathematical descriptions i
 | Per-coordinate bound and vertex count in §9.2 | [ShortWitness](lean/ShortWitness.lean) | `Branching.Program.ShortWitness.readKVertices` |
 | Finite count in Appendix B | [CutoffBounds](lean/CutoffBounds.lean) | `CutoffBounds.finite_count` |
 
-The matching window in §8.3 uses [`Branching.Program.Strong.select_size`](lean/ClockCounts.lean) as applied in [VariableClockBounds](lean/VariableClockBounds.lean). Appendix C.1 uses the rational approximation developed in [RationalLog](lean/RationalLog.lean). For its layer scale [`height p`](lean/SemanticScale.lean) is 2^(2p+16) and the [upper endpoint](lean/SemanticScale.lean) is 2^(height p) times the lower endpoint. Substituting q for the number of groups gives A_q = 2^(2q+16) and M = 2^(A_q), as defined at the beginning of Appendix B.
+The matching window in §8.3 uses [`Branching.Program.Strong.select_size`](lean/ClockCounts.lean) as applied in [SegmentObstruction](lean/SegmentObstruction.lean). Appendix C.1 uses the rational approximation developed in [RationalLog](lean/RationalLog.lean). For its layer scale [`height p`](lean/SemanticScale.lean) is 2^(2p+16) and the [upper endpoint](lean/SemanticScale.lean) is 2^(height p) times the lower endpoint. Substituting q for the number of groups gives A_q = 2^(2q+16) and M = 2^(A_q), as defined at the beginning of Appendix B.
 
 ## Main paper and scope of the comparison
 
@@ -47,14 +47,22 @@ An accepting witness is a walk whose tested literals fit the input. Silent choic
 
 | Paper | Lean entries | Interpretation checked |
 | --- | --- | --- |
-| Theorem 1 | `WitnessBounds.atCutoff`, `WitnessTimeBounds.time_lower_bound`, `filter_iff`, `filter_short` | Every selected positive has one eligible path. The same cutoff defines the negative count. The absolute constant in front of N √(ln ln R)/ln ln ln R is 2^(−45), with R = N/(S+d+2). |
+| Theorem 1 | [FourthRootTime](lean/FourthRootTime.lean) — `WitnessTimeBounds.sameDeadline`, `filter_iff`, `filter_short` | Fix η > 0 and then a threshold R₀. For any graph, target, deadline and nonempty subset of positives with one timely witness each, the same cutoff defines the negative count. With R = N/(S+d+2) ≥ R₀, the bound is 2^(−86) N (ln R)^(1/4)/ln ln R. Nonnegative S follows from the source vertex. |
 | Corollary 1 | [WitnessLowerBound](lean/WitnessLowerBound.lean) — `linearDeadline` | For fixed K and η > 0 one coefficient and starting length work for every integer T ≤ KN. The hypothesis charges only negatives with a witness by T. Cycle deletion and the exact counter filter permit the use of `short_witnesses`, which counts all accepted negatives of the filtered graph. |
 | Corollary 2 | `weak_once`, `consistent_length`, `readKVertices`, `ordinaryReadOnce` | Distinguish universal bounds on consistent paths from a separate witness for each positive, with a simultaneous bound on every variable. The historical ordinary-model conversion accounts for a possible new vertex. The adversarial strategy game is outside this result. |
-| Corollary 3 | `joint_tail_bounds`, `joint_bound`, `joint_exact`, `power_count`, `power_fraction`, `power_every` | Cube mass and mass conditional on the correct fiber have different constants. Fix 0 < α < 1 first. For the all-walk statement use exact recognition and the strict integer cutoff. |
+| Corollary 3 | [CommonDeadline](lean/CommonDeadline.lean) — `WitnessTimeBounds.earlyTail`, [EarlyCoverage](lean/EarlyCoverage.lean) — `Early.power_count`, `Early.power_fraction` and `Early.everyPath` in [CommonDeadline](lean/CommonDeadline.lean) | Every function a tending to infinity gives the two strict inequalities at T < 2^(−88) N a(N)^(1/4)/ln a(N), with U = exp(a(N)). The joint and conditional exponents have offsets 2 and 6. For polynomial size fix 0 < α < 1 and use γ = (1+α)/2. The fraction uses the exact cutoff with a(N) = (1−γ) ln N. |
 | Theorem 2 | `finite_bias`, `predictionTime`, `jointCounts` | The total absolute difference uses unconditioned joint masses. Verify both the factor 10 and the strict inequality. The program has at most 2^S total states. |
 | Corollary 4 | `real_observer`, `randomized_prediction`, `seeded_time`, `prediction_limit` | An independent seed can select a separate deterministic program. The reader may know that seed. The time and state caps hold seed by seed. |
 
 The two kernel checks for prediction follow the actual proof bodies. The finite theorem `MainTheorems.finite_bias` must reach `Quartic.SparseTable.sparse`, `table_count`, `cost_record`, `Dyadic.tail` and `Branching.Weighted.weighted_rank`. The limit theorem `prediction_limit` must reach `MainTheorems.finite_bias` and `seeded_time`. The zero-table argument for fixed advantage is indexed separately under Proposition 2. In an externally clocked width-W model, disjoint layers use at most (T+1)W states.
+
+### How the new time bound is checked
+
+* [RelativeCost](lean/RelativeCost.lean) and [RelativeEntropy](lean/RelativeEntropy.lean) price new literals at each conditional history. The proof uses the total certificate budget. It has no per-coordinate read hypothesis.
+* [EntropyEnvelope](lean/EntropyEnvelope.lean) maximizes a weighted entropy on a closed interval. A strict lower bound excludes the right endpoint. The right derivative gives the required inequality even at the left endpoint. [RationalClock](lean/RationalClock.lean), [ClockReserve](lean/ClockReserve.lean) and [MaskPropagation](lean/MaskPropagation.lean) propagate the bound. Independent retention is used for the derivative. Equal marginals suffice for the local price.
+* [LogDistance](lean/LogDistance.lean), [QuarticScale](lean/QuarticScale.lean) and [SupportExtraction](lean/SupportExtraction.lean) give one blue set before selecting a distance. [SegmentObstruction](lean/SegmentObstruction.lean) proves the finite bound on a graph with all its accepted negatives charged. The exact filter in [ShortFilter](lean/ShortFilter.lean) transfers it to the original graph at the common deadline. The source of the factor two for space is the filtered graph.
+* `Early.power_fraction` counts the positives having **some** walk with at most T tests. For the all-walk interpretation take T = ⌈Bₐ⌉ − 1, which is eventually nonnegative. `Early.everyPath` verifies this conversion and expands the exception event to include existence and the bound on every accepting walk. The earlier `power_every` uses the previous rate.
+* The previous common-density grid and its time inversion remain accessible through [ShortWitnesses](lean/ShortWitnesses.lean). The new time proof has its own dependency check from `sameDeadline` through `Model.sweep`, `Disclosure.logDistance`, the finite contradiction and the deadline filter.
 
 ## Components of the arguments
 
@@ -65,9 +73,9 @@ The two kernel checks for prediction follow the actual proof bodies. The finite 
 | Lemma 3 | `exact_degree`, `quartic_degree`, `fiber_density` | The ambient length includes padding. Both signs are addressed. |
 | Lemma 4 | `lemma4`, `clock_lemma4`, `clockSeparation`, `sampling`, `many_changes` | The total budget is on the initial certificates. The continuous proof and discrete proof each reach the finite conclusion. `uniform_formula` identifies sampling without replacement. |
 | Lemma 5 | `certificate_cost`, `uniform_cost` | The information estimate uses positive marginals on its active coordinates. The paper describes removing deterministic coordinates. |
-| Lemma 6 | `finite_time_bound`, `advance_grid`, `rate_bound` | The internal enlargement H = h + 2^360 occurs after the published hypotheses. The logarithmic time inversion is also checked. |
-| Lemma 7 | `local_entropy_step`, `entropy_grid`, `correlated`, `mesh` | Equal marginals price the expected budget. The starting bound and small gaps across the grid are separate assumptions of the intermediate result. SamplingBounds masks supply a choice in the application. |
-| Lemma 8 | `obtain_layer_size`, `select_layer`, `select_size` in the supporting proof | This is an application-level correspondence. The formal proof can use a distance window including the required layer. A window statement alone does not force every selected bit to change. |
+| Lemma 6 | `finite_graph_ramp`, `finite_cube_ramp`, `finite_ramp_bound`, `invertRamp` | Parameters are chosen from t and η when applying the finite statement. R and the multiplier refer to the original program. |
+| Lemma 7 | `relative_step`, `support`, `tick`, `coefficient`, `advanceSupport`, `sweep` | The supporting density can vary. The entropy condition is established by the starting estimate for the original source. |
+| Lemma 8 | `Disclosure.logDistance`, `Model.logExtraction`, `terminal`, `extract` | The generating-function comparison gives an exponential price per changed bit. The formal matching argument permits a window containing the exact split and uses j ≤ 4s. |
 | Lemma 9 | `fixed_interval`, `fixed_error`, `fixed_grid`, `fixed_slots` | The fixed-layer estimates have their own parameters. They are distinct from the adaptive grid of §8.3. |
 | Proposition 1 | `one_record`, `Events.both` | Two optional local tests see their own full trajectories. A shared input-dependent choice of these tests is outside the statement. |
 | Proposition 2 | `unsampled_bias`, `unsampled_time`, `unsampled_limit` | The finite estimate is unconditional at an admissible scale. Its time implication requires actual advantage at least δ, including the seeded version. The definition of `Lower` already tests the readout hypothesis. |
@@ -92,7 +100,6 @@ T1 denotes the codebook estimate. P1–P6 refer to the six propositions. The sim
 
 The two reserved words are paid for by adding 2ℓ to the tuple cost before comparing with T. This gives zero affordable prefixes when T < 2ℓ. Lean counts the tuples directly. The generating polynomial and the logarithmic presentation of the integer inequalities are explanatory notation.
 
-
 Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = nℓ. All counts are over legal **field vectors**. The numerator counts distinct zeros with a compatible accepting walk of at most T bit tests. E counts distinct nonzeros with such a walk at that very T. Long accepting walks on nonzeros are irrelevant. The upper bounds have no size condition. An address has one owner and returns a Boolean function of that symbol. The general upper bounds allow collisions. Ordinary digits encode the least nonnegative residue.
 
 | Claim | Core declarations | What is checked |
@@ -106,13 +113,21 @@ Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = n�
 | Proposition 2 | `first_windows`, `first_tight`, `error_matching` | The elementary binomial argument leaves room for a reserved prefix at the least prime. A construction uses a common injective word code. Different examples may use different codes. |
 | Proposition 3(i) | `last_book`, `error_equal`, `error_closed` | Every admissible prime works for 0 < η ≤ δ < 1, including equality. The paper gives the low-bit omission argument throughout. Lean separates equality from the easier strict inequality. |
 | Proposition 3(ii) | `budget_mix`, `mixed_on`, `numerator`, `finite_lower`, `Transfer.choose_scale`, `Transfer.choose_prime`, `Transfer.least_pair`, `first_rate` | At the least prime the logarithm of the zero-short-error numerator is at least δM − 2n − 3ℓ + 4 eventually. One graph suffices for each stated lower bound. In `BinaryAchieved` dropping the extra zero-error flag retains the full finite error constraint. |
-| Proposition 4 | [IntervalTransfer](lean/IntervalTransfer.lean) — `greatest`, `right_rate`, `separate`, `widen`, `at_boundary` and [PrimeComparison](lean/PrimeComparison.lean) — `last_rate`, `strict_exponent` | At the greatest prime, the rate is bounded using s = 1/θ with 1/2 ≤ θ < 1. A single positive separation constant is chosen before d at both primes when θ < δ < 1 and η > 1−δ. The greatest-prime exponent in that strict regime is an upper estimate on coverage. Its optimality is open. |
+
+| Proposition 4 | [IntervalTransfer](lean/IntervalTransfer.lean) — `greatest`, `right_rate`, `separate`, `widen`, `at_boundary` and [PrimeComparison](lean/PrimeComparison.lean) — `last_rate`, `strict_exponent` | At the greatest prime, the rate is bounded using s = 1/θ with 1/2 ≤ θ < 1. A single positive separation constant is chosen before d at both primes when θ < δ < 1 and η > 1−δ. In the part of the separation region outside the matching range below this is only an upper bound on coverage. |
 | Proposition 5 | [ExactCover](lean/ExactCover.lean) — `criterion`, `attained`, `necessary`, `standard`, `cost_formula`, `top_forced`, `cheapest`, `optimal` | An injective common word code yields the exact eligible set. One finite DAG attains it. Any competing graph with E = 0 covers a subset. For ordinary digits `forced` counts precisely the legal XOR neighbours, and `ones` measures popcount. The minimum is attained at q−1. |
 | Proposition 6 | `no_short`, `gap_min`, `empty_edge`, `empty_transfer`, `empty_last` | T < (n−1) popcount(q−1) precludes every short acceptance at zero short errors. The greatest-prime transfer works for 0 ≤ θ < 1 and δ < 1−θ. The published specialization is strict at 19/40. There is no claim at equality. |
 
+### Greatest prime and dependence on labels
+
+[BinaryExtremes](lean/BinaryExtremes.lean) adds two graph results to [QuadraticCoverage](lean/QuadraticCoverage.lean).
+
+* `Encoded.greatestPrimeRate` fixes 1/2 ≤ θ < 1 and assumes `Transfer.LeftInterval θ`. For 0 < η ≤ δ < 1 and η ≤ (1−δ)/θ, it gives both sides of the exponent in (7), for every ε > 0 and all sufficiently large d. The theorem chooses the greatest prime below 2·2^d, proves primality and the bit length, constructs a finite DAG with coverage at least 2^(−(η+ε)M), and bounds **every** graph by 2^(−(η−ε)M). `maximumCoverage` proves attainment by finiteness of the possible numerators. `greatestPrimeLimit` proves convergence of the negative base-two logarithm of the maximum divided by M. Its arbitrary convention at nonprime indices has no effect once the interval bound applies. The explicit linear remainder before absorption is in `Transfer.right_rate`. Both endpoint equalities are included.
+* `Optimum.labelDependence` gives the permutation identity for the costs and exact graph optima 0 and 17 at n = 4, q = 5, T = 3. `profile` gives costs 3,2,2,2,1. `onlyLine`, `ordinaryEmpty`, `switchedAxes` and `switchedCount` identify the eligible sets and count the axes. Both optima include attainment by a finite DAG and the upper bound for every graph. This example is below the threshold in Theorem 1.
+
 ### Twelve graph results
 
-[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 251 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
+[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 281 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
 
 | Declaration | Output |
 | --- | --- |
@@ -141,4 +156,4 @@ The [finite regression](results/bjs/finite_cases.json) checks all 3,035 field ve
 
 ## Reading the combined replay
 
-The [combined report](evidence/kernel-all.log) covers 345 library modules and one application module. It records counts of theorem entries, duplicate entries and excluded unsafe or partial declarations. Only `propext`, `Classical.choice` and `Quot.sound` occur in the theorem closure. The 35 dependency checks follow proof bodies to selected intermediate results. External inputs and manuscript correspondence require a separate reading.
+The [combined report](evidence/kernel-all.log) covers 359 library modules and one application module. It records counts of theorem entries, duplicate entries and excluded unsafe or partial declarations. Only `propext`, `Classical.choice` and `Quot.sound` occur in the theorem closure. The 40 dependency checks follow proof bodies to selected intermediate results. External inputs and manuscript correspondence require a separate reading.

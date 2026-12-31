@@ -1,10 +1,13 @@
-346 modules, 6934 theorem entries, 9569 distinct constants
+360 modules, 7128 theorem entries, 9792 distinct constants
 80 unsafe or partial entries excluded. 28 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 6934, visited 57212
+theorem roots 7128, visited 57446
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.WitnessTimeBounds.sameDeadline, 18 required dependencies
+PASS Branching.Program.WitnessTimeBounds.earlyTail, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Early.everyPath, 5 required dependencies
 PASS Branching.Program.Precision.timeBound, 1 required dependencies
 PASS Branching.Program.linearDeadline, 4 required dependencies
 PASS Branching.Program.MainTheorems.finite_bias, 5 required dependencies
@@ -17,6 +20,8 @@ PASS Branching.Program.SuperlinearTime.power_every, 4 required dependencies
 PASS Branching.Program.WitnessTimeBounds.finite_time_bound, 4 required dependencies
 PASS Branching.Program.LinearSlice.unit_vector_threshold, 13 required dependencies
 PASS Branching.Program.FiniteInterval.fixed_error, 19 required dependencies
+PASS Branching.Program.Encoded.greatestPrimeLimit, 4 required dependencies
+PASS Branching.Program.Encoded.Optimum.labelDependence, 6 required dependencies
 PASS Branching.Program.Encoded.Applications.sharedBudget, 3 required dependencies
 PASS Branching.Program.Encoded.Optimum.codebook, 10 required dependencies
 PASS Branching.Program.Encoded.Applications.weightedGap, 3 required dependencies

@@ -196,6 +196,42 @@ def codebooks(n, q, w):
     return dict(n=n, q=q, width=w, codebooks=count, budgets=tested, full=attained)
 
 
+def five_word_example():
+    """Enumerate partial assignments directly, without the line criterion."""
+    n, q, width, deadline = 4, 5, 3, 3
+    points = list(product(range(q), repeat=n))
+    zeros = {x for x in points if not quad(x, q)}
+    axes = {x for x in points if sum(y != 0 for y in x) <= 1}
+    out = []
+    for book in [(0, 1, 2, 3, 4), (4, 1, 2, 3, 0)]:
+        # A consistent test sequence reduces to an assignment on distinct addresses.
+        literal = [{x for x in points if book[x[i]] >> j & 1}
+                   for i in range(n) for j in range(width)]
+        covered = set()
+        nonempty = sound = patterns = 0
+        for k in range(deadline+1):
+            for tests in combinations(range(n*width), k):
+                for values in product(range(2), repeat=k):
+                    patterns += 1
+                    cylinder = set(points)
+                    for address, bit in zip(tests, values):
+                        if bit:
+                            cylinder.intersection_update(literal[address])
+                        else:
+                            cylinder.difference_update(literal[address])
+                    if not cylinder:
+                        continue
+                    nonempty += 1
+                    if cylinder <= zeros:
+                        sound += 1
+                        covered.update(cylinder)
+        assert covered == (set() if book[0] == 0 else axes)
+        out.append(dict(words=book, assignments=patterns, nonempty=nonempty,
+                        sound=sound, covered=len(covered)))
+    assert [r['covered'] for r in out] == [0, 17]
+    return out
+
+
 def fixed_threshold():
     n, q, T, E = 16, 17, 2, 17**14
     M = 80
@@ -227,6 +263,7 @@ if __name__=="__main__":
     print(json.dumps(dict(counterexample=example(),exhaustive=[tiny(2,3),tiny(4,5),tiny(4,7)],odd_levels=more(),examples=primes(),
                           spectral=[ordered_pairs(n, q) for n, q in [(2, 3), (4, 5), (4, 7)]],
                           shared_budget=shared_budget(), fixed_threshold=fixed_threshold(),
+                          five_word_example=five_word_example(),
                           dominant=[ordered_pairs(8,11,(5,7,0,4,7,6,4,0)),
                                     ordered_pairs(16,19,(9,13,18,3,13,17,9,15,4,16,2,18,10,14,18,10))],
                           local_charges=[local_charges(n,q) for n,q in [(2,3),(4,5),(4,7)]],
