@@ -1,24 +1,24 @@
 {
-  "base": "abd297cce978c90e59df3da7561b20be50396b46",
+  "base": "a65d5f53a9f4f7c41f396113cc676e66dee4aab6",
   "documents": [
     {
       "file": "main.tex",
-      "previous_sha256": "73149b8e34256cd87f5116f1d11433b7a13d6217a29cc5a81211cef91f9b7e6e",
-      "sha256": "bd749391c3cc0372d7b51e04e650d1d799646d9f602cdc75f0ea8573a9954f2c",
+      "previous_sha256": "bd749391c3cc0372d7b51e04e650d1d799646d9f602cdc75f0ea8573a9954f2c",
+      "sha256": "9a5eda551b2f0c9cde4807760d54b5be92ba1403fc457010b08a8a75942b1dda",
       "statements": [
         {
           "label": "time",
           "before": [
             "theorem",
             1,
-            162
+            167
           ],
           "after": [
             "theorem",
             1,
-            167
+            170
           ],
-          "body_unchanged": false,
+          "body_unchanged": true,
           "sha256": "cc50e5e9bafb71aa43367f36b7c9244ba2d2e76142adaf70e443271de3cec062"
         },
         {
@@ -26,12 +26,12 @@
           "before": [
             "corollary",
             1,
-            192
+            213
           ],
           "after": [
             "corollary",
             1,
-            213
+            266
           ],
           "body_unchanged": true,
           "sha256": "29dad82b8963035db39b4af49c7990234d398c010699775bff684017edbdd430"
@@ -41,12 +41,12 @@
           "before": [
             "corollary",
             2,
-            213
+            234
           ],
           "after": [
             "corollary",
             2,
-            234
+            287
           ],
           "body_unchanged": true,
           "sha256": "5ff4a05647d611a2330d9d18a496c9ef7dcb565f12bdf2541aa6d3dd0d8db6aa"
@@ -56,12 +56,12 @@
           "before": [
             "corollary",
             3,
-            256
+            277
           ],
           "after": [
             "corollary",
             3,
-            277
+            330
           ],
           "body_unchanged": true,
           "sha256": "d6adf1799993e8a082fb8b194b9c6650f8e314e110730d572690575a1cb287ad"
@@ -71,12 +71,12 @@
           "before": [
             "theorem",
             2,
-            317
+            344
           ],
           "after": [
             "theorem",
             2,
-            344
+            397
           ],
           "body_unchanged": true,
           "sha256": "6fdb89b761f59ae5e2eea0a131e1f3bb396b2d14cfc40d5f4c7cc19cd5e80fb6"
@@ -86,12 +86,12 @@
           "before": [
             "corollary",
             4,
-            340
+            367
           ],
           "after": [
             "corollary",
             4,
-            367
+            420
           ],
           "body_unchanged": true,
           "sha256": "09c0fde779726ea19df321872ff79ed6407b250b8638c17792f5fbc3269241c1"
@@ -101,12 +101,12 @@
           "before": [
             "corollary",
             5,
-            368
+            395
           ],
           "after": [
             "corollary",
             5,
-            395
+            448
           ],
           "body_unchanged": true,
           "sha256": "430557e2c6219bfbabd213737408d1749d330f3366176d21c24018f43639da83"
@@ -116,12 +116,12 @@
           "before": [
             "lemma",
             1,
-            789
+            830
           ],
           "after": [
             "lemma",
             1,
-            830
+            854
           ],
           "body_unchanged": true,
           "sha256": "dcdcab9df17bde102afd5198b6d0afb02e9d434605ddd5b90a0498d266d29440"
@@ -131,12 +131,12 @@
           "before": [
             "lemma",
             2,
-            811
+            852
           ],
           "after": [
             "lemma",
             2,
-            852
+            876
           ],
           "body_unchanged": true,
           "sha256": "e3ca26521532a6a69966a9207e0041f25daaff0a4a6fe77f629f99823bfe4760"
@@ -146,12 +146,12 @@
           "before": [
             "lemma",
             3,
-            843
+            884
           ],
           "after": [
             "lemma",
             3,
-            884
+            908
           ],
           "body_unchanged": true,
           "sha256": "79b13aaa8b7b8b4737cc764141086ac58f7ea46a6bcba00f58dd7645ee1b1d72"
@@ -161,27 +161,49 @@
           "before": [
             "lemma",
             4,
-            942
+            987
           ],
           "after": [
             "lemma",
             4,
-            987
+            1011
+          ],
+          "body_unchanged": true,
+          "sha256": "c7d5de4c4d88c8b0b402ae1f7c277629123bf164183773796076b92e5b5da445"
+        },
+        {
+          "label": "multiplicity",
+          "before": null,
+          "after": [
+            "theorem",
+            3,
+            1358
           ],
           "body_unchanged": false,
-          "sha256": "c7d5de4c4d88c8b0b402ae1f7c277629123bf164183773796076b92e5b5da445"
+          "sha256": "2ccae05e5aad821af6d7772f3ce4ac9d30a15855556e8831a1d5f2c1c5c6cf11"
+        },
+        {
+          "label": "locality",
+          "before": null,
+          "after": [
+            "theorem",
+            4,
+            1514
+          ],
+          "body_unchanged": false,
+          "sha256": "8d62d1d788932c62c739536eb56d59a16bff7484e4618d3687dab49e7efb78c0"
         },
         {
           "label": "oneRecord",
           "before": [
             "proposition",
             1,
-            1245
+            1347
           ],
           "after": [
             "proposition",
             1,
-            1347
+            1715
           ],
           "body_unchanged": true,
           "sha256": "5f5a867b5b485ae4ef1e82429ce75c35a5fe78a9131d77ca6ac457a9f19229c6"
@@ -191,12 +213,12 @@
           "before": [
             "proposition",
             2,
-            1272
+            1376
           ],
           "after": [
             "proposition",
             2,
-            1376
+            1744
           ],
           "body_unchanged": true,
           "sha256": "2bcfdace0ee50f10a2fe9ccd6cfa4167417cba3ac1c04b23bbe3a3830cc6e51d"
@@ -206,12 +228,12 @@
           "before": [
             "proposition",
             3,
-            1331
+            1435
           ],
           "after": [
             "proposition",
             3,
-            1435
+            1803
           ],
           "body_unchanged": true,
           "sha256": "28c93853c826b03628aa6081c870e2a165ae65fc47beabf85fd911cec96733fc"
@@ -221,12 +243,12 @@
           "before": [
             "proposition",
             4,
-            1414
+            1518
           ],
           "after": [
             "proposition",
             4,
-            1518
+            1886
           ],
           "body_unchanged": true,
           "sha256": "029f7a410c406840f6d9c8363c19f3269695eac89010a3d0255b2813aa757065"
@@ -236,12 +258,12 @@
           "before": [
             "lemma",
             5,
-            1661
+            1765
           ],
           "after": [
             "lemma",
             5,
-            1765
+            2133
           ],
           "body_unchanged": true,
           "sha256": "7202ed6173122e2d99ed1b05663c37a1896cb9226c8464e2d330b98d32a6042a"
@@ -251,12 +273,12 @@
           "before": [
             "lemma",
             6,
-            1865
+            1969
           ],
           "after": [
             "lemma",
             6,
-            1969
+            2337
           ],
           "body_unchanged": true,
           "sha256": "875e73a9bdc04be1092d3c912882f417fa0e074a8057c720161c3d1135d9a7f2"
@@ -266,12 +288,12 @@
           "before": [
             "lemma",
             7,
-            1962
+            2068
           ],
           "after": [
             "lemma",
             7,
-            2068
+            2436
           ],
           "body_unchanged": true,
           "sha256": "a1473120f7c2ccf9604105cb12b5d63370669fe7446f2f6014f394144c408dd7"
@@ -281,12 +303,12 @@
           "before": [
             "lemma",
             8,
-            2017
+            2123
           ],
           "after": [
             "lemma",
             8,
-            2123
+            2491
           ],
           "body_unchanged": true,
           "sha256": "d3f6ad191077c4107bd936db5c80759de38f80602f2693132742c91b417e72c3"
@@ -296,12 +318,12 @@
           "before": [
             "proposition",
             5,
-            2272
+            2389
           ],
           "after": [
             "proposition",
             5,
-            2389
+            2772
           ],
           "body_unchanged": true,
           "sha256": "c2d230c01a82d5ecef6e7dc2f12ba7c7faa6fd0fab0b5af179a84e0098ecf8c1"
@@ -311,12 +333,12 @@
           "before": [
             "proposition",
             6,
-            2324
+            2441
           ],
           "after": [
             "proposition",
             6,
-            2441
+            2824
           ],
           "body_unchanged": true,
           "sha256": "e605277770ccd89ce0e839b07aadfa9952d30fc9f409d2ad3dfed07b742fea4b"
@@ -326,25 +348,29 @@
           "before": [
             "proposition",
             7,
-            2446
+            2563
           ],
           "after": [
             "proposition",
             7,
-            2563
+            2946
           ],
           "body_unchanged": true,
           "sha256": "8a00441826ce4ba28a230214cebae54ef1a2f39fe3d5a152ba436f702fd948c3"
         },
         {
           "label": "lightsection",
-          "before": null,
-          "after": [
+          "before": [
             "proposition",
             8,
             2687
           ],
-          "body_unchanged": false,
+          "after": [
+            "proposition",
+            8,
+            3070
+          ],
+          "body_unchanged": true,
           "sha256": "3d1560c32a37217575095197121bf444e49477e3f3e0385218791831ced74238"
         }
       ],
@@ -352,160 +378,175 @@
       "proofs": [
         {
           "position": 1,
-          "line": 245,
+          "line": 298,
           "previous": 1,
           "unchanged": true,
           "sha256": "373f1b390723810823f2b9cb0e0ea0aa2a9d3904b9db0709d4255302c84108d5"
         },
         {
           "position": 2,
-          "line": 858,
+          "line": 882,
           "previous": 2,
           "unchanged": true,
           "sha256": "6e687e7f0f411a6fd3571a5448bb12dac5416fd2cb013c8a235d7f3e1205e163"
         },
         {
           "position": 3,
-          "line": 888,
+          "line": 912,
           "previous": 3,
           "unchanged": true,
           "sha256": "e28e263d8850ac5bc3eb900d826e16a72df74f0cc551c6343a754419b8b58f11"
         },
         {
           "position": 4,
-          "line": 996,
+          "line": 1020,
           "previous": 4,
           "unchanged": false,
-          "sha256": "55561295610a2e7a1fc9063402403dbcde3187a72ee7257f0a413ee8243843ab"
+          "sha256": "22bbb51bf3898f01653c45f9a09d7d30778e7dd1d9291ba23c60ad4b580c1ef5"
         },
         {
           "position": 5,
-          "line": 1246,
+          "line": 1280,
           "previous": 5,
-          "unchanged": false,
+          "unchanged": true,
           "sha256": "0fd0ae847aa6ba5bc8475e78a19dcc7e9d2a8f94c7cae9bfa94e98dd26a1feb5"
         },
         {
           "position": 6,
-          "line": 1388,
+          "line": 1377,
+          "previous": null,
+          "unchanged": false,
+          "sha256": "5168361f3da0739b41076646d3c4668b00f831f76f9598e77f551deeeb47baa5"
+        },
+        {
+          "position": 7,
+          "line": 1545,
+          "previous": null,
+          "unchanged": false,
+          "sha256": "533583db13edcdfec714e423bf49f1a1e0b4ecc71b06970fc10f699b5b7dece2"
+        },
+        {
+          "position": 8,
+          "line": 1756,
           "previous": 6,
           "unchanged": true,
           "sha256": "6e91131a3b164aed89c05d63d9e4547ffd19d708dbcc2e666fa55faafea66602"
         },
         {
-          "position": 7,
-          "line": 1441,
+          "position": 9,
+          "line": 1809,
           "previous": 7,
           "unchanged": true,
           "sha256": "54d4c5c3cdbe2134719e95c763fd9a6bbb15ba072e24933999c84ca6b2173154"
         },
         {
-          "position": 8,
-          "line": 1527,
+          "position": 10,
+          "line": 1895,
           "previous": 8,
           "unchanged": true,
           "sha256": "4d3526dbabbd8805e4048dc54dcabc985cc2a9896da125db3e58d0112e3bcd21"
         },
         {
-          "position": 9,
-          "line": 1555,
+          "position": 11,
+          "line": 1923,
           "previous": 9,
           "unchanged": true,
           "sha256": "c7e8226e276152c224dd1dddbedfb6f85dd3857bdb47962f36621d0701a1dbc1"
         },
         {
-          "position": 10,
-          "line": 1579,
+          "position": 12,
+          "line": 1947,
           "previous": 10,
           "unchanged": true,
           "sha256": "fb923f70d7ff9ae0c2edd97f895aa66968691736772789d55140207b56e12e94"
         },
         {
-          "position": 11,
-          "line": 1587,
+          "position": 13,
+          "line": 1955,
           "previous": 11,
           "unchanged": true,
           "sha256": "2b98893cacb54d6a23a3df1f198f40aebca16a2ef1853d22c697a14400a86290"
         },
         {
-          "position": 12,
-          "line": 1610,
+          "position": 14,
+          "line": 1978,
           "previous": 12,
           "unchanged": true,
           "sha256": "bde4f2ab9214e4619a3eaf5abf925cc1f7f00302df92910e5bfe82fd8041bb74"
         },
         {
-          "position": 13,
-          "line": 1777,
+          "position": 15,
+          "line": 2145,
           "previous": 13,
           "unchanged": true,
           "sha256": "802bc5598c80e6c91d11de6fbf114fc35e3d94b36e4b40544dbc848821d04c50"
         },
         {
-          "position": 14,
-          "line": 1979,
+          "position": 16,
+          "line": 2347,
           "previous": 14,
           "unchanged": true,
           "sha256": "3cb2e1910cb0f3d50fdeabafd0ee8dedd99b1b60879deda907af6d18d0e01cbb"
         },
         {
-          "position": 15,
-          "line": 2076,
+          "position": 17,
+          "line": 2444,
           "previous": 15,
           "unchanged": true,
           "sha256": "cdffc35cd9fe2ddaa45f0192ea9ec0b2b7dc561f4bd316acc33931e505dc24ee"
         },
         {
-          "position": 16,
-          "line": 2132,
+          "position": 18,
+          "line": 2500,
           "previous": 16,
           "unchanged": true,
           "sha256": "f2562538a8414681d9b0de3baa61e887c903bf34d796a270c9f0308418c60248"
         },
         {
-          "position": 17,
-          "line": 2397,
+          "position": 19,
+          "line": 2780,
           "previous": 17,
           "unchanged": true,
           "sha256": "6eb3a5e2c2885b148ae45c2a44fef59c85c32d078d3ae2214a4203d3b49251a0"
         },
         {
-          "position": 18,
-          "line": 2451,
+          "position": 20,
+          "line": 2834,
           "previous": 18,
           "unchanged": true,
           "sha256": "38699b626c6360e27f395e2fdc7e83fe483abf1e3d4ddbfc6e2eedc10cae7a79"
         },
         {
-          "position": 19,
-          "line": 2572,
+          "position": 21,
+          "line": 2955,
           "previous": 19,
           "unchanged": true,
           "sha256": "6cf7e02e2c2df0da7a19d75b2ffd41c6e457a23a2bfbb8ee7353722a9539b1fa"
         },
         {
-          "position": 20,
-          "line": 2701,
-          "previous": null,
-          "unchanged": false,
+          "position": 22,
+          "line": 3084,
+          "previous": 20,
+          "unchanged": true,
           "sha256": "9a94888be0293707b4667962534dd041e1242f42f23ce0dce347f1c1ead62f24"
         },
         {
-          "position": 21,
-          "line": 2809,
-          "previous": 20,
+          "position": 23,
+          "line": 3232,
+          "previous": 21,
           "unchanged": true,
           "sha256": "df465274767b45adcb80fbb93d8c8baaea08d2273bfc5ef4d0cf0784ebefd5f3"
         }
       ],
       "formulas": {
-        "original": 1754,
-        "revised": 1892,
-        "unchanged": 1715
+        "original": 1892,
+        "revised": 2194,
+        "unchanged": 1890
       },
-      "labels": 99,
-      "cross_references": 206,
+      "labels": 107,
+      "cross_references": 243,
       "citations": [
+        "ae",
         "ajtai",
         "bjs",
         "bm",
@@ -725,9 +766,9 @@
   ],
   "appendix": {
     "file": "entropy.tex",
-    "sha256": "4ba140f3f9556f2b2294cd58adff2048f4e7ccb963bd024e5b794af8fc95f8e5",
+    "sha256": "39c4ded9bd35a3cc1fc097b9b4eed66124e9fbe053ad2c2547b3a02a9d610b12",
     "labels": 69,
-    "references": 61,
+    "references": 72,
     "sections": 47
   }
 }

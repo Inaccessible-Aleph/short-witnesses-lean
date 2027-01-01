@@ -1,16 +1,18 @@
-# Changes to the main result
+# Changes to the main article and its technical appendix
 
-The [baseline](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/abd297cce978c90e59df3da7561b20be50396b46) and [current article](main.tex) use the same quartic, coordinate ordering, test cost and error deadline. Write $G=\ln R_D$.
+The [earlier sources](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/a65d5f53a9f4f7c41f396113cc676e66dee4aab6) and [current article](main.tex) use the same explicit quartic and graph model. Success and error are measured at the same deadline. The unrestricted rate in Theorem 1(iii) retains its logarithmic loss.
 
-| Item | Baseline | Current scope |
-| --- | --- | --- |
-| Theorem 1 | $\Omega(N\sqrt G)$ | Parts (i) and (ii) retain this result. Part (iii) gives $\Omega_\varepsilon(NG^{2/3}/(\ln G)^{2/3+\varepsilon})$ for every fixed positive $\varepsilon$. |
-| Lemma 4 | Three returns at a cost proportional to $K^2$ | Section 4.2 isolates the cost $P$. Section 8 proves the first choice of $P$ directly. The [technical appendix](entropy.tex) gives the second. |
-| Corollary 3 | Exceptional fraction for a family | Same statement. Lean now proves the family version over the full error range at the two-color cutoff. |
-| Proposition 8 | Absent | Low mutual information suffices to fix a light restriction. An addressing example shows why average load and common endpoints alone do not suffice. The example omits the target and error conditions. |
-| State prediction and selection | Theorem 2 and Corollaries 4–5 | Unchanged statements and proof environments. |
-| Quadratic companion | Seven numbered statements | Unchanged article and proof sources. |
+| Passage | Main change |
+| --- | --- |
+| Introduction | Three levels of time bounds, their entropy inputs and the extent of machine verification. The layer and small-advantage calculations are in Appendix A.4. |
+| Section 4.4, Theorem 3 | A tradeoff between time and the number of distinct visible labels possible at the same midpoint. Conflicts between classes characterize admissible mergers. The parity construction separates uniqueness of the complete walk from local ambiguity. |
+| Section 4.5, Theorem 4 | Small certificates of low local load allow a first mask to expose a large set of light coordinates using only exterior bits. Every sufficiently fast graph must violate this condition on many pairs in some pool. |
+| Section 10.1 | The repair cost uses the second moment of the certificate sizes on the chosen fiber. Labels for the splice must be fixed before the bad sets are selected. |
+| Technical appendix, Sections 1, 10, 13, 34, 39–44 | A conditioning table and explicit integrations for selected deletions, packet patterns, length restrictions and the product of adapted tests. |
+| Technical appendix, Sections 24 and 31 | The correct logarithm of the density factor is small relative to the exponent reserve. The comparison of the flattened slope uses its actual logarithmic derivative. |
+| Technical appendix, Sections 36, 45–47 | The coupling controls adjacent starting lengths before summation. The two absorptions are separated and the width loss in the present parameter choice is quantified. |
+| Lean | The [formalization guide](FORMALIZATION.md) details 46 new indexed results. They include the signed count from grouped lists, restoration of the original product mask after restriction, and algebraic checks of the two budgets and the width tradeoff. |
 
-The [comparison record](evidence/comparison.json) covers 23 numbered statements and 21 proof environments in the main paper and seven of each in the companion. Two existing main statements and two existing proof environments change. One statement and its proof are new. The script compares labels, citations and bibliography entries and checks the technical appendix for cross-references and key estimates. Some arguments appear outside proof environments. A text comparison cannot certify their mathematics. The [formalization map](FORMALIZATION.md) records the separate limits of the Lean results.
+The [text comparison](evidence/comparison.json) checks 25 numbered statements and 23 proof environments of the main article. All 23 previous statement bodies remain unchanged. The proof of simultaneous returns makes its unit conversion explicit, and two proofs have been added. A comparison of text cannot certify mathematical correctness. The companion article has seven statements and seven proof environments, with the entire source unchanged.
 
-Run `python -B -X utf8 scripts/compare_papers.py` with the baseline commit available, or supply `--baseline PATH` pointing to the earlier sources. Use `--anonymous PATH/main.tex` to check both unsigned manuscripts in the same directory. Use `--json` to print the comparison record.
+Run `python -B -X utf8 scripts/compare_papers.py` with the baseline commit available, or supply `--baseline PATH` containing both earlier articles. Use `--anonymous PATH/main.tex` to check the unsigned article and appendix together. Use `--json` to print the comparison record.

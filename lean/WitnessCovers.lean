@@ -4,7 +4,22 @@ import ErrorThreshold
 import NineRowCutoff
 import SubcubeEntropy
 
-/-! Short witnesses and state prediction in Boolean branching programs. -/
+/-!
+# Short witnesses and state prediction in Boolean branching programs
+
+* The character estimate `trace_bound` controls the slice bias in `fast_inputs`.
+* `full_budget` gives a two-color lower bound. Inverting it and taking a union
+  over graphs yields `joint_budget` and `common_budget`.
+* `endpoint_entropy` fixes the endpoint class before quantifying over pools.
+  The three-color argument uses `return_dichotomy` and `bad_disclosure`.
+  The manuscript averages the disclosure costs and combines the estimates.
+* `endpoint_multiplicity` counts arrivals at tagged midpoints. On a large set of
+  free starts, a small signed count forces a large set of possible arrivals.
+  The grouped and matching-word statements also construct a coloring.
+* `endpoint_slices` concerns the light coordinates recognized from exterior data.
+  It uses a single endpoint class for all choices of the ambient pool.
+  The theorem `endpoint_mask` returns to the original sampling experiment.
+-/
 
 noncomputable section
 namespace Branching.Program.ColumnSampling
@@ -3650,33 +3665,35 @@ theorem triple_count [Fintype A] (s : Finset (Bits I)) (v : Bits I → ℕ → W
     (g:=fun i ↦ (sets i).card) (fun i _ ↦ h i)
   simpa using a
 
-/-- The contribution of all timely errors is at most one triple space per input. -/
-theorem signed_splice [Fintype A] [Fintype I] (s good : Finset (Bits I))
+/-- The interface needed for signed counting. Tags may be arbitrary codes.
+In particular a code need not be the word actually used by a path. -/
+def compatible (G : Graph I Q) (s : Finset (Bits I)) (T p : ℕ)
+    (v : Bits I → ℕ → Word I) (c : ℕ → Fin 3) (z : Bits I → Fin 3 → A → Bits I) :=
+  ∀ y (d : Fin 3 → A), spliceEvent s v c p (fun i ↦ z y i (d i)) → G.Short T y
+
+/-- Count signed triples whenever the tag test implies a timely path. -/
+theorem signed_of_compatible [Fintype A] [Fintype I] (s good : Finset (Bits I))
     (v : Bits I → ℕ → Word I) (c : ℕ → Fin 3) (z : Bits I → Fin 3 → A → Bits I)
-    (target : Bits I → Prop) {r T : ℕ} (budget : l.sum = T)
-    (valid : ∀ y ∈ s, G.reads y (v y) G.source l ts)
-    (away : ∀ y i k, i ≠ k → ∀ a b j, y j = z y i a j ∨ y j = z y k b j)
+    (target : Bits I → Prop) {r T p : ℕ}
+    (ok : G.compatible s T p v c z)
     (pos : ∀ y ∈ good, target y)
-    (many : ∀ y ∈ good, ∀ i, r ≤ (success s v c l.length z y i).card) :
+    (many : ∀ y ∈ good, ∀ i, r ≤ (success s v c p z y i).card) :
     (good.card:ℝ)*r^3 -
       (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card * (Fintype.card A:ℝ)^3 ≤
-        ∑ y, (if target y then (1:ℝ) else -1)*(triples s v c l.length z y).card := by
+        ∑ y, (if target y then (1:ℝ) else -1)*(triples s v c p z y).card := by
   let n := Fintype.card A
-  let V := triples s v c l.length z
+  let V := triples s v c p z
   have cover (y : Bits I) (h : ¬ G.Short T y) : (V y).card = 0 := by
     by_contra! bad
     obtain ⟨d,hd⟩ := card_pos.mp (Nat.pos_of_ne_zero bad)
-    obtain ⟨m,e⟩ := (mem_filter.mp hd).2
-    exact h (splice_deadline budget (z:=fun i ↦ z y i (d i))
-      (fun i k u ↦ away y i k u _ _)
-      (shared_of_labels _ v c (fun i ↦ valid _ (m i)) e))
+    exact h (ok y d (mem_filter.mp hd).2)
   have pt (y : Bits I) : (if y ∈ good then (r:ℝ)^3 else 0) -
       (if G.Short T y ∧ ¬target y then (n:ℝ)^3 else 0) ≤
       (if target y then (1:ℝ) else -1)*(V y).card := by
     have total : (V y).card ≤ n^3 := by
       simpa [n,Fintype.card_fun] using (card_le_univ (V y))
     by_cases g : y ∈ good
-    · have b := triple_count s v c l.length z (many y g)
+    · have b := triple_count s v c p z (many y g)
       rw [ite_eq_left g,ite_eq_left (pos y g),ite_eq_right (by simp [pos y g]),one_mul,sub_zero]
       exact_mod_cast b
     rw [ite_eq_right g]
@@ -3690,6 +3707,23 @@ theorem signed_splice [Fintype A] [Fintype I] (s good : Finset (Bits I))
   rw [sum_sub_distrib,← sum_filter,← sum_filter,filter_mem_eq_inter,univ_inter,
     sum_const,sum_const,nsmul_eq_mul,nsmul_eq_mul] at h
   exact h
+
+/-- The contribution of all timely errors is at most one triple space per input. -/
+theorem signed_splice [Fintype A] [Fintype I] (s good : Finset (Bits I))
+    (v : Bits I → ℕ → Word I) (c : ℕ → Fin 3) (z : Bits I → Fin 3 → A → Bits I)
+    (target : Bits I → Prop) {r T : ℕ} (budget : l.sum = T)
+    (valid : ∀ y ∈ s, G.reads y (v y) G.source l ts)
+    (away : ∀ y i k, i ≠ k → ∀ a b j, y j = z y i a j ∨ y j = z y k b j)
+    (pos : ∀ y ∈ good, target y)
+    (many : ∀ y ∈ good, ∀ i, r ≤ (success s v c l.length z y i).card) :
+    (good.card:ℝ)*r^3 -
+      (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card * (Fintype.card A:ℝ)^3 ≤
+        ∑ y, (if target y then (1:ℝ) else -1)*(triples s v c l.length z y).card := by
+  refine signed_of_compatible s good v c z target (G:=G) (p:=l.length) ?_ pos many
+  intro y d h
+  exact splice_deadline budget (z:=fun i ↦ z y i (d i))
+    (fun i k u ↦ away y i k u (d i) (d k))
+    (shared_of_labels (fun i ↦ z y i (d i)) v c (fun i ↦ valid _ (h.1 i)) h.2)
 
 end Branching.Program.Witness.Graph
 end
@@ -4851,4 +4885,2268 @@ theorem bad_disclosure (B : List (Fin p)) (pick : W N → Fin p → Fin 3)
   exact div_mul_cancel₀ _ (log_pos (by norm_num : (1:ℝ)<2)).ne'
 
 end Branching.Program.Witness.Graph.Partition
+end
+
+/-! ## Counting tagged midpoints -/
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset
+open scoped Classical
+
+variable {X I C : Type} [Fintype X] [Fintype I] [Fintype C]
+
+/-- Count all length-t words ending in a prescribed set of state-tag pairs.
+The set can discard arbitrary routes and need not contain all possible endpoints. -/
+def routed (u : I → X → X) (A : Finset X) (f : X → C) (t : ℕ)
+    (B : Finset (X × C)) : ℝ :=
+  ∑ x ∈ A, ∑ d : Fin t → I, if (endpoint u d x, f x) ∈ B then (1 : ℝ) else 0
+
+/-- Moving one reversible walk across the pairing counts identical midpoints. -/
+theorem midpoint_mass (u : I → X → X) (sym : ∀ i, Function.Involutive (u i))
+    (A : Finset X) (f : X → C) (t : ℕ) (B : Finset (X × C)) :
+    routed u A f t B ^ 2 ≤ B.card * (∑ x ∈ A, visits u A f (2*t) x) := by
+  let L := lift C u
+  let g := tag A f
+  let F := paths L g t
+  let e (z : X × C) : ℝ := if z ∈ B then 1 else 0
+  have hs (i : I) : Function.Involutive (L i) := by
+    rintro ⟨x,c⟩
+    change (u i (u i x), c) = (x,c)
+    rw [sym i]
+  have dual (k : ℕ) (p q : X × C → ℝ) :
+      dot p (paths L q k) = dot (paths L p k) q := by
+    induction k generalizing p with
+    | zero => rfl
+    | succ k ih =>
+      rw [paths, exchange hs, ih]
+      have commute (j : ℕ) : paths L (advance L p) j = advance L (paths L p j) := by
+        induction j with
+        | zero => rfl
+        | succ j h => exact congrArg (advance L) h
+      rw [commute, paths]
+  have count : routed u A f t B = dot F e := by
+    rw [← show dot g (paths L e t) = dot F e from dual t g e, tagged_sum]
+    simp only [routed, paths_eq, L, endpoint_lift, e]
+  have twice : dot F F = ∑ x ∈ A, visits u A f (2*t) x := by
+    unfold F
+    rw [split_walk hs, show t+t = 2*t by omega, tagged_sum]
+    simp only [L, g, visits, paths_eq, endpoint_lift]
+  have mass : dot e e = B.card := by
+    simp [dot,e]
+  rw [count, ← twice, ← mass, mul_comm (dot e e)]
+  simp only [dot, ← pow_two]
+  exact Finset.sum_mul_sq_le_sq_mul_sq _ _ _
+
+end Branching.ThreeReturns.Walk
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk
+open scoped Classical
+
+variable {X I Q : Type} [Fintype X] [Fintype I] {p t r T : ℕ}
+
+/-- A sparse return at every point forces a large number of distinct tagged midpoints.
+The counted set may be chosen after the set of starting points. -/
+theorem scarce_midpoints (s A : Finset (Bits X)) (sub : A ⊆ s)
+    (v : Bits X → ℕ → Word X) (c : ℕ → Fin 3) (w : Fin 3 → I ↪ X)
+    (i : Fin 3) (bad : ∀ x ∈ A, scarce s v w p t r i x c)
+    (B : Finset (Bits X × Finset (Bits X))) :
+    routed (bitStep (w i)) A (visible s v c p i) t B ^ 2 ≤
+      B.card * ((A.card : ℝ) * r) := by
+  let f := visible s v c p i
+  let u := bitStep (w i)
+  have point (x : Bits X) (hx : x ∈ A) : visits u A f (2*t) x ≤ r := by
+    let d := univ.filter (fun l : Fin (2*t) → I ↦
+      endpoint u l x ∈ A ∧ f (endpoint u l x) = f x)
+    have count : visits u A f (2*t) x = d.card := by
+      unfold d
+      rw [← Finset.sum_boole]
+      exact sum_congr rfl fun j _ ↦ by
+        unfold tag
+        split_ifs <;> rfl
+    have inc : d ⊆ success s v c p (change (t:=t) w) x i := by
+      intro l hl
+      have e := (mem_filter.mp hl).2
+      exact in_success (sub e.1) (visible_eq _ _ _ _ _ _ (sub e.1) e.2)
+    rw [count]
+    exact Nat.cast_le.mpr ((card_le_card inc).trans (bad x hx).le)
+  refine (midpoint_mass u (fun j ↦ Cube.flip_flip (w i j)) A f t B).trans ?_
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  simpa only [sum_const,nsmul_eq_mul] using sum_le_sum point
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk
+open scoped Classical
+variable {X I Q : Type} [Fintype X] [Fintype I] {G : Graph X Q} {p t r T : ℕ}
+
+/-- A fixed coloring either gives signed mass or exposes a large set on
+which every collection of tagged midpoints has a small incoming mass. -/
+theorem midpoint_alternative (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (c : ℕ → Fin 3) (w : Fin 3 → I ↪ X) (target : Bits X → Prop)
+    (ok : G.compatible s T p v c (change (t:=t) w))
+    (pos : ∀ y ∈ s, target y) (r : ℕ) :
+    (s.card:ℝ)/4 * r^3 -
+      (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card *
+        (Fintype.card (Fin (2*t) → I):ℝ)^3 ≤
+          ∑ y, (if target y then (1:ℝ) else -1) *
+            (triples s v c p (change (t:=t) w) y).card ∨
+    ∃ i : Fin 3, ∃ A ⊆ s, s.card < 4 * A.card ∧
+      ∀ A' ⊆ A, ∀ B : Finset (Bits X × Finset (Bits X)),
+        routed (bitStep (w i)) A' (visible s v c p i) t B ^ 2 ≤ B.card * ((A'.card:ℝ)*r) := by
+  let bad := fun i ↦ s.filter fun x ↦ scarce s v w p t r i x c
+  by_cases big : ∃ i, s.card < 4 * (bad i).card
+  · obtain ⟨i,hi⟩ := big
+    have sub : bad i ⊆ s := filter_subset _ _
+    exact Or.inr ⟨i,bad i,sub,hi,fun A' h ↦ scarce_midpoints s A' (h.trans sub) v c w i
+      (fun _ hx ↦ (mem_filter.mp (h hx)).2)⟩
+  left
+  push Not at big
+  let E := univ.biUnion bad
+  have sm : 4 * E.card ≤ 3 * s.card := by
+    apply (Nat.mul_le_mul_left 4 (card_biUnion_le (s:=univ) (t:=bad))).trans
+    rw [mul_sum]
+    simpa using sum_le_sum (s:=univ) (fun i _ ↦ big i)
+  have h : (s.card:ℝ)/4 ≤ (s \ E).card := by
+    have lb := le_card_sdiff E s
+    rw [div_le_iff₀ (by norm_num : (0:ℝ)<4),mul_comm]
+    exact_mod_cast (show s.card ≤ 4 * (s \ E).card by omega)
+  have many (y) (hy : y ∈ s \ E) (i : Fin 3) :
+      r ≤ (success s v c p (change (t:=t) w) y i).card := by
+    by_contra! few
+    exact (mem_sdiff.mp hy).2 (mem_biUnion.mpr
+      ⟨i,mem_univ _,mem_filter.mpr ⟨(mem_sdiff.mp hy).1,few⟩⟩)
+  exact (sub_le_sub (mul_le_mul_of_nonneg_right h (by positivity)) (le_refl _)).trans
+    (signed_of_compatible s (s \ E) v c _ target ok (fun y hy ↦ pos y (mem_sdiff.mp hy).1) many)
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk
+open scoped Classical
+variable {X I Q : Type} {G : Graph X Q} {s : Finset (Bits X)}
+  {v : Bits X → ℕ → Word X} {c : ℕ → Fin 3} {z : Bits X → Fin 3 → I → Bits X}
+  {l : List ℕ} {q : Q} {ts : List Q} {T p : ℕ}
+
+/-- Test reachability separately in each slot when the other two colors
+agree on its code. The two paths need not have a word in common. -/
+def mixed (G : Graph X Q) (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (c : ℕ → Fin 3) (z : Bits X → Fin 3 → I → Bits X) : Q → List ℕ → List Q → Prop
+  | q, [], ts => ts = [] ∧ q = G.sink
+  | q, a::l, t::ts =>
+    (∀ y i j d e, i ≠ j → i ≠ c l.length → j ≠ c l.length →
+      z y i d ∈ s → z y j e ∈ s → v (z y i d) l.length = v (z y j e) l.length →
+      ∃ w, G.Piece a q t w ∧ Fits y w) ∧ G.mixed s v c z t l ts
+  | _, _::_, [] => False
+
+/-- Slot by slot, build a single walk with the original sum of budgets. -/
+theorem mixed_walk (h : G.mixed s v c z q l ts) (y : Bits X) (d : Fin 3 → I)
+    (good : spliceEvent s v c l.length (fun i ↦ z y i (d i))) :
+    ∃ w, G.Walk q w G.sink ∧ Fits y w ∧ w.length ≤ l.sum := by
+  induction l generalizing q ts with
+  | nil =>
+    rw [mixed] at h
+    rw [h.2]
+    exact ⟨[],.empty _,by simp [Fits],by simp⟩
+  | cons a l ih =>
+    cases ts with
+    | nil => simp [mixed] at h
+    | cons t ts =>
+      rw [mixed] at h
+      have two : ∀ k : Fin 3, ∃ i j : Fin 3, i ≠ j ∧ i ≠ k ∧ j ≠ k := by decide
+      obtain ⟨i,j,ne,hi,hj⟩ := two (c l.length)
+      obtain ⟨u,⟨walk,le⟩,fit⟩ := h.1 y i j (d i) (d j) ne hi hj (good.1 i) (good.1 j)
+        (good.2 l.length (by simp) i j hi hj)
+      obtain ⟨w,path,ok,cap⟩ := ih h.2 ⟨good.1,fun k hk ↦ good.2 k (by simp; omega)⟩
+      exact ⟨u++w,walk.join path,fits_append.mpr ⟨fit,ok⟩,
+        by rw [List.length_append,List.sum_cons]; omega⟩
+
+/-- Local reachability suffices for every counted triple to meet the deadline. -/
+theorem mixed_compatible (h : G.mixed s v c z G.source l ts) (len : l.length = p)
+    (bu : l.sum = T) : G.compatible s T p v c z := by
+  subst p T
+  exact mixed_walk h
+
+/-- Actual traversal words give one choice of codes for every partition
+whose perturbations change disjoint coordinates. -/
+theorem mixed_words (h : ∀ y ∈ s, G.reads y (v y) q l ts)
+    (ne : s.Nonempty)
+    (sep : ∀ y i j, i ≠ j → ∀ d e k, y k = z y i d k ∨ y k = z y j e k) :
+    G.mixed s v c z q l ts := by
+  induction l generalizing q ts with
+  | nil =>
+    obtain ⟨x,hx⟩ := ne
+    exact h x hx
+  | cons a l ih =>
+    cases ts with
+    | nil =>
+      obtain ⟨x,hx⟩ := ne
+      exact h x hx
+    | cons t ts =>
+      have hh (y) (hy : y ∈ s) := h y hy
+      simp only [reads] at hh
+      refine ⟨?_,ih (fun y hy ↦ (hh y hy).2.2)⟩
+      intro y i j d e ne _ _ hi hj eq
+      refine ⟨_,(hh _ hi).1,?_⟩
+      intro bit mem
+      rcases sep y i j ne d e bit.1 with k|k
+      · exact k.trans ((hh _ hi).2.1 bit mem)
+      · rw [eq] at mem
+        exact k.trans ((hh _ hj).2.1 bit mem)
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Walk
+open Finset
+open scoped Classical
+variable {X I C : Type} [Fintype I]
+
+/-- Every ordered string supported on the free coordinates contributes.
+The free set can depend on the starting point. -/
+theorem routed_lower (u : I → X → X) (A : Finset X) (f : X → C)
+    (B : Finset (X × C)) (t m : ℕ) (U : X → Finset I)
+    (large : ∀ x ∈ A, m ≤ (U x).card)
+    (land : ∀ x ∈ A, ∀ d : Fin t → I, (∀ j, d j ∈ U x) → (endpoint u d x,f x) ∈ B) :
+    (A.card:ℝ) * m^t ≤ routed u A f t B := by
+  unfold routed
+  rw [← nsmul_eq_mul, ← sum_const]
+  apply sum_le_sum
+  intro x hx
+  rw [sum_boole]
+  have sub : Fintype.piFinset (fun _ : Fin t ↦ U x) ⊆
+      univ.filter (fun d : Fin t → I ↦ (endpoint u d x,f x) ∈ B) := by
+    intro d hd
+    exact mem_filter.mpr ⟨mem_univ _,land x hx d (Fintype.mem_piFinset.mp hd)⟩
+  have bound := card_le_card sub
+  rw [Fintype.card_piFinset] at bound
+  simp only [prod_const,card_univ,Fintype.card_fin] at bound
+  exact_mod_cast le_trans (Nat.pow_le_pow_left (large x hx) t) bound
+
+end Branching.ThreeReturns.Walk
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk
+open scoped Classical
+variable {X I Q : Type} [Fintype X] [Fintype I] {G : Graph X Q} {p t T : ℕ}
+
+/-- When the signed count is small, one of the three pools forces
+many tagged midpoints for every assignment of sufficiently many free
+directions to a large set of starting points. -/
+def midpoint_bound (G : Graph X Q) (s : Finset (Bits X)) (T p t r : ℕ)
+    (v : Bits X → ℕ → Word X) (c : ℕ → Fin 3) (w : Fin 3 → I ↪ X) (target : Bits X → Prop) :=
+  (s.card:ℝ)/4 * r^3 -
+    (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card *
+      (Fintype.card (Fin (2*t) → I):ℝ)^3 ≤
+        ∑ y, (if target y then (1:ℝ) else -1) *
+          (triples s v c p (change (t:=t) w) y).card ∨
+  ∃ i : Fin 3, ∀ (D : Finset (Bits X)) (U : Bits X → Finset I)
+      (B : Finset (Bits X × Finset (Bits X))) (m : ℕ),
+    16 * (s \ D).card ≤ 3 * s.card →
+    (∀ x ∈ D, m ≤ (U x).card) →
+    (∀ x ∈ D, ∀ d : Fin t → I, (∀ j, d j ∈ U x) →
+      (endpoint (bitStep (w i)) d x,visible s v c p i x) ∈ B) →
+    (s.card:ℝ) * ((m:ℝ)^t)^2 ≤ 16 * B.card * r
+
+/-- Intersect the scarce starts with the large set of free starts and count their routes. -/
+theorem midpoint_capacity (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (c : ℕ → Fin 3) (w : Fin 3 → I ↪ X) (target : Bits X → Prop)
+    (ok : G.compatible s T p v c (change (t:=t) w))
+    (pos : ∀ y ∈ s, target y) (r : ℕ) : G.midpoint_bound s T p t r v c w target := by
+  rcases midpoint_alternative s v c w target ok pos r with lhs | ⟨i,A,sub,big,inc⟩
+  · exact Or.inl lhs
+  refine Or.inr ⟨i,?_⟩
+  intro D U B m plenty large land
+  have few : (A \ D).card ≤ (s \ D).card :=
+    card_le_card (sdiff_subset_sdiff sub (Subset.refl _))
+  have sz : s.card < 16 * (A ∩ D).card := by
+    have := card_sdiff_add_card_inter A D
+    omega
+  have small : (s.card:ℝ) ≤ 16 * ((A ∩ D).card:ℝ) := by exact_mod_cast sz.le
+  have h := routed_lower (bitStep (w i)) (A ∩ D) (visible s v c p i) B t m U
+    (fun x hx ↦ large x (mem_inter.mp hx).2) (fun x hx ↦ land x (mem_inter.mp hx).2)
+  have bound := (pow_le_pow_left₀ (by positivity) h 2).trans (inc _ inter_subset_left B)
+  have ne : 0 < ((A ∩ D).card:ℝ) := by
+    exact_mod_cast (show 0 < (A ∩ D).card by omega)
+  apply le_of_mul_le_mul_left _ ne
+  calc
+    _ ≤ ((A ∩ D).card:ℝ) * (16 * ((A ∩ D).card:ℝ) * ((m:ℝ)^t)^2) := by gcongr
+    _ = 16 * (((A ∩ D).card:ℝ) * ((m:ℝ)^t))^2 := by ring
+    _ ≤ 16 * (B.card * (((A ∩ D).card:ℝ) * r)) := by gcongr
+    _ = _ := by ring
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk ClockEntropy
+open scoped Classical
+variable {N p T : ℕ} {Q I : Type} [Fintype I] {G : Graph (Fin N) Q}
+
+/-- From the original timely paths, with no endpoint record supplied.
+The same partition works for all cutoffs on the number of returns,
+all disjoint pools and all relabelings preserving local reachability. -/
+theorem endpoint_multiplicity [Fintype Q] {s : Finset (W N)} (ne : s.Nonempty)
+    (cover : ∀ y ∈ s, G.Short T y) (hp : 0 < p) (target : W N → Prop)
+    (pos : ∀ y ∈ s, target y) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+    ∀ (w : Fin 3 → I ↪ Fin N) (c : ℕ → Fin 3) (t r : ℕ),
+    (∀ i k, i ≠ k → ∀ u b, w i u ≠ w k b) →
+    G.midpoint_bound P.domain T p t r P.word c w target ∧
+    ∀ v, G.mixed P.domain v c (change (t:=t) w) G.source P.lengths P.endpoints →
+        G.midpoint_bound P.domain T p t r v c w target := by
+  obtain ⟨P,sz⟩ := partition_size ne cover hp
+  refine ⟨P,sz,?_⟩
+  intro w c t r sep
+  have merged (v) (ok : G.mixed P.domain v c (change (t:=t) w) G.source P.lengths P.endpoints) :=
+    midpoint_capacity P.domain v c w target (mixed_compatible ok P.length P.budget)
+      (fun x hx ↦ pos x (P.sub hx)) r
+  refine ⟨merged _ (mixed_words P.valid P.nonempty ?_),merged⟩
+  intro x i k hik d e j
+  by_cases hj : ∀ u, w i u ≠ j
+  · exact Or.inl (unchanged_off_pool _ _ d j hj).symm
+  push Not at hj
+  obtain ⟨u,hu⟩ := hj
+  exact Or.inr (unchanged_off_pool _ _ e j
+    (fun b eq ↦ sep i k hik u b (hu.trans eq.symm))).symm
+
+end Branching.Program.Witness.Graph
+end
+
+/-! ## Finding light coordinates using only the exterior of a random set -/
+
+noncomputable section
+namespace Branching.LightSites
+open Finset TraceBias Real
+open scoped Classical
+variable {X : Type} (Ω : Finset (Bits X)) (L : Bits X → X → Prop)
+
+/-- Exterior data certify that the specified value is light. -/
+def safe (F : Finset X) (x : Bits X) (i : X) (e : Bool) : Prop :=
+  ∀ y ∈ Ω, (∀ k, k ∉ F → y k = x k) → y i = e → L y i
+
+/-- The selected sites are determined before any internal bit is read. -/
+def sites (F : Finset X) (x : Bits X) :=
+  F.filter fun i ↦ ∀ e, safe Ω L F x i e
+
+/-- The selected sites are light on the entire exterior fiber. -/
+theorem sites_spec {F : Finset X} {x y : Bits X} (eq : ∀ k, k ∉ F → y k = x k) :
+    sites Ω L F y = sites Ω L F x ∧ (y ∈ Ω → ∀ i ∈ sites Ω L F x, L y i) := by
+  have h : safe Ω L F y = safe Ω L F x := by
+    funext i e
+    exact propext ⟨fun a z hz hzr ↦ a z hz (fun k hk ↦ (hzr k hk).trans (eq k hk).symm),
+      fun a z hz hzr ↦ a z hz (fun k hk ↦ (hzr k hk).trans (eq k hk))⟩
+  exact ⟨by simp only [sites,h],fun hy i hi ↦ (mem_filter.mp hi).2 (y i) y hy eq rfl⟩
+
+/-- A fair comparison at one site. Only the case of a unique safe value
+makes a nonconstant bet. -/
+def weight (F : Finset X) (x : Bits X) (i : X) : ℝ :=
+  if ∀ e, safe Ω L F x i e then 1 else if safe Ω L F x i (x i) then 4/3 else 2/3
+
+/-- Every likelihood is strictly positive. -/
+theorem weight_pos (F : Finset X) (x : Bits X) (i : X) : 0 < weight Ω L F x i := by
+  unfold weight
+  split_ifs <;> norm_num
+
+/-- The total mass of the product is at most the size of the cube.
+Exterior dependence causes no loss, by pairing along one active bit at a time. -/
+theorem weight_sum [Fintype X] (F : Finset X) (S : Finset X) (sub : S ⊆ F) :
+    (∑ x : Bits X, ∏ i ∈ S, weight Ω L F x i) ≤ Fintype.card (Bits X) := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert i S hi ih =>
+    have mem : i ∈ F := sub (mem_insert_self i S)
+    have stable (x : Bits X) : safe Ω L F (Cube.flip i x) = safe Ω L F x := by
+      have off (k : X) (hk : k ∉ F) : Cube.flip i x k = x k := by
+        simp [Cube.flip,show k ≠ i from fun e ↦ hk (e.symm ▸ mem)]
+      funext j e
+      exact propext ⟨fun a z hz hzr ↦ a z hz (fun k hk ↦ (hzr k hk).trans (off k hk).symm),
+        fun a z hz hzr ↦ a z hz (fun k hk ↦ (hzr k hk).trans (off k hk))⟩
+    let g (x : Bits X) := ∏ j ∈ S, weight Ω L F x j
+    let h (x : Bits X) := weight Ω L F x i * g x
+    have p (x : Bits X) : h x + h (Cube.flip i x) ≤ 2 * g x := by
+      have same : g (Cube.flip i x) = g x := by
+        apply prod_congr rfl
+        intro j hj
+        have ne : j ≠ i := by rintro rfl; contradiction
+        unfold weight
+        simp only [stable, Cube.flip, ite_eq_right ne]
+      have two : weight Ω L F x i + weight Ω L F (Cube.flip i x) i ≤ 2 := by
+        unfold weight
+        simp only [stable, Cube.flip, ↓reduceIte]
+        cases b : x i <;> simp only [Bool.forall_bool, Bool.not_true, Bool.not_false] <;>
+          split_ifs <;> first | norm_num; done | tauto
+      unfold h
+      rw [same,← add_mul]
+      exact mul_le_mul_of_nonneg_right two (prod_nonneg fun _ _ ↦ (weight_pos _ _ _ _ _).le)
+    have bound := sum_le_sum (s:=univ) fun x _ ↦ p x
+    have sw : (∑ x, h (Cube.flip i x)) = ∑ x, h x :=
+      Equiv.sum_comp (Equiv.mk _ _ (Cube.flip_flip i) (Cube.flip_flip i)) h
+    rw [sum_add_distrib,sw,← mul_sum] at bound
+    have tail : ∑ x, g x ≤ (Fintype.card (Bits X) : ℝ) :=
+      ih (fun j hj ↦ sub (mem_insert_of_mem hj))
+    simp only [prod_insert hi]
+    change ∑ x, h x ≤ _
+    linarith only [tail,bound]
+
+/-- One unit of log likelihood prices a safe value even when the
+certificate itself reads the site. -/
+theorem safety_price (F : Finset X) (x : Bits X) (i : X) :
+    3 * (if safe Ω L F x i (x i) then (1:ℝ) else 0) ≤
+    2 + (if ∀ e, safe Ω L F x i e then (1:ℝ) else 0) + 4 * log (weight Ω L F x i) := by
+  have lower (a : ℝ) (ha : 0 < a) : 1 - 1/a ≤ log a := by
+    have h := log_le_sub_one_of_pos (inv_pos.mpr ha)
+    rw [Real.log_inv,← one_div] at h
+    linarith
+  unfold weight
+  split_ifs <;> first | norm_num; done |
+    linarith [lower (4/3) (by norm_num),lower (2/3) (by norm_num)]
+
+end Branching.LightSites
+end
+
+noncomputable section
+namespace Branching.LightSites
+open Finset TraceBias Real
+open scoped Classical
+variable {X : Type} [Fintype X]
+
+/-- The deficit in nats, for a uniform distribution on a nonempty subset. -/
+def gap (A : Finset (Bits X)) : ℝ := log (Fintype.card (Bits X) / (A.card:ℝ))
+
+/-- A positive likelihood on the subset with mass at most the cube size
+has mean log at most the deficit on any nonempty subset. -/
+theorem subset_likelihood (A : Finset (Bits X)) (ne : A.Nonempty) (f : Bits X → ℝ)
+    (pos : ∀ x ∈ A, 0 < f x) (mass : ∑ x ∈ A, f x ≤ Fintype.card (Bits X)) :
+    ∑ x ∈ A, log (f x) ≤ A.card * gap A := by
+  let c : ℝ := Fintype.card (Bits X) / (A.card:ℝ)
+  have ha : (0:ℝ) < A.card := by exact_mod_cast ne.card_pos
+  have hc : 0 < c := by unfold c; positivity
+  have a (x) (_hx : x ∈ A) : log (f x) - log c ≤ f x / c - 1 := by
+    rw [← log_div (pos x _hx).ne' hc.ne']
+    exact log_le_sub_one_of_pos (div_pos (pos x _hx) hc)
+  have bound := sum_le_sum a
+  rw [sum_sub_distrib,sum_sub_distrib,← sum_div,sum_const,sum_const,
+    nsmul_eq_mul,nsmul_eq_mul,mul_one] at bound
+  have sm : (∑ x ∈ A, f x) / c ≤ A.card := by
+    rw [div_le_iff₀ hc, show A.card * c = (Fintype.card (Bits X) : ℝ) from
+      mul_div_cancel₀ _ ha.ne']
+    exact mass
+  change _ ≤ (A.card:ℝ) * log c
+  linarith only [sm,bound]
+
+variable (Ω : Finset (Bits X)) (L : Bits X → X → Prop)
+
+/-- Count the sites at which the actual bit has been certified safe. -/
+def singles (F : Finset X) (x : Bits X) :=
+  F.filter fun i ↦ safe Ω L F x i (x i)
+
+/-- For a fixed candidate set, only the deficit can pay for
+predicting many actual bits from a single safe answer. -/
+theorem exterior_price (A : Finset (Bits X)) (ne : A.Nonempty) (F : Finset X) :
+    3 * (∑ x ∈ A, ((singles Ω L F x).card:ℝ)) ≤
+      (A.card:ℝ) * (2 * F.card + 4 * gap A) + ∑ x ∈ A, ((sites Ω L F x).card:ℝ) := by
+  let f (x : Bits X) := ∏ i ∈ F, weight Ω L F x i
+  have est := subset_likelihood A ne f (fun x _ ↦ prod_pos (fun i _ ↦ weight_pos Ω L F x i))
+    ((sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun x _ _ ↦
+      prod_nonneg (fun i _ ↦ (weight_pos Ω L F x i).le))).trans
+        (weight_sum Ω L F F (Subset.refl _)))
+  have pt (x : Bits X) (_ : x ∈ A) :
+      3 * ((singles Ω L F x).card:ℝ) ≤
+        2 * F.card + ((sites Ω L F x).card:ℝ) + 4 * log (f x) := by
+    have h := sum_le_sum (s:=F) fun i _ ↦ safety_price Ω L F x i
+    unfold f
+    rw [Real.log_prod (fun i _ ↦ (weight_pos Ω L F x i).ne')]
+    rw [sum_add_distrib,sum_add_distrib,← mul_sum,← mul_sum,
+      sum_const,nsmul_eq_mul,sum_boole,sum_boole] at h
+    simpa only [singles,sites,mul_comm (F.card:ℝ)] using h
+  have h := sum_le_sum pt
+  rw [← mul_sum,sum_add_distrib,sum_add_distrib,sum_const,nsmul_eq_mul,← mul_sum] at h
+  linarith only [h,est]
+
+end Branching.LightSites
+end
+
+noncomputable section
+namespace Branching.LightSites
+open Finset TraceBias
+open scoped Classical
+variable {X C : Type} [Fintype X] [Fintype C]
+
+/-- Give every coordinate an independent color and keep one color. -/
+def mask (W : Finset X) (a : C) (z : X → C) := W.filter fun i ↦ z i = a
+
+/-- The common mass of one color class, with counting measure on colorings. -/
+def share (X C : Type) [Fintype X] [Fintype C] : ℝ :=
+  (Fintype.card (X → C):ℝ) / Fintype.card C
+
+/-- Balance the colors at one site without changing any other color. -/
+theorem split_colors (i : X) (a : C) (f : (X → C) → ℝ)
+    (off : ∀ z z' : X → C, (∀ j, j ≠ i → z j = z' j) → f z = f z') :
+    (Fintype.card C:ℝ) * (∑ z : X → C, if z i = a then f z else 0) = ∑ z, f z := by
+  have same (b : C) : (∑ z : X → C, if z i = a then f z else 0) =
+      ∑ z : X → C, if z i = b then f z else 0 := by
+    let T (z : X → C) (j : X) := if j = i then Equiv.swap a b (z j) else z j
+    have inv : Function.Involutive T := by
+      intro z
+      funext j
+      by_cases h : j = i <;> simp [T,h]
+    let e := Equiv.mk T T inv inv
+    rw [← e.sum_comp (fun z ↦ if z i = b then f z else 0)]
+    apply sum_congr rfl
+    intro z _
+    have k : e z i = b ↔ z i = a := by
+      change T z i = b ↔ _
+      simp only [T,↓reduceIte]
+      constructor
+      · intro hh
+        exact (Equiv.swap a b).injective (by simpa using hh)
+      · intro hh
+        simp [hh]
+    rw [off (e z) z (fun j hj ↦ by change T z j = _; simp [T,hj]),k]
+  rw [← nsmul_eq_mul, ← card_univ, ← sum_const]
+  rw [sum_congr rfl (fun b (_ : b ∈ univ) ↦ same b)]
+  rw [sum_comm]
+  simp
+
+/-- A prescribed site survives with probability inverse to the number of colors. -/
+theorem first_color (i : X) (a : C) :
+    (∑ z : X → C, if z i = a then (1:ℝ) else 0) = share X C := by
+  let _ : Nonempty C := ⟨a⟩
+  rw [share,eq_div_iff (by positivity),mul_comm,split_colors i a _ (by intros; rfl)]
+  simp
+
+/-- A certificate may include the queried site itself. -/
+def certified (Ω : Finset (Bits X)) (L : Bits X → X → Prop) (b : ℕ) (x : Bits X) (i : X) :=
+  ∃ B : Finset X, B.card ≤ b ∧ ∀ y ∈ Ω, (∀ j ∈ B, y j = x j) → L y i
+
+variable (Ω : Finset (Bits X)) (L : Bits X → X → Prop)
+
+/-- Conditioning on the sampled site does not affect any other coordinate
+in its certificate. Charge only collisions away from that site. -/
+theorem certificate_survival {b : ℕ} (W : Finset X) (i : X) (hi : i ∈ W)
+    (x : Bits X) (a : C) (sz : 64 * b ≤ Fintype.card C)
+    (h : certified Ω L b x i) :
+    (63/64:ℝ) * share X C ≤ ∑ z : X → C, if i ∈ singles Ω L (mask W a z) x then 1 else 0 := by
+  obtain ⟨B,bound,ok⟩ := h
+  let f (z : X → C) : ℝ := if z i = a then 1 else 0
+  let g (z : X → C) : ℝ := if i ∈ singles Ω L (mask W a z) x then 1 else 0
+  let hit (j : X) (z : X → C) := if z j = a then f z else 0
+  have point (z : X → C) (_ : z ∈ univ) : f z ≤ g z + ∑ j ∈ B.erase i, hit j z := by
+    have hz (j : X) (_ : j ∈ B.erase i) : 0 ≤ hit j z := by
+      unfold hit f
+      split_ifs <;> norm_num
+    have hg : 0 ≤ g z := by unfold g; split <;> norm_num
+    by_cases haz : z i = a
+    · by_cases collision : ∃ j ∈ B.erase i, z j = a
+      · obtain ⟨j,hj,he⟩ := collision
+        have le := single_le_sum hz hj
+        change hit j z ≤ _ at le
+        rw [show hit j z = f z by simp [hit,he]] at le
+        exact le.trans (le_add_of_nonneg_left hg)
+      have safe_i : safe Ω L (mask W a z) x i (x i) := by
+        intro y hy eq e
+        apply ok y hy
+        intro j hj
+        by_cases hji : j = i
+        · simpa only [hji] using e
+        exact eq _ (fun h' ↦ collision ⟨j,mem_erase.mpr ⟨hji,hj⟩,(mem_filter.mp h').2⟩)
+      have pass : i ∈ singles Ω L (mask W a z) x :=
+        mem_filter.mpr ⟨mem_filter.mpr ⟨hi,haz⟩,safe_i⟩
+      rw [show g z = f z by simp [g,f,haz,pass]]
+      exact le_add_of_nonneg_right (sum_nonneg hz)
+    · rw [show f z = 0 by simp [f,haz]]
+      exact add_nonneg hg (sum_nonneg hz)
+  let _ : Nonempty C := ⟨a⟩
+  have cpos : (0:ℝ) < Fintype.card C := by positivity
+  have mass : ∑ z, f z = share X C := first_color i a
+  have same (j : X) (hj : j ∈ B.erase i) : ∑ z, hit j z = share X C / Fintype.card C := by
+    rw [eq_div_iff cpos.ne',mul_comm,← mass]
+    apply split_colors j a f
+    intro z z' eq
+    simp only [f, eq i (Ne.symm (mem_erase.mp hj).1)]
+  have price : (∑ j ∈ B.erase i, ∑ z, hit j z) ≤ share X C / 64 := by
+    rw [sum_congr rfl same,sum_const,nsmul_eq_mul,← mul_div_assoc,div_le_iff₀ cpos]
+    have lim : (64:ℝ) * (B.erase i).card ≤ Fintype.card C := by
+      exact_mod_cast
+        (Nat.mul_le_mul_left 64 ((card_le_card (erase_subset i B)).trans bound)).trans sz
+    have pos : 0 ≤ share X C := by unfold share; positivity
+    linarith only [mul_le_mul_of_nonneg_right lim pos]
+  have sum := sum_le_sum point
+  rw [mass,sum_add_distrib,sum_comm (s:=univ) (t:=B.erase i)] at sum
+  change _ ≤ ∑ z, g z
+  linarith only [sum,price]
+
+end Branching.LightSites
+end
+
+noncomputable section
+namespace Branching.LightSites
+open Finset TraceBias
+open scoped Classical
+variable {X C : Type} [Fintype X] [Fintype C]
+
+/-- Sum membership first over sites and then over independent masks. -/
+theorem mask_size (W : Finset X) (a : C) :
+    (∑ z : X → C, ((mask W a z).card:ℝ)) = W.card * share X C := by
+  unfold mask
+  simp_rw [← sum_boole]
+  rw [sum_comm]
+  simp_rw [first_color]
+  simp
+
+/-- The promise is confined to the given endpoint class. A certificate
+that works there need not give any information outside that class. -/
+theorem light_slice (Ω A : Finset (Bits X)) (ne : A.Nonempty)
+    (L : Bits X → X → Prop) (W : Finset X) (a : C) (b : ℕ) (sz : 64*b ≤ Fintype.card C)
+    (many : 3 * (A.card:ℝ) * W.card ≤
+      4 * ∑ x ∈ A, ((W.filter (certified Ω L b x)).card:ℝ)) :
+    (55/256:ℝ) * A.card * W.card * share X C ≤
+      (∑ z : X → C, ∑ x ∈ A, ((sites Ω L (mask W a z) x).card:ℝ)) +
+        4 * Fintype.card (X → C) * A.card * gap A := by
+  let S := fun (x : Bits X) ↦ W.filter (certified Ω L b x)
+  have row (x : Bits X) (_ : x ∈ A) :
+      (S x).card * ((63/64:ℝ) * share X C) ≤
+      ∑ z : X → C, ((singles Ω L (mask W a z) x).card:ℝ) := by
+    rw [← nsmul_eq_mul,← sum_const]
+    have bound := sum_le_sum (s:=S x) (fun i h ↦
+      certificate_survival Ω L W i (mem_filter.mp h).1 x a sz (mem_filter.mp h).2)
+    rw [sum_comm] at bound
+    apply le_trans bound
+    apply sum_le_sum
+    intro z _
+    rw [sum_boole]
+    exact Nat.cast_le.mpr (card_le_card (fun i hi ↦ (mem_filter.mp hi).2))
+  have keep := sum_le_sum row
+  rw [← sum_mul,sum_comm (s:=A)] at keep
+  have costs := sum_le_sum (s:=univ) (fun z _ ↦ exterior_price Ω L A ne (mask W a z))
+  rw [← mul_sum,sum_add_distrib,← mul_sum,sum_add_distrib,← mul_sum,mask_size,
+    sum_const,nsmul_eq_mul,card_univ] at costs
+  have pos : 0 ≤ share X C := by unfold share; positivity
+  change _ ≤ 4 * ∑ x ∈ A, ((S x).card:ℝ) at many
+  linarith only [costs,keep,mul_le_mul_of_nonneg_right many pos]
+
+end Branching.LightSites
+end
+
+noncomputable section
+namespace Branching.LightSites
+open Finset TraceBias Real
+open scoped Classical
+variable {X : Type} [Fintype X] (Ω : Finset (Bits X)) (L : Bits X → X → Prop)
+
+/-- The input is fixed except at sites certified safe by the exterior of F. -/
+def agrees (F : Finset X) (x y : Bits X) : Prop :=
+  ∀ i, i ∉ sites Ω L F x → y i = x i
+
+/-- The fiber is taken inside the chosen subset of centers. -/
+def fiber (F : Finset X) (A : Finset (Bits X)) (x : Bits X) :=
+  A.filter (agrees Ω L F x)
+
+omit [Fintype X] in
+/-- Adaptive fibers have the same sites and the same members when
+based at any other point in the same cylinder. -/
+theorem agreements {F : Finset X} {x y : Bits X} (eq : agrees Ω L F x y) :
+    sites Ω L F y = sites Ω L F x ∧ agrees Ω L F y = agrees Ω L F x := by
+  have off (k : X) (hk : k ∉ F) : y k = x k :=
+    eq k (fun h ↦ hk (mem_filter.mp h).1)
+  have same := (sites_spec Ω L off).1
+  refine ⟨same,?_⟩
+  funext z
+  unfold agrees
+  rw [same]
+  exact propext ⟨fun a k hk ↦ (a k hk).trans (eq k hk),
+    fun a k hk ↦ (a k hk).trans (eq k hk).symm⟩
+
+/-- Exact volume of the unrestricted cylinder, including zero free bits. -/
+theorem fiber_volume (F : Finset X) (x : Bits X) :
+    (fiber Ω L F univ x).card = 2 ^ (sites Ω L F x).card := by
+  let U := sites Ω L F x
+  let put (d : U → Bool) (i : X) := if h : i ∈ U then d ⟨i,h⟩ else x i
+  have inj : Function.Injective put := by
+    intro a b h
+    funext i
+    simpa [put,i.property] using congrFun h i.val
+  have eq : fiber Ω L F univ x = univ.image put := by
+    ext y
+    constructor
+    · intro hy
+      refine mem_image.mpr ⟨fun i ↦ y i.val,mem_univ _,?_⟩
+      funext i
+      by_cases hi : i ∈ U
+      · simp [put,hi]
+      · simpa [put,hi] using ((mem_filter.mp hy).2 i hi).symm
+    · intro hy
+      obtain ⟨d,_,rfl⟩ := mem_image.mp hy
+      exact mem_filter.mpr ⟨mem_univ _,fun i hi ↦ by simp [put,U,hi]⟩
+  rw [eq,card_image_of_injective _ inj,card_univ,Fintype.card_fun,Fintype.card_bool,
+    Fintype.card_coe]
+
+/-- Deficit on one conditioned fiber, in nats. -/
+def loss (F : Finset X) (A : Finset (Bits X)) (x : Bits X) :=
+  log ((2:ℝ)^(sites Ω L F x).card / (fiber Ω L F A x).card)
+
+/-- A nonempty fiber cannot exceed the volume of its cylinder. -/
+theorem loss_nonneg (F : Finset X) (A : Finset (Bits X)) {x : Bits X} (hx : x ∈ A) :
+    0 ≤ loss Ω L F A x := by
+  have pos : 0 < (fiber Ω L F A x).card :=
+    card_pos.mpr ⟨x,mem_filter.mpr ⟨hx,fun _ _ ↦ rfl⟩⟩
+  have sub : fiber Ω L F A x ⊆ fiber Ω L F univ x :=
+    fun y hy ↦ mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hy).2⟩
+  have size := (card_le_card sub).trans_eq (fiber_volume Ω L F x)
+  apply log_nonneg
+  rw [one_le_div (by exact_mod_cast pos : (0:ℝ) < (fiber Ω L F A x).card)]
+  exact_mod_cast size
+
+/-- Every point of the full cube receives total weight at most one
+after averaging over all centers in its adaptive fiber. -/
+theorem fiber_mass (F : Finset X) (A : Finset (Bits X)) :
+    (∑ x ∈ A, (2:ℝ)^(sites Ω L F x).card / (fiber Ω L F A x).card) ≤
+      Fintype.card (Bits X) := by
+  let B := fiber Ω L F A
+  let f (x y : Bits X) : ℝ := if agrees Ω L F x y then 1 / (B x).card else 0
+  have row (x : Bits X) (_ : x ∈ A) :
+      (2:ℝ)^(sites Ω L F x).card / (fiber Ω L F A x).card = ∑ y, f x y := by
+    unfold f
+    rw [← sum_filter,sum_const,nsmul_eq_mul]
+    change _ = ((fiber Ω L F univ x).card:ℝ) * (1 / (B x).card)
+    rw [fiber_volume]
+    push_cast
+    unfold B
+    ring
+  have col (y : Bits X) (_ : y ∈ univ) : ∑ x ∈ A, f x y ≤ 1 := by
+    have rewrite (x : Bits X) (hx : x ∈ A) :
+        f x y = if x ∈ B y then 1 / ((B y).card:ℝ) else 0 := by
+      by_cases h : agrees Ω L F x y
+      · have eq := (agreements Ω L h).2
+        have mem : x ∈ B y := mem_filter.mpr ⟨hx,by rw [eq]; exact fun _ _ ↦ rfl⟩
+        have b : B y = B x := by simp only [B,fiber,eq]
+        unfold f
+        rw [ite_eq_left h,ite_eq_left mem,b]
+      · have miss : x ∉ B y := by
+          intro hm
+          have eq := (agreements Ω L (mem_filter.mp hm).2).2
+          exact h (by rw [eq]; exact fun _ _ ↦ rfl)
+        simp [f,h,miss]
+    rw [sum_congr rfl rewrite,← sum_filter,filter_mem_eq_inter,inter_eq_right.mpr
+      (show B y ⊆ A from filter_subset _ _),sum_const,nsmul_eq_mul,← mul_div_assoc,mul_one]
+    exact div_self_le_one _
+  rw [sum_congr rfl row,sum_comm]
+  simpa using sum_le_sum col
+
+/-- No cost for choosing the sites is needed when the choice is made
+from the exterior data. -/
+theorem fiber_deficit (F : Finset X) (A : Finset (Bits X)) (ne : A.Nonempty) :
+    ∑ x ∈ A, loss Ω L F A x ≤ A.card * gap A := by
+  exact subset_likelihood A ne
+    (fun x ↦ (2:ℝ)^(sites Ω L F x).card / (fiber Ω L F A x).card) (fun x hx ↦ by
+    have pos : 0 < (fiber Ω L F A x).card :=
+      card_pos.mpr ⟨x,mem_filter.mpr ⟨hx,fun _ _ ↦ rfl⟩⟩
+    positivity) (fiber_mass Ω L F A)
+
+end Branching.LightSites
+end
+
+noncomputable section
+namespace Branching.LightSites
+open Finset TraceBias
+open scoped Classical
+variable {X C : Type} [Fintype X] [Fintype C]
+
+/-- The weighted size that remains after discarding fibers above a
+prescribed deficit per selected site. Empty sets have zero size. -/
+def kept (Ω : Finset (Bits X)) (L : Bits X → X → Prop) (F : Finset X)
+    (A : Finset (Bits X)) (x : Bits X) (h : ℝ) : ℝ :=
+  if (sites Ω L F x).card ≤ h * loss Ω L F A x then 0 else (sites Ω L F x).card
+
+/-- The sites on the discarded fibers can be charged to the original
+deficit, uniformly in the first mask. -/
+theorem discard (Ω A : Finset (Bits X)) (ne : A.Nonempty) (L : Bits X → X → Prop)
+    (F : Finset X) (h : ℝ) (hp : 0 ≤ h) :
+    (∑ x ∈ A, ((sites Ω L F x).card:ℝ)) ≤
+      (∑ x ∈ A, kept Ω L F A x h) + h * (A.card * gap A) := by
+  refine le_trans ?_ (add_le_add le_rfl
+    (mul_le_mul_of_nonneg_left (fiber_deficit Ω L F A ne) hp))
+  rw [mul_sum,← sum_add_distrib]
+  apply sum_le_sum
+  intro x hx
+  unfold kept
+  split
+  · rename_i he
+    simpa using he
+  · exact le_add_of_nonneg_right (mul_nonneg hp (loss_nonneg Ω L F A hx))
+
+/-- Lower bound on the number of surviving coordinates, summed
+over all masks and centers. The last term pays for both deficits. -/
+def enough (Ω A : Finset (Bits X)) (L : Bits X → X → Prop)
+    (W : Finset X) (a : C) (h : ℝ) :=
+    (55/256:ℝ) * A.card * W.card * share X C ≤
+      (∑ z : X → C, ∑ x ∈ A, kept Ω L (mask W a z) A x h) +
+        (4 + h) * Fintype.card (X → C) * A.card * gap A
+
+/-- From certificates on the original promise set to the total size
+of light restrictions with controlled deficit inside any large subset.
+The mask uses independent uniform colors, and only their exterior
+answers may be inspected to select the free coordinates. -/
+theorem certified_slices (Ω A : Finset (Bits X)) (ne : A.Nonempty) (sub : A ⊆ Ω)
+    (L : Bits X → X → Prop) (W : Finset X) (a : C) (b : ℕ) (sz : 64*b ≤ Fintype.card C)
+    (few : 32 * (∑ x ∈ Ω, (W.filter (fun i ↦ ¬ certified Ω L b x i)).card) ≤
+      Ω.card * W.card) (large : Ω.card ≤ 8 * A.card) (h : ℝ) (hp : 0 ≤ h) :
+    enough Ω A L W a h := by
+  unfold enough
+  have enough : 3 * A.card * W.card ≤ 4 * ∑ x ∈ A, (W.filter (certified Ω L b x)).card := by
+    have sm := sum_le_sum_of_subset sub
+      (f:=fun x ↦ (W.filter (fun i ↦ ¬ certified Ω L b x i)).card)
+    have both := sum_congr rfl (fun x (_ : x ∈ A) ↦ card_filter_add_card_filter_not
+      (s:=W) (certified Ω L b x))
+    rw [sum_add_distrib,sum_const,smul_eq_mul] at both
+    have up := Nat.mul_le_mul_right W.card large
+    rw [mul_assoc] at up
+    rw [mul_assoc]
+    omega
+  have base := light_slice Ω A ne L W a b sz (by exact_mod_cast enough)
+  have rem := sum_le_sum (s:=univ) (fun z _ ↦ discard Ω A ne L (mask W a z) h hp)
+  rw [sum_add_distrib,sum_const,nsmul_eq_mul,card_univ] at rem
+  linarith only [base,rem]
+
+end Branching.LightSites
+end
+
+/-! ## Absorbing the two charges in the ordered-certificate argument -/
+
+namespace Branching.OrderedCosts
+
+/-- First eliminate the auxiliary window cost, leaving the unknown
+positive drift untouched. All estimates are finite inequalities. -/
+theorem window {B M X a b : ℝ} (bpos : 0 ≤ B) (small : a + b ≤ 1/2)
+    (bound : B ≤ a*(M+X+B)+b*B) : B ≤ 2*a*(M+X) := by
+  linarith only [bound,mul_le_mul_of_nonneg_right small bpos]
+
+/-- Substitute the first-window estimate into the outer drift estimate.
+Here X is the initial mass divided by the window width. -/
+theorem drift {B M X a b c d e : ℝ} (bpos : 0 ≤ B) (mpos : 0 ≤ M) (xpos : 0 ≤ X)
+    (small : a + b ≤ 1/2) (bound : B ≤ a*(M+X+B)+b*B)
+    (cost : M ≤ M/10 + c*X + d*B + e*(M+X)) (dp : 0 ≤ d) (slack : 2*d*a+e ≤ 1/10) :
+    4*M ≤ 5*(c+1/10)*X := by
+  have h := mul_le_mul_of_nonneg_left (window bpos small bound) dp
+  have u := mul_le_mul_of_nonneg_right slack (add_nonneg mpos xpos)
+  linarith only [h,u,cost]
+
+end Branching.OrderedCosts
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real
+open scoped Classical
+variable {n p : ℕ} (M : Model n p)
+
+/-- Enumerate the active coordinates. -/
+def indexSites (U : Finset (Fin n)) : Fin U.card ≃ U :=
+  (Fintype.equivFinOfCardEq (Fintype.card_coe U)).symm
+
+/-- Read a smaller cube using an enumeration of the active sites. -/
+def restrictBits (U : Finset (Fin n)) (x : W n) : W U.card :=
+  fun i ↦ x (indexSites U i).val
+
+/-- Restore all deleted coordinates from a base point. -/
+def restore (U : Finset (Fin n)) (x : W n) (z : W U.card) : W n :=
+  fun j ↦ if h : j ∈ U then z ((indexSites U).symm ⟨j,h⟩) else x j
+
+/-- Restriction loses no information on a cylinder with fixed exterior. -/
+theorem restore_restriction {U : Finset (Fin n)} {x y : W n}
+    (h : ∀ j, j ∉ U → y j = x j) : restore U x (restrictBits U y) = y := by
+  funext j
+  by_cases hj : j ∈ U
+  · simp only [restore,hj,↓reduceDIte,restrictBits]
+    exact congrArg y (congrArg Subtype.val ((indexSites U).apply_symm_apply ⟨j,hj⟩))
+  · simpa [restore,hj] using (h j hj).symm
+
+/-- Delete the fixed literals, preserving the original ranks and actual
+supports. No extension to a promise outside the fiber is needed. -/
+def restriction (U : Finset (Fin n)) (x : W n) (B : Finset (W n)) (ne : B.Nonempty)
+    (sub : B ⊆ M.X) (fixed : ∀ y ∈ B, ∀ j, j ∉ U → y j = x j) : Model U.card p where
+  X := B.image (restrictBits U)
+  U := univ
+  f := fun i z ↦ M.f i (restore U x z)
+  c := fun i a j ↦ M.c i a (indexSites U j).val
+  ne := ne.image _
+  right := by
+    intro i z hz j e he
+    obtain ⟨y,hy,rfl⟩ := mem_image.mp hz
+    rw [restore_restriction (fixed y hy)] at he
+    exact M.right i y (sub hy) _ e he
+  later := by
+    intro i y hy z hz lt
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp hy
+    obtain ⟨w,hw,rfl⟩ := mem_image.mp hz
+    rw [restore_restriction (fixed v hv),restore_restriction (fixed w hw)] at lt
+    obtain ⟨j,e,lit,miss⟩ := M.later i v (sub hv) w (sub hw) lt
+    have mem : j ∈ U := by
+      by_contra h
+      exact miss (((fixed w hw _ h).trans (fixed v hv _ h).symm).trans
+        (M.right i v (sub hv) j e lit))
+    let a := (indexSites U).symm ⟨j,mem⟩
+    have hj : (indexSites U a).val = j :=
+      congrArg Subtype.val ((indexSites U).apply_symm_apply ⟨j,mem⟩)
+    refine ⟨a,e,?_,?_⟩
+    · rw [restore_restriction (fixed v hv),hj]
+      exact lit
+    · unfold restrictBits
+      rw [hj]
+      exact miss
+
+variable {U : Finset (Fin n)} {x : W n} {B : Finset (W n)} (ne : B.Nonempty)
+  (sub : B ⊆ M.X) (fixed : ∀ y ∈ B, ∀ j, j ∉ U → y j = x j)
+
+/-- Deficit in bits of the smaller model accounts only for the active sites. -/
+theorem restriction_delta :
+    (M.restriction U x B ne sub fixed).delta = U.card - bits B := by
+  have inj : Set.InjOn (restrictBits U) B := by
+    intro v hv w hw e
+    have a := restore_restriction (fixed v hv)
+    rw [e] at a
+    exact a.symm.trans (restore_restriction (fixed w hw))
+  simp only [delta,restriction,bits,card_image_of_injOn inj]
+
+/-- Deleting fixed literals does not increase any remaining degree. -/
+theorem restriction_degree {d : ℝ} (light : ∀ y ∈ B, ∀ j ∈ U, M.degree y j ≤ d) :
+    let R := M.restriction U x B ne sub fixed
+    ∀ z ∈ R.X, ∀ j ∈ R.U, R.degree z j ≤ d := by
+  intro R z hz j _
+  obtain ⟨y,hy,rfl⟩ := mem_image.mp hz
+  have h := light y hy (indexSites U j).val (indexSites U j).property
+  simpa only [R,restriction,degree,marks,restore_restriction (fixed y hy)] using h
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real LightSites
+open scoped Classical
+variable {n p : ℕ} (M : Model n p) {A : Finset (W n)}
+  (L : W n → Fin n → Prop) (F : Finset (Fin n)) (x : W n)
+
+/-- The filtering condition, in nats, corresponds to eight times
+the deficit in bits at the start of the light-tail argument. -/
+def price (a : ℝ) : ℝ := 8 / (exp a * log 2)
+
+/-- Recover the local initialization inequality with no charge for
+the coordinates fixed outside the selected subset. -/
+theorem fiber_room (hx : x ∈ A) (a : ℝ)
+    (good : Model.price a * LightSites.loss M.X L F A x < (sites M.X L F x).card) :
+    let B := LightSites.fiber M.X L F A x
+    let U := sites M.X L F x
+    0 < U.card ∧ 8 * ((U.card:ℝ) - bits B) ≤ (U.card:ℝ) * exp a := by
+  let B := LightSites.fiber M.X L F A x
+  let U := sites M.X L F x
+  have lb : 0 < (B.card:ℝ) := by
+    exact_mod_cast card_pos.mpr (show B.Nonempty from
+      ⟨x,mem_filter.mpr ⟨hx,fun _ _ ↦ rfl⟩⟩)
+  have lp : 0 < log 2 := log_pos (by norm_num)
+  have pp : 0 < Model.price a := by unfold price; positivity
+  have up : (0:ℝ) < U.card :=
+    lt_of_le_of_lt (mul_nonneg pp.le (LightSites.loss_nonneg M.X L F A hx)) good
+  refine ⟨by exact_mod_cast up,?_⟩
+  change Model.price a * log ((2:ℝ)^U.card / B.card) < U.card at good
+  rw [price,div_mul_eq_mul_div,div_lt_iff₀ (by positivity),log_div (by positivity) lb.ne',
+    Real.log_pow] at good
+  change 8 * ((U.card:ℝ) - bits B) ≤ (U.card:ℝ) * exp a
+  rw [bits,logb,← mul_le_mul_iff_left₀ lp,mul_assoc,sub_mul,div_mul_cancel₀ _ lp.ne']
+  linarith only [good]
+
+/-- Reindexing any kept fiber provides an ordered model of the original
+words with exactly the selected sites and the required initial deficit. -/
+theorem kept_model (sub : A ⊆ M.X) (hx : x ∈ A) (a : ℝ) (r : ℝ)
+    (lit : ∀ y ∈ M.X, ∀ i, L y i → M.degree y i ≤ r)
+    (good : Model.price a * LightSites.loss M.X L F A x < (sites M.X L F x).card) :
+    let U := sites M.X L F x
+    let B := LightSites.fiber M.X L F A x
+    ∃ (ne : B.Nonempty) (sb : B ⊆ M.X) (fixed : ∀ y ∈ B, ∀ j, j ∉ U → y j = x j),
+      let R := M.restriction U x B ne sb fixed
+      0 < R.U.card ∧ 8 * R.delta ≤ R.size (exp a) ∧
+        ∀ z ∈ R.X, ∀ i ∈ R.U, R.degree z i ≤ r := by
+  intro U B
+  have ne : B.Nonempty := ⟨x,mem_filter.mpr ⟨hx,fun _ _ ↦ rfl⟩⟩
+  have sb : B ⊆ M.X := fun y hy ↦ sub (mem_filter.mp hy).1
+  have fixed (y) (hy : y ∈ B) : ∀ j, j ∉ U → y j = x j := (mem_filter.mp hy).2
+  have deg (y) (hy : y ∈ B) (i) (hi : i ∈ U) : M.degree y i ≤ r := by
+    have off (k) (hk : k ∉ F) := fixed y hy k (fun h ↦ hk (mem_filter.mp h).1)
+    exact lit y (sb hy) i ((sites_spec M.X L off).2 (sb hy) i hi)
+  have init := M.fiber_room L F x hx a good
+  refine ⟨ne,sb,fixed,?_,?_,M.restriction_degree ne sb fixed deg⟩
+  · simpa only [restriction,card_univ,Fintype.card_fin] using init.1
+  · rw [M.restriction_delta ne sb fixed]
+    simpa only [size,restriction,card_univ,Fintype.card_fin] using init.2
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real LightSites
+open scoped Classical
+variable {n p : ℕ} (M : Model n p) {A : Finset (W n)} {C : Type} [Fintype C]
+
+/-- Sitewise lightness on the domain of the actual ordered labels. -/
+def lightAt (r : ℝ) (x : W n) (v : Fin n) := M.degree x v ≤ r
+
+/-- The weighted lower bound keeps the exact cost of the original
+subclass in nats. It is valid before any choice of the second mask. -/
+theorem exterior_mass (ne : A.Nonempty) (sub : A ⊆ M.X)
+    (U : Finset (Fin n)) (c : C) (b : ℕ) (sz : 64*b ≤ Fintype.card C) (a r : ℝ)
+    (few : 32 * (∑ x ∈ M.X, (U.filter (fun i ↦ ¬ certified M.X (M.lightAt r) b x i)).card) ≤
+      M.X.card * U.card) (large : M.X.card ≤ 8 * A.card) :
+    enough M.X A (M.lightAt r) U c (Model.price a) := by
+  apply certified_slices M.X A ne sub _ _ c b sz few large
+  have lp : 0 < log 2 := log_pos (by norm_num)
+  unfold price
+  positivity
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias
+open scoped Classical
+variable {X I Q : Type} (G : Graph X Q)
+
+/-- At a fixed pair of endpoints, incompatible classes cannot be merged.
+Only failure of reachability is relevant, irrespective of the selected words. -/
+def conflict (S : Finset (Bits X)) (f : Bits X → Word X)
+    (z : Bits X → Fin 3 → I → Bits X) (c : Fin 3) (a : ℕ) (q t : Q) (v w : Word X) :=
+  ∃ y i j d e, i ≠ j ∧ i ≠ c ∧ j ≠ c ∧ z y i d ∈ S ∧ z y j e ∈ S ∧
+    f (z y i d) = v ∧ f (z y j e) = w ∧ ¬∃ u, G.Piece a q t u ∧ Fits y u
+
+/-- The conflict test is necessary and sufficient, including when
+the original classes are singleton inputs. -/
+theorem merge_iff (S : Finset (Bits X)) (f : Bits X → Word X)
+    (z : Bits X → Fin 3 → I → Bits X) (c : Fin 3) (a : ℕ) (q t : Q) (g : Word X → Word X) :
+    (∀ y i j d e, i ≠ j → i ≠ c → j ≠ c → z y i d ∈ S → z y j e ∈ S →
+      g (f (z y i d)) = g (f (z y j e)) → ∃ w, G.Piece a q t w ∧ Fits y w) ↔
+      ∀ v w, G.conflict S f z c a q t v w → g v ≠ g w := by
+  constructor
+  · rintro h _ _ ⟨y,i,j,d,e,ne,hi,hj,u,v,rfl,rfl,bad⟩ eq
+    exact bad (h y i j d e ne hi hj u v eq)
+  · intro h y i j d e ne hi hj u v eq
+    by_contra bad
+    exact h _ _ ⟨y,i,j,d,e,ne,hi,hj,u,v,rfl,rfl,bad⟩ eq
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real LightSites Protection
+open scoped Classical
+variable {n p : ℕ} (M : Model n p) {A : Finset (W n)} {C : Type} [Fintype C]
+  {d y s a : ℝ}
+
+/-- The light-tail estimate on the actual relabeled fiber. The output
+density is the prescribed right endpoint, in the original clock units. -/
+theorem slice_entropy (win : Window d y) (hs : 0 < s) (room : a+32*y/d^4 ≤ 0)
+    (sub : A ⊆ M.X) (F : Finset (Fin n)) (x : W n) (hx : x ∈ A)
+    (good : Model.price a * LightSites.loss M.X (M.lightAt (y/s)) F A x <
+      (sites M.X (M.lightAt (y/s)) F x).card) :
+    let U := sites M.X (M.lightAt (y/s)) F x
+    let B := LightSites.fiber M.X (M.lightAt (y/s)) F A x
+    ∃ (ne : B.Nonempty) (sb : B ⊆ M.X) (fixed : ∀ z ∈ B, ∀ j, j ∉ U → z j = x j),
+      let R := M.restriction U x B ne sb fixed
+      0 < U.card ∧ exp (-(4*y*(1+8192*d))) ≤ R.F s (exp (a+32*y/d^4)) := by
+  intro U B
+  obtain ⟨ne,sb,fixed,size,lo,deg⟩ :=
+    M.kept_model (M.lightAt (y/s)) F x sub hx a (y/s) (fun _ _ _ h ↦ h) good
+  let R := M.restriction U x B ne sb fixed
+  have rare : av R.X (fun z ↦ ∑ i ∈ R.U, loadTail R (y/s) z i) ≤
+      R.U.card * exp (-(16*y)) := by
+    apply av_bound R.ne
+    intro z hz
+    have zero (i) (hi : i ∈ R.U) : loadTail R (y/s) z i = 0 := by
+      exact ite_eq_right (not_lt.mpr (deg z hz i hi))
+    rw [sum_eq_zero zero]
+    positivity
+  obtain ⟨u,hu,h⟩ := Window.light_tail R win size hs room lo rare
+  refine ⟨ne,sb,fixed,?_,h.trans (Schedule.density_mono R size hs.le hu.2 room)⟩
+  simpa only [restriction,card_univ,Fintype.card_fin] using size
+
+/-- The full finite assertion consists of a size bound, and an entropy
+estimate for every retained component. It uses one common lightness
+predicate on the original domain, including on all its subclasses. -/
+def light_restrictions (M : Model n p) (V : Finset (Fin n)) (c : C)
+    (a d y s : ℝ) (A : Finset (W n)) :=
+  let L := M.lightAt (y/s)
+  enough M.X A L V c (Model.price a) ∧
+  ∀ (F : Finset (Fin n)) (x : W n), x ∈ A →
+    Model.price a * LightSites.loss M.X L F A x < (sites M.X L F x).card →
+    let U := sites M.X L F x
+    let B := LightSites.fiber M.X L F A x
+    ∃ (ne : B.Nonempty) (sb : B ⊆ M.X) (fixed : ∀ z ∈ B, ∀ j, j ∉ U → z j = x j),
+      let R := M.restriction U x B ne sb fixed
+      0 < U.card ∧ exp (-(4*y*(1+8192*d))) ≤ R.F s (exp (a+32*y/d^4))
+
+/-- Certifying bounded degree yields a family of light restrictions
+with entropy at the chosen retention. -/
+theorem certified_entropy (win : Window d y) (hs : 0 < s) (room : a+32*y/d^4 ≤ 0)
+    (V : Finset (Fin n)) (c : C) (b : ℕ) (sz : 64*b ≤ Fintype.card C)
+    (few : 32 * (∑ x ∈ M.X, (V.filter (fun i ↦ ¬ certified M.X (M.lightAt (y/s)) b x i)).card) ≤
+      M.X.card * V.card) (ne : A.Nonempty) (sub : A ⊆ M.X) (large : M.X.card ≤ 8 * A.card) :
+    M.light_restrictions V c a d y s A :=
+  ⟨M.exterior_mass ne sub V c b sz a (y/s) few large,M.slice_entropy win hs room sub⟩
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ClockEntropy LightSites Protection
+open scoped Classical
+variable {N p T : ℕ} {Q C : Type} [Fintype C] {G : Graph (Fin N) Q}
+
+/-- From timely paths, select one class on which certification of low
+load on a pool gives the light restriction estimate for all large subclasses. -/
+theorem endpoint_slices [Fintype Q] {s : Finset (W N)} (ne : s.Nonempty)
+    (cover : ∀ x ∈ s, G.Short T x) (hp : 0 < p) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+      let M := P.model univ P.nonempty (Subset.refl _)
+      ∀ (V : Finset (Fin N)) (c : C) (b : ℕ) (a d y u : ℝ),
+        Window d y → 0 < u → a+32*y/d^4 ≤ 0 → 64*b ≤ Fintype.card C →
+        32 * (∑ x ∈ P.domain,
+          (V.filter (fun i ↦ ¬ certified P.domain (M.lightAt (y/u)) b x i)).card) ≤
+          P.domain.card * V.card →
+        ∀ A ⊆ P.domain, A.Nonempty → P.domain.card ≤ 8 * A.card →
+          M.light_restrictions V c a d y u A := by
+  obtain ⟨P,sz⟩ := partition_size ne cover hp
+  refine ⟨P,sz,?_⟩
+  intro M V c b a d y u win up room cb few A sub hn big
+  exact M.certified_entropy win up room V c b cb few hn sub big
+
+end Branching.Program.Witness.Graph
+end
+
+/-! ## Coloring by shared slots and counting the matching lists -/
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk
+open scoped Classical
+variable {X I Q : Type} [Fintype X] [Fintype I] {G : Graph X Q} {p t r T : ℕ}
+
+/-- A label can reach the midpoint if its source agrees with the midpoint
+on the chosen support. The label need not be determined by the support. -/
+def possible (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (C : Bits X → ℕ → Finset X) (z : Bits X) (j : ℕ) :=
+  (s.filter fun x ↦ ∀ k ∈ C x j, z k = x k).image fun x ↦ v x j
+
+/-- The total number of tuples allowed by the lists, with empty
+factors replaced by one. No joint consistency is required. -/
+def listVolume (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (C : Bits X → ℕ → Finset X) (p : ℕ) : ℕ :=
+  ∑ z : Bits X, ∏ j : Fin p, max 1 (possible s v C z j).card
+
+/-- Allowed directions leave every visible support unchanged. -/
+def freeSteps (C : Bits X → ℕ → Finset X) (p : ℕ) (c : ℕ → Fin 3)
+    (w : I ↪ X) (i : Fin 3) (x : Bits X) : Finset I :=
+  univ.filter fun a ↦ ∀ j < p, i ≠ c j → w a ∉ C x j
+
+omit [Fintype X] [Fintype I] in
+/-- A walk leaves a site unchanged if none of its chosen addresses visits it. -/
+theorem step_avoids (w : I ↪ X) (d : Fin t → I) (k : X) (x : Bits X)
+    (miss : ∀ j, w (d j) ≠ k) : endpoint (bitStep w) d x k = x k := by
+  induction t generalizing x with
+  | zero => rfl
+  | succ t ih =>
+    rw [endpoint,ih (Fin.tail d) _ (fun j ↦ miss j.succ)]
+    simp [bitStep,Cube.flip,Ne.symm (miss 0)]
+
+/-- Ignore the hidden slots in each tuple. The visible tag is determined
+by the resulting list of words, even for inputs sharing the same label. -/
+theorem list_capacity (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (C : Bits X → ℕ → Finset X) (p : ℕ) (c : ℕ → Fin 3)
+    (w : I ↪ X) (i : Fin 3) (t : ℕ) :
+    ∃ B : Finset (Bits X × Finset (Bits X)), B.card ≤ listVolume s v C p ∧
+      ∀ x ∈ s, ∀ d : Fin t → I, (∀ j, d j ∈ freeSteps C p c w i x) →
+        (endpoint (bitStep w) d x, visible s v c p i x) ∈ B := by
+  let L := fun (z : Bits X) (j : Fin p) ↦
+    if i ≠ c j then possible s v C z j else ({[]} : Finset (Word X))
+  let code := fun (z : Bits X) (l : Fin p → Word X) ↦
+    (z, s.filter fun y ↦ ∀ j : Fin p, i ≠ c j → v y j = l j)
+  let E := fun z ↦ (Fintype.piFinset (L z)).image (code z)
+  refine ⟨univ.biUnion E, (card_biUnion_le).trans ?_, ?_⟩
+  · apply sum_le_sum
+    intro z _
+    apply card_image_le.trans
+    rw [Fintype.card_piFinset]
+    apply Finset.prod_le_prod
+    intro j _
+    unfold L
+    split
+    · exact le_max_right _ _
+    · rw [card_singleton]
+      exact le_max_left _ _
+  intro x hx d free
+  let z := endpoint (bitStep w) d x
+  let l := fun j : Fin p ↦ if i ≠ c j then v x j else []
+  refine mem_biUnion.mpr ⟨z, mem_univ _, mem_image.mpr ⟨l,Fintype.mem_piFinset.mpr ?_,?_⟩⟩
+  · intro j
+    by_cases vis : i ≠ c j
+    · simp only [l,L, ite_eq_left vis]
+      refine mem_image.mpr ⟨x,mem_filter.mpr ⟨hx,?_⟩,rfl⟩
+      intro k hk
+      apply step_avoids
+      intro m e
+      exact (mem_filter.mp (free m)).2 j j.isLt vis (e.symm ▸ hk)
+    · simp only [l,L,ite_eq_right vis,mem_singleton]
+  · refine Prod.ext rfl ?_
+    unfold code visible
+    dsimp only
+    apply filter_congr
+    intro y _
+    constructor
+    · intro a j hj vis
+      simpa only [l,ite_eq_left vis] using a ⟨j,hj⟩ vis
+    · intro a j vis
+      simpa only [l,ite_eq_left vis] using a j j.isLt vis
+
+/-- The signed lower bound follows for every coloring with enough
+free sites whenever the product of list sizes is too small. -/
+theorem list_splice {s : Finset (Bits X)} {v : Bits X → ℕ → Word X}
+    {c : ℕ → Fin 3} {w : Fin 3 → I ↪ X} {target : Bits X → Prop}
+    (bound : G.midpoint_bound s T p t r v c w target)
+    (C : Bits X → ℕ → Finset X) (m : ℕ)
+    (large : ∀ i, 16 * (s.filter fun x ↦ (freeSteps C p c (w i) i x).card < m).card ≤
+      3 * s.card)
+    (small : 16 * (listVolume s v C p : ℝ) * r < (s.card:ℝ) * ((m:ℝ)^t)^2) :
+    (s.card:ℝ)/4 * r^3 -
+      (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card *
+        (Fintype.card (Fin (2*t) → I):ℝ)^3 ≤
+          ∑ y, (if target y then (1:ℝ) else -1) *
+            (triples s v c p (change (t:=t) w) y).card := by
+  rcases bound with h | ⟨i,h⟩
+  · exact h
+  obtain ⟨B,vol,land⟩ := list_capacity s v C p c (w i) i t
+  let U := freeSteps C p c (w i) i
+  let D := s.filter fun x ↦ m ≤ (U x).card
+  have cover : 16 * (s \ D).card ≤ 3 * s.card := by
+    apply le_trans _ (large i)
+    apply Nat.mul_le_mul_left
+    apply card_le_card
+    intro x hx
+    obtain ⟨hx,miss⟩ := mem_sdiff.mp hx
+    exact mem_filter.mpr ⟨hx,lt_of_not_ge fun ge ↦ miss (mem_filter.mpr ⟨hx,ge⟩)⟩
+  have h' := h D U B m cover (fun _ hx ↦ (mem_filter.mp hx).2)
+    (fun x hx ↦ land x (mem_filter.mp hx).1)
+  exact (small.not_ge (h'.trans (by gcongr))).elim
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Color
+open Finset LightSites
+open scoped Classical
+variable {I J : Type} [Fintype I] [Fintype J]
+
+/-- Reweight monochromatic neighborhoods so that their expected
+contribution is one. -/
+def mark (i : Fin 3) (S : Finset J) (z : J → Fin 3) : ℝ :=
+  if ∀ j ∈ S, z j = i then 3 ^ S.card else 0
+
+/-- The inverse probability weight gives one unit of mass per coloring on average. -/
+theorem balance (i : Fin 3) (S : Finset J) :
+    ∑ z, mark i S z = (Fintype.card (J → Fin 3) : ℝ) := by
+  induction S using Finset.induction_on with
+  | empty => simp [mark]
+  | @insert j S hj ih =>
+    have off (z z' : J → Fin 3) (h : ∀ k, k ≠ j → z k = z' k) : mark i S z = mark i S z' := by
+      have eq : (∀ k ∈ S, z k = i) ↔ (∀ k ∈ S, z' k = i) :=
+        forall_congr' fun k ↦ forall_congr' fun hk ↦ by rw [h k (by rintro rfl; contradiction)]
+      simp only [mark,eq]
+    rw [← ih,← split_colors j i _ off, mul_sum]
+    apply sum_congr rfl
+    intro z _
+    simp only [mark,forall_mem_insert,card_insert_of_notMem hj,pow_succ,Fintype.card_fin]
+    split_ifs <;> first | ring1 | tauto
+
+/-- Disjoint supports give independent monochromatic events. -/
+theorem balance_pair (i : Fin 3) (S T : Finset J) (sep : Disjoint S T) :
+    ∑ z, (1 - mark i S z) * (1 - mark i T z) = 0 := by
+  have eq (z) : mark i S z * mark i T z = mark i (S ∪ T) z := by
+    simp only [mark,forall_mem_union,card_union_of_disjoint sep,pow_add]
+    split_ifs <;> first | ring1 | tauto
+  have e (z) : (1 - mark i S z) * (1 - mark i T z) =
+      1 - mark i S z - mark i T z + mark i (S ∪ T) z := by rw [← eq]; ring
+  simp_rw [e]
+  rw [sum_add_distrib,sum_sub_distrib,sum_sub_distrib,balance,balance,balance]
+  simp
+
+/-- Ignore high degree sites when centering. -/
+def centered (d : ℕ) (i : Fin 3) (S : Finset J) (z : J → Fin 3) : ℝ :=
+  if S.card ≤ d then 1 - mark i S z else 0
+
+/-- A centered contribution has magnitude at most three to the degree cutoff. -/
+theorem bounded (d : ℕ) (i : Fin 3) (S : Finset J) (z : J → Fin 3) :
+    |centered d i S z| ≤ 3^d := by
+  have one : (1:ℝ) ≤ 3^d := one_le_pow₀ (by norm_num)
+  unfold centered
+  split
+  · rename_i h
+    have : (3:ℝ)^S.card ≤ 3^d := by gcongr; norm_num
+    unfold mark
+    split <;> rw [abs_le] <;> constructor <;> linarith [show 0 < (3:ℝ)^S.card by positivity]
+  · simpa only [abs_zero] using (show (0:ℝ) ≤ 3^d by positivity)
+
+/-- Charge the covariance of two sites to the slots incident to both. -/
+theorem covariance (d : ℕ) (i : Fin 3) (S T : Finset J) :
+    ∑ z, centered d i S z * centered d i T z ≤
+      (Fintype.card (J → Fin 3) : ℝ) * (3^d)^2 *
+        ∑ j : J, (if j ∈ S then (1:ℝ) else 0) * (if j ∈ T then 1 else 0) := by
+  by_cases sep : Disjoint S T
+  · have h : ∑ z, centered d i S z * centered d i T z = 0 := by
+      by_cases a : S.card ≤ d
+      · by_cases b : T.card ≤ d
+        · simpa only [centered,ite_eq_left a,ite_eq_left b] using balance_pair i S T sep
+        · simp [centered,b]
+      · simp [centered,a]
+    rw [h]
+    positivity
+  obtain ⟨j,hj,hk⟩ := Finset.not_disjoint_iff.mp sep
+  have one : (1:ℝ) ≤
+      ∑ k : J, (if k ∈ S then (1:ℝ) else 0) * (if k ∈ T then 1 else 0) := by
+    simpa [hj,hk] using single_le_sum (s:=univ)
+      (f:=fun k ↦ (if k ∈ S then (1:ℝ) else 0) * (if k ∈ T then 1 else 0))
+      (fun _ _ ↦ by positivity) (mem_univ j)
+  apply le_trans _ (le_mul_of_one_le_right (by positivity) one)
+  rw [← card_univ,← nsmul_eq_mul,← sum_const]
+  apply sum_le_sum
+  intro z _
+  apply le_trans (le_abs_self _)
+  rw [abs_mul,_root_.sq]
+  exact mul_le_mul (bounded d i S z) (bounded d i T z) (abs_nonneg _) (by positivity)
+
+/-- Sum the covariances by charging a pair to a common slot. -/
+theorem variance (d : ℕ) (i : Fin 3) (S : I → Finset J) :
+    ∑ z, (∑ k : I, centered d i (S k) z)^2 ≤
+      (Fintype.card (J → Fin 3) : ℝ) * (3^d)^2 *
+        ∑ j : J, ((univ.filter fun k ↦ j ∈ S k).card:ℝ)^2 := by
+  have h := sum_le_sum (s:=univ) (fun k _ ↦ sum_le_sum (s:=univ)
+    (fun l _ ↦ covariance d i (S k) (S l)))
+  have rearrange {Z : Type} [Fintype Z] (f : I → I → Z → ℝ) :
+      (∑ k, ∑ l, ∑ z, f k l z) = ∑ z, ∑ k, ∑ l, f k l z := by
+    conv => rhs; rw [sum_comm]
+    exact sum_congr rfl fun k _ ↦ sum_comm
+  rw [rearrange] at h
+  have pack (f : I → I → J → ℝ) (a : ℝ) :
+      (∑ k, ∑ l, a * ∑ j, f k l j) = a * (∑ j, ∑ k, ∑ l, f k l j) := by
+    rw [← rearrange,mul_sum]
+    exact sum_congr rfl fun _ _ ↦ (mul_sum _ _ _).symm
+  rw [pack] at h
+  simpa only [_root_.sq,← mul_sum,← sum_mul,sum_boole] using h
+
+end Branching.ThreeReturns.Color
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Color
+open Finset
+open scoped Classical
+variable {I J : Type} [Fintype I] [Fintype J]
+
+/-- Sites whose incident slots all have the required color. -/
+def admitted (i : Fin 3) (S : I → Finset J) (z : J → Fin 3) : Finset I :=
+  univ.filter fun k ↦ ∀ j ∈ S k, z j = i
+
+/-- A missing contribution is paid for by degree or by a centered deviation. -/
+theorem missing (d : ℕ) (i : Fin 3) (S : I → Finset J) (z : J → Fin 3) :
+    (d:ℝ) * Fintype.card I ≤ (∑ k, ((S k).card:ℝ)) +
+      d * (∑ k, centered d i (S k) z) + d * 3^d * (admitted i S z).card := by
+  have h (k : I) (_ : k ∈ univ) : (d:ℝ) ≤ (S k).card + (d:ℝ)*centered d i (S k) z +
+      d * 3^d * (if ∀ j ∈ S k, z j = i then (1:ℝ) else 0) := by
+    by_cases light : (S k).card ≤ d
+    · have le : (3:ℝ)^(S k).card ≤ 3^d := by gcongr; norm_num
+      rw [centered,ite_eq_left light,mark]
+      split <;> nlinarith
+    · have h' : (d:ℝ) ≤ (S k).card := Nat.cast_le.mpr (le_of_not_ge light)
+      rw [centered,ite_eq_right light,mul_zero,add_zero]
+      exact le_add_of_le_of_nonneg h' (by positivity)
+  simpa only [admitted,sum_add_distrib,← mul_sum,sum_boole,sum_const,card_univ,
+    nsmul_eq_mul,mul_comm (Fintype.card I:ℝ)] using sum_le_sum h
+
+/-- Too few free sites forces high total degree or a large squared deviation. -/
+theorem thin {d m : ℕ} (i : Fin 3) (S : I → Finset J)
+    (dp : 0 < d) (range : 4 * (3:ℝ)^d * m ≤ Fintype.card I) (z : J → Fin 3) :
+    (if (admitted i S z).card < m then (1:ℝ) else 0) * (d * (Fintype.card I:ℝ)^2) ≤
+      4 * (Fintype.card I:ℝ) * (∑ k, ((S k).card:ℝ)) +
+        4 * d * (∑ k, centered d i (S k) z)^2 := by
+  split
+  · rename_i low
+    rw [one_mul]
+    have small : 4 * (3:ℝ)^d * (admitted i S z).card ≤ Fintype.card I :=
+      le_trans (by gcongr) range
+    by_cases too : d * (Fintype.card I:ℝ) ≤ 4 * (∑ k, ((S k).card:ℝ))
+    · apply le_add_of_le_of_nonneg _ (by positivity)
+      nlinarith only [mul_le_mul_of_nonneg_left too (Nat.cast_nonneg (α:=ℝ) (Fintype.card I))]
+    have many : (Fintype.card I:ℝ) ≤ 2 * (∑ k, centered d i (S k) z) := by
+      apply le_of_mul_le_mul_left _ (show (0:ℝ) < d by exact_mod_cast dp)
+      linarith only [too,missing d i S z,mul_le_mul_of_nonneg_left small (Nat.cast_nonneg d)]
+    apply le_add_of_nonneg_of_le (by positivity)
+    nlinarith only [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) many 2)
+      (Nat.cast_nonneg d)]
+  · rw [zero_mul]
+    positivity
+
+/-- Sum the deviation bound over colorings of one fixed support system. -/
+theorem bad_colors {d m : ℕ} (i : Fin 3) (S : I → Finset J)
+    (dp : 0 < d) (range : 4 * (3:ℝ)^d * m ≤ Fintype.card I) :
+    ((univ.filter fun z ↦ (admitted i S z).card < m).card:ℝ) * (d * (Fintype.card I:ℝ)^2) ≤
+      4 * Fintype.card (J → Fin 3) *
+        ((Fintype.card I:ℝ) * (∑ k, ((S k).card:ℝ)) +
+          d * (3^d)^2 * ∑ j, ((univ.filter fun k ↦ j ∈ S k).card:ℝ)^2) := by
+  have h := sum_le_sum (s:=univ) (fun z _ ↦ thin i S dp range z)
+  rw [← sum_mul,sum_boole,sum_add_distrib,sum_const,nsmul_eq_mul,card_univ,← mul_sum] at h
+  apply h.trans
+  linarith only [mul_le_mul_of_nonneg_left (variance d i S) (Nat.cast_nonneg (α:=ℝ) d)]
+
+end Branching.ThreeReturns.Color
+end
+
+noncomputable section
+namespace Branching.ThreeReturns.Color
+open Finset
+open scoped Classical
+variable {X I J : Type} [Fintype I] [Fintype J]
+
+/-- Slots that use the given coordinate of the pool. -/
+def incident (C : J → Finset X) (w : I ↪ X) (k : I) := univ.filter fun j ↦ w k ∈ C j
+
+/-- Restricting a support to an embedded pool cannot increase its power sum. -/
+theorem total (C : J → Finset X) (w : I ↪ X) {d : ℕ} :
+    (∑ j, ((univ.filter fun k ↦ j ∈ incident C w k).card:ℝ)^d) ≤
+      ∑ j, ((C j).card:ℝ)^d := by
+  apply sum_le_sum
+  intro j _
+  have sz : (univ.filter fun k ↦ j ∈ incident C w k).card ≤ (C j).card :=
+    card_le_card_of_injOn w (fun k hk ↦ (mem_filter.mp (mem_filter.mp hk).2).2) w.injective.injOn
+  exact pow_le_pow_left₀ (by positivity) (Nat.cast_le.mpr sz) d
+
+/-- Count the same incidences first by sites and then by slots. -/
+theorem count_incident (S : I → Finset J) :
+    ∑ k, ((S k).card:ℝ) = ∑ j, ((univ.filter fun k ↦ j ∈ S k).card:ℝ) := by
+  have h (k) : ((S k).card:ℝ) = ∑ j : J, if j ∈ S k then (1:ℝ) else 0 := by simp
+  simp_rw [h]
+  rw [sum_comm]
+  simp only [sum_boole]
+
+/-- The combination of first and second support moments used to choose a coloring. -/
+def price (n : ℕ) (C : J → Finset X) (d : ℕ) : ℝ :=
+  (n:ℝ) * ∑ j, ((C j).card:ℝ) + d * (3^d)^2 * ∑ j, ((C j).card:ℝ)^2
+
+/-- Upper bound on colorings leaving too few free sites at a given center. -/
+theorem rare {d m : ℕ} (i : Fin 3) (C : J → Finset X) (w : I ↪ X)
+    (dp : 0 < d) (range : 4 * (3:ℝ)^d * m ≤ Fintype.card I) :
+    (∑ z, if (admitted i (incident C w) z).card < m then (1:ℝ) else 0) *
+      (d * (Fintype.card I:ℝ)^2) ≤ 4 * Fintype.card (J → Fin 3) * price (Fintype.card I) C d := by
+  rw [sum_boole]
+  apply (bad_colors i (incident C w) dp range).trans
+  rw [price,count_incident]
+  have h := total C w (d:=1)
+  simp only [pow_one] at h
+  exact mul_le_mul_of_nonneg_left
+    (add_le_add (mul_le_mul_of_nonneg_left h (by positivity))
+      (mul_le_mul_of_nonneg_left (total C w (d:=2)) (by positivity))) (by positivity)
+
+/-- Choose one coloring that works simultaneously on almost all centers
+for each of the three pools, given the two average support bounds. -/
+theorem choose {d m : ℕ} {A : Type} (s : Finset A) (C : A → J → Finset X)
+    (w : Fin 3 → I ↪ X) (dp : 0 < d) (np : 0 < Fintype.card I)
+    (range : 4 * (3:ℝ)^d * m ≤ Fintype.card I)
+    (small : 64 * ∑ x ∈ s, price (Fintype.card I) (C x) d ≤
+      s.card * (d * (Fintype.card I:ℝ)^2)) :
+    ∃ z : J → Fin 3, ∀ i,
+      16 * (s.filter fun x ↦ (admitted i (incident (C x) (w i)) z).card < m).card ≤
+        3 * s.card := by
+  let loss (z : J → Fin 3) (i : Fin 3) :=
+    ((s.filter fun x ↦ (admitted i (incident (C x) (w i)) z).card < m).card:ℝ)
+  let a : ℝ := d * (Fintype.card I:ℝ)^2
+  have ha : 0 < a := by unfold a; positivity
+  have hi (i : Fin 3) : (∑ z, loss z i) * a ≤
+      4 * Fintype.card (J → Fin 3) * ∑ x ∈ s, price (Fintype.card I) (C x) d := by
+    unfold loss
+    simp_rw [← Finset.sum_boole]
+    rw [sum_comm,sum_mul,mul_sum]
+    exact sum_le_sum fun x _ ↦ rare i (C x) (w i) dp range
+  have all := sum_le_sum (s:=univ) (fun i _ ↦ hi i)
+  rw [← sum_mul,sum_comm,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul] at all
+  have comp : ∑ z, 16 * (∑ i, loss z i) ≤ ∑ _z : J → Fin 3, (3:ℝ)*s.card := by
+    rw [← mul_sum,sum_const,card_univ,nsmul_eq_mul]
+    apply le_of_mul_le_mul_right _ ha
+    change 64 * _ ≤ (s.card:ℝ) * a at small
+    push_cast at all
+    linarith only [all,mul_le_mul_of_nonneg_left small
+      (Nat.cast_nonneg (α:=ℝ) (Fintype.card (J → Fin 3)))]
+  by_contra! bad
+  apply comp.not_gt
+  apply sum_lt_sum_of_nonempty univ_nonempty
+  intro z _
+  obtain ⟨i,h⟩ := bad z
+  have less : (3:ℝ) * s.card < 16 * loss z i := by unfold loss; exact_mod_cast h
+  exact less.trans_le (mul_le_mul_of_nonneg_left
+    (single_le_sum (f:=loss z) (fun _ _ ↦ by unfold loss; positivity) (mem_univ i)) (by norm_num))
+
+end Branching.ThreeReturns.Color
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk
+open scoped Classical
+variable {X I Q : Type} [Fintype X] [Fintype I] {G : Graph X Q} {p t r T d m : ℕ}
+
+/-- Extend slot colors past the last slot, where their values do not matter. -/
+def extendColor (z : Fin p → Fin 3) (j : ℕ) := if hj : j < p then z ⟨j,hj⟩ else 0
+
+omit [Fintype X] in
+/-- The abstract incidence condition is exactly freedom of the corresponding walk step. -/
+theorem admitted_eq (C : Bits X → ℕ → Finset X) (z : Fin p → Fin 3)
+    (w : I ↪ X) (i : Fin 3) (x : Bits X) :
+    freeSteps C p (extendColor z) w i x =
+      Color.admitted i (Color.incident (fun j : Fin p ↦ C x j) w) z := by
+  ext k
+  simp only [freeSteps,Color.admitted,mem_filter,mem_univ,true_and]
+  constructor
+  · intro h j hj
+    have h' : i = extendColor z j := by
+      by_contra ne
+      exact h j j.isLt ne (mem_filter.mp hj).2
+    simpa [extendColor] using h'.symm
+  · intro h j hj ne mem
+    have h' := h ⟨j,hj⟩ (mem_filter.mpr ⟨mem_univ _,mem⟩)
+    exact ne (by simpa [extendColor,hj] using h'.symm)
+
+/-- Existence of a coloring with the required signed mass after
+the contribution of timely errors has been subtracted. -/
+def signedMass (G : Graph X Q) (s : Finset (Bits X)) (T p t r : ℕ)
+    (v : Bits X → ℕ → Word X) (w : Fin 3 → I ↪ X) (target : Bits X → Prop) : Prop :=
+    ∃ c, (s.card:ℝ)/4 * r^3 -
+      (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card *
+        (Fintype.card (Fin (2*t) → I):ℝ)^3 ≤
+          ∑ y, (if target y then (1:ℝ) else -1) *
+            (triples s v c p (change (t:=t) w) y).card
+
+/-- The finite list estimate, through the choice of coloring and the
+signed splice. The supports may be arbitrary, even for the same code. -/
+theorem colored_splice {s : Finset (Bits X)} {v : Bits X → ℕ → Word X}
+    {w : Fin 3 → I ↪ X} {target : Bits X → Prop}
+    (bound : ∀ c, G.midpoint_bound s T p t r v c w target)
+    (C : Bits X → ℕ → Finset X) (dp : 0 < d) (np : 0 < Fintype.card I)
+    (range : 4 * (3:ℝ)^d * m ≤ Fintype.card I)
+    (small : 64 * ∑ x ∈ s, Color.price (Fintype.card I) (fun j : Fin p ↦ C x j) d ≤
+      s.card * (d * (Fintype.card I:ℝ)^2))
+    (few : 16 * (listVolume s v C p : ℝ) * r < (s.card:ℝ) * ((m:ℝ)^t)^2) :
+    G.signedMass s T p t r v w target := by
+  unfold signedMass
+  obtain ⟨z,large⟩ := Color.choose s (fun x (j : Fin p) ↦ C x j) w dp np range small
+  refine ⟨extendColor z, list_splice (bound _) C m ?_ few⟩
+  simpa only [admitted_eq] using large
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk ClockEntropy
+open scoped Classical
+variable {N p T : ℕ} {Q I : Type} [Fintype I] {G : Graph (Fin N) Q}
+
+set_option maxHeartbeats 600000 in
+/-- From the covered inputs to a signed lower bound, for one group
+per slot. Neither an endpoint class nor a coloring is supplied. The
+two moment costs and the list volume are computed on that class. -/
+theorem endpoint_lists [Fintype Q] {s : Finset (W N)} (ne : s.Nonempty)
+    (cover : ∀ y ∈ s, G.Short T y) (hp : 0 < p) (target : W N → Prop)
+    (pos : ∀ y ∈ s, target y) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+    ∀ (w : Fin 3 → I ↪ Fin N) (d m t r : ℕ)
+      (C : W N → ℕ → Finset (Fin N)) (v : W N → ℕ → Word (Fin N)),
+    (∀ i k, i ≠ k → ∀ u b, w i u ≠ w k b) →
+    (v = P.word ∨ ∀ c, G.mixed P.domain v c (change (t:=t) w) G.source P.lengths P.endpoints) →
+    0 < d → 0 < Fintype.card I → 4 * (3:ℝ)^d * m ≤ Fintype.card I →
+    64 * ∑ x ∈ P.domain, Color.price (Fintype.card I) (fun j : Fin p ↦ C x j) d ≤
+      P.domain.card * (d * (Fintype.card I:ℝ)^2) →
+    16 * (listVolume P.domain v C p : ℝ) * r < (P.domain.card:ℝ) * ((m:ℝ)^t)^2 →
+    G.signedMass P.domain T p t r v w target := by
+  obtain ⟨P,sz,core⟩ := endpoint_multiplicity (I:=I) ne cover hp target pos
+  refine ⟨P,sz,?_⟩
+  intro w d m t r C v sep rel dp np wide cost vol
+  have bound (c) : G.midpoint_bound P.domain T p t r v c w target := by
+    rcases rel with h | h
+    · exact h.symm ▸ (core w c t r sep).1
+    · exact (core w c t r sep).2 v (h c)
+  exact colored_splice (d:=d) (m:=m) (v:=v) (G:=G) (w:=w) (s:=P.domain)
+    (p:=p) (t:=t) (r:=r) (T:=T) (target:=target) bound C dp np wide cost vol
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk ClockEntropy
+open scoped Classical
+variable {N p T : ℕ} {Q I : Type} [Fintype I] {G : Graph (Fin N) Q} {s : Finset (W N)}
+
+/-- The sum over the cube counts each distinct matching word only once,
+irrespective of how many walks realize it. -/
+def matchVolume {X : Type} [Fintype X] (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (p : ℕ) : ℕ :=
+  ∑ z : Bits X, ∏ j : Fin p, max 1
+    ((s.filter fun x ↦ Fits z (v x j)).image fun x ↦ v x j).card
+
+/-- On the support of a fitted word, matching the word is equivalent to agreeing on the support. -/
+theorem list_matches {X : Type} [Fintype X] (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (C : Bits X → ℕ → Finset X) (ok : ∀ x ∈ s, ∀ j < p, Fits x (v x j))
+    (supp : ∀ x ∈ s, ∀ j < p, ∀ k, k ∈ C x j ↔ k ∈ support (v x j)) :
+    listVolume s v C p = matchVolume s v p := by
+  unfold listVolume matchVolume
+  apply sum_congr rfl
+  intro z _
+  apply prod_congr rfl
+  intro j _
+  have same : (s.filter fun x ↦ ∀ k ∈ C x j, z k = x k) =
+      (s.filter fun x ↦ Fits z (v x j)) := by
+    apply filter_congr
+    intro x hx
+    have h := ok x hx j j.isLt
+    have e := supp x hx j j.isLt
+    exact ⟨fun agree ↦ transfer h (fun k hk ↦ agree k ((e k).mpr hk)),
+      fun hit k hk ↦ common h hit k ((e k).mp hk)⟩
+  unfold possible
+  rw [same]
+
+namespace Partition
+variable (P : Partition G s T p)
+
+/-- All sites tested by the chosen word in this slot, repetitions removed. -/
+def tested (x : W N) (j : ℕ) := (support (P.word x j)).toFinset
+
+/-- For the selected words, the list count equals the actual matching volume. -/
+theorem matching_volume : listVolume P.domain P.word P.tested p =
+    matchVolume P.domain P.word p := by
+  exact list_matches P.domain P.word P.tested P.fit
+    (fun _ _ _ _ _ ↦ List.mem_toFinset)
+
+/-- The common deadline and slot capacities bound both support moments at once. -/
+theorem moments {x : W N} (hx : x ∈ P.domain) (n d : ℕ) :
+    Color.price n (fun j : Fin p ↦ P.tested x j) d ≤
+      (n:ℝ)*T + d * (3^d)^2 * (((T+p-1)/p:ℕ):ℝ) * T := by
+  let f := fun j : Fin p ↦ ((P.tested x j).card:ℝ)
+  have le (j : Fin p) : (P.tested x j).card ≤ (P.word x j).length :=
+    (List.toFinset_card_le _).trans (by simp [support])
+  have cost : ∑ j, f j ≤ (T:ℝ) := by
+    have e := sum_le_sum (s:=univ) (fun j _ ↦ le j)
+    rw [Fin.sum_univ_eq_sum_range (fun j ↦ (P.word x j).length)] at e
+    unfold f
+    exact_mod_cast e.trans (P.total x hx)
+  have sqcost : ∑ j, f j ^ 2 ≤ (((T+p-1)/p:ℕ):ℝ) * T := by
+    apply le_trans _ (mul_le_mul_of_nonneg_left cost (by positivity))
+    rw [mul_sum]
+    apply sum_le_sum
+    intro j _
+    obtain ⟨a,ha,e⟩ := (slot_spec (P.valid _ hx) j (by rw [P.length];exact j.isLt)).2
+    rw [_root_.sq]
+    apply mul_le_mul_of_nonneg_right _ (by unfold f; positivity)
+    exact Nat.cast_le.mpr ((le j).trans (e.trans (P.limit a ha)))
+  rw [Color.price,mul_assoc ((d:ℝ) * (3^d)^2) (((T+p-1)/p:ℕ):ℝ) (T:ℝ)]
+  exact add_le_add (mul_le_mul_of_nonneg_left cost (by positivity))
+    (mul_le_mul_of_nonneg_left sqcost (by positivity))
+
+end Partition
+
+set_option maxHeartbeats 600000 in
+/-- A graph-level finite alternative in terms of its time, slot count and
+list volume. Once the partition is chosen, the only test on its words
+is the sum of products of the actual numbers of matching words. -/
+theorem word_splice [Fintype Q] (ne : s.Nonempty) (cover : ∀ y ∈ s, G.Short T y)
+    (hp : 0 < p) (target : W N → Prop) (pos : ∀ y ∈ s, target y) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+    ∀ (w : Fin 3 → I ↪ Fin N) (d m t r : ℕ),
+    (∀ i k, i ≠ k → ∀ u b, w i u ≠ w k b) →
+    0 < d → 0 < Fintype.card I → 4 * (3:ℝ)^d * m ≤ Fintype.card I →
+    64 * ((Fintype.card I:ℝ)*T + d * (3^d)^2 * (((T+p-1)/p:ℕ):ℝ) * T) ≤
+      d * (Fintype.card I:ℝ)^2 →
+    16 * (matchVolume P.domain P.word p : ℝ) * r <
+      (P.domain.card:ℝ) * ((m:ℝ)^t)^2 →
+    G.signedMass P.domain T p t r P.word w target := by
+  obtain ⟨P,sz,core⟩ := endpoint_lists (I:=I) ne cover hp target pos
+  refine ⟨P,sz,?_⟩
+  intro w d m t r sep dp np wide cost vol
+  rw [← P.matching_volume] at vol
+  refine core w d m t r P.tested P.word sep (Or.inl rfl) dp np wide ?_ vol
+  have avg := sum_le_sum (s:=P.domain) fun _ hx ↦ P.moments hx (Fintype.card I) d
+  rw [sum_const,nsmul_eq_mul] at avg
+  linarith only [avg,mul_le_mul_of_nonneg_left cost (Nat.cast_nonneg (α:=ℝ) P.domain.card)]
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk ClockEntropy
+open scoped Classical
+variable {X I Q : Type} [Fintype I] [Fintype X] {G : Graph X Q}
+  {p k T t r d m : ℕ}
+
+omit [Fintype X] in
+/-- Exactly one visible component per group suffices, even with
+repetitions of a group at nonconsecutive slots. -/
+theorem grouped_tag (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (g c : ℕ → ℕ) (a : ℕ → Fin 3)
+    (inside : ∀ j < p, g j < k) (onto : ∀ l < k, c l < p ∧ g (c l) = l)
+    (i : Fin 3) (x : Bits X) :
+    visible s (fun u ↦ v u ∘ g) (a ∘ g) p i x = visible s v a k i x := by
+  ext y
+  simp only [visible,mem_filter,Function.comp_apply]
+  apply and_congr_right
+  intro _
+  constructor
+  · intro h l hl
+    obtain ⟨j,eq⟩ := onto l hl
+    simpa only [eq] using h (c l) j
+  · intro h j hj
+    exact h (g j) (inside j hj)
+
+/-- The volume and both moments are charged to groups, while the
+mixed assignments must still be valid at every original slot. -/
+theorem group_splice {s : Finset (Bits X)} {v : Bits X → ℕ → Word X}
+    {w : Fin 3 → I ↪ X} {target : Bits X → Prop} {g : ℕ → ℕ}
+    (inside : ∀ j < p, g j < k) (onto : ∀ l < k, ∃ j < p, g j = l)
+    (bound : ∀ a, G.midpoint_bound s T p t r (fun x ↦ v x ∘ g) (a ∘ g) w target)
+    (C : Bits X → ℕ → Finset X) (dp : 0 < d) (np : 0 < Fintype.card I)
+    (range : 4 * (3:ℝ)^d * m ≤ Fintype.card I)
+    (small : 64 * ∑ x ∈ s, Color.price (Fintype.card I) (fun j : Fin k ↦ C x j) d ≤
+      s.card * (d * (Fintype.card I:ℝ)^2))
+    (few : 16 * (listVolume s v C k : ℝ) * r < (s.card:ℝ) * ((m:ℝ)^t)^2) :
+    G.signedMass s T p t r (fun x ↦ v x ∘ g) w target := by
+  obtain ⟨z,large⟩ := Color.choose s (fun x (j : Fin k) ↦ C x j) w dp np range small
+  let a := extendColor z
+  refine ⟨a ∘ g,?_⟩
+  rcases bound a with good | ⟨i,scarce⟩
+  · exact good
+  obtain ⟨B,vol,land⟩ := list_capacity s v C k a (w i) i t
+  let U := freeSteps C k a (w i) i
+  let D := s.filter fun x ↦ m ≤ (U x).card
+  have cover : 16 * (s \ D).card ≤ 3 * s.card := by
+    have many : 16 * (s.filter fun x ↦ (U x).card < m).card ≤ 3 * s.card := by
+      simpa only [U,a,admitted_eq] using large i
+    apply le_trans _ many
+    apply Nat.mul_le_mul_left
+    apply card_le_card
+    intro x hx
+    obtain ⟨hx,miss⟩ := mem_sdiff.mp hx
+    exact mem_filter.mpr ⟨hx,lt_of_not_ge fun ge ↦ miss (mem_filter.mpr ⟨hx,ge⟩)⟩
+  have rep : ∀ l, ∃ j, l < k → j < p ∧ g j = l := by
+    intro l
+    by_cases h : l < k
+    · obtain ⟨j,hj⟩ := onto l h
+      exact ⟨j, fun _ ↦ hj⟩
+    · exact ⟨0, fun hl ↦ (h hl).elim⟩
+  choose c hc using rep
+  have low := scarce D U B m cover (fun _ hx ↦ (mem_filter.mp hx).2) (by
+    intro x hx l hl
+    rw [grouped_tag s v g c a inside hc i x]
+    exact land x (mem_filter.mp hx).1 l hl)
+  exact (few.not_ge (low.trans (by gcongr))).elim
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk ClockEntropy
+open scoped Classical
+variable {N p T : ℕ} {Q I : Type} [Fintype I] {G : Graph (Fin N) Q}
+
+set_option maxHeartbeats 600000 in
+/-- The partition is independent of the subsequent grouping. A label
+is used once per group in every quantitative test. -/
+theorem endpoint_groups [Fintype Q] {s : Finset (W N)} (ne : s.Nonempty)
+    (cover : ∀ y ∈ s, G.Short T y) (hp : 0 < p) (target : W N → Prop)
+    (pos : ∀ y ∈ s, target y) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+    ∀ (w : Fin 3 → I ↪ Fin N) (d m t r k : ℕ)
+      (g : ℕ → ℕ) (C : W N → ℕ → Finset (Fin N)) (v : W N → ℕ → Word (Fin N)),
+    (∀ i l, i ≠ l → ∀ u b, w i u ≠ w l b) →
+    (∀ j < p, g j < k) → (∀ l < k, ∃ j < p, g j = l) →
+    (∀ a : ℕ → Fin 3, G.mixed P.domain (fun x ↦ v x ∘ g) (a ∘ g)
+      (change (t:=t) w) G.source P.lengths P.endpoints) →
+    0 < d → 0 < Fintype.card I → 4 * (3:ℝ)^d * m ≤ Fintype.card I →
+    64 * ∑ x ∈ P.domain, Color.price (Fintype.card I) (fun j : Fin k ↦ C x j) d ≤
+      P.domain.card * (d * (Fintype.card I:ℝ)^2) →
+    16 * (listVolume P.domain v C k : ℝ) * r < (P.domain.card:ℝ) * ((m:ℝ)^t)^2 →
+    G.signedMass P.domain T p t r (fun x ↦ v x ∘ g) w target := by
+  obtain ⟨P,sz,core⟩ := endpoint_multiplicity (I:=I) ne cover hp target pos
+  refine ⟨P,sz,?_⟩
+  intro w d m t r k g C v sep inside onto rel dp np wide cost vol
+  have bound (a : ℕ → Fin 3) := (core w (a ∘ g) t r sep).2 _ (rel a)
+  exact group_splice (v:=v) inside onto bound C dp np wide cost vol
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.OrderedCosts
+
+/-- The two sufficient widths cannot both be of order k^(3/2)
+if the common scale L grows. Only the upper bound on J is needed. -/
+theorem width {k L r b u J M C : ℝ}
+    (lp : 0 < L) (rp : 0 < r) (bp : 0 < b) (jp : 0 < J) (mp : 0 ≤ M)
+    (upper : J ≤ C*r^2) (first : r*b*L ≤ 1) (second : r*u*L ≤ 1) (wide : J ≤ u*M) :
+    k^6*L^4 ≤ C^2 * (max (k^2/(b*J)) M)^4 := by
+  let W := max (k^2/(b*J)) M
+  have lo : M ≤ W := le_max_right _ _
+  have wp := mp.trans lo
+  have cost : k^2 ≤ W * (b*J) := (div_le_iff₀ (by positivity)).mp (le_max_left _ _)
+  have initial : k^2*r*L ≤ W*J := by
+    calc
+      _ ≤ W * (b*J) * r * L := by gcongr
+      _ = W*J*(r*b*L) := by ring
+      _ ≤ W*J := mul_le_of_le_one_right (by positivity) first
+  have terminal : J*r*L ≤ W := by
+    calc
+      _ ≤ u*M*r*L := by gcongr
+      _ = M*(r*u*L) := by ring
+      _ ≤ M := mul_le_of_le_one_right mp second
+      _ ≤ W := lo
+  apply le_of_mul_le_mul_right _ (show 0 < r^4*J by positivity)
+  change _ ≤ C^2 * W^4 * _
+  calc
+    _ = (k^2*r*L)^3 * (J*r*L) := by ring
+    _ ≤ (W*J)^3 * W := by gcongr
+    _ = J^2 * (J*W^4) := by ring
+    _ ≤ (C*r^2)^2 * (J*W^4) := by gcongr
+    _ = _ := by ring
+
+end Branching.OrderedCosts
+end
+
+/-! ## Lifting entropy through the two independent masks -/
+
+noncomputable section
+namespace Branching.Program.ClockEntropy
+open Finset Real
+open scoped Classical
+variable {X Y : Type} {p : ℝ}
+
+/-- Retention only depends on the order of the trials through the order
+in which the selected sites are returned. -/
+theorem perm_E (p : ℝ) {a b : List X} (eq : a.Perm b) (f : List X → ℝ)
+    (inv : ∀ u v : List X, u.Perm v → f u = f v) : E p a f = E p b f := by
+  induction eq generalizing f with
+  | nil => rfl
+  | cons k h ih =>
+    rw [ec,ec,ih f inv,ih (fun u ↦ f (k::u)) (fun _ _ e ↦ inv _ _ (e.cons k))]
+  | swap k j l =>
+    have e : E p l (fun u ↦ f (j::k::u)) = E p l (fun u ↦ f (k::j::u)) :=
+      eqE _ _ (fun u _ ↦ inv _ _ (.swap k j u))
+    simp only [ec,e]
+    ring
+  | trans h k ih ik => exact (ih f inv).trans (ik f inv)
+
+/-- Couple the thinned list of a restriction to a thinned list of the
+full set. The full list may contain additional sites in any order. -/
+theorem compare_E (lo : 0 ≤ p) (hi : p ≤ 1) (w : X ↪ Y)
+    (a : List X) (b : List Y) (nd : a.Nodup) (sub : ∀ j ∈ a, w j ∈ b)
+    (f : List X → ℝ) (g : List Y → ℝ)
+    (inv : ∀ u v : List Y, u.Perm v → g u = g v)
+    (le : ∀ (u : List X) (v : List Y), (∀ j ∈ u, w j ∈ v) → f u ≤ g v) :
+    E p a f ≤ E p b g := by
+  induction a generalizing b f g with
+  | nil =>
+    rw [e0,← con p b (f [])]
+    exact monoE lo hi b fun v _ ↦ le [] v (by simp)
+  | cons k l ih =>
+    have member := sub k (by simp)
+    have sub' (j) (hj : j ∈ l) : w j ∈ b.erase (w k) := by
+      have ne : w j ≠ w k := by
+        intro e
+        exact (List.nodup_cons.mp nd).1 (w.injective e ▸ hj)
+      exact (List.mem_erase_of_ne ne).mpr (sub j (by simp [hj]))
+    rw [perm_E p (List.perm_cons_erase member) g inv,ec,ec]
+    obtain ⟨_,nd⟩ := List.nodup_cons.mp nd
+    refine add_le_add (mul_le_mul_of_nonneg_left (ih _ nd sub' _ _ inv le)
+        (by linarith)) (mul_le_mul_of_nonneg_left ?_ lo)
+    apply ih _ nd sub'
+    · exact fun _ _ e ↦ inv _ _ (e.cons _)
+    · intro u v h
+      apply le
+      intro i h'
+      rcases List.mem_cons.mp h' with rfl | hi
+      · exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (h i hi)
+
+end Branching.Program.ClockEntropy
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real History
+open scoped Classical
+variable {n p : ℕ} (M : Model n p) {A B : Finset (W n)} {U : Finset (Fin n)} {x : W n}
+    (ne : B.Nonempty) (sub : B ⊆ M.X) (fixed : ∀ y ∈ B, ∀ j, j ∉ U → y j = x j)
+
+/-- The sites selected in a restriction, in the ambient coordinate system. -/
+def embedSites (U : Finset (Fin n)) : Fin U.card ↪ Fin n :=
+  (indexSites U).toEmbedding.trans (Function.Embedding.subtype fun j ↦ j ∈ U)
+
+/-- The full cell contains a copy of the surviving cell of the restriction.
+The assertion holds with the original ranks and any mask containing
+the sampled sites of the restriction. -/
+theorem cell_lift (ba : B ⊆ A) (yy : W n) (hy : yy ∈ B)
+    (D : List (Fin U.card)) (D' : List (Fin n)) (I : List (Fin p))
+    (inc : ∀ j ∈ D, embedSites U j ∈ D') :
+    let R := M.restriction U x B ne sub fixed
+    bits (R.Y D I (restrictBits U yy)) ≤ bits (cell A (M.tag I) D' yy) := by
+  intro R
+  have yr : restrictBits U yy ∈ R.X := mem_image_of_mem _ hy
+  have pos : 0 < (R.Y D I (restrictBits U yy)).card :=
+    card_pos.mpr ⟨_,inside _ _ yr⟩
+  apply logb_le_logb_of_le (by norm_num : (1:ℝ)<2)
+    (by exact_mod_cast pos : (0:ℝ)<(R.Y D I (restrictBits U yy)).card)
+  apply Nat.cast_le.mpr
+  apply card_le_card_of_injOn (restore U x)
+  · intro z hz
+    obtain ⟨hz,labels,eq⟩ := (R.memY yr).mp hz
+    obtain ⟨u,hu,rfl⟩ := mem_image.mp hz
+    rw [restore_restriction (fixed _ hu)]
+    refine cell_iff.mpr ⟨ba hu,(M.tag_eq (sub hu) (sub hy) I).mpr ?_,?_⟩
+    · intro i hi
+      have h := labels i hi
+      change M.f i (restore U x (restrictBits U u)) = M.f i (restore U x (restrictBits U yy)) at h
+      rwa [restore_restriction (fixed _ hu),restore_restriction (fixed _ hy)] at h
+    intro k hk
+    by_cases mem : k ∈ U
+    · let j := (indexSites U).symm ⟨k,mem⟩
+      have e : (indexSites U j).val = k :=
+        congrArg Subtype.val ((indexSites U).apply_symm_apply ⟨k,mem⟩)
+      have h : embedSites U j = k := e
+      have out : j ∉ D := fun hj ↦ hk (h ▸ inc j hj)
+      have v := eq j out
+      simpa only [restrictBits,e] using v
+    exact (fixed u hu _ mem).trans (fixed yy hy _ mem).symm
+  · intro u _ v _ e
+    funext j
+    have a := congrFun e (indexSites U j).val
+    simpa [restore,(indexSites U j).property] using a
+
+/-- Fixed disclosure experiment on the original set of centers. -/
+def atMask (A : Finset (W n)) (s : ℝ) (D : List (Fin n)) (y : W n) :=
+  E (exp (-s)) (allL p) fun I ↦ bits (cell A (M.tag I) D y)
+
+/-- Transfer the cell comparison through the independent clocks of the labels. -/
+theorem lift_clock (ba : B ⊆ A) {s : ℝ} (hs : 0 ≤ s)
+    (D : List (Fin U.card)) (D' : List (Fin n))
+    (inc : ∀ j ∈ D, embedSites U j ∈ D') :
+    (M.restriction U x B ne sub fixed).clockH D s ≤ av B (M.atMask A s D') := by
+  let R := M.restriction U x B ne sub fixed
+  have inj : Set.InjOn (restrictBits U) B := by
+    intro y hy z hz e
+    rw [← restore_restriction (fixed _ hy),← restore_restriction (fixed _ hz),e]
+  change E _ _ (R.raw D) ≤ _
+  unfold raw
+  rw [eav]
+  unfold av
+  change (∑ y ∈ B.image (restrictBits U), _) / ((B.image (restrictBits U)).card:ℝ) ≤ _
+  rw [card_image_of_injOn inj,sum_image inj]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply sum_le_sum
+  intro y hy
+  exact monoE (exp_pos _).le (surv_le hs) _ (fun I _ ↦ M.cell_lift ne sub fixed ba y hy D D' I inc)
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real History LightSites
+open scoped Classical
+variable {n p : ℕ} (M : Model n p) {A B : Finset (W n)}
+    {U V F : Finset (Fin n)} {x : W n}
+    (ne : B.Nonempty) (sub : B ⊆ M.X) (fixed : ∀ y ∈ B, ∀ j, j ∉ U → y j = x j)
+    {s t : ℝ}
+
+/-- Expected log cell size when every site of V is sampled and only the
+sampled sites inside F are hidden. -/
+def secondMask (A : Finset (W n)) (s t : ℝ) (V F : Finset (Fin n)) (y : W n) :=
+  E t V.toList fun D ↦ M.atMask A s (D.filter fun k ↦ decide (k ∈ F)) y
+
+/-- Every realized cell contains its center and hence has nonnegative log size. -/
+theorem mask_nonneg (F V : Finset (Fin n)) (hy : x ∈ A) (hs : 0 ≤ s)
+    (lo : 0 ≤ t) (hi : t ≤ 1) : 0 ≤ M.secondMask A s t V F x := by
+  unfold secondMask atMask
+  rw [← con t V.toList 0]
+  apply monoE lo hi
+  intro D _
+  rw [← con _ (allL p) 0]
+  apply monoE (exp_pos _).le (surv_le hs)
+  intro I _
+  have b (d : List (Fin n)) : 1 ≤ (cell A (M.tag I) d x).card :=
+    card_pos.mpr ⟨x,inside _ _ hy⟩
+  exact Real.logb_nonneg (by norm_num) (by exact_mod_cast b _)
+
+/-- Thinning the larger mask leaves at least the entropy on the restricted coordinates. -/
+theorem lift_entropy (ba : B ⊆ A) (uf : U ⊆ F) (fv : F ⊆ V) (hs : 0 ≤ s)
+    (lo : 0 ≤ t) (hi : t ≤ 1) :
+    (M.restriction U x B ne sub fixed).H s t ≤ av B (M.secondMask A s t V F) := by
+  let R := M.restriction U x B ne sub fixed
+  let sel (D : List (Fin n)) := D.filter fun k ↦ decide (k ∈ F)
+  have main : R.H s t ≤ E t V.toList (fun D ↦ av B (M.atMask A s (sel D))) := by
+    apply compare_E lo hi (embedSites U) _ _ (nodup_toList _) (fun j _ ↦
+      mem_toList.mpr (fv (uf (indexSites U j).property)))
+    · intro u v same
+      apply av_eq
+      intro y _
+      apply eqE
+      intro I _
+      apply congrArg bits
+      ext z
+      have agree (j) : j ∈ sel u ↔ j ∈ sel v := by simp only [sel,List.mem_filter,same.mem_iff]
+      simp only [cell_iff,agree]
+    · intro D D' inc
+      apply M.lift_clock ne sub fixed ba hs
+      intro j hj
+      exact List.mem_filter.mpr ⟨inc j hj,decide_eq_true (uf (indexSites U j).property)⟩
+  exact main.trans_eq (eav _ _ _ _)
+
+/-- Averaging first within each adaptive fiber preserves the uniform mean. -/
+theorem fiber_average (F : Finset (Fin n)) (L : W n → Fin n → Prop) (f : W n → ℝ) :
+    av A (fun x ↦ av (LightSites.fiber M.X L F A x) f) = av A f := by
+  let z := agrees M.X L F
+  have eq (x) : cell A z (List.finRange n) x = LightSites.fiber M.X L F A x := by
+    ext y
+    simp only [cell_iff,LightSites.fiber,mem_filter,List.mem_finRange,
+      not_true_eq_false,IsEmpty.forall_iff,
+      implies_true,and_true]
+    apply and_congr_right
+    intro _
+    exact ⟨fun h ↦ (congrFun h y).mp (show z y y from fun _ _ ↦ rfl),fun h ↦ (agreements _ _ h).2⟩
+  have h := tower A z (List.finRange n) (fun _ ↦ f)
+  simpa only [eq] using h
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real History LightSites
+open scoped Classical
+variable {n p : ℕ} (M : Model n p) {A : Finset (W n)}
+    {V F : Finset (Fin n)} {s t : ℝ}
+
+/-- Average over the adaptive partition for one fixed first mask.
+The extra information that specifies the fiber can only lower entropy. -/
+theorem mask_average (L : W n → Fin n → Prop) (h b : ℝ)
+    (fv : F ⊆ V) (hs : 0 ≤ s) (lo : 0 < t) (hi : t ≤ 1)
+    (bound : ∀ x ∈ A, h * LightSites.loss M.X L F A x < (sites M.X L F x).card →
+      let U := sites M.X L F x
+      let B := LightSites.fiber M.X L F A x
+      ∃ (ne : B.Nonempty) (sub : B ⊆ M.X) (fixed : ∀ y ∈ B, ∀ j, j ∉ U → y j = x j),
+        0 < U.card ∧ b ≤ (M.restriction U x B ne sub fixed).F s t) :
+    (∑ x ∈ A, kept M.X L F A x h) * (t*b) ≤ ∑ x ∈ A, M.secondMask A s t V F x := by
+  by_cases ha : A.Nonempty
+  · have k : av A (fun x ↦ kept M.X L F A x h * (t*b)) ≤
+        av A (M.secondMask A s t V F) := by
+      rw [← M.fiber_average F L (M.secondMask A s t V F)]
+      apply av_le
+      intro x hx
+      unfold kept
+      split
+      · rw [zero_mul]
+        exact av_nonneg _ _ fun y hy ↦ M.mask_nonneg F V (mem_filter.mp hy).1 hs lo.le hi
+      rename_i hot
+      obtain ⟨ne,sub,fixed,dim,lower⟩ := bound x hx (lt_of_not_ge hot)
+      have uf : sites M.X L F x ⊆ F := filter_subset _ _
+      apply le_trans _ (M.lift_entropy ne sub fixed (filter_subset _ _) uf fv hs lo.le hi)
+      rw [Model.F,Model.size] at lower
+      simp only [restriction,card_univ,Fintype.card_fin] at lower
+      rw [← mul_assoc,mul_comm _ b]
+      exact (le_div_iff₀ (by positivity)).mp lower
+    rw [av,av,← sum_mul] at k
+    exact (div_le_div_iff_of_pos_right (by exact_mod_cast card_pos.mpr ha : (0:ℝ)<A.card)).mp k
+  · simp [not_nonempty_iff_eq_empty.mp ha]
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy
+open Finset LightSites
+open scoped Classical
+variable {X C : Type} [Fintype X] [Fintype C]
+
+/-- Restriction by independent uniform colors is Bernoulli retention.
+The equality holds for every real test function on the ordered list. -/
+theorem select_color (a : C) (D : List X) (nd : D.Nodup) (f : List X → ℝ) :
+    ∑ z : X → C, f (D.filter fun k ↦ decide (z k = a)) =
+      Fintype.card (X → C) * E (1/Fintype.card C) D f := by
+  let _ : Nonempty C := ⟨a⟩
+  induction D generalizing f with
+  | nil => simp [e0]
+  | cons k D ih =>
+    obtain ⟨out,nd⟩ := List.nodup_cons.mp nd
+    let cut (z : X → C) := D.filter fun j ↦ decide (z j = a)
+    let inc (z : X → C) := f (k :: cut z) - f (cut z)
+    have off (z z' : X → C) (h : ∀ j, j ≠ k → z j = z' j) : inc z = inc z' := by
+      have e : cut z = cut z' := by
+        apply List.filter_congr
+        intro j hj
+        rw [h j (by rintro rfl; contradiction)]
+      unfold inc
+      rw [e]
+    have part (z : X → C) : f ((k::D).filter fun j ↦ decide (z j = a)) =
+        f (cut z) + (if z k = a then inc z else 0) := by
+      by_cases e : z k = a
+      · simp [inc,cut,e]
+      · simp [cut,e]
+    rw [sum_congr rfl (fun z _ ↦ part z),sum_add_distrib,ec]
+    have f0 : ∑ z, f (cut z) = _ := ih nd f
+    have f1 : ∑ z, f (k :: cut z) = _ := ih nd (fun b ↦ f (k::b))
+    have eq := split_colors k a inc off
+    have eq' : (∑ z, if z k = a then inc z else 0) =
+        (∑ z, inc z) / Fintype.card C :=
+      (eq_div_iff (by positivity)).mpr (by rw [mul_comm];exact eq)
+    rw [eq',show ∑ z, inc z = (∑ z, f (k :: cut z)) - ∑ z, f (cut z) from sum_sub_distrib _ _,
+      f0,f1]
+    ring
+
+omit [Fintype X] in
+/-- Independent thinning of an ordered sample multiplies the two retention rates. -/
+theorem thin_twice (t q : ℝ) (D : List X) (f : List X → ℝ) :
+    E t D (fun d ↦ E q d f) = E (t*q) D f := by
+  induction D generalizing f with
+  | nil => rfl
+  | cons k D ih =>
+    simp only [ec,plus,times,ih]
+    ring
+
+/-- The final mask has the prescribed product law even though the
+intermediate fibers were chosen as a function of the exterior. -/
+theorem composite (a : C) (V : Finset X) (t : ℝ) (f : List X → ℝ) :
+    (∑ z : X → C, E t V.toList fun D ↦ f (D.filter fun k ↦ decide (k ∈ mask V a z))) =
+      Fintype.card (X → C) * E (t*(1/Fintype.card C)) V.toList f := by
+  rw [← liftSum,← thin_twice,← times]
+  apply eqE
+  intro D hd
+  rw [← select_color a D (hd.nodup (nodup_toList _))]
+  apply sum_congr rfl
+  intro z _
+  apply congrArg f
+  apply List.filter_congr
+  intro k hk
+  simp [mask,mem_toList.mp (hd.subset hk)]
+
+end Branching.Program.ClockEntropy
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real History LightSites
+open scoped Classical
+variable {n p : ℕ} (M : Model n p) {A : Finset (W n)}
+    {V : Finset (Fin n)} {s t : ℝ} {C : Type} [Fintype C]
+
+/-- Bits of uncertainty left after applying the original clocks and
+an ordinary product mask to the indicated subset of inputs. -/
+def retainedEntropy (A : Finset (W n)) (V : Finset (Fin n)) (s t : ℝ) :=
+  av A fun x ↦ E t V.toList fun D ↦ M.atMask A s D x
+
+/-- Sum over the first colors to recover product sampling at the final density. -/
+theorem second_total (c : C) (A : Finset (W n)) (V : Finset (Fin n)) (s t : ℝ) :
+    (∑ z : Fin n → C, ∑ x ∈ A, M.secondMask A s t V (mask V c z) x) =
+      Fintype.card (Fin n → C) * (∑ x ∈ A,
+        E (t*(1/Fintype.card C)) V.toList fun D ↦ M.atMask A s D x) := by
+  rw [sum_comm,mul_sum]
+  apply sum_congr rfl
+  intro x _
+  unfold secondMask
+  convert! composite c V t (fun D ↦ M.atMask A s D x) using 1 <;> congr!
+
+/-- Transfer the entropy of the retained restrictions back to the
+original set, under a product mask of density t divided by the number
+of colors. The final entropy does not reveal the adaptive partition. -/
+theorem original_mask (c : C) (ne : A.Nonempty) (hs : 0 ≤ s) (lo : 0 < t) (hi : t ≤ 1)
+    (L : W n → Fin n → Prop) (h b : ℝ) (bp : 0 ≤ b)
+    (mass : enough M.X A L V c h)
+    (bound : ∀ (F : Finset (Fin n)) (x : W n), x ∈ A →
+      h * LightSites.loss M.X L F A x < (sites M.X L F x).card →
+      let U := sites M.X L F x
+      let B := LightSites.fiber M.X L F A x
+      ∃ (ne : B.Nonempty) (sub : B ⊆ M.X) (fixed : ∀ y ∈ B, ∀ j, j ∉ U → y j = x j),
+        0 < U.card ∧ b ≤ (M.restriction U x B ne sub fixed).F s t) :
+    ((55/256:ℝ) * V.card / Fintype.card C - (4+h) * gap A) * (t*b) ≤
+      M.retainedEntropy A V s (t*(1/Fintype.card C)) := by
+  let _ : Nonempty C := ⟨c⟩
+  have agg := sum_le_sum (s:=univ) fun (z : Fin n → C) _ ↦
+    M.mask_average L h b (show mask V c z ⊆ V from filter_subset _ _) hs lo hi (bound _)
+  rw [← sum_mul,M.second_total] at agg
+  have cost := mul_le_mul_of_nonneg_right (sub_le_iff_le_add.mpr mass)
+    (show 0 ≤ t*b by positivity)
+  have ap : (0:ℝ) < A.card := by exact_mod_cast card_pos.mpr ne
+  unfold retainedEntropy av
+  rw [le_div_iff₀ ap]
+  apply le_of_mul_le_mul_left _ (show (0:ℝ) < Fintype.card (Fin n → C) by positivity)
+  apply le_trans _ agg
+  refine le_trans (b:=((55/256:ℝ) * A.card * V.card * share (Fin n) C -
+      (4+h) * Fintype.card (Fin n → C) * A.card * gap A) * (t*b)) ?_ ?_
+  · have val : share (Fin n) C = (Fintype.card (Fin n → C):ℝ) / Fintype.card C := by
+      unfold share
+      congr!
+    rw [val]
+    exact le_of_eq (by ring)
+  · convert! cost using 1 <;> congr!
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ClockEntropy LightSites Protection Real
+open scoped Classical
+variable {N p T : ℕ} {Q C : Type} [Fintype C] {G : Graph (Fin N) Q}
+
+/-- From timely walks to the entropy retained by the original mask,
+simultaneously for all large subsets. The selected sites, exterior
+bits and adaptive fibers are absent from the final experiment. -/
+theorem endpoint_mask [Fintype Q] {s : Finset (W N)} (ne : s.Nonempty)
+    (cover : ∀ x ∈ s, G.Short T x) (hp : 0 < p) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+      let M := P.model univ P.nonempty (Subset.refl _)
+      ∀ (V : Finset (Fin N)) (_ : C) (b : ℕ) (a d y u : ℝ),
+        Window d y → 0 < u → a+32*y/d^4 ≤ 0 → 64*b ≤ Fintype.card C →
+        32 * (∑ x ∈ P.domain,
+          (V.filter (fun i ↦ ¬ certified P.domain (M.lightAt (y/u)) b x i)).card) ≤
+          P.domain.card * V.card →
+        ∀ A ⊆ P.domain, A.Nonempty → P.domain.card ≤ 8 * A.card →
+          let t := exp (a+32*y/d^4)
+          let e := exp (-(4*y*(1+8192*d)))
+          ((55/256:ℝ)*V.card/Fintype.card C - (4+Model.price a) * gap A) * (t*e) ≤
+            M.retainedEntropy A V u (t*(1/Fintype.card C)) := by
+  obtain ⟨P,sz,core⟩ := endpoint_slices (C:=C) ne cover hp
+  refine ⟨P,sz,?_⟩
+  intro M V c b a d y u win up room cb few A sub hn big t e
+  have h := core V c b a d y u win up room cb few A sub hn big
+  exact M.original_mask c hn up.le (exp_pos _) (exp_le_one_iff.mpr room)
+    (M.lightAt (y/u)) (Model.price a) e (exp_pos _).le h.1 h.2
+
+end Branching.Program.Witness.Graph
 end

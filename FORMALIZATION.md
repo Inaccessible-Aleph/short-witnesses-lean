@@ -1,6 +1,6 @@
 # Short witnesses and state prediction
 
-The [complete index](results/main/declarations.tsv) gives the defining module and exact name for each of 430 statements in the 316-module development. Row numbers below count data rows from one. The [reading list](results/main/current.tsv) has 358 entries. The 72 [earlier results](results/main/earlier.tsv) include auxiliary two-color and column estimates reused by the present proofs. All three lists refer to the same sources and are checked in one run.
+The [complete index](results/main/declarations.tsv) gives the defining module and exact name for each of 476 statements in the 316-module development. Row numbers below count data rows from one. The [reading list](results/main/current.tsv) has 404 entries. The 72 [earlier results](results/main/earlier.tsv) include auxiliary two-color and column estimates reused by the present proofs. All three lists refer to the same sources and are checked in one run.
 
 ## What the supplement proves
 
@@ -10,6 +10,8 @@ The [complete index](results/main/declarations.tsv) gives the defining module an
 | Corollaries 1–2 | Fixed linear budgets, conversion to vertex counts, ordinary strong read-once, and the existential quota per coordinate. |
 | Corollary 3 | Individual and joint exceptional fractions at the two-color cutoff, including every allowed D. |
 | Theorem 2 and Corollaries 4–5 | Finite state advantage, asymptotic inversion, seeded prediction, weighted selection and the finite mutual information inequality. |
+| Theorem 3 | Finite tagged midpoint bound with the original deadline and the per-slot merger test. The proof includes coloring, the list count and the signed splice for arbitrary groups. The asymptotic comparison remains on paper. |
+| Theorem 4 | Exterior restriction, controlled deficit, light-tail entropy, averaging over the fibers, and the original product mask. Repair and the simultaneous return argument remain paper proofs. |
 | Proposition 6 and the subsequent formula | The graph, exact query count, per-support bias and exponentially accurate conditional volume, with one graph for every admissible radius. |
 | Section 10 | The sufficient condition for a common light restriction is a paper result. The addressing example following it is also a paper result. It imposes no target or error condition. |
 
@@ -57,6 +59,49 @@ The last 32 entries in the index extend the fixed-time argument. Row numbers ref
 | 426–430 | `selected_subset` through `bad_disclosure` instantiate the charges for actual visible words of the partition. A scarce choice forces a strict upper bound on the adjusted entropy summed over injections into the given pool. |
 
 **Open formal steps.** It remains to average over the random coloring and compatible pool masks, bound the mean extra literal charge and exclude the scarce alternative. A complete graph proof also needs the identification of the splice sign with the quartic third difference and the final numerical comparison. The ordered-certificate estimate (E16) in the technical appendix and Proposition 8 have paper proofs only. No declaration in this library derives the larger rates of Theorem 1 from the graph.
+
+### Tagged midpoints, local certificates and the scope of the inequalities
+
+Rows 431–476 belong to [WitnessCovers](lean/WitnessCovers.lean). The first 430 rows retain their type fingerprints. A location in the index names a mathematical argument, and may refer to only one of its steps.
+
+| Data rows | Meaning |
+| --- | --- |
+| 431–432 | For a family of involutions and arbitrary finite tags, count ordered strings ending in a set of state–tag pairs. Squaring their number and splitting a reversible walk gives the upper bound in Theorem 3. All strings in a start-dependent set of free directions give the lower bound. |
+| 433–440 | For a common endpoint partition, local reachability of the mixed assignments suffices to concatenate a walk with the original capacities. The signed comparison subtracts **distinct** timely errors. The finite alternative is stated below. |
+| 441 | For a slot and fixed perturbations, a coarsening preserves local reachability exactly when it separates the conflicting pairs of old codes. |
+| 442–451 | A comparison weight of mean at most one bounds the cost of predicting the actual bit from its exterior. Conditional on inclusion of a site, the other sites in its certificate are still sampled independently at the original rate. These estimates give a lower bound on the mean number of sites safe at both bit values. |
+| 452–458 | The sites in an adaptive cylinder depend only on exterior data. Double counting its full volume proves the mean deficit inequality for each fixed first mask. The deletion of expensive fibers uses that same deficit. |
+| 459–465 | Restriction restores the exterior bits, retains the ranks of the ordered labels and deletes the fixed literals. The initial deficit now involves the free dimension alone. Each retained fiber satisfies the light-tail estimate at the requested density. |
+| 466–467 | The finite restriction theorem and its application to a common class obtained from the original timely walks. |
+| 468–469 | Finite absorption of the first-window cost and positive drift in (B10) and (D19) of the technical appendix. The hypotheses of these algebraic implications still require the analytic argument. |
+| 470–472 | From slot supports to a common coloring, a product bound on visible lists and the signed splice. For the canonical words only the slot capacities, total time and matching list sizes are used. |
+| 473 | Nonconsecutive slots can be grouped. Each slot must satisfy its own local reachability condition. List volume and both cost sums count each group once. |
+| 474 | A polynomial inequality giving the obstruction for the two widths in Section 47 of the technical appendix. |
+| 475–476 | Aggregate over the random fibers, remove the extra observations, and identify the resulting product mask on the original set. The graph statement supplies the partition. |
+
+**Theorem 3.** The declaration `Branching.Program.Witness.Graph.endpoint_multiplicity` begins with a nonempty set of positive inputs, each with a timely walk. With any positive number of slots it selects a common class of size at least the given size divided by the number of vertices raised to the slot count. The class is fixed before choosing any disjoint pools, coloring, walk length or return threshold. The conclusion applies to its actual words and to any codes satisfying the per-slot reachability test. Codes use the word type as an alphabet. A group code can be repeated at its constituent slots with a common color.
+
+For a fixed coloring, either the signed count reaches the stated lower bound or a single pool satisfies the following test. If at least 13/16 of the centers have at least $m$ directions whose length-$t$ strings all land in a set $B$ of tagged midpoints, then $|\Omega|m^{2t}\le16|B|r$ for return threshold $r$. The tag used in Lean is the set of centers sharing the visible tuple. Copies of a tuple have exactly the same tag. This is the finite content of the proof by reversal. Rows 470–473 carry the argument from matching lists to the signed count. `colored_splice` counts the list tuples at each midpoint after suppressing hidden slots. An empty list contributes a factor of one to the upper bound. To find a common coloring, discard sites touching more than $h$ slots and weight the remaining monochromatic events by $3^{d_v}$. Distinct sites with disjoint incident slots have covariance zero. Charging the other pairs to shared slots bounds the variance by $3^{2h}\sum_j|C_j|^2$. The resulting constants differ from the direct bounded differences proof in the article.
+
+`endpoint_lists` starts with timely walks and allows arbitrary supports and any per-slot labels that preserve the mixed-point test for each coloring. `word_splice` specializes to the original selected words and supplies the moment bounds. For pool size $n>0$, maximum slot capacity $M=\lceil T/p\rceil$, total list volume $V=2^{N+A_0}$, degree cutoff $h>0$, number $m$ of free directions, midpoint time $t$ and integral return threshold $r$, its three numerical tests are
+
+$$4\cdot 3^h m \le n,\quad 64(nT+h\,9^h MT)\le hn^2,\quad 16Vr<|\Omega|m^{2t}.$$
+
+The conclusion is a signed sum at least $|\Omega|r^3/4-E n^{6t}$, where $E$ counts distinct timely errors. The costs above are computed from the chosen slot class, under the same graph hypotheses as in the paper. There is no input specifying a favorable coloring or fixing the slots of the timely walks. A single partition works for all pool embeddings of the given index type. For arbitrary nonempty groups, `endpoint_groups` pulls a code and a color back to each constituent slot. The group map is onto, so equality on the visible slots is equivalent to equality on the visible groups. The support costs and tuple counts therefore use one entry per group. Its local hypothesis tests the mixed assignment separately at each slot, for the selected perturbations and all group colorings. Both the grouped and ungrouped statements use an integer threshold $r$ on the number of successful strings. The asymptotic elimination of these parameters and the quartic upper bound for the signed average remain paper arguments.
+
+**Two widths in the appendix.** `Branching.OrderedCosts.width` uses $r,b,J,L>0$, $M\ge0$, $J\le Cr^2$, $rbL,r uL\le 1$ and $J\le uM$. It proves $k^6 L^4\le C^2\max\{k^2/(bJ),M\}^4$. Here $u$ is the appendix parameter $\lambda$. The result explains one limitation of the current proof. It leaves open the entropy cost for other choices of experiment.
+
+**Theorem 4.** `Branching.Program.Witness.Graph.endpoint_slices` uses the same quantifier order. It counts the number of slot certificates containing a site after repetitions within each slot have been removed. On a pool with at least 31/32 of pairs admitting short certificates, take **any** nonempty subclass of relative size at least 1/8. A first mask is one color class of a uniformly random coloring, with at least $64b_0$ colors. The mean retained size is at least $55/256$ times the mean mask size minus $(4+h)$ times the subclass deficit in nats, where $h=8/(e^a\ln2)$. At every retained fiber the reindexed model has normalized entropy at least $\exp(-4y(1+8192d))$ at clock time $s$ and log density $a+32y/d^4$. The parameter $d$ here is the small window parameter in the entropy proof. The input deficit is a separate parameter. The proof checks $d_v\le y/s$, which follows from $d_v\le l$ in the application. The equality case at the fiber deficit cutoff is discarded. The individual certificates may read the tested site.
+
+The graph theorem `endpoint_mask` continues to the original product experiment. Write $A$ for the subclass, $q=1/|C|$ for a uniform color class, $\theta=\exp(a+32y/d^4)$, $\beta=\exp(-4y(1+8192d))$, and $\Delta_A^{\rm nat}=\ln(2^N/|A|)$. The expected log cell size in bits on $A$, hiding coordinates of the pool with probability $q\theta$ and independently disclosing the original labels at time $s$, is at least
+
+$$
+\theta\beta\left(\frac{55}{256}|V|q-(4+h)\Delta_A^{\rm nat}\right).
+$$
+
+Here $V$ is the pool of coordinates. The proof lifts each cell by restoring all fixed bits. Averaging over the adaptive fibers removes those extra observations. Sampling with a uniform color and then thinning gives the product law even for a test that depends on the order of the surviving coordinates. The pointwise transfer uses that the entropy test itself is invariant under a permutation of coordinates. No disclosure of the first mask or of a chosen fiber appears in the conclusion.
+
+The article uses binomial truncation, repairs a random disclosure and applies three-way cancellation. This assembly, the general grouped lightness result, the parity example and the final asymptotic lower bounds still rely on paper proofs. The two new results are necessary conditions on fast graphs. The general pure exponent $2/3$ remains open.
 
 ### Exact early fraction
 
@@ -222,4 +267,4 @@ The [finite regression](results/bjs/finite_cases.json) checks all 3,035 field ve
 
 ## Reading the replay
 
-The [main report](evidence/kernel-main.log) covers the 316 modules imported by [WitnessCovers](lean/WitnessCovers.lean). Its 61 dependency checks follow the proof bodies, including elimination of the exceptional column average, the full deterministic volume formula, the lazy return and trace-matrix estimates, and the finite selector inequality. See the separate [companion report](evidence/kernel-bjs.log) and [combined report](evidence/kernel-all.log) for the 25 additional dependencies and the twelve graph applications. The two libraries share 13 modules. Thus the combined run reads 383 library files and one application object. The [combined index counts](evidence/summary.json) exclude those twelve applications.
+The [main report](evidence/kernel-main.log) covers the 316 modules imported by [WitnessCovers](lean/WitnessCovers.lean). Its 81 dependency checks follow the proof bodies, including elimination of the exceptional column average, the full deterministic volume formula, the lazy return and trace-matrix estimates, the finite selector inequality, and the signed bound for original and grouped lists, and the lift from light restrictions to the original mask. See the separate [companion report](evidence/kernel-bjs.log) and [combined report](evidence/kernel-all.log) for the 25 additional dependencies and the twelve graph applications. The two libraries share 13 modules. Thus the combined run reads 383 library files and one application object. The [combined index counts](evidence/summary.json) exclude those twelve applications.

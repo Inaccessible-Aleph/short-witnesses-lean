@@ -104,7 +104,10 @@ Let \(R_D=D/(S+d+2)\) and \(G=\ln R_D\). For integer
        \frac{N G^{2/3}}{(\ln G)^{2/3+\varepsilon}}\right)
  \qquad (R_D\to\infty).
 \]
-A shorter proof gives \(\Omega(N\sqrt G)\). The stronger rate uses
+If each input matches only \(2^{O(S+1)}\) different test words
+between any two vertices within the deadline, we obtain
+\(\Omega(NG)\) by counting walks at their midpoints.
+A short proof for arbitrary graphs gives \(\Omega(N\sqrt G)\). The stronger rate uses
 a separate technical appendix on the conditional entropy of ordered
 certificates. Every fixed linear deadline forces \(S+d+2=\Omega(D)\).
 In polynomial-size exact families, for any fixed \(0<\alpha<1\) and
@@ -188,6 +191,29 @@ set and the target.
 \end{enumerate}
 \end{theorem}
 
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{.25\linewidth}p{.26\linewidth}p{.43\linewidth}@{}}
+\toprule
+Deadline result & Entropy input & Scope of verification\\
+\midrule
+\(T\le KN\), fixed \(K\) & Two-color disclosure &
+Lean proves \(S+d+2=\Omega_K(D)\).\\[2pt]
+\(T=\Omega(N\sqrt G)\) & Section~\ref{errproof} &
+A paper proof with finite components in Lean.\\[2pt]
+Rate~\eqref{near} & TA Theorem~1(i) &
+The entropy theorem and its use here have paper proofs.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+Each row permits up to \(2^{N-D}\) early errors for any integer
+\(1\le D\le N\). The last two use \(G=\ln R_D\to\infty\).
+The full graph bound in Lean is
+\(\Omega(N\sqrt G/\ln G)\), as detailed in Section~\ref{interval}.
+
 Only one witness per covered positive needs to meet the deadline,
 even if the program eventually accepts every input. The budget
 permits one early error at \(\eta=1\) and none at \(\eta>1\).
@@ -196,13 +222,40 @@ Two timely paths can exceed the deadline after splicing. We first
 prescribe capacities summing to \(T\) and fix the boundary vertices.
 Next we color the slots so that three independent perturbations of a
 common input can each preserve two colors. Agreement in pairs lets
-us eliminate the labels by three differences. A moment bound on
+us eliminate the labels by three differences. The perturbed
+inputs must belong to the class. The center can lie outside it,
+where its spliced path still counts against the same error budget. A moment bound on
 the remaining rows gives the contradiction. Only the second step
 uses an entropy estimate. Section~\ref{errproof} proves the estimate
 for (i) and (ii) in this paper. For (iii) we use Theorem~1 of the
 accompanying technical appendix, \emph{Conditional Entropy of
 Ordered Certificates}, denoted by TA below. Sections~\ref{returns}
 and~\ref{splice} give the specialization and inversion, respectively.
+
+\pp{What a faster graph would have to do}
+There is a different obstruction to short witnesses. At fixed
+slot endpoints, how many of the test words used on covered inputs
+can match \emph{one} assignment? Suppose that on each assignment
+and between each pair of vertices there are at most \(2^{O(S+1)}\)
+such words. Then \(T=\Omega(N\ln R_D)\) under the same error
+budget. Theorem~\ref{multiplicity} proves a tradeoff valid for
+arbitrary graphs. It even allows words to share a label whenever
+the two ways of exchanging bits between their inputs preserve
+reachability. Counting two walks that meet in the middle gives
+the tradeoff without the entropy theorem. A unique accepting walk
+need not bound the number of matching words on one of its segments.
+
+\pp{Local information about the witnesses}
+Count how many slots read a given site. If \(T=o(NG)\), then
+even recognizing a low count must be hard. For a suitable choice
+of the number of slots, a constant fraction of the input--site
+pairs in one pool have low count but certifying that fact
+requires \(R_D^{1-o(1)}\) bits. The certificates may use the
+promise of the fixed endpoints and may inspect the site itself.
+Theorem~\ref{locality} proves this by leaving a random set of
+coordinates undecided and selecting a large light subset using
+only the exterior. Neither structural obstruction yet excludes
+all graphs at the pure \(NG^{2/3}\) scale.
 
 The threshold in part~(ii) is uniform in \(D\). For example,
 \(D=\fl{N^\theta}\) and \(S+d=O(\log N)\) give
@@ -457,7 +510,7 @@ Two scans fit Corollary~\ref{thmb} at \(K=2\) and exceed the reread
 allowance. Conversely the reread rule allows arbitrarily many tests
 of one auxiliary bit. These examples compare restrictions on walks.
 
-Xiao~\cite{xiao} studies distinct reread addresses in uniform
+Xiao~\cite[Sections~5--6 and~8]{xiao} studies distinct reread addresses in uniform
 nondeterministic logspace. For superlogarithmic, sublinear scales
 satisfying length rescaling hypotheses, different constant factors
 give strict hierarchies. At linear scale a plateau would reach
@@ -538,7 +591,8 @@ unrestricted choice of a path for each input.
 The BSSV rows give pointwise guarantees on \(N=3n-1\) bits. All
 other rows concern uniform input. Use \(S\ge1\) and \(R\to\infty\), or \(R_\delta\to\infty\)
 for advantage \(\delta\).
-The precision row for~\cite{kernel} is derived below.}
+Appendix~\ref{transferdetails} gives the layer conversion and
+the small-advantage calculation for~\cite{kernel}.}
 \label{baselines}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
@@ -555,36 +609,6 @@ Corollary~\ref{rand} & Width, advantage \(\delta\) & \((3/50-o(1))\log R_\delta\
 \bottomrule
 \end{tabular*}
 \end{table}
-
-\pp{Accounting for the clock}
-The last row holds also for width \(2^S\) at each layer.
-If \(T>N\log N\) the bound is immediate. Otherwise tagging states by their layer adds
-at most \(3\log N\) bits including rounding. Put
-\(w=S+\log(2/\delta)\ge1\). Since \(\log N=\log R_\delta+\log w\),
-\[
- \log R_\delta-\log\frac{N}{w+3\log N}
- \le \log(7+3\log R_\delta)=o(\log R_\delta).
-\]
-This holds for every seed. The finite inequality in
-Theorem~\ref{thma} still charges the layer tags.
-
-\phantomsection\label{precisiontransfer}\pp{Small advantage in the earlier bound}
-We derive the row for Theorem~10 of~\cite{kernel} for arbitrary
-\(0<\delta\le1\).
-In the notation of~\cite{kernel} the data length is \(n=N-2q\ge\beta N\).
-Increasing the space allowance to \(s=\ce{S+\log(2/\delta)}\)
-still leaves \(s=o(n)\) and \(v=\log(n/s)=\log R_\delta+O_c(1)\).
-With \(0<\alpha<1/9\) fixed and \(k=\ce{\alpha v}\), suppose
-\(T\le\alpha nv\). The first estimate of~\cite[Theorem~10, (18)]{kernel} bounds absolute
-correlation by \(2^{-\Omega(n2^{-9k}/k^{74})}\). Indeed
-\[
- \frac{n2^{-9k}}{s\,k^{74}}
-   =\Omega_\alpha\!\left(\frac{2^{(1-9\alpha)v}}{v^{74}}\right)
-   \longrightarrow\infty .
-\]
-As \(\log(1/\delta)\le s\), the correlation is \(o(\delta)\).
-Taking each fixed \(\alpha\) first gives the asserted coefficient.
-Already \(c=5\) gives \(1/15>3/50\) on that family.
 
 \pp{What is specific to the quartic}
 The use of two colors and separate simulations follows
@@ -1036,9 +1060,10 @@ Equation~\eqref{slack} gives
  \frac{1+\Delta_A\ln2}{ne^{-Z}}=\exp(-\omega(P)).
 \]
 This gives normalized entropy at least \(e^{-O(P)}\).
-Its independent disclosure has precisely the law of \(I'\). Raise
-the retention probability to \(e^{-Z}\) by monotonicity of entropy
-divided by retention, then divide by \(\ln2\) to get bits.
+Its independent disclosure has precisely the law of \(I'\).
+At \(\tau=e^{-Z}=t/(2n)\), monotonicity of entropy divided by
+retention gives at least \(t e^{-CP}/(2\ln 2)\) bits for some
+absolute \(C\).
 The same fixed-size calculation proves~\eqref{retained}. No
 subsequent estimate in the argument requires \(K^2=o(G)\).
 
@@ -1234,6 +1259,15 @@ For \(K\le G\) it follows that
 Take the power \(2/3\) and use \(T/N>K-1\). When \(K>G\), the definition of the test budget alone gives the required estimate. This proves~\eqref{near}. The factor depending on
 \(\ln G\) cannot be removed by taking \(\varepsilon\) to zero.
 
+Keeping the slowly varying factor gives the more precise rate
+\[
+ T\ge \frac{N(G/\ln G)^{2/3}}
+             {\exp\!\big(O((\ln\ln G)^{1/3}\ln\ln\ln G)\big)}.
+\]
+Indeed for \(K\le G\) one can majorize every logarithm in (A0)
+by the corresponding logarithm of \(G\) up to an absolute factor
+before raising to the power \(2/3\).
+
 \pp{A limit of the last estimate}
 For any fixed matrix \(M\) the probability in~\eqref{rowmoment}
 is at least \((\sum_{j=0,\,j\ {\rm even}}^{2t}\binom nj)^{-1}\).
@@ -1269,6 +1303,340 @@ fails, then \(S+d+2\le D/U_a\), giving \(R_D\ge U_a\)
 in contradiction to part~(ii) of the theorem.
 Condition and sum over the family. The threshold is uniform in
 the graphs, their deadlines and \(D\). No independence is needed.
+\end{proof}
+
+
+\subsection{How many words can match the same input?}\label{lists}
+
+When two \(t\)-step walks meet carrying the same visible labels
+from their starting points, reversing the second completes a
+\(2t\)-step return. The gain depends on how many labels can occur
+at a single midpoint. This argument needs neither an entropy
+estimate nor an order on the labels.
+
+Use the endpoint class \(\Omega\), capacities and pools of
+Section~\ref{returns}, allowing any number \(p\ge1\) of slots.
+In particular \(\Delta\le d+Sp\). Write \(S_j\) for the set of inputs that can
+go between the two endpoints of slot \(j\) within its capacity.
+We have \(\Omega\subseteq\bigcap_j S_j\subseteq\{\tau\le T\}\).
+Group the slots in any fixed way. Give group \(g\) a label \(L_g\)
+on \(\Omega\), subject to the following rule. If two points of \(\Omega\) with
+the same group label agree off two pools, exchanging their bits in one of those
+pools must give two points of \(S_j\) for every slot \(j\) of the
+group. Only the reachability of these mixed points matters. For
+example, the tuple of chosen words works, but a predicate that is
+always true between the endpoints can use a constant label.
+
+For a fixed group there is an exact test for coarsening an existing
+label. Join two old classes if some pair of their inputs produces a
+forbidden mixed point for a slot of the group. This assumes the old classes already obey the rule. A map on the old
+labels is admissible exactly when it is a proper coloring of this
+graph. A forbidden pair must receive different colors, and this
+exhausts the conditions on a merged class. In particular an admissible
+merge can only shorten the lists below if the supports stay fixed.
+
+At \(x\in\Omega\) choose a set \(C_g(x)\) of positions. At a
+midpoint \(z\) allow every label in the list
+\[
+ \mathcal L_g(z)=
+ \{L_g(x):x\in\Omega,\quad x|_{C_g(x)}=z|_{C_g(x)}\}.
+\]
+These sets of positions need not determine the label. Smaller
+sets give more possible moves at the cost of longer lists.
+For \(X\) uniform on \(\Omega\), define
+\begin{equation}\label{listcost}
+ \begin{gathered}
+ H=1+\frac1n\E\sum_g |C_g(X)|,\qquad
+ Q=\frac1{n^2}\E\sum_g |C_g(X)|^2,\\
+ A=\log\left(2^{-N}\sum_{z\in\{0,1\}^N}
+                \prod_g\max\{1,|\mathcal L_g(z)|\}\right).
+ \end{gathered}
+\end{equation}
+The product bound permits independent choices of labels even when
+no input realizes the tuple. The average is over the entire cube.
+
+\begin{theorem}[Multiplicity at intermediate vertices]\label{multiplicity}
+Under the hypotheses of Theorem~\ref{time}(ii), there is an absolute
+constant \(C\) such that every such choice satisfies
+\[
+ \min\left\{\ln\frac{D}{1+\Delta+A},\ \ln\frac1Q\right\}\le C H,
+\]
+where the second entry is \(+\infty\) if \(Q=0\).
+In particular let \(p=\fl{\sqrt{R_D}}\) and let \(a_j(z)\) count
+the distinct words selected on \(\Omega\) for slot \(j\) that
+match \(z\). Put
+\[
+ A_0=\log\E_z\prod_{j=1}^p\max\{1,a_j(z)\}.
+\]
+If \(K=o(G)\) as \(G\to\infty\), then
+\(A_0\ge D\exp(-O(K))\).
+For fixed \(\eta>0\) and \(0<\sigma\le1\), if
+\(A_0\le D\exp(-\eta G^\sigma)\), then
+\(T=\Omega_{\eta,\sigma}(NG^\sigma)\) for large \(G\).
+\end{theorem}
+\begin{proof}
+Suppose the minimum \(J\) divided by \(H\) tends to infinity.
+In this proof choose \(t=\ce{De^{-J/4}}\), retaining the original
+slots. Then \(D\ge e^J\), \(\Delta+A=o(t)\),
+\(t/n\le18e^{-J/4}\) and \(Ht=o(D)\).
+
+\pp{Free coordinates}
+Color the groups independently with three colors. For pool \(i\)
+call a coordinate free at \(x\) if every group using it in
+\(C_g(x)\) has color \(i\). By Markov's inequality, on at least
+\(7/8\) of the points both sums in~\eqref{listcost} are at most
+\(16nH\) and \(16n^2Q\), respectively. Fix such a point. If
+\(d_v\) groups use \(v\), the expected number of free coordinates
+in pool \(i\) is
+\[
+ \sum_{v\in W_i}3^{-d_v}\ge n3^{-16H}.
+\]
+Changing one color alters the count by at most \(|C_g(x)|\).
+The conditional variance argument of Section~\ref{returns} bounds
+the variance by \(16n^2Q\). Hence the probability of having fewer
+than \(\lambda n\) free coordinates, for
+\(\lambda=3^{-16H}/2\), is at most \(16Q/\lambda^2=o(1)\).
+Fix a coloring for which at least \(13/16\) of the points meet all
+three lower bounds.
+
+\pp{Count at the midpoint}
+Let \(f_i\) be the tuple of labels of groups of colors other than
+\(i\). For any \(B\subseteq\Omega\) and any set \(E\) of pairs
+of a midpoint and a visible tuple, write \(M_i(B,E)\) for the
+number of starts in \(B\) and ordered \(t\)-step strings in \(W_i\)
+ending in \(E\), carrying the start's tuple. Then
+\begin{equation}\label{route}
+ M_i(B,E)^2\le |E|\sum_{x\in B}
+ \#\{\text{\(2t\)-step strings from \(x\) back to \(B\)
+ with the same \(f_i\)}\}.
+\end{equation}
+Indeed square the arrival counts at each pair and apply
+Cauchy--Schwarz. Two arrivals at that pair determine the concatenated
+walk, and its start and ordered string recover both arrivals by
+splitting at \(t\). The argument allows repetitions and unrestricted
+intermediate points.
+
+Set \(\gamma=\lambda^{2t}e^{-t}\). Suppose at least a quarter
+of the points have return probability below \(\gamma\) in one
+fixed pool, for returns to \(\Omega\) with the same \(f_i\).
+Intersect this set with the points meeting all three free-coordinate
+bounds. The intersection \(B\) has size at least \(|\Omega|/16\). Take \(E\) to consist of all
+\(z\) with every visible component chosen from \(\mathcal L_g(z)\).
+By~\eqref{listcost}, \(|E|\le2^{N+A}\). Starting at \(x\in B\), all strings drawn
+from the free coordinates of \(x\) end in this set. Thus
+\[
+ |B|^2(\lambda n)^{2t}
+ \le M_i(B,E)^2
+ \le 2^{N+A}|B|\gamma n^{2t}.
+\]
+This would imply \(t\le(\Delta+A+4)\ln2=o(t)\).
+
+\pp{Return to the graph}
+The three pools therefore succeed simultaneously on at least a
+quarter of the centers. In~\eqref{splicelow} use agreement of
+the two relevant neighbors on each group label. These neighbors
+agree outside their two pools. One mixed point is the center, so
+each original slot can be traversed within its own capacity.
+A fresh walk can be used for each slot. Assigning signs to the
+tuples of each color gives exactly the three factors of
+Section~\ref{splice}. The resulting lower bound is
+\(\exp(-O(Ht))\), because \(\Delta=o(t)\) and \(Ht=o(D)\).
+The upper bound from~\eqref{rowmoment} is
+\(\exp(-\Omega(tJ))\), a contradiction.
+
+For the last assertion take one group per slot, its chosen word as
+label and its tested positions as \(C_g(x)\). Then \(A=A_0\),
+\(H\le 1+9K\) and \(Q\le MT/n^2=O(K^2 e^{-G/2})\).
+If \(K=o(G)\), the second term in the minimum exceeds
+\(CH\), so \(1+\Delta+A_0\ge D e^{-CH}\). Now
+\((1+\Delta)/D=O(e^{-G/2})\), proving the necessary lower bound
+on \(A_0\). For \(K\le G\), the endpoint estimate
+\((1+\Delta)/D=O(e^{-G/2})\) gives \(J=\Omega_{\eta,\sigma}(G^\sigma)\).
+The first assertion yields the claim. For \(K>G\) it follows
+from the definition of \(K\).
+\end{proof}
+
+\pp{An application and its boundary}
+If every pair of vertices on every fixed input admits at most
+\(2^{O(S+1)}\) different matching test words within the slot
+budget, then \(A_0=O(p(S+1))=O(De^{-G/2})\).
+Thus \(T=\Omega(N\ln R_D)\). This includes acyclic programs in
+which the number of consistent paths between any two vertices is
+polynomial in the graph size, as in the strong fewness condition of
+\cite[Definition~5]{ae}. Paths with the same test word contribute
+only once. For a deterministic program even with cycles, choose
+first arrivals within the fixed slots. On each input there is only
+one matching first-arrival word per slot. If a selected word had
+an earlier visit, truncating there would already work for its
+original input.
+
+\pp{One complete walk can conceal many matching words}
+Consider even parity, solely to compare graph conditions. Let
+\(p\) be a growing power of two, \(m=2p^2\), \(N=mp/2\).
+Process \(p/2\) disjoint blocks of length \(m\), retaining the parity
+so far. In the first slot of each pair scan the block and store
+its weight \(h\). In the second guess \(h\) distinct increasing
+indices, test their bits for one, and pad to length \(m\) by
+reading a fixed bit in this block. Forget the indices and the weight
+at the block boundary. There is exactly one successful guess
+sequence on each block. Counters and the last guessed index
+use polynomially many vertices. Set \(D=N,d=1,S=p-3\), valid for
+large \(p\), so the rule in~\eqref{scales} gives exactly \(p\) slots.
+
+A largest endpoint class has every weight equal to \(m/2\), since
+this maximizes every binomial coefficient and has even total parity.
+For each second slot every subset of that size occurs. At a uniform
+\(z\), the expected number of these subsets testing all ones is
+\(\binom{m}{m/2}2^{-m/2}\). Padding does not invalidate any such
+word if the padded bit is one of the selected indices. Keeping just
+these subsets loses a factor of two. Independence across blocks
+gives \(A_0=\Omega(N)\). Nevertheless one may label each pair by
+its entire block and use that block as its support. Then \(A=0\),
+\(H=O(1)\) and \(Q=O(1/p)\). The example illustrates a gain from
+grouping on a genuine endpoint class. It makes no assertion about
+the quartic.
+
+\subsection{How hard is it to recognize a light coordinate?}\label{guards}
+
+A site can have low load on almost all inputs without this being
+easy to check. For a property at \(x\in\Omega\), a certificate
+on \(\Omega\) is a set of bits whose values at \(x\) imply that
+property throughout \(\Omega\). It may include the site in question.
+
+Use \(r\) groups as in Section~\ref{lists}. Require the labels to
+be ordered, with \(C_g(x)\) the support of the ordered certificate
+of its class as in Section~\ref{nbp}. That certificate need only
+exclude later classes. A certificate of low load must exclude
+every point of high load at the site. Set
+\(d_v(x)=|\{g:v\in C_g(x)\}|\) and keep \(Q\) from~\eqref{listcost}.
+There is no restriction on the list sizes.
+
+\begin{theorem}[Certifying low load]\label{locality}
+Assume the hypotheses of Theorem~\ref{time}(ii). Let \(b_0\ge1\)
+be an integer and \(l\ge0\). Suppose in each pool at least
+\(31/32\) of the pairs \((x,v)\in\Omega\times W_i\) admit a
+certificate of size at most \(b_0\) for \(d_v(x)\le l\). Then
+\begin{equation}\label{guardbound}
+ \min\left\{\ln\frac{D}{b_0(1+\Delta+r)},\ \ln\frac1Q\right\}
+        \le C(1+l)
+\end{equation}
+for an absolute \(C\), with the convention of Theorem~\ref{multiplicity}.
+\end{theorem}
+
+\pp{Consequence for the original words}
+Take one group per slot. If \(p=\fl{\sqrt{R_D/b_0}}\) and
+\(l=1024K\), the hypothesis gives
+\(T=\Omega(N\ln(R_D/b_0))\) as \(R_D/b_0\to\infty\).
+Indeed \(1+\Delta+p\le p(S+d+2)\), and \(Q=O(K^2/p)\) by the
+slot capacities. If \(K=o(\ln(R_D/b_0))\), both entries in
+the minimum would exceed every fixed multiple of \(K\).
+
+Now suppose \(K=o(G)\) along a sequence of graphs. Choose
+\(p=\fl{\exp(\sqrt{KG})}\) and
+\(b_0=\fl{R_D\exp(-2\sqrt{KG})}\). The same estimates put both
+entries above any fixed multiple of \(K\) eventually. In some
+pool more than \(1/32\) of the pairs therefore lack such a
+certificate. At most \(9/1024\) have \(d_v(x)>1024K\), since
+\(\sum_v d_v(x)\le T\le9Kn\). Thus on at least \(1/64\) of the
+pairs the load is low, yet certifying this on the endpoint class
+requires more than \(b_0=R_D^{1-o(1)}\) bits. This conclusion
+holds for every choice of the word orders.
+
+\begin{proof}
+Call the minimum \(J\) and suppose \(J/(1+l)\to\infty\).
+Take \(t=\ce{(D/b_0)e^{-J/2}}\), \(q=1/(64b_0),\ m=nq\). Then
+\[
+ t\ge e^{J/2}(1+\Delta+r),\qquad
+ t/m=O(e^{-J/2}),\qquad Q\le e^{-J}.
+\]
+We prove~\eqref{retained} with \(\beta=\exp(-O(1+l))\)
+by generating the hidden coordinates in two stages.
+
+\pp{First choose a larger set}
+Fix a pool \(W\), a subset \(A\subseteq\Omega\) of relative size
+at least \(1/8\), and \(X\) uniform on \(A\). Independently draw
+a set \(F\subseteq W\) by keeping each site with probability
+\(q\), independently across sites. At a site \(v\in F\), call a value \(e\) safe if every point of \(\Omega\)
+agreeing with \(X\) off \(F\) and having bit \(e\) at \(v\)
+has load at most \(l\) there. A missing value is safe by convention.
+Given \(F,X_{F^c}\), let \(U\subseteq F\) consist of the sites
+where both values are safe.
+
+Let \(a\) count the sites of \(F\) where the actual value is safe
+and \(u=|U|\). At least \(3/4\) of the pairs in \(A\times W\) have a
+short certificate. Fix one for each such pair. Conditional on
+\(v\in F\), the chance of meeting another one of its bits is at most
+\(b_0q=1/64\). Consequently \(\E a\ge(3/4)(63/64)m\).
+
+To handle certificates reading the site itself, we charge the
+advantage of guessing a bit from its exterior. At a site with
+one safe value, give the bit weight \(4/3\) for that value and
+\(2/3\) otherwise. With two safe values use weight one and
+with none use \(2/3\). For fixed \(F\) let \(Z\) be the product
+over \(F\). Under fair input bits its mean is at most one,
+by first fixing the exterior. The inequality \(\ln w\ge1-1/w\)
+gives
+\[
+ 3a-2|F|-u\le4\ln Z.
+\]
+Jensen on \(A\) gives \(\E[\ln Z\mid F]\le\Delta_A\ln 2\),
+where \(\Delta_A=N-\log|A|\le\Delta+3\). Therefore
+\[
+ \E u\ge(3\cdot\tfrac34\cdot\tfrac{63}{64}-2)m-4\Delta_A\ln2
+         \ge m/8
+\]
+eventually. Only the mean size will be needed.
+
+\pp{Condition without paying for the set}
+Now expose \(X_{F\setminus U}\). On each resulting fiber \(B\)
+the source is uniform and every site of \(U\) has load at most
+\(l\) throughout \(B\). Writing \(u=|U|\) and
+\(\delta_B=u-\log|B|\), we have \(\E\delta_B\le\Delta_A\).
+Indeed, once \(F,X_{F^c}\) are given, \(U\) is fixed and the
+additional exposure costs at most \(|F|-u\) bits. For each \(F\),
+\[
+ \log|A|\le N-|F|+\E[|F|-u+\log|B|\mid F].
+\]
+Thus the bound on the mean deficit even holds conditionally on
+\(F\). Here \(m=\E|F|\) is used only after averaging.
+
+Fix \(\xi=2^{-24}\), \(y=\max\{l\ln3,2^{20}/\xi^4\}\) and
+\(\theta=t/(2m)\), so \(\xi^4y\ge2^{20}\) and \(y/\ln3\ge l\).
+Call a fiber good if \(8\delta_B<u\theta e^{-32y/\xi^4}\).
+The deficit bound controls the total number of sites lost on the other fibers, since
+\[
+ \E[u\ind_{\{\text{fiber is bad}\}}]\le
+          8\Delta_A e^{32y/\xi^4}/\theta=o(m).
+\]
+Delete fixed literals on the good fibers. The light-tail estimate
+\eqref{light} with \(s_*=\ln3\), \(a=\ln\theta-32y/\xi^4\),
+and monotonicity give normalized entropy at least \(e^{-5y}\)
+at retention \(\theta\).
+
+\pp{Return to the original mask}
+Draw a mask of density \(\theta\) on \(F\) and disclose the
+labels \(I'\) independently as in Section~\ref{returns}.
+Conditioning further on the fiber can only decrease the mean
+remaining entropy. On good fibers this leaves at least
+\(u\theta e^{-5y}\) bits on average over these two draws.
+Thus before the additional conditioning the average is at least
+\(c t e^{-5y}\). The composite mask on \(W\) has independent
+coordinates of retention \(q\theta=t/(2n)\), independently of
+\(X,I'\). Given that mask, the first selection gives no further
+information about the source. Binomial truncation costs at most
+two bits as in Section~\ref{returns}, proving~\eqref{retained}.
+
+For the repair, give a change of group \(g\) cost \(|C_g(x)|\)
+at the fixed center \(x\). Distance to the bad sets then has
+variance at most \(\sum_g |C_g(x)|^2\) and vanishes with probability
+at least \(1/8\) on the bad centers. Averaging its mean over that
+set \(A\) costs at most \(8n\sqrt Q\), by Cauchy--Schwarz and
+\(|A|\ge|\Omega|/8\). The repair uses only \(X,I'\), before the
+hidden set is drawn. The cost in Section~\ref{returns} is therefore
+at most \(\Delta_A+2r+24t\sqrt Q=o(\beta t)\).
+The three returns and the mixing rule give a signed lower
+bound \(\exp(-O((1+l)t))\), since \((1+l)t=o(D)\). This
+contradicts~\eqref{rowmoment} as \(\ln(n/t)\ge J/2-O(1)\).
 \end{proof}
 
 \section{Prediction without a visit table}\label{query}
@@ -2300,11 +2668,16 @@ at least \(a^2|Z|/4\) by Cauchy--Schwarz on \(Z\), and at most
 Sample \(2048j\) columns uniformly without replacement from \(Z\).
 The expected fraction of masks positive on the entire sample is at most
 \(128\cdot2^{-64j}+(3/4)^{2048j}\le 2^{-32j}\).
-Averaging the chosen row bits forces the corresponding trace
-tests to vanish. Expanding their joint indicator over masks and
-averaging the sampled columns kills every mask negative on a
-sampled column. This bounds the signed mean from above even with
-a Boolean factor depending on the chosen sets and all outside bits.
+With the sampled column set \(B\) and all outside bits fixed,
+write the row coefficients as \(M_Bz_B+\alpha\). Averaging the
+row bits imposes their vanishing. Expanding the indicator and
+averaging the column bits gives
+\[
+ 2^{-64j}\!\!\sum_{\omega:\omega^\top M_B=0}(-1)^{\omega\cdot\alpha}.
+\]
+This is at most the fraction of masks positive on the entire
+sample, even after multiplication by a factor in \(\{0,1\}\)
+depending on the chosen sets and the outside bits.
 
 \subsection{Prediction and reproduction}\label{predrepro}
 The sum of the absolute differences of joint counts is \(2^N A_T\).
@@ -2331,7 +2704,7 @@ The manifest pins Mathlib for Lean 4.34.1. The command compiles
 the sources, checks declaration types, defining modules and
 dependencies, and replays the proofs in the kernel. The permitted
 axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-The numerical implication in Section~\ref{prior} assumes
+The numerical implication in Appendix~\ref{transferdetails} assumes
 the correlation bound of~\cite[Theorem~10]{kernel}. External results,
 priority, comparisons of degrees, the parity example and the use of
 BSSV and the prime number theorem in Appendix~\ref{quadratic} are
@@ -2344,10 +2717,8 @@ residual entropy bound for every nonempty subclass and pool
 meeting the density condition. A separate dichotomy gives either
 the signed splice lower bound for one coloring or a pool with
 many bad centers on which every common bad class has small
-mean log cell size. This uses disjoint pools, the same coloring
-space and \(2t\) flips with replacement. Lean also checks the
-distance estimate, the fixed-size variance estimate, three
-Cauchy--Schwarz steps and the row moment, including the sum over
+mean log cell size. This uses disjoint pools and \(2t\) flips with replacement. Lean checks distance, fixed-size variance,
+three Cauchy--Schwarz steps and the row moment summed over
 successive groups of independent rows.
 
 For a mask chosen from the input, Lean charges the choice, the
@@ -2358,6 +2729,18 @@ two logarithmic factors. Averaging the disclosure costs to exclude
 the bad alternative, reducing the signed average to the difference
 experiment, and combining the scales remain paper proofs. Neither
 TA nor the full three-color time bound is formalized.
+
+For Theorem~\ref{multiplicity}, Lean checks local reachability
+and~\eqref{route}. The two support moments and list volume give a
+coloring and the signed lower bound, counting each group once.
+For the original words in Theorem~\ref{locality}, Lean lifts
+the entropy on each light fiber to the original product mask.
+It uses nats for deficit, bits for~\eqref{light} and discards
+equality at the cutoff. Certifying \(d_v\le l\) suffices since
+\(l\le y/s_*\). Repair and the asymptotic conclusions remain
+paper proofs. In TA, Lean checks the two algebraic absorptions
+and the width obstruction of Section~47.
+
 Other checks cover
 the load calculation in~\eqref{profile}, the light-tail estimate
 \eqref{light}, the selector information inequality~\eqref{selectorbits}
@@ -2742,6 +3125,43 @@ even though their restrictions may differ. As \(yt=o(D)\),
 the lower bound \(\exp(-O(yt))\) contradicts the row moment.
 \end{proof}
 
+\pp{A test on a single fiber}
+Here is a variant that permits merging before coloring and
+recertifying after restriction. Fix groups and labels as in
+Section~\ref{lists}, at most \(p\) in number. Retain the scales
+and the conditions on \(c,\xi,y\) in Proposition~\ref{lightsection}.
+For every pool and every \(A\subseteq\Omega\) of relative size at
+least \(1/8\), suppose we can find \(U\) of size \(u\ge ne^{-cy}\)
+in that pool and a nonempty \(B\subseteq A\) constant off \(U\).
+On \(B\) allow a new ordered label for each group determining its
+old label. For uniform \(X\in B\) let \(m_g(X)\) count the literals
+of its new certificate on \(U\), with no repeats. Let \(L\) be
+the load at an independent uniform site of \(U\). It suffices that,
+for a fixed \(\kappa>0\),
+\[
+ 16(u-\log |B|)\le t e^{-32y/\xi^4},\qquad
+ \Pr[L>y/\ln3]\le e^{-16y},\qquad
+ \E\sum_g m_g(X)^2\le u^2 e^{-2\kappa G}.
+\]
+Under these conditions the same contradiction follows.
+
+Indeed define bad sets with the original labels. On a fiber
+selected from the bad centers, use~\eqref{light} for the new ones.
+For each fixed \(x\), measure distance to a bad disclosure by
+charging \(m_g(x)\) for changing group \(g\). The variance of
+this distance is at most \(\sum_g m_g(x)^2\), by exposing the
+independent indicators. Its probability of vanishing is at least
+\(1/8\), so its mean is at most \((8\sum_g m_g(x)^2)^{1/2}\).
+Average over \(x\) and use Cauchy--Schwarz. Choose the repair
+before drawing the hidden coordinates. The expected extra cost
+in Lemma~\ref{cert}, beyond the deficit and \(2p\) bits, is at
+most \(3\sqrt8\,t e^{-\kappa G}=o(te^{-6y})\).
+Agreement on repaired labels implies agreement on the original
+ones. This gives the same walk contradiction. The recertifications
+on different fibers need not agree. The original labels must
+stay fixed throughout, since only they identify a common coloring
+and certify the three splices.
+
 For example, a menu of \(2^b\) possible sets costs at most \(b\)
 bits, regardless of how a set is chosen. Taking \(y\) proportional
 to \(K^{3/2}\) would suffice for the endpoint, and \(y\) proportional
@@ -2785,7 +3205,10 @@ Comparing with the product law as above gives
 \]
 since \(ne^{-cy}/(mt)=\exp(G/4-cy-\ln m+O(1))\to\infty\).
 Yet fixing all addresses
-first leaves \(n-n/m\) unaddressed positions free. A favorable
+first leaves \(n-n/m\) unaddressed positions free. Indeed the
+address bits of a block certify that a given unaddressed site is
+light. The two-stage sampling in Section~\ref{guards} uses precisely
+this type of information and works without a low-information menu. A favorable
 fiber may exist even when selecting it on typical inputs is costly.
 
 \pp{Other questions}
@@ -2990,6 +3413,37 @@ The precursor's excess success probability is \(\delta/2\) in our
 notation. The parity correction uses the quadratic identity. We do
 not assume it for the quartic.
 
+\subsection{Layer counts and small advantage}\label{transferdetails}
+\pp{Accounting for the clock}
+The last row of Table~\ref{baselines} holds also for width \(2^S\) at each layer.
+If \(T>N\log N\) the bound is immediate. Otherwise tagging states by their layer adds
+at most \(3\log N\) bits including rounding. Put
+\(w=S+\log(2/\delta)\ge1\). Since \(\log N=\log R_\delta+\log w\),
+\[
+ \log R_\delta-\log\frac{N}{w+3\log N}
+ \le \log(7+3\log R_\delta)=o(\log R_\delta).
+\]
+This holds for every seed. The finite inequality in
+Theorem~\ref{thma} still charges the layer tags.
+
+\phantomsection\label{precisiontransfer}\pp{Small advantage in the earlier bound}
+We derive the row for Theorem~10 of~\cite{kernel} for arbitrary
+\(0<\delta\le1\).
+In the notation of~\cite{kernel} the data length is \(n=N-2q\ge\beta N\).
+Increasing the space allowance to \(s=\ce{S+\log(2/\delta)}\)
+still leaves \(s=o(n)\) and \(v=\log(n/s)=\log R_\delta+O_c(1)\).
+With \(0<\alpha<1/9\) fixed and \(k=\ce{\alpha v}\), suppose
+\(T\le\alpha nv\). The first estimate of~\cite[Theorem~10, (18)]{kernel} bounds absolute
+correlation by \(2^{-\Omega(n2^{-9k}/k^{74})}\). Indeed
+\[
+ \frac{n2^{-9k}}{s\,k^{74}}
+   =\Omega_\alpha\!\left(\frac{2^{(1-9\alpha)v}}{v^{74}}\right)
+   \longrightarrow\infty .
+\]
+As \(\log(1/\delta)\le s\), the correlation is \(o(\delta)\).
+Taking each fixed \(\alpha\) first gives the asserted coefficient.
+Already \(c=5\) gives \(1/15>3/50\) on that family.
+
 \section{Computing the quartic}\label{formalappendix}\label{tmcheck}
 \sectionmark{Computing the quartic}
 
@@ -3052,6 +3506,7 @@ Undermind assisted with literature searches and citation tracing.
 The author takes full responsibility for the mathematics, originality,
 software and references.
 
+\clearpage
 \begin{thebibliography}{99}
 \markboth{References}{}
 \small
@@ -3062,6 +3517,11 @@ software and references.
 Mikl\'os Ajtai.
 \src{https://doi.org/10.4086/toc.2005.v001a008}{A non-linear time lower bound for Boolean branching programs}.
 Theory of Computing 1(8), 149--176, 2005.
+
+\bibitem{ae}
+Simon Apers and Roman Edenhofer.
+\src{https://doi.org/10.4230/LIPIcs.CCC.2025.18}{Directed st-connectivity with few paths is in quantum logspace}.
+CCC 2025, LIPIcs 339, 18:1--18:15.
 
 \bibitem{bjs}
 Paul Beame, T.~S. Jayram and Michael Saks.
@@ -3215,8 +3675,8 @@ arXiv:1311.5467, 2013.
 
 \bibitem{xiao}
 Chengyao Xiao.
-\src{https://arxiv.org/abs/2612.42041v1}{Strict constant-factor hierarchies for reread budgets in nondeterministic logspace}.
-arXiv:2612.42041v1, 2026.
+\src{https://arxiv.org/abs/2612.42041v2}{Strict constant-factor hierarchies for reread budgets in nondeterministic logspace}.
+arXiv:2612.42041v2, 2026.
 \bibitem{xh}
 Chengyao Xiao and Leyu Huang.
 \src{https://arxiv.org/abs/2612.38952v1}{An explicit exponential lower bound for Boolean semantic read-once nondeterministic branching programs}.

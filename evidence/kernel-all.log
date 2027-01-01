@@ -1,10 +1,30 @@
-384 modules, 8199 theorem entries, 11108 distinct constants
-90 unsafe or partial entries excluded. 30 repeated theorems.
+384 modules, 8340 theorem entries, 11293 distinct constants
+91 unsafe or partial entries excluded. 30 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 8199, visited 58960
+theorem roots 8340, visited 59168
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.ThreeReturns.Walk.midpoint_mass, 3 required dependencies
+PASS Branching.Program.Witness.Graph.mixed_compatible, 1 required dependencies
+PASS Branching.Program.Witness.Graph.scarce_midpoints, 3 required dependencies
+PASS Branching.Program.Witness.Graph.midpoint_alternative, 3 required dependencies
+PASS Branching.Program.Witness.Graph.midpoint_capacity, 2 required dependencies
+PASS Branching.Program.Witness.Graph.endpoint_multiplicity, 9 required dependencies
+PASS Branching.LightSites.exterior_price, 3 required dependencies
+PASS Branching.LightSites.certificate_survival, 2 required dependencies
+PASS Branching.LightSites.light_slice, 3 required dependencies
+PASS Branching.LightSites.fiber_mass, 2 required dependencies
+PASS Branching.LightSites.fiber_deficit, 2 required dependencies
+PASS Branching.LightSites.certified_slices, 3 required dependencies
+PASS Branching.Program.ClockEntropy.Model.kept_model, 5 required dependencies
+PASS Branching.Program.ClockEntropy.Model.slice_entropy, 3 required dependencies
+PASS Branching.Program.ClockEntropy.Model.certified_entropy, 3 required dependencies
+PASS Branching.Program.Witness.Graph.endpoint_slices, 7 required dependencies
+PASS Branching.OrderedCosts.drift, 1 required dependencies
+PASS Branching.Program.Witness.Graph.word_splice, 12 required dependencies
+PASS Branching.Program.Witness.Graph.endpoint_groups, 7 required dependencies
+PASS Branching.Program.Witness.Graph.endpoint_mask, 13 required dependencies
 PASS Branching.Program.SparseRows.sparse_distribution, 17 required dependencies
 PASS Branching.Program.Protection.Schedule.prescribedTime, 3 required dependencies
 PASS Branching.ThreeReturns.cube, 1 required dependencies

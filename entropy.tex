@@ -167,8 +167,122 @@ obtained by deleting observations. The same observation can be used
 at more than one length, and a block chosen for its effect on the
 posterior need not have its original sampling law. Section~\ref{packet}
 proves the sampling estimate used in Section~\ref{insertions}.
-It bounds all subcollections after shuffling, so a later choice of a
-prefix requires no independence from the inserted values.
+Its bound holds for all subcollections after shuffling. In
+particular, one can choose a prefix using the inserted values.
+
+\pp{The two quantities to bound}
+Since the expected positive drift \(\MM\) is unknown when we start
+from (D1) and (G9), the inner estimate measures all costs in units
+of \(\Ex=\MM+S_0/r\). The extra expense \(\mathcal B\) of the first
+window temporarily raises that unit to \(\mathcal E=\Ex+\mathcal B\).
+The table shows where we eliminate each unknown.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.215\linewidth}p{.72\linewidth}@{}}
+\toprule
+Sections & Role in the proof\\
+\midrule
+\ref{private}--\ref{single} &
+Charge a deletion to the retained observations. The change of
+measure in (P13) restores all omitted coordinates before the
+predecessor is averaged.\\[3pt]
+\ref{project}--\ref{excursions} &
+Bound the cost of comparing two deletions. The auxiliary projections
+in (L5) separate a bounded contribution from a term supported at
+small height.\\[3pt]
+\ref{envelope}--\ref{diag} &
+Choose one of two deletion rules using the current observations.
+The first allocation pays the regular charges in (B1).\\[3pt]
+\ref{fixedentropy}--\ref{assignfinal} &
+For the remaining charges, bound the first lengths by (FT19).
+Use the sampling inequality (PK12), the adapted test (FP11)
+and the actual order (AP14) to obtain (AS4).\\[3pt]
+\ref{closeactual}--\ref{close} &
+Absorb the charge to \(\mathcal B\) in (B10). The outer estimate
+(D19) then bounds \(\MM\) by \(O(S_0/r)\). This gives the width
+(E9), hence the starting entropy (E15).\\
+\bottomrule
+\end{tabular}
+\end{center}
+When checking a conditional estimate, distinguish the law of the
+input given its reports from the law used to draw test positions.
+A change to the latter never changes the posterior formula. The
+selection of a length may use the conditional mean of a loss,
+whereas the maximum in \(\mathcal N_T\) never sees the realized
+future sample.
+\clearpage
+\pp{What can be conditioned on}
+Throughout the proof the history fixes a law for drawing the next
+observations. The table records the order of integration in the
+estimates where the observation used for testing is itself selected.
+Each entry is local to the indicated estimate. In particular, the
+same letters may denote different lengths in different rows.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{.13\linewidth}p{.26\linewidth}p{.265\linewidth}p{.26\linewidth}@{}}
+\toprule
+Estimate & Fix first & Average next & Cost and multiplicity\\
+\midrule
+(P5a), (P13) &
+Start and candidate deletion. Choose the position of least price
+before seeing the trial. &
+Restore the deleted letters under the tilted law. Keep any
+selection inside the integral. &
+Use incidence (P5) once at a marked unit. In (P13) the inverse
+tilt cancels the height weight.\\
+(R1) &
+Two disjoint units, their lengths, and the common remainder. &
+Compare the two predecessors, integrating the private positions
+in the indicated order. &
+Pay \(e^{H_g}h\lambda\) times the sum of the two predecessor
+masses in the fixed-unit bound.\\
+(B2) &
+Retained predecessor and the common auxiliary data, with the
+local report omitted. &
+Use one future sequence for every continuation length
+\(h\le d<2h\). &
+The density factor after restoration is bounded. By (L3) the
+sum of visit weights is at most one, leaving \(1/h\) for groups.\\
+(PK12), (PK14) &
+Base sample, then one tuple of patterns and their indicated
+coordinates. &
+Use independent letters for the moment estimate. Reveal the
+remaining packet coordinates under the conditional product law. &
+Changing measure in the lower bound costs \(\ln(1/z)/P\).
+Sum the exceptional probabilities over patterns before choosing one.\\
+(IN5) &
+Start, distinguished remainder and number of whole blocks.
+Keep their lengths in the sample. &
+Restore the deleted blocks and shuffle the retained ones.
+Keep the total-length indicator inside the weight. &
+Use \(D_{\rm end}\) once on the symmetrized measure. There is
+no division by a probability of a specified length.\\
+(FP11) &
+At each test time use the past deletions to decide whether
+the next multiplier is active. &
+Average the next deletion. At an omitted test use multiplier one. &
+Disjoint test intervals give product expectation at most one.
+Classify successes afterwards.\\
+(AP6), (AP8) &
+Choose the initial endpoint from the conditional mean.
+At the second exposure fix the partition. &
+Reveal the uniform order on whole blocks. Compare the current
+state at each size with a new sample. &
+The sum over original lengths gives the factor two in (AP6).
+The restoration factor in (AP8) is paid at its specified time.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The maximum over lengths in (G9) is taken after the conditional
+expectation and before the future draws. The future mean used in
+Section~\ref{future} is computed from a state on a single path.
+Neither operation grants access to the eventual realized extension.
+\clearpage
 \setcounter{tocdepth}{1}
 \tableofcontents
 \clearpage
@@ -1777,9 +1891,23 @@ To apply (P13), on the start event write
             \rho^{j_y}(m_i^\circ)^{|y|} e^{b v_y}(dQ_i^\circ)^{|y|}(y).
 \]
 The factor \((m_i^\circ)^{|y|}\) is bounded by \(\max(C_0,e)\), using \(|y|\le 2h\) and the starting restriction in the grouped case.
-After the shift, the complete sum on the right of (P13) no
-longer depends on \(y\). Integrate the missing seed, drop the
-remaining filters and use
+For clarity, fix the start, the deleted positions and a realization
+\(u\) of the retained list. If \(A(u)\) is the complete nonnegative
+loss sum on the right of (P13) without its scalar prefactor and
+\(W(u,y)\) is any remaining nonnegative weight, the operation used
+here is the identity
+\[
+ \int A(u)W(u,y) I_y e^{-bv_y}\,dP^{j_y}(y)
+ = A(u)\rho^{j_y}(m_i^\circ)^{|y|}
+       \int W(u,y)\,(dQ_i^\circ)^{|y|}(y).
+\]
+This is an integral against the unconditioned law of the missing
+seed. The factor \(e^{bv_y}\) in (P13) has already paid for the
+inverse tilt on the left. One may retain an adaptive selection
+inside \(W\), but one must then integrate it as well. In particular
+one may not draw \(y\) afresh under a law conditional on its selection.
+With unit weight, restore the missing mass by this identity,
+drop the remaining predecessor filters and use
 \(\rho^{j_y} P_{p_y}/(D_{\rm ref}\rho^{i+Hn})=m^0_{p_y-j_*}\).
 The factors \(e^{-bn'}\) are, up to a factor two, the true flip
 probabilities divided by \(e^{-t_{\rm ch}}\). The last line of (P2a)
@@ -1881,7 +2009,7 @@ For the whole proof take \(t_{\min}<t\le\min(n_i,t_{\max})\).
 All units are single positions in the applicable law. Write
 \(z=Z_D,\ U_j=D-j,\ u_j=z-Z_{U_j}\). In this part of the proof we exclude deletions at either \(u_j<-2\ell\) or \(Z_{U_j}=V\). For the allowed sets \(B\)
 of size \(m\), let \(E_B\) be (P3), \(\widehat E_B=\min(E_B,500\ell)\),
-\(V_B=\sum_{j\in B}u_j\). At \(z>0\), (P3) gives
+\(V_B=\sum_{j\in B}u_j\). For \(z>0\), assuming also \(z<V\) when \(m=0\), (P3) gives
 \[
  W_{J'}\ge x_B:=\exp(-z+V_B-\Delta_t-E_B),
  \qquad J'=D\setminus B,\qquad
@@ -2258,9 +2386,11 @@ by (D2). For \(n_i>u\) extend the trial to \(m\). The extended trial is still wi
   \left(\int|W_j-1|\,d\nu_{i,j}+\sum_{0\le v<j}q_{i,v}\right)
                      \lesssim j\Xi .                              \eql{I21}
 \]
-The expression in parentheses is twice
-\(\int(1-W_j)_+d\nu_{i,j}+\sum_{v<j}\int(\eta_{i,v})_+d\nu_{i,v}\),
-by telescoping. Sum the positive drifts by (D9),
+Telescoping gives the following value for the expression in parentheses,
+\[
+ 2\left(\int (1-W_j)_+\,d\nu_{i,j}
+            +\sum_{v<j}\int(\eta_{i,v})_+\,d\nu_{i,v}\right).
+\] Sum the positive drifts by (D9),
 \(c_i\le64c_{i+l}\) for \(l<Hj\) and multiplicity at most \(Hj\).
 This gives \(O(Hj(\MM+rk^{-7}))\). The negative part at \(j\)
 uses the maximum defining \(\Xi\) where \(n_i\ge j\).
@@ -2338,7 +2468,7 @@ the definition of \(c'\) before (I6). Initially \(a_t=o(B_l)\)
 by (D6) at \(t\le2N_0\), and in the terminal range \(a_t=o(1)\).
 Otherwise \(K_D\) equals its mean after deleting a uniform last
 position.
-when \(c'K_D\) attains the maximum, we can use that mean. When
+When \(c'K_D\) attains the maximum, we can use that mean. When
 \(\ell^4J_D^{\rm LP}\) attains it, use (I1a) in the terminal
 setting. Together with (I6) this yields
 \[
@@ -2881,6 +3011,23 @@ length, and the remaining positions are uniformly ordered.
 Use (L1) after averaging the partition. Conditional on the full
 partition only its realized lengths are available.
 
+Here is the common probability space for the two uses of (L1).
+Give the positions distinct identities, including equal letters.
+An ordered list of disjoint blocks \(Y_1,\ldots,Y_t\) and remainder
+\(R_0\) with their internal orders forgotten has probability
+\[
+ \frac{a!\prod_{j=1}^t |Y_j|!}{n!}\,h^{-t}\Pr(d>a).
+\]
+This follows by counting the underlying permutations and testing
+the first unused length. The product is invariant under permutations
+of whole blocks. On the other hand, factoring out the first block
+of size \(d\) leaves precisely the atom for \(n-d\) positions times
+\(1/(h\binom nd)\) when \(n\ge2h\). Iterating this factorization
+proves the fresh residual law up to any stopping rule based on
+the exposed blocks. The permutation assertion survives conditioning
+on \(\Pi\), whereas the fresh residual law uses the sum over
+unexposed partitions.
+
 At each \(n\ge N_0\) let
 \[
  \begin{gathered}
@@ -3236,7 +3383,10 @@ Then \(\sum_i\theta_i<2h\), \(|\mathcal I|\le2hL^3\), and
  \le1+O\left(\frac{h^3 L^6}{np}\right)=1+o(1).                   \eql{L17}
 \]
 Here two prescribed positions are in the block with probability
-at most \(O(h/(np))\). Also
+at most \(O(h/(np))\). Now (L17) gives \(|\mathcal I|\le2L^3\).
+Repeating the pair estimate with this smaller cardinality bounds
+the excess over one by \(O(hL^6/(np))=O(L^{-1})\), the precision
+used below. Also
 \(\sum_{i\notin\mathcal I}\theta_i^2\le2h L^{-3}\).
 
 Write \(P_j=(n-w)_j/(n)_j\) using falling factorials in this
@@ -3272,7 +3422,8 @@ Use the linear statistic
        Z(V)=\sum_{i\in\mathcal I}
               \theta_i\frac{x-\ind_{\{i\in V\}}}{1-x}.
 \]
-It is centered. Negative pairwise covariances give
+Under uniform sampling \(Z\) is centered and negative pairwise
+covariances give
 \(\E_{D,w} Z^2\le b'\sum_{\mathcal I}\theta_i^2\).
 Under the selected law, conditionally on \(Y\),
 \(\Pr(i\in V)=\ind_{\{i\notin Y\}}w/(n-|Y|)\). Therefore
@@ -4626,8 +4777,16 @@ Write \(e_D^X=((1-1/n)X_D-\mathsf E_1 X)_+\). For
 In the last comparison we used (R9), \(S_0\le r\Ex\),
 \(e^{H_j}\lesssim L^{H_*}\) eventually and
 \(2+H_*-\gamma-\zeta=-4H_*+120\kappa\).
-The extra \(Q_0\epsilon^{-1}=\ell^{O(1)}e^{O(D_0X)}\)
-is absorbed as in (E5). Indeed (R7) scales the edge cost
+Here the two exponents in (R6) must be kept on their original scale.
+In fact
+\[
+ \ln(Q_0/\epsilon)=12D_0+4\ln\ell+2\ln(1/H_*)+20\ln 10
+                 =o(\kappa\ell).
+\]
+Indeed \(D_0/\Bs=\us^{-1/4}\), \(\ln(1/H_*)=O(\ln\ell)\) and
+\(\kappa\ell=\Bs/10^4\). Any fixed power of this factor thus
+costs \(L^{o(\kappa)}\), leaving a strict margin in the preceding
+exponent. Equation (R7) scales the edge cost
 and the cover by the same factor. The right endpoint recurrence
 propagates just the factor \(t/q\) from (R10), and \(Q_0\)
 occurs outside the prefix sum.
@@ -6081,8 +6240,17 @@ Otherwise use the first line. Write \(r_s=s/a(z)\).
 
 On \(w\le Z\), \(r_s\widetilde a(w)\le
  1.01/2\le.51\) by (G3a) at \(z_1\),
-and the absolute logarithmic derivative of the flattened slope
-is \(O(K_1 X/\ell)=o(1)\).
+and (G2) bounds the absolute logarithmic derivative of the slope
+by \(\lambda_a\). Flattening sets this derivative to zero below
+the join and preserves continuity. In particular, almost everywhere
+on this range,
+\[
+ \frac{|(\ln\widetilde a)'(w)|}{1-r_s\widetilde a(w)}
+ \le\frac{\lambda_a}{.49}
+ =\frac{K_1}{.49\xs\us}<\gamma_0
+\]
+for all sufficiently large \(k\). The comparison is uniform up to
+the left edge of the short interval ending at \(z_1\).
 On \(w>Z\) the formula following (G2) gives
 \[
    -\frac{\widetilde a'(w)}{\widetilde a(w)}
@@ -6092,8 +6260,10 @@ On \(w>Z\) the formula following (G2) gives
 Hence for \(b(v)=r_s\widetilde a(z-v)\) we have
 \(0<b<1,\ b(0)=s\) and
 \((\ln(b/(1-b)))'\le\gamma_0\) almost everywhere.
-As in (C2), integrate in the direction from zero to \(u=u_Y\)
-to get
+In particular \(b(v)\le T_s'(\gamma_0 v)\) for \(v\ge0\),
+with the reverse inequality for \(v<0\). For \(u=u_Y<0\) the
+integral from zero to \(u\) also reverses sign. Thus both directions
+give the same upper bound as in (C2),
 \[
   r_sD_Y^\#\le T_s(\gamma_0u)/\gamma_0
                   \le T_s(u)-D_s(u)/(100L).                       \eql{U3}
@@ -6691,7 +6861,21 @@ loss,
     \frac1h\sum_{h\le d<2h,\ v+d\le n_i}
                       \E_{\rm future} w_{v+d}\le\frac1h .
 \]
-This uses (L3) on the same sequence. Drop the remaining
+This uses (L3) on the same sequence. More explicitly, conditional
+on the common past, let \(Z_1,Z_2,\ldots\) have the restored
+test law. For the same nonnegative predecessor loss \(A_v\),
+measurable before these draws, the relevant expression after
+bounding the mass factors is
+\[
+ \frac{A_v}{h}\,\E\!\left[
+ \sum_{\substack{h\le d<2h\\v+d\le n_i}}
+ w_{v+d}(D_v,Z_1,Z_2,\ldots)\ \middle|\ D_v,\history_i\right]
+ \le A_v/h .
+\]
+Each term uses the first \(d\) fresh draws in its deleted block.
+The inequality is pathwise before expectation. For deletion of a
+single position there is only one extension and the multiplier
+is at most one. Drop the remaining
 predecessor filters as in (P13), use (P2) at length \(i+v\),
 then sum over \(i,v\) as for individuals. This proves (B2).
 In particular, the partition is averaged with its original law
@@ -7018,14 +7202,20 @@ define
  \end{aligned}
 \]
 Here \(D_n\) is the unordered sample of the first \(n\)
-observations. Use zero below \(N_0\). By the coupling in (J5),
-also valid for starts one unit apart, the limit exists and
+observations. Use zero below \(N_0\). The limit exists and satisfies
 \[
  p_v^\infty\asymp 1/h,\qquad
  |U(n,v)-p_v^\infty|\lesssim h e^{-c'(n-v)/h}
                                       \quad(n-v\ge L^5).
 \]
-We obtain this estimate by applying (L7) and summing over successive starts.
+For the limit, couple starts \(n,n+1\) by the construction of
+(J5). Its initial separation may be any integer at most \(2h\),
+including one. A meeting above \(v\) makes the hitting indicators
+identical, so \(|U(n+1,v)-U(n,v)|\lesssim e^{-c(n-v)/h}\).
+The sum from \(n\) to infinity is at most
+\(C e^{-c(n-v)/h}/(1-e^{-c/h})=O(h e^{-c(n-v)/h})\).
+This proves existence and the error bound. Now (L7) gives the
+scale of the limit, since \(v\ge N_0\) and \(h/v=o(1)\).
 In particular \(f^*\asymp f\). Define
 \(\mathcal L_1 g=(n-1)g(D)-\sum_{y\in D}g(D-y)\).
 Counting subsets for the first identity and telescoping for the second gives
@@ -7800,11 +7990,13 @@ the larger factor \(8Pb^2/H\), is at most \(L^{-5}\) since
 to get (PK13). H\"older's inequality yields
 \(\E(GZ_A)/z\le z^{-1/P}(p_A+L^{-5})\).
 
-For the lower bound partition the \(H\) positions uniformly into
-\(P\) groups with fixed sizes differing by at most one. Form the
-same average \(Z_j\) in each group. The expectation over partitions
-of their arithmetic mean equals \(Z_A\). Before conditioning on
-the letters they are independent with mean \(p_A\), and variances
+For the lower bound, form \(Z_j\) by the same averaging rule
+on group \(j\) of a uniform partition of the \(H\) positions into
+\(P\) groups of fixed sizes differing by at most one. Each ordered
+sample has equal weight by symmetry, so the arithmetic mean of the
+\(Z_j\) has expectation \(Z_A\) over partitions. For each fixed partition the
+\(Z_j\) are functions of disjoint groups of independent letters
+under the original law \(Q^H\), with mean \(p_A\) and variances
 at most \(L^{-5}\) by the same overlap computation for two ordered
 samples within one group. By convexity, followed by the Taylor
 upper bound for \(e^{-x}\) at \(p_A\) on \(x\ge0\),
@@ -7812,11 +8004,16 @@ upper bound for \(e^{-x}\) at \(p_A\) on \(x\ge0\),
        \E e^{-P Z_A}\le\prod_{j=1}^P\E e^{-Z_j}
                          \le(e^{-p_A}+L^{-5}/2)^P .
 \]
-Jensen's inequality under density \(G/z\) gives
-\(\E(GZ_A)/z\ge p_A-O(L^{-5})-\ln(1/z)/P\).
-Use \(3KL/P=o(L^{-1/2})\) in both bounds.
-Applying the first assertion of (PK12) separately above 2 and
-below \(1/2\) gives the second.
+Jensen's inequality under density \(G/z\) gives the lower bound
+by applying
+\(e^{-P\E(G Z_A)/z}\le\E(G e^{-P Z_A})/z\le \E e^{-P Z_A}/z\).
+Taking logarithms gives
+\(\E(GZ_A)/z\ge p_A-O(L^{-5})-\ln(1/z)/P\)
+without requiring the groups to remain independent after the
+change of law. Since \(3KL/P=o(L^{-1/2})\), both estimates give
+the precision needed for the first assertion of (PK12). Apply that
+assertion on each of the two tails, above 2 and below \(1/2\),
+to obtain the second.
 
 \pp{All admissible patterns at once}
 Condition on \(U\) in (PK4). For a single packet and each pattern
@@ -7855,6 +8052,22 @@ Indeed, apply (PK8) to \(C_l\) and these coordinates, divide by
 product of the remaining parts. We have conditioned neither on
 other patterns being admissible nor on the third inequality of
 (PK14) for the packets whose remaining parts are sampled.
+In detail, fix \(U\) and one tuple of patterns. Write \(B_l\) for
+admissibility of this particular pattern in packet \(l\). For any
+nonnegative test \(\Phi\), the integral of
+\(\Phi\prod_l\ind_{B_l}\) over those packets factors as
+\[
+ \int\prod_l\left[\frac{g_{I_l}(U,C_l)}{q(U)}\,dQ^{|I_l|}(C_l)\right]
+ \int\Phi\prod_l
+ \left[\frac{g(U,Y_l)\ind_{B_l}}{g_{I_l}(U,C_l)}\,dQ^{a-|I_l|}(A_l)\right].
+\]
+Zero outer mass contributes zero. Only the outer variables are
+used to check the first two tests. For a comparison with a fully
+specified packet, include its whole value in the outer integral.
+An extra success indicator involving an inner variable can be
+dropped for an upper bound on failure. This explains why the
+product estimate is available separately for each tuple, even
+though a packet may have many admissible patterns.
 
 For every nonempty \(J\subseteq[m]\), \(l\in J\) and combination
 of admissible patterns on \(J\), write
@@ -8157,7 +8370,23 @@ retained evidence. The full list of batch indices can be sampled
 in advance. In particular the posterior uses only the labels of
 the retained positions, and the complete sum after (R5) uses no
 grouping of those positions. Integrate the missing group first,
-then forget the grouping of the retained blocks. This charges
+then forget the grouping of the retained blocks. To see the
+role of the shuffle, fix the starting data and the distinguished
+remainder. Let \(\nu\) be the retained measure after integrating
+the deleted letters, including the private weight and its length
+indicator. With \(b'\) retained blocks and a nonnegative complete
+loss \(A\) one has
+\[
+ \int A\,d\nu
+ =\int A\,d\left(\frac1{b'!}\sum_{\pi\in\mathfrak S_{b'}}\pi_*\nu\right)
+ \le D_{\rm end}\int A\,dQ_{\rm block}^{\,b'} .
+\]
+Here \(Q_{\rm block}\) is the independent block law including the
+length. The equality follows because permuting intact blocks
+preserves the retained evidence and the sum over report levels.
+The original selection indicator need not have this symmetry.
+The inequality uses the assumed bound on the averaged measure
+and does not condition it on having passed the length test. This charges
 \(D_{\rm end}\) once. For fixed retained length \(t\), the last
 line of (P2a) and (P2) bound the complete loss, in the normalization
 of (P11), by \(O(\Xi\lambda)m^0_{i+t}\). Use
@@ -8796,7 +9025,22 @@ With sums restricted to these steps set
 \]
 Here \(W_j\) is a local test factor. By (SG15) its conditional
 mean given the beginning of the interval is at most one.
-The intervals of actual testing are disjoint. Hence
+To make the conditioning explicit, let \(\mathcal F_q\) contain
+the initially given data and the deletions before \(t_q\).
+The multiplier at a used step is
+\[
+ \exp\{\alpha r_q-
+    [\alpha(S_q+E+j_q)-.98 I_q]/q\}.
+\]
+The decision to use it is \(\mathcal F_q\)-measurable, including
+the decision to stop. Set it equal to one on omitted steps.
+Conditional expectation at that step is at most one in either
+case. Iterating over this finite grid bounds the conditional mean
+of \(W_j\), and hence of \((1+W_j)/2\), by one. The test intervals
+are disjoint even though the longer intervals used to classify
+success can overlap. Keep every test in the product, without
+conditioning on its classification or on \(Y(u_j)\). The tower
+property now gives
 \[
                          \E\prod_j\frac{1+W_j}{2}\le1.              \eql{FP11}
 \]
@@ -8872,6 +9116,16 @@ We claim that except with conditional probability
    F_{D_q}-F_{D_{q-1}}\le\epsilon\quad(q_e<q\le q_b).                \eql{AP5}
 \]
 
+\pp{Two filtrations on one permutation}
+Use the ordered partition atom in the proof of (L1).
+In the first filtration the initial data include the \(n\) positions
+and their values, while at step \(j\) only the first \(j\) deleted
+blocks have been exposed. In the second, reveal \(\Pi\) from the
+outset, including \(N\), and then the same ordered deletions.
+A rule used for auxiliary marks is integrated over its own randomness.
+We bound two exceptional events under this one joint law. We never
+pass a conditional bound from the first filtration to the second.
+
 First reveal just the successive deleted blocks, without revealing
 the total count or the partition in advance. By (L1), each step
 while at least \(2h\) positions remain takes a uniform length and
@@ -8927,7 +9181,16 @@ At the first \(S_q^{\rm p}<\ell^{-5}\) from \(q_b\) down to
 \(q_e\), given the history so far the chance of all the remaining
 prefix conditions is at most \(\ell^{-5}\). Charge the intersection
 with the first requirement of (AP5) by that amount, keeping the
-original order law. At a step violating the second requirement
+original order law. Explicitly, let \(H_q\) mean that the
+first failure of this threshold occurs at \(q\) during the descent,
+and \(A_q\) that the remaining prefix test succeeds. The event \(H_q\)
+is known before ordering the \(q\) remaining blocks, whence
+\[
+ \sum_q\Pr(H_q\cap A_q\mid\Pi)
+ =\sum_q\E[\ind_{H_q}S_q^{\rm p}\mid\Pi]\le\ell^{-5}.
+\]
+This uses disjointness of the \(H_q\). No new permutation is
+sampled for the prefix test. At a step violating the second requirement
 of (AP5) we would have \(g_{q-1}=1\) in (R11) for the specified
 block, because \(qD_*=o(\epsilon)\). By (R11),
 \[
@@ -8988,7 +9251,13 @@ to \(\pi_p\) at most
 First condition on deleting \(q-q'\) blocks, a binomial mode
 with probability at least \(1/(q+1)\). When restoring the marked
 ones the sum over all original configurations giving the same
-result costs at most the second factor in (AP8).
+result costs at most the second factor in (AP8). Indeed for any
+output deletion set disjoint from \(T'\), summing the Bernoulli
+masses of all its preimages divides its own mass by
+\((1-p)^{|T'|}\). Restricting to a fixed initial count can only
+decrease this unnormalized sum. This computation is conditional
+on the current unordered state and the marks, before exposing
+the order of the remaining blocks.
 The log density bound \(O((1+K_{\max})L)=o(L^{1+4\kappa})\)
 suffices for (SG5). Each ordinary block has deletion probability
 exactly \(p\) and \(u_Y\ge-d_0\), so use \(A_1=d_0\),
@@ -9352,9 +9621,13 @@ from (G10), we obtain
   \mathcal B\le O(L^{-c\kappa/2})(\Ex+\mathcal B)+o(1)\mathcal B,
         \qquad \mathcal B\lesssim L^{-c\kappa/2}\Ex .                \eql{B10}
 \]
-The second term in the first estimate multiplies just the
-quantity to be absorbed. This retains a positive multiple of
-\(\kappa\ell\) in the exponent of the final bound.
+More precisely, with \(a_k=C L^{-c\kappa/2}\) and a nonnegative
+\(b_k=o(1)\), the estimate is
+\((1-a_k-b_k)\mathcal B\le a_k\Ex\).
+The finite horizon in (G9) and the definition of \(\mathcal N_T\) make \(\mathcal B\) finite before
+this argument. Since \(\kappa\ell\to\infty\), the prefactor is
+at least \(1/2\) eventually. We retain the quantitative saving
+on \(\Ex\) without assuming any prior bound on \(\MM\).
 
 
 
@@ -9623,9 +9896,17 @@ Thus for any fixed \(\eps>0\), first taking \(A_{\rm sh}\) large,
 The term \(h_e r k^{-7}\) was absorbed into \(S_0/R\).
 In particular, the cost of the uncovered starts uses the length
 \(R=r/h_e\), with no dependence on the shorter cutoff \(T/h_e\).
-Divide by \(h_e\) and use (D13) and (D17), with \(\eps=1/10\).
-As \(\ell\mathfrak e=o(1)\) and
-\(r\delta=L^{-40\kappa}\), this gives
+Fix \(\eps=1/10\) in (D18) before taking \(k\) large.
+Use \(Rh_e=r\), then substitute (D17) and (D13) in that order.
+For a uniform constant \(C\) and \(\eta_k=O((1+\ell)\mathfrak e)=o(1)\)
+the result is
+\[
+ \MM\le \MM^\sharp/h_e+\mathfrak e\Ex
+ \le \tfrac1{10}\MM+C S_0/r+\eta_k(\MM+S_0/r).
+\]
+The term from the first window is included here since
+\(r\delta=L^{-40\kappa}\). For \(\eta_k\le1/10\) the coefficient
+remaining on the left is at least \(4/5\). Thus
 \[
                               \MM\lesssim S_0/r .                  \eql{D19}
 \]
@@ -9645,7 +9926,13 @@ Again \(S_0\gtrsim r\). Since each mass is at most one, at least
 for large \(k\) along the chosen parameter sequence. All estimates used (E8) with constants
 independent of the slope and of \(c_J\) for \(0<c_J\le1\).
 Taking \(k\) sufficiently large after choosing \(c_J\) is allowed.
-The masses are \(L_{j+i}(a)\), so this proves (E9).
+The masses are \(L_{j+i}(a)\), so this proves (E9). To spell out the order of choice,
+the width constant in (E9) is fixed by these estimates. The
+slope grid following (E9) then gives \(m\ge c' r^2\), with
+\(c'>0\) independent of \(c_J\), in the putative failure case.
+Fix \(0<c_J<\min(1,c')\) and only then enlarge the threshold on
+\(k\). The constant in the final extension of the clock may
+depend on this fixed \(c_J\).
 
 
 \sect{From width to a lower bound}\label{close}
@@ -9703,6 +9990,19 @@ Use (E15) at \(T=Z+C_TY_{\rm aux}\) to satisfy (F8).
 This proves (H) at \(s=1,\ \tau=e^{-Z}\) with the
 auxiliary budget and its deficit hypothesis along any sequence
 specified in (E5).
+
+\pp{Where the logarithm enters}
+The two widths just reserved explain a limitation of this choice of
+parameters. Up to absolute factors \(J\asymp r^2\), and (E5) has
+\(rbL,r\lambda L\le1\), \(\lambda M\ge J\). Consequently
+\[
+ \max\{k^2/(bJ),M\}
+   \gtrsim L\max\{k^2/r,r^3\}\ge k^{3/2}L.
+\]
+For the last inequality split at \(r=\sqrt{k}\). Thus removing
+just the slowly varying factor would still leave the logarithm.
+This calculation concerns sufficient widths in this proof.
+It gives no lower bound on the true entropy loss.
 
 \pp{Removing the auxiliary parameter}
 For sufficiently large \(a\), put
