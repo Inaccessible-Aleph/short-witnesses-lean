@@ -7,11 +7,11 @@ import json
 from pathlib import Path
 import re
 import subprocess
-from anonymous import anonymous
+from anonymous import anonymous, anonymous_entropy
 
-BASE = '36b3e7701afeea2e054b38c1907d98307fab1c09'
+BASE = 'abd297cce978c90e59df3da7561b20be50396b46'
 ORIGINALS = {
-    'main.tex': 'a60b3c1a11096d2a273e006020c6fc78ffc239f1df3bd8af126b6e536ee4e021',
+    'main.tex': '73149b8e34256cd87f5116f1d11433b7a13d6217a29cc5a81211cef91f9b7e6e',
     'bjs-quadratic-coverage.tex': '2ad2fb64036478b0936154fa07209fa3c2663dcf199ce5f27c150e431e755cac',
 }
 ENVS = ('theorem', 'corollary', 'lemma', 'proposition')
@@ -83,42 +83,43 @@ def check_references(s):
 def compare(file, original, revised):
     check(sha(original) == ORIGINALS[file], 'Incorrect baseline for ' + file)
     main = file == 'main.tex'
-    allowed = {'early', 'gridlemma'} if main else set()
-    additions = {'simultaneous'} if main else set()
-    deleted = {'pair', 'selectdistance', 'finiteinterval', 'clockfinite'} if main else set()
+    allowed = {'time', 'simultaneous'} if main else set()
+    additions = {'lightsection'} if main else set()
+    deleted = set()
     a, b = statements(original), statements(revised)
     check(a.keys()-b.keys() == deleted and b.keys()-a.keys() == additions, 'Statement labels')
-    check(len(b) == (22 if main else 7), 'Statement count')
+    check(len(b) == (23 if main else 7), 'Statement count')
     check({k for k in a.keys() & b.keys() if a[k][2] != b[k][2]} == allowed,
           'Unexpected statement edit')
     if main:
-        check(r'B_N(z)=c_\star N\psi(\ln z)' in original and
+        check(r'B_N(z)=c_\star N\sqrt{\ln z}' in original and
               r'B_N(z)=c_\star N\sqrt{\ln z}' in revised and
               r'B_a=c_\star N\sqrt{a(N)}' in revised and
-              r'\psi(y)' not in revised and r'N\psi(' not in revised, 'Deadline function and exceptional cutoff')
+              r'P=\mathcal W(9K\ln3)' in revised and r'(\ln G)^{2/3+\varepsilon}' in revised, 'Deadline function and exceptional cutoff')
     records = []
     for k, (env,n,text,at) in b.items():
         before = None
         if k in a:
             prev,number,source,old_line = a[k]
-            new_number = {'excess': 6, 'doubling': 7, 'gridlemma': 8}.get(k, number) if main else number
+            new_number = number
             check((env,n) == (prev,new_number), 'Unexpected numbering for ' + k)
             before = [prev, number, old_line]
         records.append(dict(label=k, before=before, after=[env,n,at],
                             body_unchanged=k in a and a[k][2] == text, sha256=sha(text)))
     old, new = proofs(original), proofs(revised)
-    check(len(old) == (25 if main else 7) and len(new) == (20 if main else 7), 'Proof count')
-    pairs = ([1, 2, 3, None, 20, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 21, 22, 23, 24]
-             if main else list(range(1, 8)))
-    changed = {4, 5, 16, 17, 18} if main else set()
+    check(len(old) == (20 if main else 7) and len(new) == (21 if main else 7), 'Proof count')
+    pairs = list(range(1, 20)) + [None, 20] if main else list(range(1, 8))
+    changed = {4, 5, 20} if main else set()
     proof_data = []
     for i, (body, at) in enumerate(new, 1):
         j = pairs[i-1]
         kept = j is not None and old[j-1][0] == body
         check(kept == (i not in changed), f'Unexpected proof edit in {file} at {i}')
         proof_data.append(dict(position=i, line=at, previous=j, unchanged=kept, sha256=sha(body)))
-    check(citations(revised) == citations(original), 'Citations changed')
-    check(bibliography(revised) == bibliography(original), 'Bibliography changed')
+    extra = {'bns'} if main else set()
+    check(citations(revised) == citations(original) | extra, 'Citations changed')
+    retained = {k: v for k, v in bibliography(revised).items() if k not in extra}
+    check(retained == bibliography(original), 'Bibliography changed')
     if not main:
         check(original == revised, 'Unexpected change to the companion article')
     labels, references = check_references(revised)
@@ -127,7 +128,7 @@ def compare(file, original, revised):
     check(all(s in revised for s in (
         (r'\label{simultaneous}', r'\label{polebias}', r'\label{scales}', r'\label{profile}',
          r'\label{selectorbits}', r'\label{light}', r'\label{cutcost}', r'\label{exactball}',
-         r'\label{rowmoment}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\label{transfer}',
+         r'\label{rowmoment}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\label{near}', r'\label{lightsection}',
          r'\label{gridlemma}', r'\label{splicelow}', r'\label{cover}', r'\label{edgesurvival}',
          r'\label{neighbor}', r'\label{supportgap}', r'\label{reportedStep}', 'scripts/verify.py main --fetch')
         if main else
@@ -162,10 +163,19 @@ def cli():
         docs.append(compare(filename, old, current))
         if filename == 'main.tex' and args.anonymous:
             check(read(args.anonymous) == anonymous(current), 'Anonymous copy differs')
+    appendix = read(ROOT / 'entropy.tex')
+    labels, references = check_references(appendix)
+    for key in ('A0', 'PK3', 'PK5', 'IN3', 'E15', 'E16'):
+        check('{' + key + '}' in appendix, 'Missing estimate ' + key)
+    if args.anonymous:
+        check(read(args.anonymous.with_name('entropy.tex')) == anonymous_entropy(appendix),
+              'Anonymous appendix differs')
+    ta = dict(file='entropy.tex', sha256=sha(appendix), labels=labels,
+              references=references, sections=appendix.count(r'\sect{'))
     if args.json:
-        print(json.dumps(dict(base=BASE, documents=docs), indent=2))
+        print(json.dumps(dict(base=BASE, documents=docs, appendix=ta), indent=2))
     else:
-        print('PASS comparison of 29 statements, 27 proof environments and both bibliographies')
+        print('PASS comparison of 30 statements, 28 proof environments and both bibliographies')
         if args.anonymous:
             print('PASS anonymous manuscript')
 

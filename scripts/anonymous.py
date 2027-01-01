@@ -25,6 +25,19 @@ def anonymous(s):
     return s
 
 
+def anonymous_entropy(s):
+    s = re.sub(r'pdfauthor=\{[^}]*\}', 'pdfauthor={}', s)
+    s = re.sub(r'\\(author|date)\{[^}]*\}', lambda m: chr(92) + m[1] + '{}', s)
+    if any(k in s.lower() for k in ('jiale tang', 'sustech', 'inaccessible-aleph')):
+        raise ValueError('Identifying string in technical appendix')
+    return s
+
+
 if __name__ == '__main__':
-    path = Path(__file__).resolve().parent.parent / 'main.tex'
-    sys.stdout.buffer.write(anonymous(path.read_text(encoding='utf-8')).encode('utf-8'))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--entropy', action='store_true', help='Write the anonymous technical appendix')
+    args = parser.parse_args()
+    filename, convert = ('entropy.tex', anonymous_entropy) if args.entropy else ('main.tex', anonymous)
+    path = Path(__file__).resolve().parent.parent / filename
+    sys.stdout.buffer.write(convert(path.read_text(encoding='utf-8')).encode('utf-8'))

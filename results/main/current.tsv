@@ -325,3 +325,35 @@ A.2	WitnessCovers	Branching.Program.PoleEstimate.trace_bound
 §4.3	WitnessCovers	Branching.Program.Witness.Graph.shared_of_labels
 §4.3	WitnessCovers	Branching.Program.Witness.Graph.triple_count
 §4.3	WitnessCovers	Branching.Program.Witness.Graph.signed_splice
+§1 C3	WitnessCovers	Branching.Program.SuperlinearTime.Protected.budget_count
+§1 C3	WitnessCovers	Branching.Program.SuperlinearTime.Protected.budget_fraction
+§1 C3	WitnessCovers	Branching.Program.SuperlinearTime.Protected.joint_budget
+§1 C3	WitnessCovers	Branching.Program.SuperlinearTime.Protected.common_budget
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.slot_spec
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.rank_strict
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.rank_faithful
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.letters_eq
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.slot_load
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.partition_size
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.fit
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.label_eq
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.charges
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.residual
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.endpoint_entropy
+§4.2	WitnessCovers	Branching.ThreeReturns.joint_count
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.in_success
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.unchanged_off_pool
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.visible_eq
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.scarce_entropy
+§4.2–3	WitnessCovers	Branching.Program.Witness.Graph.return_dichotomy
+§4.2	WitnessCovers	Branching.Program.ClockEntropy.transcript_cost
+§4.2	WitnessCovers	Branching.Program.ClockEntropy.disclose_choice
+§4.2	WitnessCovers	Branching.Program.ClockEntropy.refine_cost
+§4.2	WitnessCovers	Branching.Program.ClockEntropy.Model.extra_cost
+§4.2	WitnessCovers	Branching.Program.ClockEntropy.Model.adaptive
+§4.3	WitnessCovers	Branching.Program.SuperlinearTime.subcritical_exponent
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.selected_subset
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.selected_entropy
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.success_spec
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.same_visible
+§4.2	WitnessCovers	Branching.Program.Witness.Graph.Partition.bad_disclosure

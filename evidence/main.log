@@ -3268,3 +3268,331 @@ Branching.Program.Witness.Graph.signed_splice {I Q A : Type} {G : Branching.Prog
   ↑good.card * ↑r ^ 3 - ↑{y | G.Short T y ∧ ¬target y}.card * ↑(Fintype.card A) ^ 3 ≤
     ∑ y, (if target y then 1 else -1) * ↑(Branching.Program.Witness.Graph.triples s v c l.length z y).card
 'Branching.Program.Witness.Graph.signed_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.Protected.budget_count {rateFn : ℝ → ℝ}
+  (grow : Filter.Tendsto rateFn Filter.atTop Filter.atTop) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {B T : ℕ} {Q : Type} [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin n) Q) (b : Bool) (S : ℝ),
+      ↑T < Branching.Program.SuperlinearTime.Protected.atRate rateFn n →
+        ↑(Fintype.card Q) ≤ 2 ^ S →
+          ↑(Branching.Program.events fun x => G.Short T x ∧ Branching.Program.Family.Canonical.quartic n x ≠ b).card ≤
+              2 ^ (↑n - ↑B) →
+            B ≤ n →
+              ∀ (L : Finset (Fin n → Bool)),
+                (∀ x ∈ L, Branching.Program.Family.Canonical.quartic n x = b ∧ G.Short T x) →
+                  ↑L.card < 2 ^ (↑n - ↑B / Branching.Program.SuperlinearTime.Protected.window rateFn ↑n + S + 2)
+'Branching.Program.SuperlinearTime.Protected.budget_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.Protected.budget_fraction {rateFn : ℝ → ℝ}
+  (grow : Filter.Tendsto rateFn Filter.atTop Filter.atTop) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {B T : ℕ} {Q : Type} [inst : Fintype Q] (G : Branching.Program.Witness.Graph (Fin n) Q) (b : Bool) (S : ℝ),
+      ↑T < Branching.Program.SuperlinearTime.Protected.atRate rateFn n →
+        ↑(Fintype.card Q) ≤ 2 ^ S →
+          ↑(Branching.Program.events fun x => G.Short T x ∧ Branching.Program.Family.Canonical.quartic n x ≠ b).card ≤
+              2 ^ (↑n - ↑B) →
+            B ≤ n →
+              (Branching.Program.fiber n b).Nonempty ∧
+                ↑(Branching.Program.Time.quick G b T).card / ↑(Branching.Program.fiber n b).card <
+                  2 ^ (S + 6 - ↑B / Branching.Program.SuperlinearTime.Protected.window rateFn ↑n)
+'Branching.Program.SuperlinearTime.Protected.budget_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.Protected.joint_budget {rateFn : ℝ → ℝ}
+  (grow : Filter.Tendsto rateFn Filter.atTop Filter.atTop) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {B : ℕ} {I : Type} [inst : Fintype I] [Nonempty I] {V : I → Type} [inst_2 : (i : I) → Fintype (V i)]
+      (G : (i : I) → Branching.Program.Witness.Graph (Fin n) (V i)) (b : Bool) (S : ℝ) (T : I → ℕ),
+      (∀ (i : I), ↑(T i) < Branching.Program.SuperlinearTime.Protected.atRate rateFn n) →
+        (∀ (i : I), ↑(Fintype.card (V i)) ≤ 2 ^ S) →
+          (∀ (i : I),
+              ↑(Branching.Program.events fun x =>
+                      (G i).Short (T i) x ∧ Branching.Program.Family.Canonical.quartic n x ≠ b).card ≤
+                2 ^ (↑n - ↑B)) →
+            B ≤ n →
+              (Branching.Program.fiber n b).Nonempty ∧
+                ↑(Finset.univ.biUnion fun i => Branching.Program.Time.quick (G i) b (T i)).card /
+                    ↑(Branching.Program.fiber n b).card <
+                  ↑(Fintype.card I) * 2 ^ (S + 6 - ↑B / Branching.Program.SuperlinearTime.Protected.window rateFn ↑n)
+'Branching.Program.SuperlinearTime.Protected.joint_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.Protected.common_budget {rateFn : ℝ → ℝ}
+  (grow : Filter.Tendsto rateFn Filter.atTop Filter.atTop) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {B : ℕ} {I : Type} [inst : Fintype I] [Nonempty I] {V : I → Type} [inst_2 : (i : I) → Fintype (V i)]
+      (G : (i : I) → Branching.Program.Witness.Graph (Fin n) (V i)) (b : Bool) (S : ℝ) (T : I → ℕ),
+      (∀ (i : I), ↑(T i) < Branching.Program.SuperlinearTime.Protected.atRate rateFn n) →
+        (∀ (i : I), ↑(Fintype.card (V i)) ≤ 2 ^ S) →
+          (∀ (i : I),
+              ↑(Branching.Program.events fun x =>
+                      (G i).Short (T i) x ∧ Branching.Program.Family.Canonical.quartic n x ≠ b).card ≤
+                2 ^ (↑n - ↑B)) →
+            B ≤ n →
+              Real.logb 2 ↑(Fintype.card I) + S + 6 ≤
+                  ↑B / Branching.Program.SuperlinearTime.Protected.window rateFn ↑n →
+                ∃ x, Branching.Program.Family.Canonical.quartic n x = b ∧ ∀ (i : I), ¬(G i).Short (T i) x
+'Branching.Program.SuperlinearTime.Protected.common_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.slot_spec {N : ℕ} {Q : Type} {G : Branching.Program.Witness.Graph (Fin N) Q}
+  {l : List ℕ} {ts : List Q} {q : Q} {x : Branching.Program.ClockEntropy.W N}
+  {u : ℕ → Branching.Program.Witness.Word (Fin N)} (h : G.reads x u q l ts) (j : ℕ) (hj : j < l.length) :
+  Branching.Program.Witness.Fits x (u j) ∧ ∃ a ∈ l, List.length (u j) ≤ a
+'Branching.Program.Witness.Graph.slot_spec' depends on axioms: [propext, Quot.sound]
+Branching.Program.Witness.Graph.rank_strict {N : ℕ} {x : Branching.Program.ClockEntropy.W N}
+  {A : Finset (Branching.Program.ClockEntropy.W N)}
+  {f : Branching.Program.ClockEntropy.W N → Branching.Program.Witness.Word (Fin N)}
+  {y : Branching.Program.ClockEntropy.W N} (hx : x ∈ A) (h : WellOrderingRel (f x) (f y)) :
+  Branching.Program.Witness.Graph.slot_rank A f x < Branching.Program.Witness.Graph.slot_rank A f y
+'Branching.Program.Witness.Graph.rank_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.rank_faithful {N : ℕ} {x : Branching.Program.ClockEntropy.W N}
+  {A : Finset (Branching.Program.ClockEntropy.W N)}
+  {f : Branching.Program.ClockEntropy.W N → Branching.Program.Witness.Word (Fin N)}
+  {y : Branching.Program.ClockEntropy.W N} (hx : x ∈ A) (hy : y ∈ A) :
+  Branching.Program.Witness.Graph.slot_rank A f x = Branching.Program.Witness.Graph.slot_rank A f y ↔ f x = f y
+'Branching.Program.Witness.Graph.rank_faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.letters_eq {N : ℕ} {x : Branching.Program.ClockEntropy.W N}
+  {A : Finset (Branching.Program.ClockEntropy.W N)}
+  {f : Branching.Program.ClockEntropy.W N → Branching.Program.Witness.Word (Fin N)} (hx : x ∈ A)
+  (ok : ∀ z ∈ A, Branching.Program.Witness.Fits z (f z)) :
+  Branching.Program.Witness.Graph.slot_letters A f (Branching.Program.Witness.Graph.slot_rank A f x) =
+    Branching.Program.Witness.Graph.literals f x
+'Branching.Program.Witness.Graph.letters_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.slot_load {N p : ℕ} (A : Finset (Branching.Program.ClockEntropy.W N))
+  (v : Branching.Program.ClockEntropy.W N → ℕ → Branching.Program.Witness.Word (Fin N)) (U : Finset (Fin N))
+  (B : Finset (Branching.Program.ClockEntropy.W N)) (ne : B.Nonempty) (sub : B ⊆ A)
+  (ok : ∀ x ∈ A, ∀ j < p, Branching.Program.Witness.Fits x (v x j))
+  (ord : ∀ j < p, ∀ x ∈ A, ∀ y ∈ A, WellOrderingRel (v x j) (v y j) → ¬Branching.Program.Witness.Fits y (v x j))
+  {x : Branching.Program.ClockEntropy.W N} (hx : x ∈ B) (j : Fin p) :
+  have M := Branching.Program.Witness.Graph.slot_model A v U B ne sub ok ord;
+  {k | (M.c j (M.f j x) k).isSome = true}.card ≤ List.length (v x ↑j)
+'Branching.Program.Witness.Graph.slot_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.partition_size {N p T : ℕ} {Q : Type} {G : Branching.Program.Witness.Graph (Fin N) Q}
+  {s : Finset (Branching.Program.ClockEntropy.W N)} [Fintype Q] (ne : s.Nonempty) (cover : ∀ y ∈ s, G.Short T y)
+  (hp : 0 < p) : ∃ P, s.card ≤ Fintype.card Q ^ p * P.domain.card
+'Branching.Program.Witness.Graph.partition_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.fit {N p T : ℕ} {Q : Type} {G : Branching.Program.Witness.Graph (Fin N) Q}
+  {s : Finset (Branching.Program.ClockEntropy.W N)} (P : G.Partition s T p) (x : Branching.Program.ClockEntropy.W N)
+  (hx : x ∈ P.domain) (j : ℕ) (hj : j < p) : Branching.Program.Witness.Fits x (P.word x j)
+'Branching.Program.Witness.Graph.Partition.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.label_eq {N p T : ℕ} {Q : Type}
+  {G : Branching.Program.Witness.Graph (Fin N) Q} {s : Finset (Branching.Program.ClockEntropy.W N)}
+  (P : G.Partition s T p) (U : Finset (Fin N)) {B : Finset (Branching.Program.ClockEntropy.W N)} (ne : B.Nonempty)
+  (sub : B ⊆ P.domain) (i : Fin p) {x y : Branching.Program.ClockEntropy.W N} (hx : x ∈ B) (hy : y ∈ B) :
+  (P.model U ne sub).f i x = (P.model U ne sub).f i y ↔ P.word x ↑i = P.word y ↑i
+'Branching.Program.Witness.Graph.Partition.label_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.charges {N p T : ℕ} {Q : Type} {G : Branching.Program.Witness.Graph (Fin N) Q}
+  {s : Finset (Branching.Program.ClockEntropy.W N)} (P : G.Partition s T p) (U : Finset (Fin N))
+  {B : Finset (Branching.Program.ClockEntropy.W N)} (ne : B.Nonempty) (sub : B ⊆ P.domain)
+  {x : Branching.Program.ClockEntropy.W N} (hx : x ∈ B) :
+  have M := P.model U ne sub;
+  M.load x ≤ T ∧ ∀ (i : Fin p), {k | (M.c i (M.f i x) k).isSome = true}.card ≤ (T + p - 1) / p
+'Branching.Program.Witness.Graph.Partition.charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.residual {N p T : ℕ} {Q : Type}
+  {G : Branching.Program.Witness.Graph (Fin N) Q} {s : Finset (Branching.Program.ClockEntropy.W N)}
+  (P : G.Partition s T p) (U : Finset (Fin N)) {B : Finset (Branching.Program.ClockEntropy.W N)} (ne : B.Nonempty)
+  (sub : B ⊆ P.domain) {H a θ : ℝ} (hu : 0 < U.card) (hH : 0 < H) (cap : ↑T ≤ H * ↑U.card) (ha : 1 ≤ 16 * H * a)
+  (ht : 0 < θ) (top : θ ≤ 1)
+  (room : 8 * (↑N - Real.logb 2 ↑B.card) ≤ ↑U.card * θ * Real.exp (-(2 ^ 274 * (H * a) ^ 2))) :
+  Real.exp (-(2 ^ 155 * (H * a) ^ 2)) ≤ (P.model U ne sub).F a θ
+'Branching.Program.Witness.Graph.Partition.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.endpoint_entropy {N p T : ℕ} {Q : Type} {G : Branching.Program.Witness.Graph (Fin N) Q}
+  {s : Finset (Branching.Program.ClockEntropy.W N)} [Fintype Q] (ne : s.Nonempty) (cover : ∀ y ∈ s, G.Short T y)
+  (hp : 0 < p) :
+  ∃ P,
+    s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+      ∀ (U : Finset (Fin N)) (B : Finset (Branching.Program.ClockEntropy.W N)) (nb : B.Nonempty) (sb : B ⊆ P.domain)
+        (H a θ : ℝ),
+        0 < U.card →
+          0 < H →
+            ↑T ≤ H * ↑U.card →
+              1 ≤ 16 * H * a →
+                0 < θ →
+                  θ ≤ 1 →
+                    8 * (↑N - Real.logb 2 ↑B.card) ≤ ↑U.card * θ * Real.exp (-(2 ^ 274 * (H * a) ^ 2)) →
+                      Real.exp (-(2 ^ 155 * (H * a) ^ 2)) ≤ (P.model U nb sb).F a θ
+'Branching.Program.Witness.Graph.endpoint_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.ThreeReturns.joint_count {X C : Type} [Fintype C] [Nonempty C] (s : Finset X) (h : Fin 3 → X → C → Prop) :
+  (∃ c, s.card ≤ 4 * {x ∈ s | ∀ (i : Fin 3), h i x c}.card) ∨
+    ∃ i, s.card ≤ 8 * {x ∈ s | Fintype.card C ≤ 8 * {c | ¬h i x c}.card}.card
+'Branching.ThreeReturns.joint_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.in_success {Z A : Type} [Fintype A] {s : Finset (Branching.TraceBias.Bits Z)}
+  {v : Branching.TraceBias.Bits Z → ℕ → Branching.Program.Witness.Word Z} {c : ℕ → Fin 3} {p : ℕ}
+  {z : Branching.TraceBias.Bits Z → Fin 3 → A → Branching.TraceBias.Bits Z} {x : Branching.TraceBias.Bits Z} {i : Fin 3}
+  {d : A} (hy : z x i d ∈ s) (eq : ∀ j < p, i ≠ c j → v (z x i d) j = v x j) :
+  d ∈ Branching.Program.Witness.Graph.success s v c p z x i
+'Branching.Program.Witness.Graph.in_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.unchanged_off_pool {X I : Type} {t : ℕ} (w : I ↪ X) (x : Branching.TraceBias.Bits X)
+  (d : Fin t → I) (k : X) (h : ∀ (u : I), w u ≠ k) :
+  Branching.ThreeReturns.Walk.endpoint (Branching.ThreeReturns.Walk.bitStep w) d x k = x k
+'Branching.Program.Witness.Graph.unchanged_off_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.visible_eq {X : Type} {p : ℕ} (s : Finset (Branching.TraceBias.Bits X))
+  (v : Branching.TraceBias.Bits X → ℕ → Branching.Program.Witness.Word X) (c : ℕ → Fin 3) (i : Fin 3)
+  (x y : Branching.TraceBias.Bits X) (hy : y ∈ s)
+  (h : Branching.Program.Witness.Graph.visible s v c p i y = Branching.Program.Witness.Graph.visible s v c p i x)
+  (j : ℕ) : j < p → i ≠ c j → v y j = v x j
+'Branching.Program.Witness.Graph.visible_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.scarce_entropy {X I : Type} [Fintype I] [Fintype X] {t p : ℕ}
+  (s : Finset (Branching.TraceBias.Bits X)) (v : Branching.TraceBias.Bits X → ℕ → Branching.Program.Witness.Word X)
+  (w : Fin 3 → I ↪ X) (c : ℕ → Fin 3) (i : Fin 3) {r : ℕ} {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+  (small : 4 * ↑t ≤ ↑(Fintype.card I) * a) (level : ↑r ≤ (↑(Fintype.card I) * a / 4) ^ (2 * t))
+  (B : Finset (Branching.TraceBias.Bits X)) (ne : B.Nonempty) (sub : B ⊆ s)
+  (bad : ∀ x ∈ B, Branching.Program.Witness.Graph.scarce s v w p t r i x c) :
+  ∑ x ∈ B,
+      ∑ l,
+        Real.log
+          ↑(Branching.ThreeReturns.Walk.cell (w i) B (Branching.Program.Witness.Graph.visible s v c p i) x l).card <
+    ↑B.card * ↑(Fintype.card (Fin t ↪ I)) * (a * ↑t)
+'Branching.Program.Witness.Graph.scarce_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.return_dichotomy {X I : Type} [Fintype I] [Fintype X] {Q : Type} {t p T : ℕ}
+  {G : Branching.Program.Witness.Graph X Q} {l : List ℕ} {ts : List Q} (s : Finset (Branching.TraceBias.Bits X))
+  (v : Branching.TraceBias.Bits X → ℕ → Branching.Program.Witness.Word X) (w : Fin 3 → I ↪ X)
+  (target : Branching.TraceBias.Bits X → Prop) (budget : l.sum = T) (length : l.length = p)
+  (valid : ∀ y ∈ s, G.reads y (v y) G.source l ts) (sep : ∀ (i k : Fin 3), i ≠ k → ∀ (u b : I), (w i) u ≠ (w k) b)
+  (pos : ∀ y ∈ s, target y) {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t) (small : 4 * ↑t ≤ ↑(Fintype.card I) * a)
+  {r : ℕ} (level : ↑r ≤ (↑(Fintype.card I) * a / 4) ^ (2 * t)) :
+  (∃ c,
+      ↑s.card / 4 * ↑r ^ 3 - ↑{y | G.Short T y ∧ ¬target y}.card * ↑(Fintype.card (Fin (2 * t) → I)) ^ 3 ≤
+        ∑ y,
+          (if target y then 1 else -1) *
+            ↑(Branching.Program.Witness.Graph.triples s v (Branching.Program.Witness.Graph.shade c) p
+                  (Branching.Program.Witness.Graph.change w) y).card) ∨
+    ∃ i,
+      s.card ≤
+          8 *
+            {x ∈ s |
+                Fintype.card (Fin p → Fin 3) ≤
+                  8 *
+                    {c |
+                        Branching.Program.Witness.Graph.scarce s v w p t r i x
+                          (Branching.Program.Witness.Graph.shade c)}.card}.card ∧
+        ∀ (c : Fin p → Fin 3) (B : Finset (Branching.TraceBias.Bits X)),
+          B.Nonempty →
+            B ⊆ s →
+              (∀ x ∈ B,
+                  Branching.Program.Witness.Graph.scarce s v w p t r i x (Branching.Program.Witness.Graph.shade c)) →
+                ∑ x ∈ B,
+                    ∑ d,
+                      Real.log
+                        ↑(Branching.ThreeReturns.Walk.cell (w i) B
+                              (Branching.Program.Witness.Graph.visible s v (Branching.Program.Witness.Graph.shade c) p
+                                i)
+                              x d).card <
+                  ↑B.card * ↑(Fintype.card (Fin t ↪ I)) * (a * ↑t)
+'Branching.Program.Witness.Graph.return_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.transcript_cost {n : ℕ} {B : Type} (X : Branching.Program.Ordered.Cell (Fin n))
+  (ne : Finset.Nonempty X) (z : Branching.Program.ClockEntropy.W n → B) (m : B → ℝ) (pos : ∀ x ∈ X, 0 < m (z x))
+  (total : ∑ j ∈ Finset.image z X, m j ≤ 1) :
+  (Branching.Program.ClockEntropy.bits X + Branching.Program.ClockEntropy.av X fun x => Real.logb 2 (m (z x))) ≤
+    Branching.Program.ClockEntropy.av X fun x => Branching.Program.ClockEntropy.bits ({y ∈ X | z y = z x})
+'Branching.Program.ClockEntropy.transcript_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.disclose_choice {n p : ℕ} {A B : Type} (X : Branching.Program.Ordered.Cell (Fin n))
+  (z : Branching.Program.ClockEntropy.W n → A) (D : List (Fin n)) (f : Branching.Program.ClockEntropy.W n → B)
+  (ne : Finset.Nonempty X) (size : (Finset.image f X).card ≤ 2 ^ p) :
+  (Branching.Program.ClockEntropy.av X fun x =>
+        Branching.Program.ClockEntropy.bits (Branching.Program.History.cell X z D x)) -
+      ↑p ≤
+    Branching.Program.ClockEntropy.av X fun x =>
+      Branching.Program.ClockEntropy.bits (Branching.Program.History.cell X (fun y => (z y, f y)) D x)
+'Branching.Program.ClockEntropy.disclose_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.refine_cost {n : ℕ} {A B : Type} (X : Branching.Program.Ordered.Cell (Fin n))
+  (ne : Finset.Nonempty X) (z : Branching.Program.ClockEntropy.W n → A) (f : Branching.Program.ClockEntropy.W n → B)
+  (D : List (Fin n)) :
+  ((Branching.Program.ClockEntropy.av X fun x =>
+        Branching.Program.ClockEntropy.bits (Branching.Program.History.cell X z D x)) -
+      Branching.Program.ClockEntropy.av X fun x =>
+        Branching.Program.ClockEntropy.bits (Branching.Program.History.cell X (fun y => (z y, f y)) D x)) ≤
+    Branching.Program.ClockEntropy.bits X -
+      Branching.Program.ClockEntropy.av X fun x => Branching.Program.ClockEntropy.bits ({y ∈ X | f y = f x})
+'Branching.Program.ClockEntropy.refine_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.extra_cost {n p : ℕ} (M : Branching.Program.ClockEntropy.Model n p)
+  (X : Branching.Program.Ordered.Cell (Fin n)) (ne : Finset.Nonempty X) (sub : X ⊆ M.X) (S : Finset (Fin n))
+  (fixed : ∀ x ∈ X, ∀ y ∈ X, ∀ k ∉ S, x k = y k) (B : List (Fin p)) :
+  (Branching.Program.ClockEntropy.bits X -
+      Branching.Program.ClockEntropy.av X fun x =>
+        Branching.Program.ClockEntropy.bits ({y ∈ X | M.tag B y = M.tag B x})) ≤
+    ↑S.card - Branching.Program.ClockEntropy.bits X +
+      Branching.Program.ClockEntropy.av X fun x => ∑ k ∈ S, if M.Hit B x k then 3 else 0
+'Branching.Program.ClockEntropy.Model.extra_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.ClockEntropy.Model.adaptive {n p : ℕ} {A : Type} (M : Branching.Program.ClockEntropy.Model n p)
+  (D : List (Fin n)) (nd : D.Nodup) (B : List (Fin p)) (choose : Branching.Program.ClockEntropy.W n → A)
+  (extra : A → List (Fin p)) (size : (Finset.image choose M.X).card ≤ 2 ^ p) :
+  have z := fun x => (choose x, M.tag B x, M.tag (extra (choose x)) x);
+  have cost := fun x => ∑ k ∈ D.toFinset, if M.Hit (extra (choose x)) x k then 3 else 0;
+  (Branching.Program.ClockEntropy.av M.X fun x => Branching.Program.ClockEntropy.bits (M.Y D B x)) -
+          (↑n - Branching.Program.ClockEntropy.bits M.X) -
+        2 * ↑p -
+      Branching.Program.ClockEntropy.av M.X cost ≤
+    Branching.Program.ClockEntropy.av M.X fun x =>
+      Branching.Program.ClockEntropy.bits (Branching.Program.History.cell M.X z D x)
+'Branching.Program.ClockEntropy.Model.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.SuperlinearTime.subcritical_exponent {b : ℝ} (hb : 0 < b) (top : b < 2 / 3) (C : ℝ) (hc : 0 ≤ C) :
+  ∃ A, 0 < A ∧ ∀ (G K : ℝ), 0 ≤ G → 1 ≤ K → G ≤ C * K ^ (3 / 2) * (1 + Real.log K) ^ 2 → G ^ b ≤ A * K
+'Branching.Program.SuperlinearTime.subcritical_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.selected_subset {N p T t : ℕ} {Q I : Type}
+  {G : Branching.Program.Witness.Graph (Fin N) Q} {s A : Finset (Branching.Program.ClockEntropy.W N)}
+  (P : G.Partition s T p) (U : Finset (Fin N)) (ne : A.Nonempty) (sub : A ⊆ P.domain) (B : List (Fin p))
+  (pick : Branching.Program.ClockEntropy.W N → Fin p → Fin 3) (i : Fin 3) (w : I ↪ Fin N) (l : Fin t ↪ I)
+  {x : Branching.Program.ClockEntropy.W N} (hx : x ∈ A) :
+  have M := P.model U ne sub;
+  have b := fun y => Branching.Program.Witness.Graph.Partition.flags i (pick y);
+  have z := fun y => (b y, M.tag B y, M.tag (Branching.Program.Witness.Graph.Partition.unchangedSlots B (b y)) y);
+  Branching.Program.History.cell A z (Branching.Program.Witness.Graph.Partition.coordinates w l) x ⊆
+    P.selectedCell A pick i w l x
+'Branching.Program.Witness.Graph.Partition.selected_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.selected_entropy {N p T t : ℕ} {Q I : Type}
+  {G : Branching.Program.Witness.Graph (Fin N) Q} {s A : Finset (Branching.Program.ClockEntropy.W N)}
+  (P : G.Partition s T p) (U : Finset (Fin N)) (ne : A.Nonempty) (sub : A ⊆ P.domain) (B : List (Fin p))
+  (pick : Branching.Program.ClockEntropy.W N → Fin p → Fin 3) (i : Fin 3) (w : I ↪ Fin N) (l : Fin t ↪ I) :
+  have D := Branching.Program.Witness.Graph.Partition.coordinates w l;
+  have M := P.model U ne sub;
+  have cost := fun x =>
+    ∑ k ∈ D.toFinset,
+      if
+          M.Hit
+            (Branching.Program.Witness.Graph.Partition.unchangedSlots B
+              (Branching.Program.Witness.Graph.Partition.flags i (pick x)))
+            x k then
+        3
+      else 0;
+  (Branching.Program.ClockEntropy.av A fun x => Branching.Program.ClockEntropy.bits (M.Y D B x)) -
+          (↑N - Branching.Program.ClockEntropy.bits A) -
+        2 * ↑p -
+      Branching.Program.ClockEntropy.av A cost ≤
+    Branching.Program.ClockEntropy.av A fun x => Branching.Program.ClockEntropy.bits (P.selectedCell A pick i w l x)
+'Branching.Program.Witness.Graph.Partition.selected_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.success_spec {Z D : Type} [Fintype D]
+  {s : Finset (Branching.TraceBias.Bits Z)} {v : Branching.TraceBias.Bits Z → ℕ → Branching.Program.Witness.Word Z}
+  {c : ℕ → Fin 3} {p : ℕ} {z : Branching.TraceBias.Bits Z → Fin 3 → D → Branching.TraceBias.Bits Z}
+  {x : Branching.TraceBias.Bits Z} {i : Fin 3} {d : D} (h : d ∈ Branching.Program.Witness.Graph.success s v c p z x i) :
+  z x i d ∈ s ∧ ∀ j < p, i ≠ c j → v (z x i d) j = v x j
+'Branching.Program.Witness.Graph.Partition.success_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.same_visible {N p T : ℕ} {Q : Type}
+  {G : Branching.Program.Witness.Graph (Fin N) Q} {s : Finset (Branching.Program.ClockEntropy.W N)}
+  (P : G.Partition s T p) {c d : Fin p → Fin 3} {i : Fin 3}
+  (eq : Branching.Program.Witness.Graph.Partition.flags i c = Branching.Program.Witness.Graph.Partition.flags i d) :
+  Branching.Program.Witness.Graph.visible P.domain P.word (Branching.Program.Witness.Graph.shade c) p i =
+    Branching.Program.Witness.Graph.visible P.domain P.word (Branching.Program.Witness.Graph.shade d) p i
+'Branching.Program.Witness.Graph.Partition.same_visible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Branching.Program.Witness.Graph.Partition.bad_disclosure {N p T t : ℕ} {Q I : Type} [Fintype I]
+  {G : Branching.Program.Witness.Graph (Fin N) Q} {s A : Finset (Branching.Program.ClockEntropy.W N)}
+  (P : G.Partition s T p) (U : Finset (Fin N)) (ne : A.Nonempty) (sub : A ⊆ P.domain) (B : List (Fin p))
+  (pick : Branching.Program.ClockEntropy.W N → Fin p → Fin 3) (i : Fin 3) (w : Fin 3 → I ↪ Fin N) {a : ℝ} (hp : 0 < a)
+  (hu : a ≤ 1) (ht : 0 < t) (small : 4 * ↑t ≤ ↑(Fintype.card I) * a) {r : ℕ}
+  (level : ↑r ≤ (↑(Fintype.card I) * a / 4) ^ (2 * t))
+  (bad :
+    ∀ x ∈ A,
+      Branching.Program.Witness.Graph.scarce P.domain P.word w p t r i x
+        (Branching.Program.Witness.Graph.shade (pick x))) :
+  have M := P.model U ne sub;
+  have cost := fun D x =>
+    ∑ k ∈ D.toFinset,
+      if
+          M.Hit
+            (Branching.Program.Witness.Graph.Partition.unchangedSlots B
+              (Branching.Program.Witness.Graph.Partition.flags i (pick x)))
+            x k then
+        3
+      else 0;
+  (∑ l,
+      have D := Branching.Program.Witness.Graph.Partition.coordinates (w i) l;
+      ((Branching.Program.ClockEntropy.av A fun x => Branching.Program.ClockEntropy.bits (M.Y D B x)) -
+              (↑N - Branching.Program.ClockEntropy.bits A) -
+            2 * ↑p -
+          Branching.Program.ClockEntropy.av A (cost D)) *
+        Real.log 2) <
+    ↑(Fintype.card (Fin t ↪ I)) * (a * ↑t)
+'Branching.Program.Witness.Graph.Partition.bad_disclosure' depends on axioms: [propext, Classical.choice, Quot.sound]

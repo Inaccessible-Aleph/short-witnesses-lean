@@ -1,7 +1,7 @@
-384 modules, 8125 theorem entries, 11005 distinct constants
+384 modules, 8199 theorem entries, 11108 distinct constants
 90 unsafe or partial entries excluded. 30 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 8125, visited 58849
+theorem roots 8199, visited 58960
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
@@ -12,6 +12,10 @@ PASS Branching.ThreeReturns.nearest, 2 required dependencies
 PASS Branching.ThreeReturns.Walk.return_from_entropy, 14 required dependencies
 PASS Branching.ThreeReturns.kernel_words, 12 required dependencies
 PASS Branching.Program.Witness.Graph.endpoint_words, 6 required dependencies
+PASS Branching.Program.SuperlinearTime.Protected.common_budget, 3 required dependencies
+PASS Branching.Program.Witness.Graph.endpoint_entropy, 4 required dependencies
+PASS Branching.Program.Witness.Graph.return_dichotomy, 4 required dependencies
+PASS Branching.Program.Witness.Graph.Partition.bad_disclosure, 5 required dependencies
 PASS Branching.Program.Witness.Graph.signed_splice, 4 required dependencies
 PASS Branching.Program.Witness.Graph.splice_deadline, 1 required dependencies
 PASS Branching.ThreeReturns.row_moment, 1 required dependencies

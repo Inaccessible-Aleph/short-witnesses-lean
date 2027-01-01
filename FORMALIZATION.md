@@ -1,17 +1,17 @@
 # Short witnesses and state prediction
 
-The [complete index](results/main/declarations.tsv) gives the defining module and exact name for each of 398 statements in the 316-module development. Row numbers below count data rows from one. The [reading list](results/main/current.tsv) has 326 entries. The 72 [earlier results](results/main/earlier.tsv) include auxiliary two-color and column estimates reused by the present proofs. All three lists refer to the same sources and are checked in one run.
+The [complete index](results/main/declarations.tsv) gives the defining module and exact name for each of 430 statements in the 316-module development. Row numbers below count data rows from one. The [reading list](results/main/current.tsv) has 358 entries. The 72 [earlier results](results/main/earlier.tsv) include auxiliary two-color and column estimates reused by the present proofs. All three lists refer to the same sources and are checked in one run.
 
 ## What the supplement proves
 
 | Article | Scope in Lean |
 | --- | --- |
-| Theorem 1, both targets | At the original deadline and over the full error range, the two-color rate is proved from the graph hypotheses. The improvement by three returns is proved in the paper. Its formal components and outstanding links are listed below. |
+| Theorem 1, both targets | Full error range and common deadline at the two-color rate. The square-root rate and part (iii) have paper proofs. |
 | Corollaries 1–2 | Fixed linear budgets, conversion to vertex counts, ordinary strong read-once, and the existential quota per coordinate. |
-| Corollary 3 | Individual graph and exceptional-fraction estimates at the two-color cutoff. The larger cutoff and the simultaneous family application are paper results. |
+| Corollary 3 | Individual and joint exceptional fractions at the two-color cutoff, including every allowed D. |
 | Theorem 2 and Corollaries 4–5 | Finite state advantage, asymptotic inversion, seeded prediction, weighted selection and the finite mutual information inequality. |
 | Proposition 6 and the subsequent formula | The graph, exact query count, per-support bias and exponentially accurate conditional volume, with one graph for every admissible radius. |
-| Section 10, propagation question | A conditional calculation in the paper. Neither the power 2/3 nor a general linear loss in the clock parameter is claimed. |
+| Section 10 | The sufficient condition for a common light restriction is a paper result. The addressing example following it is also a paper result. It imposes no target or error condition. |
 
 ### Deadline and variable error budget
 
@@ -43,7 +43,20 @@ For the walk step, `cell_eq` is the bijection between flip decisions and the poi
 
 For the matrix step, `rowTrace` evaluates the parity on a vector in the actual column pool. `group_of_rows` calls the pivot construction on the nonzero-weight rows. `pivot_moment` uses triangular toggles. `join_groups` takes the convex combination with weight 1/128 on a group that contains at least 1/64 of the remaining rows. The resulting estimate for n rows is at most 2 exp(352t)(16nt)^(2t) words, out of n^(4t), in the range 1 ≤ t ≤ n and n ≤ q ≤ 16n. It needs no independence between the groups. The variance proxy uses $128a+256(128/127)b\le256(a+b)$ for $b\le63a$. At $\sqrt{t/n}$ the log cost is at most $(256+32+64)t$. This is an exponential-moment proof of the order obtained in the paper by the triangle inequality.
 
-**Open formal steps.** A single Lean theorem starting from the graph and giving the larger three-color rate is absent. It still requires instantiation of the ordered-label model on the endpoint subset, conditional entropy after the nearest bad disclosure and extra certificates, the simultaneous coloring, the random-sign reduction of the splice event to the quartic third difference and the scale inequalities connecting these estimates. Individual conditional statements above are not substitutes for these steps.
+### From timed walks to the entropy comparison
+
+The last 32 entries in the index extend the fixed-time argument. Row numbers refer to the complete main index.
+
+| Rows | Results and hypotheses |
+| --- | --- |
+| 399–402 | `Protected.budget_count` through `common_budget` apply the graph theorem to a family with a common error exponent. The family need not have a common witness. The cutoff uses the two-color rate. |
+| 403–413 | `slot_spec` through `endpoint_entropy` order the observed words and bound the total number of letters by the deadline. On a nonempty subclass of the common endpoint set the label ranks, literal lists, average charge and prescribed-time estimate are derived from the partition. The numerical hypotheses of the schedule still apply. |
+| 414–419 | `joint_count` through `return_dichotomy` compare the three successful walks with the short errors. The alternative is a large subset on which one of the three pools has few returns for a choice of coloring. |
+| 420–424 | `transcript_cost` through `Model.adaptive` bound the information paid for a choice, retained labels and additional certificates for a fixed mask. The last charge counts hits of the mask by the extra slots. |
+| 425 | `subcritical_exponent` is an arithmetic implication from a bound on the scale. It does not derive the scale from a program. |
+| 426–430 | `selected_subset` through `bad_disclosure` instantiate the charges for actual visible words of the partition. A scarce choice forces a strict upper bound on the adjusted entropy summed over injections into the given pool. |
+
+**Open formal steps.** It remains to average over the random coloring and compatible pool masks, bound the mean extra literal charge and exclude the scarce alternative. A complete graph proof also needs the identification of the splice sign with the quartic third difference and the final numerical comparison. The ordered-certificate estimate (E16) in the technical appendix and Proposition 8 have paper proofs only. No declaration in this library derives the larger rates of Theorem 1 from the graph.
 
 ### Exact early fraction
 
@@ -57,7 +70,7 @@ For n = ⌊N/5⌋, q = 2^degree(N), and (4096r)² ≤ q, the formal absolute err
 
 ## Main paper and scope of the comparison
 
-Theorem 1 is the same-deadline statement. Part (i) fixes η > 0 before choosing the threshold. Part (ii) chooses one absolute threshold before the graph, the target, the integer error exponent and the cutoff. The bound uses only negatives accepted by T. Theorem 2 gives a finite prediction bound for total states. The prediction problem has its own proof, separate from the entropy argument for witnesses.
+Theorem 1 is the same-deadline statement. Part (i) fixes η > 0 before choosing the threshold. Part (ii) chooses one absolute threshold before the graph, the target, the integer error exponent and the cutoff. Part (iii) fixes a positive exponent loss in the logarithmic factor. The bound uses only negatives accepted by T. Theorem 2 gives a finite prediction bound for total states. The prediction problem has its own proof, separate from the entropy argument for witnesses.
 
 The comparison in Sections 1.1 and 1.3 uses a separate function from [Xiao and Huang](https://arxiv.org/abs/2612.38952v1). The implication for Jukna’s length-N problem, the deduction for some (1+c)N, and the odd-parity branch with its exact completion are arguments on paper. The count of zero inputs and the zero-query advantage use their equation (4). No Lean declaration in this distribution asserts these claims about their function. The [SCPmath working paper](https://github.com/Science-Frontier-Organization/scpmath/blob/6f9c2f05a169ba9f690c067a4e722e284b3762e065a05646794332e94a127595/phase6/source/BOOLEAN_ONCE_PAPER.md) and its allowance for distinct rereads enter the comparison only. Neither main proof assumes a result from these sources.
 
@@ -180,7 +193,7 @@ Let n be a power of two, n < q < 2n an odd prime, ℓ = log₂ n + 1 and M = n�
 
 ### Twelve graph results
 
-[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 524 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
+[Applications.lean](results/bjs/Applications.lean) imports only `QuadraticCoverage`. It is compiled in a second fresh directory after the project. Its [type manifest](results/bjs/applications.sha256) and [transcript](evidence/applications.log) are separate from the 556 core entries. In the namespace `Branching.Program.Encoded.Applications` the following checks remove intermediate hypotheses at the application boundary.
 
 | Declaration | Output |
 | --- | --- |
@@ -209,4 +222,4 @@ The [finite regression](results/bjs/finite_cases.json) checks all 3,035 field ve
 
 ## Reading the replay
 
-The [main report](evidence/kernel-main.log) covers the 316 modules imported by [WitnessCovers](lean/WitnessCovers.lean). Its 57 dependency checks follow the proof bodies, including elimination of the exceptional column average, the full deterministic volume formula, the lazy return and trace-matrix estimates, and the finite selector inequality. See the separate [companion report](evidence/kernel-bjs.log) and [combined report](evidence/kernel-all.log) for the 25 additional dependencies and the twelve graph applications. The two libraries share 13 modules. Thus the combined run reads 383 library files and one application object. The [combined index counts](evidence/summary.json) exclude those twelve applications.
+The [main report](evidence/kernel-main.log) covers the 316 modules imported by [WitnessCovers](lean/WitnessCovers.lean). Its 61 dependency checks follow the proof bodies, including elimination of the exceptional column average, the full deterministic volume formula, the lazy return and trace-matrix estimates, and the finite selector inequality. See the separate [companion report](evidence/kernel-bjs.log) and [combined report](evidence/kernel-all.log) for the 25 additional dependencies and the twelve graph applications. The two libraries share 13 modules. Thus the combined run reads 383 library files and one application object. The [combined index counts](evidence/summary.json) exclude those twelve applications.

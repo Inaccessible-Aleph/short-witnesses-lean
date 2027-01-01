@@ -3819,3 +3819,1036 @@ theorem endpoint_words [Fintype Q] (s : Finset (Bits I)) (ne : s.Nonempty)
 
 end Branching.Program.Witness.Graph
 end
+
+noncomputable section
+namespace Branching.Program.SuperlinearTime.Protected
+open Branching.Program Branching.Program.Witness Branching.Program.Family.Canonical
+open Branching.Program.Time Real Filter TraceBias CutoffEstimates
+open scoped Classical
+variable {N T : ℕ} {Q : Type} [Fintype Q] {η S : ℝ}
+
+/-- Bound the count of early positives using their own coverage deficit. -/
+theorem budget_count {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B T : ℕ} {Q : Type} [Fintype Q] (G : Graph (Fin n) Q)
+      (b : Bool) (S : ℝ), (T:ℝ) < atRate rateFn n → (Fintype.card Q : ℝ) ≤ (2:ℝ)^S →
+      ((events (fun x ↦ G.Short T x ∧ quartic n x ≠ b)).card : ℝ) ≤ (2:ℝ)^((n:ℝ)-B) →
+      B ≤ n →
+      ∀ L : Finset (Fin n → Bool), (∀ x ∈ L, quartic n x = b ∧ G.Short T x) →
+      (L.card:ℝ) < (2:ℝ)^((n:ℝ) - (B:ℝ)/window rateFn n + S + 2) := by
+  obtain ⟨r,hr⟩ := full_budget
+  filter_upwards [
+    ((window_big grow).comp tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop r),
+    (grow.comp tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop ((exp 1)^2))]
+    with n big nn
+  intro B T Q fq G b S short sz err fit L one
+  rcases L.eq_empty_or_nonempty with e|ne
+  · rw [e,Finset.card_empty,Nat.cast_zero]
+    positivity
+  have ly : (0:ℝ) < L.card := by exact_mod_cast Finset.card_pos.mpr ne
+  rw [← logb_lt_iff_lt_rpow (by norm_num : (1:ℝ)<2) ly]
+  by_contra! bad
+  have h : S + deficit n L.card + 2 ≤ (B:ℝ)/window rateFn n := by unfold deficit; linarith
+  have hs := nonnegativeSpace G sz
+  have d := deficit_nonneg L ne
+  have le : window rateFn n ≤ budgetRatio n B S L.card := by
+    unfold budgetRatio
+    apply (le_div_iff₀ (by positivity : 0 < S + deficit n L.card + 2)).mpr
+    rw [mul_comm]
+    exact (le_div_iff₀ (by unfold window; positivity : 0 < window rateFn n)).mp h
+  have low := hr G b S fit sz err L ne one (le_trans big le)
+  have a := mul_le_mul_of_nonneg_left (window_test (rateFn := rateFn) nn le)
+    (Nat.cast_nonneg (α:=ℝ) n)
+  unfold atRate at short
+  exact (not_lt.mpr ((div_le_div_of_nonneg_right a
+    (by positivity : (0:ℝ) ≤ 2^301)).trans low)) short
+
+/-- Conditional on either target fiber, without assuming completeness. -/
+theorem budget_fraction {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B T : ℕ} {Q : Type} [Fintype Q] (G : Graph (Fin n) Q)
+      (b : Bool) (S : ℝ), (T:ℝ) < atRate rateFn n → (Fintype.card Q : ℝ) ≤ (2:ℝ)^S →
+      ((events (fun x ↦ G.Short T x ∧ quartic n x ≠ b)).card : ℝ) ≤ (2:ℝ)^((n:ℝ)-B) →
+      B ≤ n →
+      (fiber n b).Nonempty ∧
+      ((quick G b T).card:ℝ) / (fiber n b).card < (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) := by
+  filter_upwards [budget_count grow,dense_fibers] with n bd den
+  intro B T Q fq G b S short sz err fit
+  obtain ⟨ne,_,lb⟩ := den b
+  have v := bd G b S short sz err fit (quick G b T) (fun x hx ↦ by
+    simpa only [quick,events,Finset.mem_filter,Finset.mem_univ,true_and] using hx)
+  refine ⟨ne,(div_lt_iff₀ (by exact_mod_cast Finset.card_pos.mpr ne :
+    (0:ℝ)<(fiber n b).card)).mpr ?_⟩
+  apply v.trans_le
+  rw [show (n:ℝ) - (B:ℝ) / window rateFn n + S + 2 =
+          (S + 6 - (B:ℝ)/window rateFn n) + ((n:ℝ)-4) by ring,
+    rpow_add (by norm_num : (0:ℝ)<2)]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  rw [rpow_sub (by norm_num : (0:ℝ)<2), rpow_natCast]
+  norm_num
+  exact lb
+
+/-- Union bound on a target fiber for graphs with different state types and cutoffs. -/
+theorem joint_budget {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B : ℕ} {I : Type} [Fintype I] [Nonempty I]
+      {V : I → Type} [∀ i, Fintype (V i)] (G : ∀ i, Graph (Fin n) (V i))
+      (b : Bool) (S : ℝ) (T : I → ℕ),
+      (∀ i, (T i:ℝ) < atRate rateFn n) → (∀ i, (Fintype.card (V i) : ℝ) ≤ (2:ℝ)^S) →
+      (∀ i, ((events (fun x ↦ (G i).Short (T i) x ∧ quartic n x ≠ b)).card : ℝ) ≤
+        (2:ℝ)^((n:ℝ)-B)) →
+      B ≤ n →
+      (fiber n b).Nonempty ∧
+      ((Finset.univ.biUnion (fun i ↦ quick (G i) b (T i))).card:ℝ) / (fiber n b).card <
+        Fintype.card I * (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) := by
+  filter_upwards [budget_fraction grow] with n est
+  intro B I fi ni V fv G b S T low sz err fit
+  have t i := est (G i) b S (low i) (sz i) (err i) fit
+  let i : I := Classical.choice ni
+  have ne := (t i).1
+  have p : (0:ℝ) < (fiber n b).card := by exact_mod_cast Finset.card_pos.mpr ne
+  refine ⟨ne,(div_lt_iff₀ p).mpr ?_⟩
+  have u := @Finset.card_biUnion_le _ _ _ Finset.univ (fun i ↦ quick (G i) b (T i))
+  refine lt_of_le_of_lt (Nat.cast_le.mpr u) ?_
+  rw [Nat.cast_sum, mul_assoc]
+  let v := (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) * (fiber n b).card
+  have h : (∑ i : I, ((quick (G i) b (T i)).card:ℝ)) < ∑ _i : I, v :=
+    Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun j _ ↦ (div_lt_iff₀ p).mp (t j).2)
+  simpa only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,v] using h
+
+/-- If the family bound is at most one, a positive input misses every deadline. -/
+theorem common_budget {rateFn : ℝ → ℝ} (grow : Tendsto rateFn atTop atTop) :
+    ∀ᶠ n : ℕ in atTop, ∀ {B : ℕ} {I : Type} [Fintype I] [Nonempty I]
+      {V : I → Type} [∀ i, Fintype (V i)] (G : ∀ i, Graph (Fin n) (V i))
+      (b : Bool) (S : ℝ) (T : I → ℕ),
+      (∀ i, (T i:ℝ) < atRate rateFn n) → (∀ i, (Fintype.card (V i) : ℝ) ≤ (2:ℝ)^S) →
+      (∀ i, ((events (fun x ↦ (G i).Short (T i) x ∧ quartic n x ≠ b)).card : ℝ) ≤
+        (2:ℝ)^((n:ℝ)-B)) →
+      B ≤ n →
+      logb 2 (Fintype.card I) + S + 6 ≤ (B:ℝ)/window rateFn n →
+      ∃ x, quartic n x = b ∧ ∀ i, ¬(G i).Short (T i) x := by
+  filter_upwards [joint_budget grow] with n estimate
+  intro B I fi ni V fv G b S T low sz err fit few
+  obtain ⟨ne,lt⟩ := estimate G b S T low sz err fit
+  have p : (0:ℝ) < (fiber n b).card := by exact_mod_cast Finset.card_pos.mpr ne
+  have bound : (Fintype.card I:ℝ) * (2:ℝ)^(S + 6 - (B:ℝ)/window rateFn n) ≤ 1 := by
+    have hp : (0:ℝ) < Fintype.card I := by exact_mod_cast Fintype.card_pos
+    calc
+      _ = (2:ℝ)^(logb 2 (Fintype.card I) + (S + 6 - (B:ℝ)/window rateFn n)) := by
+        rw [rpow_add (by norm_num : (0:ℝ)<2),
+          rpow_logb (by norm_num : (0:ℝ)<2) (by norm_num : (2:ℝ) ≠ 1) hp]
+      _ ≤ (2:ℝ)^(0:ℝ) := rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+      _ = 1 := rpow_zero _
+  have count := (div_lt_iff₀ p).mp (lt.trans_le bound)
+  rw [one_mul] at count
+  by_contra! bad
+  apply (not_le.mpr count)
+  apply Nat.cast_le.mpr
+  apply Finset.card_le_card
+  intro x hx
+  have e := in_fiber.mp hx
+  obtain ⟨i,hit⟩ := bad x e
+  exact Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,by
+    simpa only [quick,events,Finset.mem_filter,Finset.mem_univ,true_and] using And.intro e hit⟩
+
+end Branching.Program.SuperlinearTime.Protected
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ClockEntropy
+open scoped Classical
+
+variable {N p T : ℕ} {Q : Type} {G : Graph (Fin N) Q}
+    {l : List ℕ} {ts : List Q} {q : Q} {x : W N} {u : ℕ → Word (Fin N)}
+
+/-- Each word fits the input and is bounded in length by some capacity in the list. -/
+theorem slot_spec (h : G.reads x u q l ts) (j : ℕ) (hj : j < l.length) :
+    Fits x (u j) ∧ ∃ a ∈ l, (u j).length ≤ a := by
+  induction l generalizing q ts with
+  | nil => simp at hj
+  | cons a l ih =>
+    cases ts with
+    | nil => exact False.elim h
+    | cons t ts =>
+      rw [reads] at h
+      by_cases e : j = l.length
+      · exact e.symm ▸ (show Fits x (u l.length) ∧ ∃ b ∈ a::l, (u l.length).length ≤ b from
+          ⟨h.2.1,a,List.mem_cons_self,h.1.2⟩)
+      obtain ⟨f,b,m,k⟩ := ih h.2.2 (by simp only [List.length_cons] at hj; omega)
+      exact ⟨f,b,List.mem_cons_of_mem _ m,k⟩
+
+/-- Rank by counting inputs with earlier words, including their multiplicities. -/
+def slot_rank (A : Finset (W N)) (f : W N → Word (Fin N)) (x : W N) :=
+  (A.filter fun z ↦ WellOrderingRel (f z) (f x)).card
+
+variable {A : Finset (W N)} {f : W N → Word (Fin N)} {y : W N}
+
+/-- Ranks on the realized domain strictly preserve the word order. -/
+theorem rank_strict (hx : x ∈ A) (h : WellOrderingRel (f x) (f y)) :
+    slot_rank A f x < slot_rank A f y := by
+  apply card_lt_card
+  constructor
+  · intro z hz
+    obtain ⟨m,u⟩ := mem_filter.mp hz
+    exact mem_filter.mpr ⟨m,trans_of WellOrderingRel u h⟩
+  intro sub
+  exact irrefl (r := WellOrderingRel) (f x)
+    (mem_filter.mp (sub (mem_filter.mpr ⟨hx,h⟩))).2
+
+/-- Finite ranks distinguish exactly the words that occur. -/
+theorem rank_faithful (hx : x ∈ A) (hy : y ∈ A) :
+    slot_rank A f x = slot_rank A f y ↔ f x = f y := by
+  refine ⟨fun e ↦ ?_,fun h ↦ by simp only [slot_rank,h]⟩
+  exact Std.Trichotomous.trichotomous (r := WellOrderingRel) _ _
+    (fun h ↦ (rank_strict hx h).ne e) (fun h ↦ (rank_strict hy h).ne e.symm)
+
+/-- Read the input on the support of a word. It agrees with a fitting word. -/
+def literals (f : W N → Word (Fin N)) (x : W N) (k : Fin N) :=
+  if k ∈ support (f x) then some (x k) else none
+
+/-- Partial assignment associated with a realized rank. -/
+def slot_letters (A : Finset (W N)) (f : W N → Word (Fin N)) (b : ℕ) :
+    Fin N → Option Bool :=
+  if h : ∃ z ∈ A, slot_rank A f z = b then literals f h.choose else fun _ ↦ none
+
+/-- The representative has the same literals as the given word. -/
+theorem letters_eq (hx : x ∈ A) (ok : ∀ z ∈ A, Fits z (f z)) :
+    slot_letters A f (slot_rank A f x) = literals f x := by
+  have h : ∃ z ∈ A, slot_rank A f z = slot_rank A f x := ⟨x,hx,rfl⟩
+  have hz := h.choose_spec.1
+  have e := (rank_faithful hz hx).mp h.choose_spec.2
+  rw [slot_letters,dite_eq_left h]
+  funext k
+  simp only [literals,e]
+  split
+  · rename_i hk
+    obtain ⟨b,hb,rfl⟩ := List.mem_map.mp hk
+    have he : b ∈ f h.choose := by rwa [e]
+    rw [(ok _ hz b he),(ok _ hx b hb)]
+  rfl
+
+variable (A) (v : W N → ℕ → Word (Fin N))
+
+/-- All restrictions use the same ranks, computed before choosing the active pool. -/
+def slot_model (U : Finset (Fin N)) (B : Finset (W N)) (ne : B.Nonempty) (sub : B ⊆ A)
+    (ok : ∀ x ∈ A, ∀ j < p, Fits x (v x j))
+    (ord : ∀ j < p, ∀ x ∈ A, ∀ y ∈ A, WellOrderingRel (v x j) (v y j) → ¬ Fits y (v x j)) :
+    Model N p where
+  U := U
+  X := B
+  f := fun j ↦ slot_rank A fun x ↦ v x j.val
+  c := fun j ↦ slot_letters A fun x ↦ v x j.val
+  ne := ne
+  right := by
+    intro i x hx k e he
+    rw [letters_eq (sub hx) (fun z hz ↦ ok z hz _ i.isLt)] at he
+    simp only [literals] at he
+    split at he
+    · exact Option.some.inj he
+    contradiction
+  later := by
+    intro i x hx y hy lt
+    have h : WellOrderingRel (v x i.val) (v y i.val) := by
+      rcases trichotomous_of WellOrderingRel (v x i.val) (v y i.val) with h|h|h
+      · exact h
+      · exact False.elim (lt.ne ((rank_faithful (sub hx) (sub hy)).mpr h))
+      exact False.elim ((rank_strict (sub hy) (f:=fun z ↦ v z i.val) (y:=x) h).not_ge lt.le)
+    have no := ord _ i.isLt x (sub hx) y (sub hy) h
+    unfold Fits at no
+    push Not at no
+    obtain ⟨b,hb,bad⟩ := no
+    refine ⟨b.1,b.2,?_,bad⟩
+    rw [letters_eq (sub hx) (fun z hz ↦ ok z hz _ i.isLt)]
+    exact (ite_eq_left (show b.1 ∈ support (v x i.val) from List.mem_map_of_mem hb)).trans
+      (congrArg some (ok x (sub hx) _ i.isLt b hb))
+
+/-- Removing repeated literals can only reduce the load, slot by slot. -/
+theorem slot_load (U : Finset (Fin N)) (B : Finset (W N)) (ne : B.Nonempty) (sub : B ⊆ A)
+    (ok : ∀ x ∈ A, ∀ j < p, Fits x (v x j))
+    (ord : ∀ j < p, ∀ x ∈ A, ∀ y ∈ A, WellOrderingRel (v x j) (v y j) → ¬ Fits y (v x j))
+    {x : W N} (hx : x ∈ B) (j : Fin p) :
+    let M := slot_model A v U B ne sub ok ord
+    (univ.filter fun k ↦ (M.c j (M.f j x) k).isSome).card ≤ (v x j.val).length := by
+  simp only [slot_model,letters_eq (sub hx) (f:=fun z ↦ v z j.val)
+    (fun z hz ↦ ok z hz _ j.isLt)]
+  have h : (univ.filter fun k ↦ (literals (fun z ↦ v z j.val) x k).isSome) ⊆
+      (support (v x j.val)).toFinset := by
+    intro k hk
+    have e := (mem_filter.mp hk).2
+    simp [literals,apply_ite] at e
+    simpa using e
+  exact (card_le_card h).trans ((List.toFinset_card_le _).trans (by simp [support]))
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ClockEntropy Real
+open scoped Classical
+
+variable {N p T : ℕ} {Q : Type} {G : Graph (Fin N) Q}
+
+/-- One common endpoint class with the original slot capacities.
+The same assignment of words is used for every later restriction. -/
+structure Partition (G : Graph (Fin N) Q) (s : Finset (W N)) (T p : ℕ) where
+  lengths : List ℕ
+  endpoints : List Q
+  domain : Finset (W N)
+  word : W N → ℕ → Word (Fin N)
+  length : lengths.length = p
+  budget : lengths.sum = T
+  limit : ∀ i ∈ lengths, i ≤ (T+p-1)/p
+  sub : domain ⊆ s
+  nonempty : domain.Nonempty
+  valid : ∀ y ∈ domain, G.reads y (word y) G.source lengths endpoints
+  total : ∀ y ∈ domain, (∑ j ∈ range p, (word y j).length) ≤ T
+  order : ∀ j < p, ∀ y ∈ domain, ∀ z ∈ domain,
+    WellOrderingRel (word y j) (word z j) → ¬Fits z (word y j)
+
+variable {s : Finset (W N)}
+
+/-- The endpoint loss is paid once for all pools and all subclasses. -/
+theorem partition_size [Fintype Q] (ne : s.Nonempty)
+    (cover : ∀ y ∈ s, G.Short T y) (hp : 0 < p) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card := by
+  obtain ⟨l,ts,A,v,len,bu,lim,_,sub,hn,sz,valid,total,ord⟩ :=
+    endpoint_words s ne cover hp
+  exact ⟨⟨l,ts,A,v,len,bu,lim,sub,hn,valid,total,ord⟩,sz⟩
+
+namespace Partition
+variable (P : Partition G s T p) (U : Finset (Fin N)) {B : Finset (W N)}
+    (ne : B.Nonempty) (sub : B ⊆ P.domain)
+
+/-- Each chosen word is consistent with its input. -/
+theorem fit (x : W N) (hx : x ∈ P.domain) (j : ℕ) (hj : j < p) :
+    Fits x (P.word x j) :=
+  (slot_spec (P.valid x hx) j (P.length.symm ▸ hj)).1
+
+/-- The ordered-label model on a subclass with a chosen active set. -/
+def model := slot_model P.domain P.word U B ne sub P.fit P.order
+
+/-- Equality of ranks on a restriction still tests equality of words. -/
+theorem label_eq (i : Fin p) {x y : W N} (hx : x ∈ B) (hy : y ∈ B) :
+    (P.model U ne sub).f i x = (P.model U ne sub).f i y ↔ P.word x i = P.word y i :=
+  rank_faithful (f:=fun z ↦ P.word z i.val) (sub hx) (sub hy)
+
+/-- Per-slot and total costs apply at once, even when a word repeats a literal. -/
+theorem charges {x : W N} (hx : x ∈ B) :
+    let M := P.model U ne sub
+    M.load x ≤ T ∧ ∀ i : Fin p,
+      (univ.filter fun k ↦ (M.c i (M.f i x) k).isSome).card ≤ (T+p-1)/p := by
+  have cost := slot_load P.domain P.word U B ne sub P.fit P.order hx
+  constructor
+  · refine (sum_le_sum (s:=univ) fun i _ ↦ cost i).trans ?_
+    rw [Fin.sum_univ_eq_sum_range (fun j ↦ (P.word x j).length)]
+    exact P.total x (sub hx)
+  intro i
+  obtain ⟨b,hb,e⟩ := (slot_spec (P.valid _ (sub hx)) i.val (by rw [P.length]; exact i.isLt)).2
+  exact (cost i).trans (e.trans (P.limit _ hb))
+
+/-- Normalized mean entropy of the actual words at a prescribed mask density and time.
+The two dyadic constants come from the rounding in prescribedTime. -/
+theorem residual {H a θ : ℝ} (hu : 0 < U.card) (hH : 0 < H)
+    (cap : (T : ℝ) ≤ H*U.card) (ha : 1 ≤ 16 * H * a) (ht : 0 < θ) (top : θ ≤ 1)
+    (room : 8 * ((N : ℝ) - logb 2 B.card) ≤
+      (U.card : ℝ)*θ * exp (-(2 ^ 274 * (H*a)^2))) :
+    exp (-(2 ^ 155 * (H*a)^2)) ≤ (P.model U ne sub).F a θ := by
+  let M := P.model U ne sub
+  apply Protection.Schedule.prescribedTime M hu hH ha ht top _ room
+  apply av_bound M.ne
+  intro x hx
+  exact ((M.load_le x).trans (Nat.cast_le.mpr (P.charges U ne sub hx).1)).trans cap
+
+end Partition
+
+/-- Directly from timely paths, with no certificates or load bound as data,
+select a single class supporting the disclosure estimate for every pool. -/
+theorem endpoint_entropy [Fintype Q] (ne : s.Nonempty)
+    (cover : ∀ y ∈ s, G.Short T y) (hp : 0 < p) :
+    ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card ∧
+      ∀ (U : Finset (Fin N)) (B : Finset (W N)) (nb : B.Nonempty) (sb : B ⊆ P.domain)
+        (H a θ : ℝ), 0 < U.card → 0 < H → (T : ℝ) ≤ H*U.card →
+          1 ≤ 16*H*a → 0 < θ → θ ≤ 1 →
+          8 * ((N : ℝ) - logb 2 B.card) ≤ (U.card : ℝ)*θ * exp (-(2^274 * (H*a)^2)) →
+          exp (-(2^155 * (H*a)^2)) ≤ (P.model U nb sb).F a θ := by
+  obtain ⟨P,h⟩ := partition_size ne cover hp
+  exact ⟨P,h,fun U _ nb sb _ _ _ ↦ P.residual U nb sb⟩
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.ThreeReturns
+open Finset
+open scoped Classical
+
+/-- Counting with the uniform measure on the *same* finite set of colorings
+for all three pools. The three failure events may be dependent. -/
+theorem joint_count {X C : Type} [Fintype C] [Nonempty C] (s : Finset X)
+    (h : Fin 3 → X → C → Prop) :
+    (∃ c, s.card ≤ 4 * (s.filter fun x ↦ ∀ i, h i x c).card) ∨
+    ∃ i, s.card ≤ 8 * (s.filter fun x ↦ Fintype.card C ≤
+      8 * (univ.filter fun c ↦ ¬ h i x c).card).card := by
+  by_cases he : ∃ i, s.card ≤ 8 * (s.filter fun x ↦ Fintype.card C ≤
+      8 * (univ.filter fun c ↦ ¬ h i x c).card).card
+  · exact Or.inr he
+  left
+  push Not at he
+  let m := Fintype.card C
+  let f (i : Fin 3) (c : C) (x : X) : ℕ := if h i x c then 0 else 1
+  have few (i : Fin 3) : 4 * (∑ c, ∑ x ∈ s, f i c x) < s.card * m := by
+    let B := s.filter fun x ↦ m ≤ 8 * (univ.filter fun c ↦ ¬ h i x c).card
+    have step (x : X) : 8 * (∑ c, f i c x) ≤
+        m + 8 * (if m ≤ 8 * (univ.filter fun c ↦ ¬ h i x c).card then m else 0) := by
+      have eq : (∑ c, f i c x) = (univ.filter fun c ↦ ¬ h i x c).card := by
+        simp [f,card_filter,ite_not]
+      rw [eq]
+      have ub : (univ.filter fun c ↦ ¬ h i x c).card ≤ m := card_le_univ _
+      split <;> omega
+    have a := sum_le_sum (s:=s) (fun x _ ↦ step x)
+    rw [← mul_sum,sum_add_distrib,sum_const,← mul_sum,← sum_filter,sum_const,
+      smul_eq_mul,smul_eq_mul] at a
+    have b : 8 * B.card * m < s.card * m :=
+      Nat.mul_lt_mul_of_pos_right (he i) Fintype.card_pos
+    rw [mul_assoc 8] at b
+    rw [sum_comm]
+    change 8 * _ ≤ s.card * m + 8 * (B.card * m) at a
+    omega
+  by_contra! bad
+  let g (c : C) (x : X) : ℕ := if ∀ i, h i x c then 1 else 0
+  have cover (c : C) (x : X) : 1 ≤ g c x + ∑ i, f i c x := by
+    by_cases ok : ∀ i, h i x c
+    · simp [g,ok]
+    push Not at ok
+    obtain ⟨i,hi⟩ := ok
+    exact le_add_left (le_trans (by simp [f,hi] : 1 ≤ f i c x)
+      (single_le_sum (f:=fun j ↦ f j c x) (fun _ _ ↦ Nat.zero_le _) (mem_univ i)))
+  have per (c : C) : 3 * s.card < 4 * (∑ i, ∑ x ∈ s, f i c x) := by
+    have a := sum_le_sum (s:=s) (fun x _ ↦ cover c x)
+    rw [sum_const,smul_eq_mul,mul_one,sum_add_distrib,sum_comm (f:=fun x i ↦ f i c x)] at a
+    have b := bad c
+    rw [card_filter] at b
+    unfold g at a
+    omega
+  have low := sum_lt_sum_of_nonempty univ_nonempty (fun c _ ↦ per c)
+  rw [sum_const,card_univ,smul_eq_mul,← mul_sum,sum_comm] at low
+  have up := sum_lt_sum_of_nonempty univ_nonempty (fun i _ ↦ few i)
+  rw [← mul_sum,sum_const,card_univ,Fintype.card_fin,smul_eq_mul] at up
+  exact (lt_irrefl _ (low.trans_le (up.le.trans (by unfold m; exact le_of_eq (by ring)))))
+end Branching.ThreeReturns
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk Real
+open scoped Classical
+variable {Z A : Type}
+
+/-- Membership and agreement on the visible slots suffice for a return. -/
+theorem in_success [Fintype A] {s : Finset (Bits Z)} {v : Bits Z → ℕ → Word Z}
+    {c : ℕ → Fin 3} {p : ℕ} {z : Bits Z → Fin 3 → A → Bits Z} {x i d}
+    (hy : z x i d ∈ s) (eq : ∀ j < p, i ≠ c j → v (z x i d) j = v x j) :
+    d ∈ success s v c p z x i := mem_filter.mpr ⟨mem_univ _,hy,eq⟩
+
+variable {X I : Type} [Fintype I] [Fintype X] {Q : Type} {t p T : ℕ}
+
+/-- Flip bits of the specified pool according to a string with replacement. -/
+def change (w : Fin 3 → I ↪ X) (x : Bits X) (i : Fin 3) (d : Fin (2*t) → I) :=
+  endpoint (bitStep (w i)) d x
+
+omit [Fintype I] [Fintype X] in
+/-- Coordinates outside the pool stay fixed. -/
+theorem unchanged_off_pool (w : I ↪ X) (x : Bits X) (d : Fin t → I) (k : X)
+    (h : ∀ u, w u ≠ k) : endpoint (bitStep w) d x k = x k := by
+  induction t generalizing x with
+  | zero => rfl
+  | succ n ih =>
+    rw [endpoint,ih]
+    simp [bitStep,Cube.flip,Ne.symm (h _)]
+
+/-- A finite tag for equality of the visible tuples, even if the set of
+all possible test words is infinite. -/
+def visible (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (c : ℕ → Fin 3) (p : ℕ) (i : Fin 3) (x : Bits X) :=
+  s.filter fun y ↦ ∀ j < p, i ≠ c j → v y j = v x j
+
+omit [Fintype X] in
+/-- Equality of tags implies agreement at each visible slot. -/
+theorem visible_eq (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (c : ℕ → Fin 3) (i : Fin 3) (x y : Bits X) (hy : y ∈ s)
+    (h : visible s v c p i y = visible s v c p i x) :
+    ∀ j < p, i ≠ c j → v y j = v x j := by
+  have a : y ∈ visible s v c p i y := mem_filter.mpr ⟨hy,fun _ _ _ ↦ rfl⟩
+  rw [h] at a
+  exact (mem_filter.mp a).2
+
+/-- Fewer than the specified number of strings return. -/
+def scarce (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (w : Fin 3 → I ↪ X) (p t r : ℕ) (i : Fin 3) (x : Bits X) (c : ℕ → Fin 3) :=
+  (success s v c p (change (t:=t) w) x i).card < r
+
+/-- Bad centers force a strict entropy loss on every nonempty subclass
+on which the same disclosure is bad. The logarithms are in nats. -/
+theorem scarce_entropy (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (w : Fin 3 → I ↪ X) (c : ℕ → Fin 3) (i : Fin 3) {r : ℕ}
+    {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+    (small : 4*(t:ℝ) ≤ Fintype.card I*a)
+    (level : (r:ℝ) ≤ ((Fintype.card I:ℝ)*a/4)^(2*t))
+    (B : Finset (Bits X)) (ne : B.Nonempty) (sub : B ⊆ s)
+    (bad : ∀ x ∈ B, scarce s v w p t r i x c) :
+    (∑ x ∈ B, ∑ l : Fin t ↪ I, log ((cell (w i) B (visible s v c p i) x l).card : ℝ))
+        < (B.card:ℝ)*Fintype.card (Fin t ↪ I)*(a*t) := by
+  by_contra! h
+  obtain ⟨x,hx,hits⟩ := return_from_entropy (w i) B ne (visible s v c p i) hp hu ht small h
+  refine (not_lt.mpr (le_trans ?_ (Nat.cast_le.mpr (bad x hx).le |>.trans level))) hits
+  apply Nat.cast_le.mpr
+  apply card_le_card
+  intro d hd
+  simp only [mem_filter,mem_univ,true_and] at hd
+  apply in_success
+  · exact sub hd.1
+  · exact visible_eq _ _ _ _ _ _ (sub hd.1) hd.2
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph
+open Finset TraceBias ThreeReturns ThreeReturns.Walk Real
+open scoped Classical
+variable {X I : Type} [Fintype I] [Fintype X] {Q : Type} {t p T : ℕ}
+
+/-- Extend a coloring to all indices of the word stream. -/
+def shade (c : Fin p → Fin 3) (j : ℕ) : Fin 3 :=
+  if h : j < p then c ⟨j,h⟩ else 0
+
+/-- Either a coloring gives the quarter-domain contribution less the timely error
+term, or at least an eighth of the centers have bad probability at least an eighth
+in one pool, with low cell entropy on every nonempty common bad class.
+This dichotomy requires no return or entropy premise. -/
+theorem return_dichotomy {G : Graph X Q} {l : List ℕ} {ts : List Q}
+    (s : Finset (Bits X)) (v : Bits X → ℕ → Word X)
+    (w : Fin 3 → I ↪ X) (target : Bits X → Prop)
+    (budget : l.sum = T) (length : l.length = p)
+    (valid : ∀ y ∈ s, G.reads y (v y) G.source l ts)
+    (sep : ∀ i k, i ≠ k → ∀ u b, w i u ≠ w k b)
+    (pos : ∀ y ∈ s, target y) {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+    (small : 4*(t:ℝ) ≤ Fintype.card I*a)
+    {r : ℕ} (level : (r:ℝ) ≤ ((Fintype.card I:ℝ)*a/4)^(2*t)) :
+    (∃ c : Fin p → Fin 3,
+      (s.card:ℝ)/4 * r^3 -
+        (univ.filter (fun y ↦ G.Short T y ∧ ¬target y)).card *
+            (Fintype.card (Fin (2*t) → I):ℝ)^3 ≤
+          ∑ y, (if target y then (1:ℝ) else -1)*
+            (triples s v (shade c) p (change (t:=t) w) y).card) ∨
+    (∃ i : Fin 3,
+      s.card ≤ 8 * (s.filter fun x ↦ Fintype.card (Fin p → Fin 3) ≤
+        8 * (univ.filter fun c : Fin p → Fin 3 ↦ scarce s v w p t r i x (shade c)).card).card ∧
+      ∀ (c : Fin p → Fin 3) (B : Finset (Bits X)), B.Nonempty → B ⊆ s →
+        (∀ x ∈ B, scarce s v w p t r i x (shade c)) →
+        (∑ x ∈ B, ∑ d : Fin t ↪ I,
+          log ((cell (w i) B (visible s v (shade c) p i) x d).card : ℝ))
+          < (B.card:ℝ)*Fintype.card (Fin t ↪ I)*(a*t)) := by
+  let h := fun (i : Fin 3) x (c : Fin p → Fin 3) ↦
+    r ≤ (success s v (shade c) p (change (t:=t) w) x i).card
+  rcases joint_count s h with ⟨c,hc⟩|⟨i,hi⟩
+  · left
+    let B := s.filter fun x ↦ ∀ i, h i x c
+    have bp : (s.card:ℝ)/4 ≤ B.card := by
+      rw [div_le_iff₀ (by norm_num : (0:ℝ)<4),mul_comm]
+      norm_cast
+      convert! hc using 4
+    have disj (x : Bits X) (i k) (hik : i ≠ k) (d e : Fin (2*t) → I) (j : X) :
+        x j = change w x i d j ∨ x j = change w x k e j := by
+      by_cases hj : ∀ u, w i u ≠ j
+      · exact Or.inl (unchanged_off_pool _ _ d j hj).symm
+      push Not at hj
+      obtain ⟨u,hu'⟩ := hj
+      exact Or.inr (unchanged_off_pool _ _ e j
+        (fun b eq ↦ sep i k hik u b (hu'.trans eq.symm))).symm
+    have ret (y) (hy : y ∈ B) (j : Fin 3) :
+        r ≤ (success s v (shade c) l.length (change (t:=t) w) y j).card := by
+      rw [length]
+      exact (mem_filter.mp hy).2 j
+    have b := signed_splice s B v (shade c) (change (t:=t) w) target budget valid
+      disj (fun y hy ↦ pos y (mem_filter.mp hy).1) ret
+    rw [length] at b
+    exact ⟨c,(sub_le_sub (mul_le_mul_of_nonneg_right bp (by positivity)) (le_refl _)).trans b⟩
+  · right
+    refine ⟨i,?_,fun c _ ne sub bad ↦
+      scarce_entropy s v w (shade c) i hp hu ht small level _ ne sub bad⟩
+    simp only [h,not_le] at hi
+    unfold scarce
+    convert! hi using 4
+    congr!
+
+end Branching.Program.Witness.Graph
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy
+open Finset Real Ordered History
+open scoped Classical
+variable {n p : ℕ} {A B : Type}
+
+/-- A code for an added observation can use a reference law independent of
+the old transcript. No independence is required of the observations. -/
+theorem transcript_cost (X : Cell (Fin n)) (ne : X.Nonempty) (z : W n → B)
+    (m : B → ℝ) (pos : ∀ x ∈ X, 0 < m (z x))
+    (total : ∑ j ∈ X.image z, m j ≤ 1) :
+    bits X + av X (fun x ↦ logb 2 (m (z x))) ≤
+      av X (fun x ↦ bits (X.filter fun y ↦ z y = z x)) := by
+  let Y := fun x ↦ X.filter fun y ↦ z y = z x
+  let w := fun x ↦ X.card * m (z x) / (Y x).card
+  have px : (0:ℝ)<X.card := by exact_mod_cast ne.card_pos
+  have nz (x) (hx : x ∈ X) : (0:ℝ) < (Y x).card := by
+    exact_mod_cast card_pos.mpr (show (Y x).Nonempty from ⟨x,mem_filter.mpr ⟨hx,rfl⟩⟩)
+  have mass : ∑ x ∈ X, w x ≤ ∑ _ ∈ X, (1:ℝ) := by
+    rw [← sum_fiberwise_of_maps_to (t:=X.image z) (g:=z) (fun x hx ↦ mem_image_of_mem z hx) w]
+    have step (j) (hj : j ∈ X.image z) :
+        ∑ x ∈ X.filter (fun y ↦ z y = j), w x = X.card*m j := by
+      obtain ⟨x,hx,rfl⟩ := mem_image.mp hj
+      calc
+        _ = ∑ _ ∈ Y x, X.card*m (z x)/(Y x).card := by
+          apply sum_congr rfl
+          intro y hy
+          unfold w Y
+          rw [(mem_filter.mp hy).2]
+        _ = _ := by rw [sum_const,nsmul_eq_mul,mul_div_cancel₀ _ (nz x hx).ne']
+    rw [sum_congr rfl step,← mul_sum,sum_const,nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_left total px.le
+  have h := logsum X (fun _ ↦ 1) w (fun _ _ ↦ one_pos)
+    (fun x hx ↦ div_pos (mul_pos px (pos x hx)) (nz x hx)) mass
+  have eq (x) (hx : x ∈ X) : info 1 (w x) =
+      bits (Y x) - (bits X + logb 2 (m (z x))) := by
+    rw [info,logb_one]
+    unfold w bits
+    rw [logb_div (mul_pos px (pos x hx)).ne' (nz x hx).ne',
+      logb_mul px.ne' (pos x hx).ne']
+    ring
+  rw [sum_congr rfl eq] at h
+  have good : 0 ≤ av X (fun x ↦ bits (Y x) - (bits X + logb 2 (m (z x)))) :=
+    div_nonneg h px.le
+  rw [av_sub,av_add,av_const ne] at good
+  exact sub_nonneg.mp good
+
+/-- Disclosing a choice among at most 2^p options costs at most p bits
+even after observing a transcript and the exterior. -/
+theorem disclose_choice (X : Cell (Fin n)) (z : W n → A)
+    (D : List (Fin n)) (f : W n → B) (ne : X.Nonempty)
+    (size : (X.image f).card ≤ 2^p) :
+    av X (fun x ↦ bits (cell X z D x)) - p ≤
+      av X (fun x ↦ bits (cell X (fun y ↦ (z y,f y)) D x)) := by
+  let V := cell X z D
+  let g := fun x ↦ bits (cell X (fun y ↦ (z y,f y)) D x)
+  have step (x) (hx : x ∈ X) : bits (V x) - p ≤ av (V x) g := by
+    have sub : V x ⊆ X := fun _ h ↦ (cell_iff.mp h).1
+    have nx : (V x).Nonempty := ⟨x,inside z D hx⟩
+    have bd : ∑ _ ∈ (V x).image f, (1:ℝ)/2^p ≤ 1 := by
+      rw [sum_const,nsmul_eq_mul,mul_one_div,div_le_one (by positivity : (0:ℝ)<2^p)]
+      exact_mod_cast (card_le_card (image_mono sub (f:=f))).trans size
+    have low := transcript_cost _ nx f (fun _ ↦ 1/2^p) (by intros; positivity) bd
+    have price : logb 2 ((1:ℝ)/2^p) = -(p:ℝ) := by
+      rw [logb_div one_ne_zero (by positivity),logb_one,← rpow_natCast,
+          logb_rpow_eq_mul_logb_of_pos (by norm_num),baseLog]
+      ring
+    rw [av_const nx,price,← sub_eq_add_neg] at low
+    refine low.trans_eq (av_eq ?_)
+    intro y hy
+    apply congrArg bits
+    rw [show V x = cell X z D y from (same hy).symm]
+    ext w
+    simp only [mem_filter,cell_iff,Prod.mk.injEq]
+    tauto
+  have q := av_le step
+  rw [av_sub,av_const ne] at q
+  exact q.trans_eq (tower X z D (fun _ ↦ g))
+
+end Branching.Program.ClockEntropy
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy
+open Finset Real Ordered History
+open scoped Classical
+variable {n p : ℕ} {A B : Type}
+
+/-- Inside an outside-value fiber, the entropy lost by adding a tuple
+is at most the unconditional entropy of the tuple on that fiber. -/
+theorem refine_cost (X : Cell (Fin n)) (ne : X.Nonempty)
+    (z : W n → A) (f : W n → B) (D : List (Fin n)) :
+    av X (fun x ↦ bits (cell X z D x)) -
+      av X (fun x ↦ bits (cell X (fun y ↦ (z y,f y)) D x)) ≤
+    bits X - av X (fun x ↦ bits (X.filter fun y ↦ f y = f x)) := by
+  let m := fun j ↦ ((X.filter fun x ↦ f x = j).card:ℝ)/X.card
+  have px : (0:ℝ)<X.card := by exact_mod_cast ne.card_pos
+  have norm : ∑ j ∈ X.image f, m j = 1 := by
+    unfold m
+    have e := sum_fiberwise_of_maps_to (s:=X) (t:=X.image f) (g:=f)
+      (fun x hx ↦ mem_image_of_mem f hx) (fun _ ↦ (1:ℝ))
+    simp only [sum_const,nsmul_eq_mul,mul_one] at e
+    rw [← sum_div,e,div_self px.ne']
+  let g := fun x ↦ bits (cell X (fun y ↦ (z y,f y)) D x)
+  let v := fun x ↦ bits (X.filter fun y ↦ f y = f x)
+  have step (x) (hx : x ∈ X) :
+      bits (cell X z D x) + (av (cell X z D x) v - bits X) ≤ av (cell X z D x) g := by
+    let V := cell X z D x
+    have nx : V.Nonempty := ⟨x,inside z D hx⟩
+    have sub : V ⊆ X := fun _ h ↦ (cell_iff.mp h).1
+    have nz (y) (hy : y ∈ V) : (0:ℝ) < (X.filter fun u ↦ f u = f y).card := by
+      exact_mod_cast card_pos.mpr (show (X.filter fun u ↦ f u = f y).Nonempty from
+        ⟨y,mem_filter.mpr ⟨sub hy,rfl⟩⟩)
+    have b := transcript_cost V nx f m (fun y hy ↦ div_pos (nz y hy) px)
+      ((sum_le_sum_of_subset_of_nonneg (image_mono (f:=f) sub)
+        (fun _ _ _ ↦ by unfold m; positivity)).trans_eq norm)
+    have eq : av V (fun y ↦ logb 2 (m (f y))) = av V v - bits X := by
+      rw [← av_const nx (bits X),← av_sub]
+      exact av_eq (fun y hy ↦ logb_div (nz y hy).ne' px.ne')
+    rw [eq] at b
+    refine b.trans_eq (av_eq ?_)
+    intro y hy
+    unfold g
+    apply congrArg bits
+    rw [show V = cell X z D y from (same hy).symm]
+    ext u
+    simp only [mem_filter,cell_iff,Prod.mk.injEq]
+    tauto
+  have h := av_le step
+  rw [av_add,av_sub,av_const ne,tower X z D (fun _ ↦ v),tower X z D (fun _ ↦ g)] at h
+  unfold g v at h
+  linarith
+
+namespace Model
+variable (M : Model n p)
+
+/-- On a fixed conditional support, pay the fair product divergence
+and three bits for each hidden literal touched by the added labels. -/
+theorem extra_cost (X : Cell (Fin n)) (ne : X.Nonempty) (sub : X ⊆ M.X)
+    (S : Finset (Fin n)) (fixed : ∀ x ∈ X, ∀ y ∈ X, ∀ k ∉ S, x k = y k)
+    (B : List (Fin p)) :
+    bits X - av X (fun x ↦ bits (X.filter fun y ↦ M.tag B y = M.tag B x)) ≤
+    S.card - bits X + av X (fun x ↦ ∑ k ∈ S, if M.Hit B x k then (3:ℝ) else 0) := by
+  have e := splitPrice X ne (fair n) (by norm_num : (0:ℝ)<1/2)
+    (by norm_num) S (M.tag B) (M.stamp B) (M.ordered B sub S fixed)
+  simp only [fair_log X ne,sum_const,nsmul_eq_mul,mul_one,
+    show (1:ℝ)/2/(1-1/2) = 1 by norm_num,one_mul] at e
+  refine e.trans (add_le_add (le_refl _) (av_le ?_))
+  intro x hx
+  apply sum_le_sum
+  intro k _
+  rw [M.stamp_eq (sub hx)]
+  split
+  · exact half_price
+  · simp [literal]
+
+end Model
+end Branching.Program.ClockEntropy
+end
+
+noncomputable section
+namespace Branching.Program.ClockEntropy.Model
+open Finset Real Ordered History
+open scoped Classical
+variable {n p : ℕ} {A : Type} (M : Model n p)
+
+/-- Average over inputs at a fixed mask. The two p terms pay for disclosing a choice
+after the old transcript and for the deficit on the choice fiber. The input bits
+may be dependent, and the selector may read the entire input. -/
+theorem adaptive (D : List (Fin n)) (nd : D.Nodup) (B : List (Fin p))
+    (choose : W n → A) (extra : A → List (Fin p))
+    (size : (M.X.image choose).card ≤ 2^p) :
+    let z := fun x ↦ (choose x,M.tag B x,M.tag (extra (choose x)) x)
+    let cost := fun x ↦ ∑ k ∈ D.toFinset, if M.Hit (extra (choose x)) x k then (3:ℝ) else 0
+    av M.X (fun x ↦ bits (M.Y D B x)) - ((n:ℝ)-bits M.X) - 2*p - av M.X cost ≤
+      av M.X (fun x ↦ bits (cell M.X z D x)) := by
+  intro z cost
+  let U := cell M.X choose D
+  let a := fun y ↦ bits (cell M.X (fun u ↦ (M.tag B u,choose u)) D y)
+  let b := fun y ↦ bits (cell M.X z D y)
+  have initial : av M.X (fun x ↦ bits (M.Y D B x)) - p ≤ av M.X a :=
+    disclose_choice _ _ _ _ M.ne size
+  have deficit : (D.length:ℝ) - (n - bits M.X) - p ≤ av M.X (fun x ↦ bits (U x)) := by
+    have h := disclose_choice M.X (fun _ ↦ (0:ℕ)) D choose M.ne size
+    refine (sub_le_sub (exterior _ M.ne D nd) (le_refl _)).trans (h.trans_eq (av_eq ?_))
+    intro y _
+    apply congrArg bits
+    ext v
+    simp only [cell_iff,U,Prod.mk.injEq,true_and]
+  have step (x) (hx : x ∈ M.X) :
+      av (U x) a - av (U x) b ≤ D.length - bits (U x) + av (U x) cost := by
+    let V := U x
+    have nx : V.Nonempty := ⟨x,inside choose D hx⟩
+    have sub : V ⊆ M.X := fun _ h ↦ (cell_iff.mp h).1
+    have fixed : ∀ y ∈ V, ∀ u ∈ V, ∀ k ∉ D.toFinset, y k = u k := by
+      intro y hy u hu k hk
+      have out := mt List.mem_toFinset.mpr hk
+      exact ((cell_iff.mp hy).2.2 k out).trans ((cell_iff.mp hu).2.2 k out).symm
+    let J := extra (choose x)
+    have charge := refine_cost V nx (M.tag B) (M.tag J) D
+    have extraBill := M.extra_cost V nx sub D.toFinset fixed J
+    rw [List.toFinset_card_of_nodup nd] at extraBill
+    have old (y) (hy : y ∈ V) :
+        bits (cell V (M.tag B) D y) = a y := by
+      unfold a
+      apply congrArg bits
+      rw [show V = cell M.X choose D y from (same hy).symm]
+      ext u
+      simp only [cell_iff,Prod.mk.injEq]
+      tauto
+    have both (y) (hy : y ∈ V) :
+        bits (cell V (fun u ↦ (M.tag B u,M.tag J u)) D y) = b y := by
+      unfold b
+      apply congrArg bits
+      rw [show V = cell M.X choose D y from (same hy).symm]
+      have cy := (cell_iff.mp hy).2.1
+      ext u
+      simp only [cell_iff,z,Prod.mk.injEq]
+      by_cases eq : choose u = choose y
+      · simp only [eq,cy,J,true_and]
+        tauto
+      · simp [eq]
+    have paid : av V (fun y ↦ ∑ k ∈ D.toFinset, if M.Hit J y k then (3:ℝ) else 0) =
+        av V cost := by
+      refine av_eq (fun y hy ↦ ?_)
+      unfold cost J
+      rw [(cell_iff.mp hy).2.1]
+    rw [av_eq old,av_eq both] at charge
+    rw [paid] at extraBill
+    apply charge.trans
+    convert! extraBill using 3
+    congr!
+  have h := av_le step
+  unfold U at h
+  rw [av_sub,av_add,av_sub,av_const M.ne,tower M.X choose D (fun _ ↦ a),
+    tower M.X choose D (fun _ ↦ b),tower M.X choose D (fun _ ↦ cost)] at h
+  unfold U at deficit
+  change _ ≤ av M.X b
+  linarith only [initial,deficit,h]
+
+end Branching.Program.ClockEntropy.Model
+end
+
+noncomputable section
+namespace Branching.Program.SuperlinearTime
+open Real
+
+/-- A squared logarithmic loss still gives every fixed exponent
+below two thirds. The multiplicative constant depends on C and the exponent. -/
+theorem subcritical_exponent {b : ℝ} (hb : 0 < b) (top : b < 2/3) (C : ℝ) (hc : 0 ≤ C) :
+    ∃ A : ℝ, 0 < A ∧ ∀ G K : ℝ, 0 ≤ G → 1 ≤ K →
+      G ≤ C * K^((3:ℝ)/2) * (1 + log K)^2 → G^b ≤ A * K := by
+  let u := (1/b - 3/2)/2
+  have up : 0 < u := by
+    have a : 3/2 < 1/b := (lt_div_iff₀ hb).mpr (by linarith)
+    unfold u
+    linarith
+  let D := (C+1)*(1+1/u)^2
+  have dp : 0 < D := by unfold D; positivity
+  refine ⟨D^b,by positivity,?_⟩
+  intro G K hg hk h
+  have kp : 0 < K := by linarith
+  have one : 1 ≤ K^u := Real.one_le_rpow hk up.le
+  have logcap : 1 + log K ≤ (1 + 1/u)*K^u := by
+    have a := log_le_sub_one_of_pos (rpow_pos_of_pos kp u)
+    rw [log_rpow kp] at a
+    rw [add_mul,one_mul,one_div,inv_mul_eq_div]
+    exact add_le_add one ((le_div_iff₀ up).mpr (by linarith))
+  have cap : G ≤ D * K^(1/b) := by
+    calc
+      _ ≤ _ := h
+      _ ≤ (C+1) * K^((3:ℝ)/2) * ((1 + 1/u)*K^u)^2 := by
+        apply mul_le_mul
+        · exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+        · exact pow_le_pow_left₀ (add_nonneg zero_le_one (log_nonneg hk)) logcap _
+        · positivity
+        · positivity
+      _ = _ := by
+        have e : 1/b = 3/2 + u + u := by unfold u; ring
+        rw [e,rpow_add kp,rpow_add kp]
+        unfold D
+        ring
+  refine (rpow_le_rpow hg cap hb.le).trans_eq ?_
+  rw [mul_rpow dp.le (by positivity),← rpow_mul kp.le,div_mul_cancel₀ _ hb.ne',rpow_one]
+
+end Branching.Program.SuperlinearTime
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph.Partition
+open Finset TraceBias ClockEntropy Real History
+open scoped Classical
+variable {N p T t : ℕ} {Q I : Type} [Fintype I] {G : Graph (Fin N) Q}
+    {s A : Finset (W N)} (P : Partition G s T p) (U : Finset (Fin N))
+    (ne : A.Nonempty) (sub : A ⊆ P.domain)
+
+/-- The complement of the newly visible slots, in the hidden-list convention. -/
+def unchangedSlots (B : List (Fin p)) (b : Fin p → Bool) :=
+  (univ.filter fun j ↦ j ∉ B ∨ b j = true).toList
+
+/-- Slots hidden from one pool in a ternary coloring. -/
+def flags (i : Fin 3) (c : Fin p → Fin 3) (j : Fin p) : Bool := decide (i = c j)
+
+/-- Mask produced by an injection of the sampled addresses. -/
+def coordinates (w : I ↪ Fin N) (l : Fin t ↪ I) :=
+  (univ.image fun j ↦ w (l j)).toList
+
+/-- Walk cell in a fiber of the chosen mask, with the actual visible tag. -/
+def selectedCell (A : Finset (W N)) (pick : W N → Fin p → Fin 3) (i : Fin 3)
+    (w : I ↪ Fin N) (l : Fin t ↪ I) (x : W N) :=
+  ThreeReturns.Walk.cell w (A.filter fun y ↦ flags i (pick y) = flags i (pick x))
+    (visible P.domain P.word (shade (pick x)) p i) x l
+
+omit [Fintype I] in
+/-- The posterior cell for the chosen mask is contained in an actual
+walk cell. The selected coloring can be an arbitrary function of the input. -/
+theorem selected_subset (B : List (Fin p)) (pick : W N → Fin p → Fin 3) (i : Fin 3)
+    (w : I ↪ Fin N) (l : Fin t ↪ I) {x : W N} (hx : x ∈ A) :
+    let M := P.model U ne sub
+    let b := fun y ↦ flags i (pick y)
+    let z := fun y ↦ (b y,M.tag B y,M.tag (unchangedSlots B (b y)) y)
+    cell A z (coordinates w l) x ⊆ P.selectedCell A pick i w l x := by
+  intro M b z y hy
+  obtain ⟨ha,eq,ext⟩ := cell_iff.mp hy
+  simp only [z,Prod.mk.injEq] at eq
+  have sameWord (j : ℕ) (hj : j < p) (off : i ≠ shade (pick x) j) :
+      P.word y j = P.word x j := by
+    let k : Fin p := ⟨j,hj⟩
+    refine (P.label_eq U ne sub k ha hx).mp ?_
+    by_cases hk : k ∈ B
+    · have e := eq.2.2
+      rw [eq.1] at e
+      apply (M.tag_eq ha hx _).mp e k
+      have away : i ≠ pick x k := by simpa [shade,hj,k] using off
+      simp [unchangedSlots,hk,b,flags,away]
+    · exact (M.tag_eq ha hx B).mp eq.2.1 k hk
+  simp only [selectedCell,ThreeReturns.Walk.cell,mem_filter]
+  refine ⟨⟨ha,eq.1⟩,?_,?_⟩
+  · unfold visible
+    ext h
+    simp only [mem_filter]
+    exact and_congr_right fun _ ↦ forall_congr' fun j ↦ forall_congr' fun hj ↦
+      forall_congr' fun off ↦ by rw [sameWord j hj off]
+  · intro k out
+    apply ext k
+    simpa [coordinates] using out
+
+omit [Fintype I] in
+/-- A fixed-mask upper bound on the charge for the actual visible words on a subclass
+of timely witnesses. No product assumption is made on that subclass. -/
+theorem selected_entropy (B : List (Fin p)) (pick : W N → Fin p → Fin 3)
+    (i : Fin 3) (w : I ↪ Fin N) (l : Fin t ↪ I) :
+    let D := coordinates w l
+    let M := P.model U ne sub
+    let cost := fun x ↦ ∑ k ∈ D.toFinset,
+      if M.Hit (unchangedSlots B (flags i (pick x))) x k then (3:ℝ) else 0
+    av A (fun x ↦ bits (M.Y D B x)) - ((N:ℝ)-bits A) - 2*p - av A cost ≤
+      av A (fun x ↦ bits (P.selectedCell A pick i w l x)) := by
+  intro D M cost
+  let f := fun y ↦ flags i (pick y)
+  have bound : (A.image f).card ≤ 2^p := by
+    simpa [Fintype.card_fun] using card_le_univ (A.image f)
+  have nd : D.Nodup := Finset.nodup_toList _
+  refine (M.adaptive D nd B f (unchangedSlots B) ?_).trans (av_le ?_)
+  · convert! bound using 3
+  intro x hx
+  let z := fun y ↦ (f y,M.tag B y,M.tag (unchangedSlots B (f y)) y)
+  have pos : 0 < (cell A z D x).card := card_pos.mpr ⟨x,inside _ _ hx⟩
+  exact logb_le_logb_of_le (by norm_num : (1:ℝ)<2)
+    (by exact_mod_cast pos : (0:ℝ)<(cell A z D x).card)
+    (Nat.cast_le.mpr (card_le_card (P.selected_subset U ne sub B pick i w l hx)))
+
+end Branching.Program.Witness.Graph.Partition
+end
+
+noncomputable section
+namespace Branching.Program.Witness.Graph.Partition
+open Finset TraceBias ClockEntropy Real
+open scoped Classical
+/-- A successful walk gives back the domain test and all visible equalities. -/
+theorem success_spec {Z D : Type} [Fintype D] {s : Finset (Bits Z)}
+    {v : Bits Z → ℕ → Word Z} {c : ℕ → Fin 3} {p : ℕ}
+    {z : Bits Z → Fin 3 → D → Bits Z} {x i d}
+    (h : d ∈ success s v c p z x i) :
+    z x i d ∈ s ∧ ∀ j < p, i ≠ c j → v (z x i d) j = v x j := (mem_filter.mp h).2
+
+variable {N p T t : ℕ} {Q I : Type} [Fintype I] {G : Graph (Fin N) Q}
+    {s A : Finset (W N)} (P : Partition G s T p) (U : Finset (Fin N))
+    (ne : A.Nonempty) (sub : A ⊆ P.domain)
+
+/-- Fixing a color mask fixes the visible tag on its complementary slots. -/
+theorem same_visible {c d : Fin p → Fin 3} {i : Fin 3}
+    (eq : flags i c = flags i d) :
+    visible P.domain P.word (shade c) p i = visible P.domain P.word (shade d) p i := by
+  funext x
+  unfold visible
+  ext y
+  simp only [mem_filter]
+  apply and_congr_right
+  intro _
+  refine forall_congr' fun j ↦ forall_congr' fun hj ↦ ?_
+  have iff : i = shade c j ↔ i = shade d j := by
+    simpa [shade,hj,flags] using congrFun eq ⟨j,hj⟩
+  exact imp_congr (not_congr iff) Iff.rfl
+
+/-- A selector of bad masks on a nonempty subclass forces a strict
+upper bound after averaging over injections. The bound holds for every
+original disclosure, even before averaging over the original colors. -/
+theorem bad_disclosure (B : List (Fin p)) (pick : W N → Fin p → Fin 3)
+    (i : Fin 3) (w : Fin 3 → I ↪ Fin N)
+    {a : ℝ} (hp : 0 < a) (hu : a ≤ 1) (ht : 0 < t)
+    (small : 4*(t:ℝ) ≤ Fintype.card I*a)
+    {r : ℕ} (level : (r:ℝ) ≤ ((Fintype.card I:ℝ)*a/4)^(2*t))
+    (bad : ∀ x ∈ A, scarce P.domain P.word w p t r i x (shade (pick x))) :
+    let M := P.model U ne sub
+    let cost := fun (D : List (Fin N)) x ↦ ∑ k ∈ D.toFinset,
+      if M.Hit (unchangedSlots B (flags i (pick x))) x k then (3:ℝ) else 0
+    (∑ l : Fin t ↪ I, let D := coordinates (w i) l
+      (av A (fun x ↦ bits (M.Y D B x)) - ((N:ℝ)-bits A) - 2*p - av A (cost D)) * log 2) <
+      Fintype.card (Fin t ↪ I)*(a*t) := by
+  intro M cost
+  let f := fun y ↦ flags i (pick y)
+  let Y := fun j ↦ A.filter fun y ↦ f y = j
+  let H := fun (x : W N) (l : Fin t ↪ I) ↦
+    log ((P.selectedCell A pick i (w i) l x).card:ℝ)
+  have per (j) (hj : j ∈ A.image f) :
+      (∑ x ∈ Y j, ∑ l, H x l) <
+        (Y j).card * (Fintype.card (Fin t ↪ I):ℝ) * (a*t) := by
+    obtain ⟨y,hy,rfl⟩ := mem_image.mp hj
+    have ny : (Y (f y)).Nonempty := ⟨y,mem_filter.mpr ⟨hy,rfl⟩⟩
+    have sy : Y (f y) ⊆ P.domain := fun _ h ↦ sub (mem_filter.mp h).1
+    have few (x) (hx : x ∈ Y (f y)) :
+        scarce P.domain P.word w p t r i x (shade (pick y)) := by
+      have h := bad x (mem_filter.mp hx).1
+      have eq := (mem_filter.mp hx).2
+      refine lt_of_le_of_lt (card_le_card ?_) h
+      intro d hd
+      apply in_success
+      · exact (success_spec hd).1
+      · intro u hu hi
+        have iff : i = shade (pick x) u ↔ i = shade (pick y) u := by
+          simpa [f,flags,shade,hu] using congrFun eq ⟨u,hu⟩
+        exact (success_spec hd).2 u hu (mt iff.mpr hi)
+    refine lt_of_eq_of_lt ?_ (scarce_entropy _ _ _ _ _ hp hu ht small level _ ny sy few)
+    refine sum_congr rfl fun x hx ↦ sum_congr rfl fun l _ ↦ ?_
+    have eq : flags i (pick x) = flags i (pick y) := (mem_filter.mp hx).2
+    unfold H selectedCell
+    rw [P.same_visible eq,eq]
+  have total := sum_lt_sum_of_nonempty (ne.image f) per
+  have counts := sum_fiberwise_of_maps_to (s:=A) (t:=A.image f) (g:=f)
+    (fun x hx ↦ mem_image_of_mem f hx) (fun _ ↦ (1:ℝ))
+  simp only [sum_const,nsmul_eq_mul,mul_one] at counts
+  unfold Y at total
+  rw [sum_fiberwise_of_maps_to (fun x hx ↦ mem_image_of_mem f hx),← sum_mul,← sum_mul,
+    counts,sum_comm] at total
+  have pos : (0:ℝ) < A.card := by exact_mod_cast ne.card_pos
+  rw [mul_assoc (A.card:ℝ),mul_comm (A.card:ℝ)] at total
+  apply lt_of_le_of_lt _ ((div_lt_iff₀ pos).mpr total)
+  rw [sum_div]
+  refine sum_le_sum fun l _ ↦ ?_
+  refine (mul_le_mul_of_nonneg_right (P.selected_entropy U ne sub B pick i (w i) l)
+    (log_pos (by norm_num : (1:ℝ)<2)).le).trans_eq ?_
+  unfold av H bits
+  rw [div_mul_eq_mul_div,Finset.sum_mul]
+  refine congrArg (fun z : ℝ ↦ z/A.card) (sum_congr rfl fun x _ ↦ ?_)
+  exact div_mul_cancel₀ _ (log_pos (by norm_num : (1:ℝ)<2)).ne'
+
+end Branching.Program.Witness.Graph.Partition
+end
