@@ -475,3 +475,354 @@ TA B10, D19	WitnessCovers	Branching.OrderedCosts.drift
 TA §47	WitnessCovers	Branching.OrderedCosts.width
 §4.5	WitnessCovers	Branching.Program.ClockEntropy.Model.original_mask
 §4.5	WitnessCovers	Branching.Program.Witness.Graph.endpoint_mask
+§4.1	WitnessCovers	Branching.Program.Witness.Graph.firstRanks
+§4.2	ThreePoolMoments	Branching.ThreeReturns.palette_repair
+§4.2	ThreePoolMoments	Branching.Program.ClockEntropy.address_marginal
+§4.2	ThreePoolMoments	Branching.Program.ClockEntropy.length_overflow
+§4.2	ThreePoolMoments	Branching.Program.ClockEntropy.sample_comparison
+§4.2	ThreePoolMoments	Branching.Program.ClockEntropy.Model.clock_sample
+§4.2	ThreePoolMoments	Branching.Program.Witness.Graph.Partition.sampled_cost
+§4.2	ThreePoolMoments	Branching.Program.Witness.Graph.Partition.repair_mean
+§4.2	ThreePoolMoments	Branching.Program.Witness.Graph.Partition.scarce_cap
+§4.2	ThreePoolMoments	Branching.Program.Witness.Graph.Partition.common_return
+§4.2	ThreePoolMoments	Branching.Program.Witness.Graph.Partition.square_return
+§4.3	ThreePoolMoments	Branching.ThreeReturns.triangle_bound
+§4.3	ThreePoolMoments	Branching.ThreeReturns.test_product
+§4.3	ThreePoolMoments	Branching.ThreeReturns.tagged_triangle
+§4.3	ThreePoolMoments	Branching.Program.Witness.Graph.splice_match
+§4.3	ThreePoolMoments	Branching.Program.Witness.Graph.splice_average
+§4.3	ThreePoolMoments	Branching.Program.Witness.Graph.splice_elimination
+§4.3	ThreePoolMoments	Branching.ThreeReturns.independent_moment
+§4.3	ThreePoolMoments	Branching.ThreeReturns.collision_identity
+§4.3	ThreePoolMoments	Branching.ThreeReturns.coincidence
+§4.3	ThreePoolMoments	Branching.Program.Family.Chart.odd_drawn
+§4.3	ThreePoolMoments	Branching.TraceBias.Pole.delta_separated
+§4.3	ThreePoolMoments	Branching.Program.Family.Chart.column_action
+§4.3	ThreePoolMoments	Branching.Program.Family.Pools.paired_disjoint
+§4.3	ThreePoolMoments	Branching.Program.Family.Pools.mixed_corners
+§4.3	ThreePoolMoments	Branching.Program.Family.Pools.row_identity
+§4.3	ThreePoolMoments	Branching.Program.Family.Pools.row_bound
+§4.3	ThreePoolMoments	Branching.Program.Family.Pools.cancellation
+§4.3	ThreePoolMoments	Branching.Program.Family.Canonical.splice_bound
+§4.3	SquareRootDeadline	Branching.Program.Witness.Graph.Partition.mass
+§4.3	SquareRootDeadline	Branching.ThreeReturns.moment_small
+§4.3	SquareRootDeadline	Branching.Program.SuperlinearTime.signed_obstruction
+§9.3	SquareRootDeadline	Branching.Program.SuperlinearTime.ReturnScale.splicing
+§9.3	SquareRootDeadline	Branching.Program.SuperlinearTime.sample_size
+§9.3	SquareRootDeadline	Branching.Program.SuperlinearTime.sample_space
+§9.3	SquareRootDeadline	Branching.Program.SuperlinearTime.class_cost
+§9.3	SquareRootDeadline	Branching.Program.SuperlinearTime.three_return_budget
+Theorem 1(ii)	SquareRootDeadline	Branching.Program.SuperlinearTime.three_return_bound
+Theorem 1(i)	SquareRootDeadline	Branching.Program.SuperlinearTime.three_return_linear
+Corollary 3	SquareRootDeadline	Branching.Program.SuperlinearTime.square_fractions
+Corollary 3	SquareRootDeadline	Branching.Program.SuperlinearTime.square_fraction_budget
+Corollary 3	SquareRootDeadline	Branching.Program.SuperlinearTime.square_family
+Corollary 3	SquareRootDeadline	Branching.Program.SuperlinearTime.square_common
+Corollary 3	SquareRootDeadline	Branching.Program.SuperlinearTime.square_power_count
+Corollary 3	SquareRootDeadline	Branching.Program.SuperlinearTime.square_power_fraction
+Corollary 3	SquareRootDeadline	Branching.Program.SuperlinearTime.square_every_path
+§4.4	MidpointEntropy	Branching.ThreeReturns.Trial.posterior_pairs
+§4.4	MidpointEntropy	Branching.ThreeReturns.Trial.conditional_le
+§4.4	MidpointEntropy	Branching.ThreeReturns.Walk.pairs_eq
+§4.4	MidpointEntropy	Branching.ThreeReturns.Walk.midpoint_entropy
+§4.4	MidpointEntropy	Branching.ThreeReturns.joint_entropy
+§4.4	MidpointEntropy	Branching.Program.Witness.Graph.local_mass
+§4.4	MidpointEntropy	Branching.Program.Witness.Graph.midpoint_splice
+Theorem 3(i)	MidpointEntropy	Branching.Program.SuperlinearTime.midpoint_bound
+Theorem 3(i)	MidpointEntropy	Branching.Program.SuperlinearTime.endpoint_posterior
+§4.4	MidpointEntropy	Branching.Program.SuperlinearTime.steps_at
+§4.4	MidpointEntropy	Branching.ThreeReturns.Trial.volume
+§4.4	MidpointEntropy	Branching.ThreeReturns.Trial.incoming
+§4.4	MidpointEntropy	Branching.Program.Witness.Graph.uniform_cost
+§4.4	MidpointEntropy	Branching.Program.Witness.Graph.uniform_entropy
+§4.4	MidpointEntropy	Branching.Program.Witness.Graph.free_starts
+§4.4	MidpointEntropy	Branching.Program.Witness.Graph.pool_entropy
+§4.4	MidpointEntropy	Branching.Program.SuperlinearTime.free_information
+§4.4	MidpointEntropy	Branching.Program.SuperlinearTime.list_tradeoff
+Theorem 3(ii)	MidpointEntropy	Branching.Program.SuperlinearTime.endpoint_tradeoff
+§4.4	MidpointEntropy	Branching.Program.SuperlinearTime.word_moments
+§4.4	MidpointEntropy	Branching.Program.SuperlinearTime.word_posterior
+§4.4	MidpointEntropy	Branching.Program.SuperlinearTime.words_necessary
+§4.5	LightCoordinates	Branching.ThreeReturns.weighted_variance
+§4.5	LightCoordinates	Branching.ThreeReturns.weighted_repair
+§4.5	LightCoordinates	Branching.Program.Witness.Graph.OrderedLabels.flags_visible
+§4.5	LightCoordinates	Branching.Program.Witness.Graph.OrderedLabels.bad_disclosure
+§4.5	LightCoordinates	Branching.Program.Witness.Graph.weighted_sample
+§4.5	LightCoordinates	Branching.Program.Witness.Graph.group_charge
+§4.5	LightCoordinates	Branching.Program.Witness.Graph.OrderedLabels.scarce_cap
+§4.5	LightCoordinates	Branching.Program.ClockEntropy.Model.retained_subclass
+§4.5	LightCoordinates	Branching.Program.Witness.Graph.OrderedLabels.returns
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.guarded_length
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.certified_income
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.guarded_splice
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.guard_budget
+Theorem 4	LightCoordinates	Branching.Program.SuperlinearTime.endpoint_guards
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.original_prices
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.overloaded
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.recognize_or_pay
+§4.5	LightCoordinates	Branching.Program.SuperlinearTime.hard_to_recognize
+§10.1	LightFibres	Branching.Program.Witness.Graph.pool_move
+§10.1	LightFibres	Branching.Program.Witness.Graph.ordered_numbered
+§10.1	LightFibres	Branching.Program.Witness.Graph.lift_success
+§10.1	LightFibres	Branching.Program.Witness.Graph.lightFibre.income
+§10.1	LightFibres	Branching.Program.Witness.Graph.FibreBound.excludes
+§10.1	LightFibres	Branching.Program.Witness.Graph.fibre_returns
+§10.1	LightFibres	Branching.Program.SuperlinearTime.fibre_obstruction
+§10.1	LightFibres	Branching.Program.Witness.Graph.largest_section
+§10.1	LightFibres	Branching.Program.Witness.Graph.onSection_refines
+§10.1	LightFibres	Branching.Program.Witness.Graph.onSection_square
+§10.1	LightFibres	Branching.ThreeReturns.Trial.event_information
+§10.1	LightFibres	Branching.ThreeReturns.Trial.common_choice
+§10.1	LightFibres	Branching.Program.Witness.Graph.onSection_light
+§10.1	LightFibres	Branching.Program.SuperlinearTime.endpoint_fibres
+§10.1	LightFibres	Branching.Program.SuperlinearTime.joint_restriction
+§4.4	EndpointRestrictions	Branching.Program.Witness.Graph.exchanges.mixed
+§4.4	EndpointRestrictions	Branching.Program.Witness.Graph.exchanges.compatible
+§4.4	EndpointRestrictions	Branching.Program.SuperlinearTime.label_entropy
+§4.4	EndpointRestrictions	Branching.Program.SuperlinearTime.label_volume
+§4.5	EndpointRestrictions	Branching.Program.SuperlinearTime.label_certificates
+§10.1	EndpointRestrictions	Branching.Program.SuperlinearTime.label_sections
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.vector_cut
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.turnover
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.gram_unit
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.first_cut
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.second_cut
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.corner_bound
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.on_pairs
+§4.4	TensorContraction	Branching.ThreeReturns.Mixture.tensor_bound
+§4.4	TensorContraction	Branching.Program.Family.Canonical.weighted_lengths
+§4.4	TensorContraction	Branching.ThreeReturns.Walk.pad_move
+§4.4	TensorContraction	Branching.ThreeReturns.Walk.shift_permutation
+§4.4	TensorContraction	Branching.Program.Family.Canonical.different_lengths
+§4.4	TensorContraction	Branching.ThreeReturns.scaled_moment
+§4.4	UnequalReturns	Branching.Program.Family.Canonical.three_lengths
+§4.4	UnequalReturns	Branching.Program.Family.Canonical.tagged_lengths
+§4.4	UnequalReturns	Branching.Program.Witness.Graph.timely_meeting
+§4.4	UnequalReturns	Branching.Program.Witness.Graph.meeting_chance
+§4.4	UnequalReturns	Branching.Program.Witness.Graph.signed_chances
+§4.4	UnequalReturns	Branching.Program.SuperlinearTime.joint_chances
+§4.4	UnequalReturns	Branching.Program.SuperlinearTime.joint_scale
+§4.4	UnequalReturns	Branching.ThreeReturns.Trial.one_direction
+§4.4	UnequalReturns	Branching.Program.SuperlinearTime.isolated_pool
+§4.4	MidpointLists	Branching.ThreeReturns.Trial.pairs_mono
+§4.4	MidpointLists	Branching.ThreeReturns.Trial.joint_square
+§4.4	MidpointLists	Branching.ThreeReturns.Trial.square_list
+§4.4	MidpointLists	Branching.ThreeReturns.Trial.resist
+§4.4	MidpointLists	Branching.Program.Witness.Graph.sparse_view
+§4.4	MidpointLists	Branching.Program.Witness.Graph.free_view
+§4.4	MidpointLists	Branching.Program.Witness.Graph.stable_view
+§4.4	MidpointLists	Branching.Program.SuperlinearTime.common_midpoint
+§4.4	MidpointLists	Branching.Program.SuperlinearTime.stable_lists
+Theorem 3(iii)	MidpointLists	Branching.Program.SuperlinearTime.word_predictions
+Theorem 3(iii)	MidpointLists	Branching.Program.SuperlinearTime.graph_predictions
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.share
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.network_sum
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.network_le
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Trial.amplitude_unit
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Trial.amplitude_origin
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Trial.amplitude_used
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Trial.log_overlap
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Trial.overlap_mass
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.affinity_sum
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.affinity_unit
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.experiment
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.paid
+Appendix A.7	RandomWitnesses	Branching.Program.Witness.Graph.record_walk
+Appendix A.7	RandomWitnesses	Branching.Program.Witness.Graph.lawful.walk
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.separated_observations
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.signed_affinity
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.mixed_cost
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.information_rate
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Trial.follow_used
+Appendix A.7	RandomWitnesses	Branching.ThreeReturns.Trial.follow_entropy
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.sequences_card
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.unchanged_slot
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.lawful_record
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.cost_record
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.excess_cost
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.eligible_diagonal
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.record_entropy
+Appendix A.7	RandomWitnesses	Branching.Program.SuperlinearTime.graph_records
+§A.7	RandomWitnesses	Branching.ThreeReturns.Mixture.mean_signed
+§A.7	RandomWitnesses	Branching.Program.SuperlinearTime.record_selection
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.allowed_unit
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.as_network
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.mass_unit
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.timely
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.signed_mass
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.small_mass
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.event_mass
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.rarity
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.card_directions
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.likelihood
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.ofLists
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.listed
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.listed_score
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.Forecast.list_bound
+§A.7	RecordPrediction	Branching.Program.SuperlinearTime.predictionCosts
+Proposition 9	RecordPrediction	Branching.Program.SuperlinearTime.forecast_bounds
+Proposition 9	RecordPrediction	Branching.Program.SuperlinearTime.graph_forecasts
+§A.8	TensorContraction	Branching.ThreeReturns.Walk.even_translation
+§A.8	TensorContraction	Branching.ThreeReturns.Walk.agree
+§A.8	TensorContraction	Branching.ThreeReturns.Walk.agree_symm
+§A.8	TensorContraction	Branching.ThreeReturns.Walk.shifted_mass
+§A.8	TensorContraction	Branching.ThreeReturns.Walk.shift_bound
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.indicator
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.indicator_unit
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.entry
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.indicator_network
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.indicator_gram
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.pinned_rectangle
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.refine_agree
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.joint_agreement
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.diagonal
+§A.8	TensorContraction	Branching.ThreeReturns.Mixture.restricted_tensor
+§A.8	TensorContraction	Branching.Program.Family.Canonical.translate_scores
+§A.8	TensorContraction	Branching.Program.Family.Canonical.poolOrder
+§A.8	TensorContraction	Branching.Program.Family.Canonical.ordered_corners
+§A.8	TensorContraction	Branching.Program.Family.Canonical.order_injective
+§A.8	TensorContraction	Branching.Program.Family.Canonical.overlap_bound
+§A.8	UnequalReturns	Branching.Program.Witness.Graph.meeting_with_lengths
+§A.8	UnequalReturns	Branching.Program.Witness.Graph.meeting_average
+§A.8	UnequalReturns	Branching.Program.Witness.Graph.signed_returns
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.choose_by_cost
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.reserveUnit
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.reserve_label
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.reserve_scale
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.reserved_exponent
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.restrict_visits
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.reserve_refines
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.place_pool
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.secondLengths
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.second_sum
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.rareCell
+§A.8	UnequalReturns	Branching.Program.SuperlinearTime.restricted_product
+§A.8	MidpointLists	Branching.Program.Witness.Graph.predictionAt
+§A.8	MidpointLists	Branching.Program.Witness.Graph.prediction_by_rate
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.reserved_pool
+§A.8	MidpointLists	Branching.ThreeReturns.Color.pairedSupports
+§A.8	MidpointLists	Branching.ThreeReturns.Color.splitColor
+§A.8	MidpointLists	Branching.ThreeReturns.Color.colorCondition
+§A.8	MidpointLists	Branching.ThreeReturns.Color.pair_subset
+§A.8	MidpointLists	Branching.ThreeReturns.Color.paired_cost
+§A.8	MidpointLists	Branching.ThreeReturns.Color.rare_split
+§A.8	MidpointLists	Branching.ThreeReturns.Color.split_choice
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.split_moments
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.split_selection
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.subpool_words
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.place_cell
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.admissibleLength
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.admissible_length
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.refinedLists
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.choose_twice
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.refined_predictions
+§A.8	MidpointLists	Branching.Program.SuperlinearTime.graph_refined_predictions
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.common_slots
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.predictionRates
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.prediction_at_slots
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.fewWords
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.common_pair
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.matching_cap
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.root_slots
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.volume_deadline
+Theorem 3	EndpointComplexity	Branching.Program.SuperlinearTime.few_deadline
+Theorems 3 and 4	EndpointComplexity	Branching.Program.SuperlinearTime.joint_parameters
+Theorems 3 and 4	EndpointComplexity	Branching.Program.SuperlinearTime.prediction_rates
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.View
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.center
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.center_twice
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.missing
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.contract
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.signed_contraction
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.Names
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.leftIndex
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.rightIndex
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.joint
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.marked
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.sees
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.sound
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.coeff
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.projected
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.represented
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.factor
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.factor_unit
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.product
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.mass
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.expand
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.product_nn
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.mass_unit
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.accept
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.gain
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.internal
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.charge
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.affinity_price
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.entropy_bound
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.lower
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.internal_bound
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.internal_rate
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.same_exterior
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.covers
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.covers.walk
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.sound_of_cover
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.determines
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.exchanged
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.uniformLaw
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.sampling
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.class_bound
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.words_exchange
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.colorWords
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.wordName
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.chosen
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.chosen_cover
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.one_hidden
+Proposition 10	SpliceInformation	Branching.Program.SuperlinearTime.Rectangles.graph_costs
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.together
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.tensor
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.tensor_unit
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.tensor_contract
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.Test
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.score
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.assignment_bound
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.hit
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.probability
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.adaptive_bound
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.Pair
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.overlap
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.coincides
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.pad
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.pad_unit
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.localMatrix
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.local_unit
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.as_test
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.certified
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.slots_walk
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.affordable
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.test
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.slot_bound
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.class_tail
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.lists
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.fraction
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.overlap_lists
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.listed
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.translate
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.decode
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.decode_missing
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.key
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.key_word
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.key_eq
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.catalogue
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.proposed
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.lists_certified
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.conditional
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.sample
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.agreement
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.substantial
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.freeStrings
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.agreement_eq
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.survives
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.common_word
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.catalogues
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.separation
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.class_separation
+Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.graph_separation

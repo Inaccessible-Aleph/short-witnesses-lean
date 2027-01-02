@@ -7,18 +7,18 @@ import SubcubeEntropy
 /-!
 # Short witnesses and state prediction in Boolean branching programs
 
-* The character estimate `trace_bound` controls the slice bias in `fast_inputs`.
-* `full_budget` gives a two-color lower bound. Inverting it and taking a union
-  over graphs yields `joint_budget` and `common_budget`.
-* `endpoint_entropy` fixes the endpoint class before quantifying over pools.
-  The three-color argument uses `return_dichotomy` and `bad_disclosure`.
-  The manuscript averages the disclosure costs and combines the estimates.
-* `endpoint_multiplicity` counts arrivals at tagged midpoints. On a large set of
-  free starts, a small signed count forces a large set of possible arrivals.
-  The grouped and matching-word statements also construct a coloring.
-* `endpoint_slices` concerns the light coordinates recognized from exterior data.
-  It uses a single endpoint class for all choices of the ambient pool.
-  The theorem `endpoint_mask` returns to the original sampling experiment.
+The same finite field and input charts are used throughout. The following
+guide includes the downstream results imported by `RandomWitnesses`.
+* `three_return_bound` proves the common-deadline bound with a square root
+  of the natural logarithm. It uses no estimate from the long appendix.
+* `SuperlinearTime.midpoint_bound` and `word_predictions` concern the conditional laws at
+  the halfway points of the walks. The latter fixes a large set of starts
+  before the list predictor is supplied.
+* `endpoint_tradeoff` and `endpoint_guards` allow groups of slots. The
+  label condition is reachability of the mixed inputs within each capacity.
+* `endpoint_fibres` and `joint_restriction` allow the choice of free
+  positions after the pool and a subclass of starts have been identified.
+* `trace_bound` supplies a character estimate for `fast_inputs`.
 -/
 
 noncomputable section
@@ -4039,16 +4039,18 @@ def literals (f : W N → Word (Fin N)) (x : W N) (k : Fin N) :=
   if k ∈ support (f x) then some (x k) else none
 
 /-- Partial assignment associated with a realized rank. -/
-def slot_letters (A : Finset (W N)) (f : W N → Word (Fin N)) (b : ℕ) :
-    Fin N → Option Bool :=
-  if h : ∃ z ∈ A, slot_rank A f z = b then literals f h.choose else fun _ ↦ none
+def slot_letters (A : Finset (W N)) (f : W N → Word (Fin N)) (r : W N → ℕ)
+    (b : ℕ) : Fin N → Option Bool :=
+  if h : ∃ z ∈ A, r z = b then literals f h.choose else fun _ ↦ none
 
 /-- The representative has the same literals as the given word. -/
-theorem letters_eq (hx : x ∈ A) (ok : ∀ z ∈ A, Fits z (f z)) :
-    slot_letters A f (slot_rank A f x) = literals f x := by
-  have h : ∃ z ∈ A, slot_rank A f z = slot_rank A f x := ⟨x,hx,rfl⟩
+theorem letters_eq {r : W N → ℕ} (hx : x ∈ A)
+    (ok : ∀ z ∈ A, Fits z (f z))
+    (faithful : ∀ a ∈ A, ∀ b ∈ A, r a = r b ↔ f a = f b) :
+    slot_letters A f r (r x) = literals f x := by
+  have h : ∃ z ∈ A, r z = r x := ⟨x,hx,rfl⟩
   have hz := h.choose_spec.1
-  have e := (rank_faithful hz hx).mp h.choose_spec.2
+  have e := (faithful _ hz _ hx).mp h.choose_spec.2
   rw [slot_letters,dite_eq_left h]
   funext k
   simp only [literals,e]
@@ -4061,48 +4063,64 @@ theorem letters_eq (hx : x ∈ A) (ok : ∀ z ∈ A, Fits z (f z)) :
 
 variable (A) (v : W N → ℕ → Word (Fin N))
 
+/-- Each slot has its own ranking of realized words. An earlier word must fail
+on every input assigned a later word. -/
+structure SlotRanks (A : Finset (W N)) (v : W N → ℕ → Word (Fin N)) (p : ℕ) where
+  rank : Fin p → W N → ℕ
+  faithful : ∀ i : Fin p, ∀ a ∈ A, ∀ b ∈ A, rank i a = rank i b ↔ v a i = v b i
+  earlier : ∀ i : Fin p, ∀ a ∈ A, ∀ b ∈ A, rank i a < rank i b → ¬ Fits b (v a i)
+
+/-- One way of obtaining the ranks when only a covering graph was given. -/
+def firstRanks
+    (ord : ∀ j < p, ∀ a ∈ A, ∀ b ∈ A, WellOrderingRel (v a j) (v b j) → ¬ Fits b (v a j)) :
+    SlotRanks A v p where
+  rank i := slot_rank A fun x ↦ v x i.val
+  faithful i _ ha _ hb := rank_faithful (f:=fun x ↦ v x i.val) ha hb
+  earlier := by
+    intro i a ha b hb lt
+    apply ord _ i.isLt a ha b hb
+    rcases trichotomous_of WellOrderingRel (v a i.val) (v b i.val) with h|h|h
+    · exact h
+    · exact False.elim (lt.ne ((rank_faithful (f:=fun x ↦ v x i.val) ha hb).mpr h))
+    exact False.elim ((rank_strict hb (f:=fun x ↦ v x i.val) (y:=a) h).not_ge lt.le)
+
 /-- All restrictions use the same ranks, computed before choosing the active pool. -/
 def slot_model (U : Finset (Fin N)) (B : Finset (W N)) (ne : B.Nonempty) (sub : B ⊆ A)
     (ok : ∀ x ∈ A, ∀ j < p, Fits x (v x j))
-    (ord : ∀ j < p, ∀ x ∈ A, ∀ y ∈ A, WellOrderingRel (v x j) (v y j) → ¬ Fits y (v x j)) :
+    (ord : SlotRanks A v p) :
     Model N p where
   U := U
   X := B
-  f := fun j ↦ slot_rank A fun x ↦ v x j.val
-  c := fun j ↦ slot_letters A fun x ↦ v x j.val
+  f := ord.rank
+  c := fun j ↦ slot_letters A (fun x ↦ v x j.val) (ord.rank j)
   ne := ne
   right := by
     intro i x hx k e he
-    rw [letters_eq (sub hx) (fun z hz ↦ ok z hz _ i.isLt)] at he
+    rw [letters_eq (sub hx) (fun z hz ↦ ok z hz _ i.isLt) (ord.faithful i)] at he
     simp only [literals] at he
     split at he
     · exact Option.some.inj he
     contradiction
   later := by
     intro i x hx y hy lt
-    have h : WellOrderingRel (v x i.val) (v y i.val) := by
-      rcases trichotomous_of WellOrderingRel (v x i.val) (v y i.val) with h|h|h
-      · exact h
-      · exact False.elim (lt.ne ((rank_faithful (sub hx) (sub hy)).mpr h))
-      exact False.elim ((rank_strict (sub hy) (f:=fun z ↦ v z i.val) (y:=x) h).not_ge lt.le)
-    have no := ord _ i.isLt x (sub hx) y (sub hy) h
+    have no := ord.earlier i x (sub hx) y (sub hy) lt
     unfold Fits at no
     push Not at no
     obtain ⟨b,hb,bad⟩ := no
     refine ⟨b.1,b.2,?_,bad⟩
-    rw [letters_eq (sub hx) (fun z hz ↦ ok z hz _ i.isLt)]
+    rw [letters_eq (sub hx) (fun z hz ↦ ok z hz _ i.isLt) (ord.faithful i)]
     exact (ite_eq_left (show b.1 ∈ support (v x i.val) from List.mem_map_of_mem hb)).trans
       (congrArg some (ok x (sub hx) _ i.isLt b hb))
 
 /-- Removing repeated literals can only reduce the load, slot by slot. -/
 theorem slot_load (U : Finset (Fin N)) (B : Finset (W N)) (ne : B.Nonempty) (sub : B ⊆ A)
     (ok : ∀ x ∈ A, ∀ j < p, Fits x (v x j))
-    (ord : ∀ j < p, ∀ x ∈ A, ∀ y ∈ A, WellOrderingRel (v x j) (v y j) → ¬ Fits y (v x j))
+    (ord : SlotRanks A v p)
     {x : W N} (hx : x ∈ B) (j : Fin p) :
     let M := slot_model A v U B ne sub ok ord
     (univ.filter fun k ↦ (M.c j (M.f j x) k).isSome).card ≤ (v x j.val).length := by
   simp only [slot_model,letters_eq (sub hx) (f:=fun z ↦ v z j.val)
-    (fun z hz ↦ ok z hz _ j.isLt)]
+    (fun z hz ↦ ok z hz _ j.isLt) (ord.faithful j)]
   have h : (univ.filter fun k ↦ (literals (fun z ↦ v z j.val) x k).isSome) ⊆
       (support (v x j.val)).toFinset := by
     intro k hk
@@ -4135,8 +4153,7 @@ structure Partition (G : Graph (Fin N) Q) (s : Finset (W N)) (T p : ℕ) where
   nonempty : domain.Nonempty
   valid : ∀ y ∈ domain, G.reads y (word y) G.source lengths endpoints
   total : ∀ y ∈ domain, (∑ j ∈ range p, (word y j).length) ≤ T
-  order : ∀ j < p, ∀ y ∈ domain, ∀ z ∈ domain,
-    WellOrderingRel (word y j) (word z j) → ¬Fits z (word y j)
+  order : SlotRanks domain word p
 
 variable {s : Finset (W N)}
 
@@ -4146,7 +4163,7 @@ theorem partition_size [Fintype Q] (ne : s.Nonempty)
     ∃ P : Partition G s T p, s.card ≤ Fintype.card Q ^ p * P.domain.card := by
   obtain ⟨l,ts,A,v,len,bu,lim,_,sub,hn,sz,valid,total,ord⟩ :=
     endpoint_words s ne cover hp
-  exact ⟨⟨l,ts,A,v,len,bu,lim,sub,hn,valid,total,ord⟩,sz⟩
+  exact ⟨⟨l,ts,A,v,len,bu,lim,sub,hn,valid,total,firstRanks A v ord⟩,sz⟩
 
 namespace Partition
 variable (P : Partition G s T p) (U : Finset (Fin N)) {B : Finset (W N)}
@@ -4163,7 +4180,7 @@ def model := slot_model P.domain P.word U B ne sub P.fit P.order
 /-- Equality of ranks on a restriction still tests equality of words. -/
 theorem label_eq (i : Fin p) {x y : W N} (hx : x ∈ B) (hy : y ∈ B) :
     (P.model U ne sub).f i x = (P.model U ne sub).f i y ↔ P.word x i = P.word y i :=
-  rank_faithful (f:=fun z ↦ P.word z i.val) (sub hx) (sub hy)
+  P.order.faithful i _ (sub hx) _ (sub hy)
 
 /-- Per-slot and total costs apply at once, even when a word repeats a literal. -/
 theorem charges {x : W N} (hx : x ∈ B) :

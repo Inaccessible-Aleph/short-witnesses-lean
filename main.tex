@@ -3,7 +3,6 @@
 \documentclass[letterpaper,11pt]{article}
 \usepackage[margin=1in,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
 \usepackage[T1]{fontenc}
-% No external graphics or conversion programs are needed.
 \newcommand{\DoNotLoadEpstopdf}{}
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs}
 \usepackage{iftex}
@@ -90,49 +89,45 @@
 \maketitle
 \thispagestyle{empty}
 \begin{abstract}
-How many positives can a small nondeterministic branching program
-accept by a deadline if few negatives arrive by then? We give a single
-polynomial-time computable Boolean quartic for both target values.
-Suppose a graph with at most \(2^S\) vertices covers \(2^{N-d}\)
-positives and accepts at most \(2^{N-D}\) negatives by \(T\) bit tests.
-Each covered input needs just one timely path. Tests count with
-multiplicity, silent choices are free and later behavior is unrestricted.
-Let \(R_D=D/(S+d+2)\) and \(G=\ln R_D\). For integer
-\(1\le D\le N\) and every fixed \(\varepsilon>0\), we obtain
+We construct an explicit Boolean quartic with a time lower bound
+for nondeterministic branching programs. Consider a graph with at
+most \(2^S\) vertices accepting at least \(2^{N-d}\) positives
+and at most \(2^{N-D}\) negatives within \(T\) bit tests. One
+timely path per covered positive suffices. We count repeated tests,
+allow free silent choices and place no conditions on later behavior.
+
+For either target, every integer \(1\le D\le N\) and
+\(G=\ln(D/(S+d+2))\to\infty\), we prove
 \[
  T=\Omega_\varepsilon\!\left(
        \frac{N G^{2/3}}{(\ln G)^{2/3+\varepsilon}}\right)
- \qquad (R_D\to\infty).
+       \qquad\text{for every fixed }\varepsilon>0 .
 \]
-If each input matches only \(2^{O(S+1)}\) different test words
-between any two vertices within the deadline, we obtain
-\(\Omega(NG)\) by counting walks at their midpoints.
-A short proof for arbitrary graphs gives \(\Omega(N\sqrt G)\). The stronger rate uses
-a separate technical appendix on the conditional entropy of ordered
-certificates. Every fixed linear deadline forces \(S+d+2=\Omega(D)\).
-In polynomial-size exact families, for any fixed \(0<\alpha<1\) and
-\(0<\lambda<2/3\), all but a \(2^{-N^\alpha}\) fraction of positives
-require at least \(N(\ln N)^\lambda\) tests on every accepting path
-for sufficiently large \(N\).
+Thus every fixed linear deadline forces \(S+d+2=\Omega(D)\).
+In polynomial-size exact families and for fixed \(0<\alpha<1\)
+and \(0<\lambda<2/3\), all but a \(2^{-N^\alpha}\) fraction of
+positives require \(N(\ln N)^\lambda\) tests on every accepting path
+for large \(N\).
 
-After splitting each witness into segments with prescribed test
-budgets, we find a single three-coloring that allows three
-independent perturbations of a common input. Each segment uses
-a word shared by two neighbors, so a third difference suffices
-to remove all the path information. We bound the resulting
-average by a moment of a weighted trace matrix.
-The return probabilities come from the entropy of ordered certificates
-at a constant disclosure time.
+We divide the test budget among segments and color the segments
+so that three neighbors of one input can supply a timely path.
+A third difference then eliminates the path information. A short
+entropy argument gives \(\Omega(N\sqrt G)\), formalized in Lean
+from the graph hypotheses. The stronger bound uses a separate
+technical appendix on the entropy of ordered certificates.
 
-The same quartic resists prediction from a deterministic state,
-even with an independent public seed. For advantage
+We also show that a faster graph must conceal the words used on
+its paths. On a large set of starts, predicting these words
+from the midpoint of a random walk requires exponentially long
+lists for constant success. A bound of \(2^{O(S+1)}\) matching test words per input
+and pair of vertices within the budget implies \(\Omega(NG)\).
+
+The same quartic resists prediction from one adaptive state with
+an independent public seed. For advantage
 \(\delta=2\Pr[\mathrm{correct}]-1>0\) on uniform inputs and
-at most \(2^S\) states per seed, we prove
-\(T\ge(3/50-o(1))N\log_2 R_\delta\) as
+at most \(2^S\) states per seed, the time is at least
+\((3/50-o(1))N\log_2 R_\delta\) as
 \(R_\delta=N/(S+\log_2(2/\delta))\to\infty\).
-We also bound the information needed to choose a fast selector.
-Lean proofs cover prediction and a two-color bound of order
-\(N\sqrt{\ln R_D}/\ln\ln R_D\) for the same deadlines.
 
 \end{abstract}
 
@@ -144,13 +139,13 @@ Lean proofs cover prediction and a two-color bound of order
 A short accepting path can spend \(2N\) tests on two complete scans
 or almost all of them on a single bit. Can a small graph give each
 positive input one such path, even if all its other paths are long?
-Our main result rules this out for an explicit Boolean quartic. It
-continues to hold when only a subset of positives must arrive on time
-and some negatives may arrive with them. The same function also
-resists prediction from a single adaptive computation. We write
+For an explicit Boolean quartic we rule out such short witnesses
+even if only a subset of positives must arrive on time and some
+negatives arrive with them. The same function resists prediction
+from a single adaptive computation. We write
 \(\log\) for base two and \(\ln\) for the natural logarithm.
-We measure entropy in bits. Log densities and exponents of \(e\)
-use natural logarithms.
+Entropy is in bits unless marked in nats. We use natural units
+for relative entropy in the midpoint argument.
 
 \subsection{Acceptance by a common deadline}\label{clockintro}
 Consider a finite nonuniform directed graph with a source, an accepting
@@ -164,7 +159,7 @@ repetitions. Silent choices are free and \(\tau(x)=+\infty\) on rejection.
 Fix either target \(b\in\{0,1\}\). The positives are \(F_N^{-1}(b)\).
 At deadline \(T\) put \(\mathsf{Short}_T(x)=[\tau(x)\le T]\) and
 \(E_T=\{x:F_N(x)\ne b,\ \tau(x)\le T\}\). For an absolute constant
-\(c_\star>0\) fixed in Section~\ref{splice}, write
+\(c_\star>0\) as in Section~\ref{interval}, write
 \(B_N(z)=c_\star N\sqrt{\ln z}\) for \(z>1\).
 
 \begin{theorem}[Acceptance by a common deadline]\label{time}
@@ -191,71 +186,65 @@ set and the target.
 \end{enumerate}
 \end{theorem}
 
-
-\begin{center}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{.25\linewidth}p{.26\linewidth}p{.43\linewidth}@{}}
-\toprule
-Deadline result & Entropy input & Scope of verification\\
-\midrule
-\(T\le KN\), fixed \(K\) & Two-color disclosure &
-Lean proves \(S+d+2=\Omega_K(D)\).\\[2pt]
-\(T=\Omega(N\sqrt G)\) & Section~\ref{errproof} &
-A paper proof with finite components in Lean.\\[2pt]
-Rate~\eqref{near} & TA Theorem~1(i) &
-The entropy theorem and its use here have paper proofs.\\
-\bottomrule
-\end{tabular}
-\end{center}
-\noindent
-Each row permits up to \(2^{N-D}\) early errors for any integer
-\(1\le D\le N\). The last two use \(G=\ln R_D\to\infty\).
-The full graph bound in Lean is
-\(\Omega(N\sqrt G/\ln G)\), as detailed in Section~\ref{interval}.
-
 Only one witness per covered positive needs to meet the deadline,
 even if the program eventually accepts every input. The budget
 permits one early error at \(\eta=1\) and none at \(\eta>1\).
-\pp{Why a common deadline is possible}
-Two timely paths can exceed the deadline after splicing. We first
-prescribe capacities summing to \(T\) and fix the boundary vertices.
-Next we color the slots so that three independent perturbations of a
-common input can each preserve two colors. Agreement in pairs lets
-us eliminate the labels by three differences. The perturbed
-inputs must belong to the class. The center can lie outside it,
-where its spliced path still counts against the same error budget. A moment bound on
-the remaining rows gives the contradiction. Only the second step
-uses an entropy estimate. Section~\ref{errproof} proves the estimate
-for (i) and (ii) in this paper. For (iii) we use Theorem~1 of the
-accompanying technical appendix, \emph{Conditional Entropy of
-Ordered Certificates}, denoted by TA below. Sections~\ref{returns}
-and~\ref{splice} give the specialization and inversion, respectively.
 
-\pp{What a faster graph would have to do}
-There is a different obstruction to short witnesses. At fixed
-slot endpoints, how many of the test words used on covered inputs
-can match \emph{one} assignment? Suppose that on each assignment
-and between each pair of vertices there are at most \(2^{O(S+1)}\)
-such words. Then \(T=\Omega(N\ln R_D)\) under the same error
-budget. Theorem~\ref{multiplicity} proves a tradeoff valid for
-arbitrary graphs. It even allows words to share a label whenever
-the two ways of exchanging bits between their inputs preserve
-reachability. Counting two walks that meet in the middle gives
-the tradeoff without the entropy theorem. A unique accepting walk
-need not bound the number of matching words on one of its segments.
+\pp{Why the same deadline survives}
+Splicing two timely walks may already exceed \(T\). We prescribe
+the capacity of every slot before selecting walks. On a large
+set of inputs the slot boundaries are the same vertices. We can
+then combine slots from different inputs without changing the
+total capacity. To ensure that every slot in the combination is
+legal, choose three neighbors \(z_i=y+e_i\) of a center \(y\),
+changing disjoint sets of bits. The following array shows which
+neighbors supply a common word for a slot of each color.
+\[
+\begin{array}{c|ccc@{\qquad}l}
+  & z_1 & z_2 & z_3 & \text{word used at }y\\ \hline
+  1 & & A & A & A\\
+  2 & B & & B & B\\
+  3 & C & C & & C
+\end{array}
+\qquad\Longrightarrow\qquad
+ \tau(y)\le T .
+\]
+Two neighbors agreeing on a word suffice since at each literal
+at least one still has the center's bit. The blank in each row
+also lets us remove the path information by three differences.
+The center need not belong to the endpoint class. This is why
+the error count at the original deadline enters the proof.
 
-\pp{Local information about the witnesses}
-Count how many slots read a given site. If \(T=o(NG)\), then
-even recognizing a low count must be hard. For a suitable choice
-of the number of slots, a constant fraction of the input--site
-pairs in one pool have low count but certifying that fact
-requires \(R_D^{1-o(1)}\) bits. The certificates may use the
-promise of the fixed endpoints and may inspect the site itself.
-Theorem~\ref{locality} proves this by leaving a random set of
-coordinates undecided and selecting a large light subset using
-only the exterior. Neither structural obstruction yet excludes
-all graphs at the pure \(NG^{2/3}\) scale.
+Sections~\ref{returns} and~\ref{splice} reduce all three bounds
+to the entropy left after disclosing two colors of words.
+Section~\ref{errproof} supplies the estimate for (i) and (ii).
+Only (iii) uses Theorem~1(i) of the technical appendix,
+\emph{Conditional Entropy of Ordered Certificates} (TA).
+Section~\ref{interval} records the scope of the Lean proofs.
+
+\pp{What a faster graph must conceal}
+Suppose \(G\to\infty\) and \(T=o(NG)\). Stop a return halfway,
+after \(s\) random steps avoiding the sites used by the visible
+words. For a suitable coloring and some direction, even a
+predictor that sees the entire midpoint needs a list of
+\(\exp((5/34-o(1))sG)\) tuples on average for constant success
+(Appendix~\ref{savedlabel}).
+Theorem~\ref{multiplicity} fixes a set of starting points before
+the predictor is chosen. For this graph, even on dividing time
+into \(\fl{\sqrt{R_D}}\) slots, some input and pair of vertices
+admit more than \(\exp((S+d+2)R_D^{1/4})\) distinct matching
+words within one slot. Uniqueness of a complete walk does
+not control this number.
+Even for randomized choice of the walk one can charge the
+uncertainty about the words after subtracting the entropy of the
+choice itself (Appendix~\ref{randomwords}).
+
+Theorem~\ref{locality} concerns a different kind of information.
+With the prediction slots and \emph{every} order of the words, some
+pool contains a constant fraction of input--site pairs where
+only \(O(K)\) slots read the site, yet certifying this on the
+endpoint class needs \(R_D e^{-O(K)}\) bits. Here
+\(K=\max\{1,\ce{T/N}\}\). A certificate may inspect the site itself.
 
 The threshold in part~(ii) is uniform in \(D\). For example,
 \(D=\fl{N^\theta}\) and \(S+d=O(\log N)\) give
@@ -301,30 +290,19 @@ For quota \(k\), sum all occurrence counts on the same path to
 obtain \(kN\). Apply Corollary~\ref{thmb} with zero errors and \(\eta=1\).
 \end{proof}
 
-Parts (i) and (ii) answer Jukna's Problems
-16.12~\cite[p.~464]{jukbook} and 17.5~\cite[p.~477]{jukweb}, which
-place no restriction on inconsistent paths~\cite{juknote}. Xiao and Huang~\cite[Theorem~3]{xh}
-give an earlier public solution on a different family, proving
-even (iii) at quota one. Since their positives have even weight, flipping a skipped bit
-would yield an accepted negative. Thus \(N\) tests force one read per
-bit, giving (ii) by Jukna's observation~\cite[p.~477]{jukweb}.
-Corollary~\ref{thmb} allows every fixed \(K\) and bounds the number
-of errors at the very same cutoff (Section~\ref{prior}).
-
-\begin{center}
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
-\toprule
-One timely witness per input & Negative inputs counted & Positive coverage\\
-\midrule
-Data read once~\cite[Thm.~3]{xh} & None accepted at any time & Partial, one target\\
-Few reread addresses~\cite[Cor.~17]{xh} & None accepted at any time & Partial, one target\\
-\(KN\) tests, fixed \(K\) (Cor.~\ref{thmb}) & By \(KN\), errors allowed & Partial, either target\\
-Growing time (Thm.~\ref{time}) & By \(T\), errors allowed & Partial, either target\\
-\bottomrule
-\end{tabular*}
-\end{center}
-
+Parts (i) and (ii) imply the Boolean lower bounds asked for in
+Jukna's Problems 16.12~\cite[p.~464]{jukbook} and
+17.5~\cite[p.~477]{jukweb}. Neither problem constrains
+inconsistent paths~\cite{juknote}. Both have prior solutions.
+Pothula~\cite{pothula} and Xiao and Huang~\cite[Theorem~3]{xh}
+each prove the one-witness statement at quota one on a different
+family. On both families, flipping a skipped bit turns a positive
+into a negative. Soundness therefore forces every accepting walk
+to read every bit, so \(N\) tests suffice to impose quota one
+as in~\cite[p.~477]{jukweb}. Section~\ref{prior} compares their
+partial coverage and reread bounds with the arbitrary constant
+\(K\) and the error budget in Corollary~\ref{thmb}.
+We claim no priority for either problem.
 \pp{The fraction of early positives}
 Let \(X\) be uniform on the cube.
 \begin{corollary}[Time and the fraction of early positives]\label{early}
@@ -490,26 +468,45 @@ the witness deadline \(k\). See Section~\ref{sampleproof}.
 
 \subsection{Comparison with earlier work}\label{prior}
 
-\phantomsection\pp{Distinct rereads and total tests}\label{xhcompare}
-For their shift construction \(g_N\), Xiao and Huang~\cite[Theorem~3]{xh}
-use \(u=\fl{(N-1)/M_0}\ge2\) and \(m=64C_0u\) data bits, writing
-\(M_0,C_0\) for their constants. In a sound graph with at most \(2^{4u}\)
-states, at most a \(2^{-16u}\) fraction of positives admit a walk
-reading each data bit at most once, even with cycles, silent edges
-and unrestricted auxiliary reads. Their Corollary~17 permits arbitrary
-multiplicities on at most \(\kappa m\) reread data bits if \(0<\kappa<1/2\)
-and \(h_2(\kappa)+\kappa<1/(8C_0)\), where \(h_2\) is binary entropy.
-Since each walk accepting a positive reads every bit, \(T\) tests
-can repeat at most \(T-N\) distinct bits. Thus \(m=\Theta(N)\)
-gives a bound at \((1+c)N\) for some \(c>0\) and all sufficiently
-large \(N\). The SCPmath working paper~\cite[Theorem~1]{scpmath} states a
-linear allowance for distinct rereads and this small increase in
-total time. Its accompanying note reduces \(k\) distinct rereads to
-read-once coverage by guessing the repeated addresses and their values.
-Two scans fit Corollary~\ref{thmb} at \(K=2\) and exceed the reread
-allowance. Conversely the reread rule allows arbitrarily many tests
-of one auxiliary bit. These examples compare restrictions on walks.
+\phantomsection\pp{Prior results on short witnesses}\label{xhcompare}
+Xiao and Huang's preprint~\cite{xh} was submitted on December 23,
+2026. Its December 31 revision reports an independent Lean proof
+by Pothula~\cite{pothula} in a commit dated December 15.
+A commit date alone does not establish when a repository became
+public.
 
+Pothula combines parity with quadratic checks indexed by a finite
+field construction. In the model of Section~\ref{clockintro},
+his counts for a sound graph already allow partial coverage by one
+walk per input. They apply to \(N\) tests and also to a small linear
+number of distinct reread addresses with unrestricted multiplicity.
+For full coverage even \(N+\fl{N/2^{22}}\) tests imply
+\(\ln V\ge N/2^{62}\) for \(N\ge2^{82}\).
+Appendix~\ref{earliererrors} gives the counts and a consequence we
+derive for a small number of errors at a deadline. Section~\ref{entropy}
+compares the two uses of segment certificates.
+
+For the shift construction \(g_N\) of Xiao and Huang, let
+\(u=\fl{(N-1)/M_0}\ge2\) and \(m=64C_0u\) be the number of data
+bits, with \(M_0,C_0\) their constants. In a sound graph with at
+most \(2^{4u}\) states, at most a \(2^{-16u}\) fraction of positives
+have a walk reading each data bit at most once~\cite[Theorem~3]{xh}.
+Auxiliary reads are unrestricted. Their Corollary~17 allows at most
+\(\fl{\kappa m}\) distinct reread data bits if \(\kappa>0\) and
+\(h_2(\kappa)+\kappa<1/(8C_0)\), with \(h_2\) binary entropy.
+For this extension the paper derives the same \(2^{-16u}\) bound
+at \(u\ge\max\{2,\ce{(C_0+7)/7}\}\). Remark~16 reports that their
+Lean proof gives it for all \(u\ge2\). Since \(m=\Theta(N)\)
+and all bits are mandatory, this covers \((1+c)N\) tests for some
+\(c>0\) at large lengths. The SCPmath manuscript~\cite{scpmath}
+also gives a linear reread allowance. Its accompanying note guesses
+the repeated addresses and values to reduce to read-once coverage.
+
+Two scans are allowed here at \(K=2\) and exceed either small
+reread allowance. Conversely a single repeated address may consume
+arbitrarily many tests in those results. Our emphasis is on total
+time for every fixed \(K\) and for growing deadlines, with both
+errors and coverage measured at that deadline.
 Xiao~\cite[Sections~5--6 and~8]{xiao} studies distinct reread addresses in uniform
 nondeterministic logspace. For superlogarithmic, sublinear scales
 satisfying length rescaling hypotheses, different constant factors
@@ -557,7 +554,12 @@ can be read far apart, and the composition problem
 of~\cite[pp.~15:4, 15:17]{emp} lies outside our results. The quadratic
 of Beame, Jayram and Saks~\cite[Theorem~6 and Corollary~7]{bjs}
 charges field-symbol queries. Their Boolean Theorem~9 treats
-deterministic length \(1.0178n\).
+deterministic length \(1.0178n\). For binary tree evaluation with
+alphabet size \(q\) and height \(h\), Li~\cite[Theorem~1]{li}
+proves a nondeterministic size bound \(q^{\Omega_r(h)}\) for
+fixed \(r\). The budget of \(r2^h\) leaf queries applies to every
+source-to-sink path, including inconsistent ones. Internal matrix
+queries are free.
 
 \par\penalty-100\relax
 \pp{The closest prediction bound}
@@ -584,32 +586,9 @@ and recover a signed average for the same quartic that resists
 existential acceptance. Neither prediction result controls an
 unrestricted choice of a path for each input.
 
-\begin{table}[ht]
-\centering
-\caption{Adaptive bit queries. Write \(R=N/S\) and
-\(\beta=1-2/c\) for the fixed parameter \(c\ge4\) of~\cite{kernel}.
-The BSSV rows give pointwise guarantees on \(N=3n-1\) bits. All
-other rows concern uniform input. Use \(S\ge1\) and \(R\to\infty\), or \(R_\delta\to\infty\)
-for advantage \(\delta\).
-Appendix~\ref{transferdetails} gives the layer conversion and
-the small-advantage calculation for~\cite{kernel}.}
-\label{baselines}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
-\toprule
-Result & Hypothesis & Lower bound on \(T/N\)\\
-\midrule
-BSSV, Thm.~6.6 & \(T\ge n,\ \mathrm{err}\le c_0 n/T\) & \(\Omega(\sqrt{\log R/\log\log R})\)\\[2pt]
-BSSV, Cor.~6.7 & Fixed error \(<1/2\) & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[2pt]
-Quadratic, App.~\ref{quadratic} & Fixed advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[2pt]
-Kernel R, Thm.~1 & Width, fixed advantage & \((\beta/8-o(1))\log R\)\\[2pt]
-Kernel R, Thm.~10 & Width, advantage \(\delta\) & \((\beta/9-o(1))\log R_\delta\)\\[2pt]
-Claude, Thm.~1.2 & Width, \(\delta>2e^{-R^{1/3}}\) & \((\log R)/1000\)\\[2pt]
-Corollary~\ref{rand} & Width, advantage \(\delta\) & \((3/50-o(1))\log R_\delta\)\\
-\bottomrule
-\end{tabular*}
-\end{table}
-
+Table~\ref{baselines} in Appendix~\ref{transferdetails} compares the
+constants and error models. In particular, a larger leading constant
+is already available for the family of~\cite{kernel}.
 \pp{What is specific to the quartic}
 The use of two colors and separate simulations follows
 \cite[\S6.3]{kernel}. For a related formal treatment of balanced
@@ -724,10 +703,10 @@ average over \emph{all} centers, paying for a negative center only
 if it has a timely witness.
 
 \pp{From a certificate to a third difference}
-Express each equality of two labels by a random sign shared by
-both. Translate the center by the sum of the three changes. Each
-neighbor now misses one change. Three Cauchy--Schwarz inequalities
-remove all the labels. Two differences in \(U\) act on the cubic
+After translating the center by the sum of the three changes,
+each neighbor misses one change. Representing each label equality
+by a shared random sign then lets three applications of
+Cauchy--Schwarz remove the labels. Two differences in \(U\) act on the cubic
 by \(h^3+(h+u)^3+(h+v)^3+(h+u+v)^3=uv(u+v)\).
 The difference in \(Y\) leaves a linear form in \(Z\).
 All of \(Z\) is free. Interpolation on large submatrices lets us
@@ -890,8 +869,8 @@ the \(z\)'s. The bound is uniform in all additional fixings.
 \end{proof}
 
 \pp{An estimate for the sparse evaluator}
-We use the next estimate to count fast inputs in Section~\ref{scope}
-and in the two-color proof in Section~\ref{interval}. For distinct
+We use the next estimate to count fast inputs in Section~\ref{scope}.
+For distinct
 \(a_i\in\F_q\) and nonzero coefficients \(c_i\), write
 \(\chi_c(z)=(-1)^{\Tr\sum_{i=1}^h c_i/(z+a_i)}\), setting each
 individual reciprocal to zero at its pole. For every \(\lambda\in\F_q\),
@@ -1306,13 +1285,13 @@ the graphs, their deadlines and \(D\). No independence is needed.
 \end{proof}
 
 
-\subsection{How many words can match the same input?}\label{lists}
+\subsection{Information at a midpoint}\label{lists}
 
-When two \(t\)-step walks meet carrying the same visible labels
-from their starting points, reversing the second completes a
-\(2t\)-step return. The gain depends on how many labels can occur
-at a single midpoint. This argument needs neither an entropy
-estimate nor an order on the labels.
+For a different use of the three directions, stop each walk
+halfway. Two walks reaching the same point with the same visible
+labels give a return by reversing the second walk. What matters is
+how predictable the labels are at a point we actually reach.
+There is no order requirement in this subsection.
 
 Use the endpoint class \(\Omega\), capacities and pools of
 Section~\ref{returns}, allowing any number \(p\ge1\) of slots.
@@ -1327,14 +1306,33 @@ group. Only the reachability of these mixed points matters. For
 example, the tuple of chosen words works, but a predicate that is
 always true between the endpoints can use a constant label.
 
-For a fixed group there is an exact test for coarsening an existing
-label. Join two old classes if some pair of their inputs produces a
-forbidden mixed point for a slot of the group. This assumes the old classes already obey the rule. A map on the old
-labels is admissible exactly when it is a proper coloring of this
-graph. A forbidden pair must receive different colors, and this
-exhausts the conditions on a merged class. In particular an admissible
-merge can only shorten the lists below if the supports stay fixed.
+To decide which labels can be merged, start with a labeling
+that obeys the rule for a fixed group. Join two classes if a pair
+of their inputs produces a forbidden mixed point for some slot of
+the group. A merger is admissible exactly when it gives a proper
+coloring of this graph. Indeed, every new violation would have to
+come from a pair in different old classes. With the supports fixed,
+an admissible merger can only shorten the lists below.
 
+\pp{The actual distribution}
+Color the groups. Let \(\mathcal T_i\) be the tuple of labels visible
+in direction \(i\), namely those of colors other than \(i\).
+Choose any nonempty \(B\subseteq\Omega\) and \(1\le t\le n\).
+Start at \(X\) uniform on \(B\). In each pool draw a string
+\(D_i\) of \(t\) addresses from any distribution \(Q_{i,X}\)
+and put \(Z_i=X+e(D_i)\), where \(e(w)\) flips exactly the
+positions occurring an odd number of times in \(w\).
+Let \(P_i\) be uniform on all \(n^t\) strings. Write \(\Delta_B=N-\log|B|\)
+and, in nats,
+\[
+ {\cal E}=\sum_{i=1}^3
+  \bigl(2\E_X\KL(Q_{i,X}\Vert P_i)+ H_{\rm nat}(\mathcal T_i(X)\mid Z_i)\bigr).
+\]
+The labels are evaluated at the starting point. Only the
+conditional distribution given \(Z_i\) enters, even when \(Z_i\)
+itself has no accepting path.
+
+\pp{Lists as an upper bound}
 At \(x\in\Omega\) choose a set \(C_g(x)\) of positions. At a
 midpoint \(z\) allow every label in the list
 \[
@@ -1355,112 +1353,267 @@ For \(X\) uniform on \(\Omega\), define
 The product bound permits independent choices of labels even when
 no input realizes the tuple. The average is over the entire cube.
 
-\begin{theorem}[Multiplicity at intermediate vertices]\label{multiplicity}
-Under the hypotheses of Theorem~\ref{time}(ii), there is an absolute
-constant \(C\) such that every such choice satisfies
-\[
- \min\left\{\ln\frac{D}{1+\Delta+A},\ \ln\frac1Q\right\}\le C H,
-\]
-where the second entry is \(+\infty\) if \(Q=0\).
-In particular let \(p=\fl{\sqrt{R_D}}\) and let \(a_j(z)\) count
-the distinct words selected on \(\Omega\) for slot \(j\) that
-match \(z\). Put
-\[
- A_0=\log\E_z\prod_{j=1}^p\max\{1,a_j(z)\}.
-\]
-If \(K=o(G)\) as \(G\to\infty\), then
-\(A_0\ge D\exp(-O(K))\).
-For fixed \(\eta>0\) and \(0<\sigma\le1\), if
-\(A_0\le D\exp(-\eta G^\sigma)\), then
-\(T=\Omega_{\eta,\sigma}(NG^\sigma)\) for large \(G\).
-\end{theorem}
-\begin{proof}
-Suppose the minimum \(J\) divided by \(H\) tends to infinity.
-In this proof choose \(t=\ce{De^{-J/4}}\), retaining the original
-slots. Then \(D\ge e^J\), \(\Delta+A=o(t)\),
-\(t/n\le18e^{-J/4}\) and \(Ht=o(D)\).
-
-\pp{Free coordinates}
-Color the groups independently with three colors. For pool \(i\)
-call a coordinate free at \(x\) if every group using it in
-\(C_g(x)\) has color \(i\). By Markov's inequality, on at least
-\(7/8\) of the points both sums in~\eqref{listcost} are at most
-\(16nH\) and \(16n^2Q\), respectively. Fix such a point. If
-\(d_v\) groups use \(v\), the expected number of free coordinates
-in pool \(i\) is
-\[
- \sum_{v\in W_i}3^{-d_v}\ge n3^{-16H}.
-\]
-Changing one color alters the count by at most \(|C_g(x)|\).
-The conditional variance argument of Section~\ref{returns} bounds
-the variance by \(16n^2Q\). Hence the probability of having fewer
-than \(\lambda n\) free coordinates, for
-\(\lambda=3^{-16H}/2\), is at most \(16Q/\lambda^2=o(1)\).
-Fix a coloring for which at least \(13/16\) of the points meet all
-three lower bounds.
-
-\pp{Count at the midpoint}
-Let \(f_i\) be the tuple of labels of groups of colors other than
-\(i\). For any \(B\subseteq\Omega\) and any set \(E\) of pairs
-of a midpoint and a visible tuple, write \(M_i(B,E)\) for the
-number of starts in \(B\) and ordered \(t\)-step strings in \(W_i\)
-ending in \(E\), carrying the start's tuple. Then
+\begin{theorem}[Midpoint entropy and multiplicity]\label{multiplicity}
+Under the hypotheses of Theorem~\ref{time}(ii), for \(N\ge5\)
+the following hold for any such endpoint class and grouping.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+\item For every coloring, set \(B\), half-length and three laws as above,
 \begin{equation}\label{route}
- M_i(B,E)^2\le |E|\sum_{x\in B}
- \#\{\text{\(2t\)-step strings from \(x\) back to \(B\)
- with the same \(f_i\)}\}.
+ 4\Delta_B\ln2+{\cal E}+\ln2
+  \ \ge\ \min\left\{D\ln2,\ t\left(\tfrac14\ln(n/t)-46\right)\right\}.
 \end{equation}
-Indeed square the arrival counts at each pair and apply
-Cauchy--Schwarz. Two arrivals at that pair determine the concatenated
-walk, and its start and ordered string recover both arrivals by
-splitting at \(t\). The argument allows repetitions and unrestricted
-intermediate points.
-
-Set \(\gamma=\lambda^{2t}e^{-t}\). Suppose at least a quarter
-of the points have return probability below \(\gamma\) in one
-fixed pool, for returns to \(\Omega\) with the same \(f_i\).
-Intersect this set with the points meeting all three free-coordinate
-bounds. The intersection \(B\) has size at least \(|\Omega|/16\). Take \(E\) to consist of all
-\(z\) with every visible component chosen from \(\mathcal L_g(z)\).
-By~\eqref{listcost}, \(|E|\le2^{N+A}\). Starting at \(x\in B\), all strings drawn
-from the free coordinates of \(x\) end in this set. Thus
+\item Every choice of the supports satisfies
 \[
- |B|^2(\lambda n)^{2t}
- \le M_i(B,E)^2
- \le 2^{N+A}|B|\gamma n^{2t}.
+ \min\left\{\ln\frac{D}{1+\Delta+A},\ \ln\frac1Q\right\}\le C H
 \]
-This would imply \(t\le(\Delta+A+4)\ln2=o(t)\).
+for an absolute \(C\), with the second entry \(+\infty\) if \(Q=0\).
+\item Use one group per slot, labeled by its chosen word. Suppose
+\(G\to\infty\) and \(K=\max\{1,\ce{T/N}\}=o(G)\). One can take
+\(p=\exp(O(K))\) so that in every largest endpoint class there
+are a coloring, a pool \(i\), a set \(U\subseteq\Omega\) with
+\(|U|\ge|\Omega|/16\), and a length
+\[
+ s\in\{t,2t,4t\},\qquad t=\ce{p(S+d+2)}
+\]
+with the following property. Start uniformly on \(U\). In pool
+\(i\) draw \(s\) times independently and uniformly from sites
+untested by the visible words at \(X\). The relative entropy
+cost is \(O(Ks)\). For \(J=s(G/7-O(K))\),
+\begin{equation}\label{listhit}
+ \begin{gathered}
+ H_{\rm nat}(\mathcal T_i(X)\mid Z_i)\ge J,\qquad
+ \Pr[\mathcal T_i(X)\in\mathcal R(Z_i)]^2\le L e^{-J},\\
+ L=2^{-N}\sum_z|\mathcal R(z)|.
+ \end{gathered}
+\end{equation}
+This holds simultaneously for all list predictors \(\mathcal R\).
+Their budget is averaged over the whole cube, even though
+success is evaluated under the actual midpoint law.
+Appendix~\ref{savedlabel} gives \(J=s(5G/34-O(K))\) with
+\(|U|\ge|\Omega|/32\) and \(s\in\{4t,8t,10t,20t,40t\}\).
+It uses the same slots but may change the coloring and the pool.
+\end{enumerate}
+\end{theorem}
 
-\pp{Return to the graph}
-The three pools therefore succeed simultaneously on at least a
-quarter of the centers. In~\eqref{splicelow} use agreement of
-the two relevant neighbors on each group label. These neighbors
-agree outside their two pools. One mixed point is the center, so
-each original slot can be traversed within its own capacity.
-A fresh walk can be used for each slot. Assigning signs to the
-tuples of each color gives exactly the three factors of
-Section~\ref{splice}. The resulting lower bound is
-\(\exp(-O(Ht))\), because \(\Delta=o(t)\) and \(Ht=o(D)\).
-The upper bound from~\eqref{rowmoment} is
-\(\exp(-\Omega(tJ))\), a contradiction.
+\begin{proof}
+\pp{Counting through a midpoint}
+For direction \(i\) write \(m_i(x,w)=(Z_i,\mathcal T_i(x))\)
+for the point and tuple obtained with half-string \(w\). Let
+\(a_i(m)\) count its preimages in \(B\times W_i^t\), including
+those of probability zero. The return probability under a
+\emph{uniform} string of length \(2t\), with destination in
+\(B\) and the visible tuple unchanged, is
+\[
+ h_i(x)=n^{-2t}\sum_w a_i(m_i(x,w)).
+\]
+Indeed the second half reversed is an incoming half at the same
+tagged point. Use the signed average \(I\) of
+Section~\ref{splice} with the group labels. The mixing rule
+allows the two returning neighbors for each color to supply the
+center. With \(X\) uniform on \(B\), this gives
+\begin{equation}\label{meet}
+ 2^{-\Delta_B}\E_X\prod_i h_i(X)\le I+2^{-D}
+ \le e^{-t(\ln(n/t)/4-46)}+2^{-D}.
+\end{equation}
+The last estimate uses \(|I|^8\le6 e^{352t}(16t/n)^{2t}\)
+for \(1\le t\le n\). Indeed the geometric sum in
+Section~\ref{splice} is below \(64\), and \(q\le16n\), so the
+row norm there is below \(200\sqrt{t/n}\). Since
+\(200^4\le16^2e^{16}\), even \(16t\) suffices in the exponential
+in place of \(352t\). We use the common bound for all three directions
+from the formal proof. Taking eighth roots gives~\eqref{meet}.
 
-For the last assertion take one group per slot, its chosen word as
-label and its tested positions as \(C_g(x)\). Then \(A=A_0\),
-\(H\le 1+9K\) and \(Q\le MT/n^2=O(K^2 e^{-G/2})\).
-If \(K=o(G)\), the second term in the minimum exceeds
-\(CH\), so \(1+\Delta+A_0\ge D e^{-CH}\). Now
-\((1+\Delta)/D=O(e^{-G/2})\), proving the necessary lower bound
-on \(A_0\). For \(K\le G\), the endpoint estimate
-\((1+\Delta)/D=O(e^{-G/2})\) gives \(J=\Omega_{\eta,\sigma}(G^\sigma)\).
-The first assertion yields the claim. For \(K>G\) it follows
-from the definition of \(K\).
+\pp{Paying for the conditional law}
+Write \(d_i=\E_X\KL(Q_{i,X}\Vert P_i)\) and \(M_i=m_i(X,D_i)\).
+Jensen's inequality, restricting the sum for \(h_i(x)\) to
+strings of positive trial probability, gives
+\[
+ \E_X\ln h_i(X)\ge
+ \E\ln a_i(M_i)-t\ln n-d_i .
+\]
+All entropies in this calculation are in nats. The preimage
+count bounds conditional entropy, so
+\[
+ \E\ln a_i(M_i)\ge H_{\rm nat}(X,D_i\mid M_i)
+ =\ln |B|+t\ln n-d_i-H_{\rm nat}(M_i).
+\]
+Using \(H_{\rm nat}(Z_i)\le N\ln2\) now gives
+\begin{equation}\label{posterior}
+ -\E_X\ln h_i(X)\le
+ \Delta_B\ln2+2d_i+H_{\rm nat}(\mathcal T_i(X)\mid Z_i).
+\end{equation}
+Sum over the three pools and apply Jensen to~\eqref{meet}.
+Bounding a sum by twice its larger term proves~\eqref{route}.
+
+\pp{A common set of starts}
+Take a positive integer \(h\ge128(H-1)\) and suppose
+\(Q\le e^{-12h}\), \(n\ge e^{10h}\). Call a site in \(W_i\)
+free at \(x\) if every group using it in \(C_g(x)\) has color \(i\).
+There is a coloring for which at least a quarter of \(\Omega\)
+have at least \(m=\ce{n/(8\cdot3^h)}\) free sites in all three pools.
+
+To see this, take independent uniform colors. At a fixed point
+with \(\sum_g|C_g(x)|\le nh/2\), at least \(n/2\) sites per
+pool occur in at most \(h\) supports. The expected free count
+in each pool is at least \(n/(2\cdot3^h)\ge2m\).
+Changing one color alters the count by at most \(|C_g(x)|\).
+As in Section~\ref{returns}, the variance is at most
+\(\sum_g|C_g(x)|^2\). Markov's inequality for the first sum
+and Chebyshev's for the free counts bound the fraction of failures,
+averaged over \(x\) and the colors, by
+\(1/64+48\cdot 3^{2h}Q<3/4\).
+Fix the coloring and the resulting good set \(B\).
+
+\pp{What the observer learns}
+Let \(a\ge \Delta+2\), \(j\ge4\), \(ae^j\le D\) and \(t=\ce a\).
+Then \(\Delta_B\le a\le t\le2a\) and \(n\ge D/9\), so
+\(t\le n\) and \(\ln(n/t)\ge j-\ln18\).
+Both terms in the minimum in~\eqref{route} are at least
+\(t(j/4-47)\). Draw independently from the free sites in each
+pool. The relative entropy in one pool is at most \(t\ell\), where
+\(\ell=\ln(n/m)\le5h\). Thus some pool satisfies
+\begin{equation}\label{midfree}
+ t(j/12-18-2\ell)\le H_{\rm nat}(\mathcal T_i(X)\mid Z_i)
+                 \le (\Delta_B+A)\ln2+t\ell .
+\end{equation}
+For the upper bound, the visible tuple lies in the product of
+the lists at \(Z_i\). The number of pairs of a midpoint and such
+a tuple is at most \(2^{N+A}\). For each midpoint and string
+there is at most one possible start. Given that start, the
+string has probability at most \(m^{-t}\), so the midpoint has
+mass at most \(\exp(t\ell)/|B|\) and entropy at least
+\(\ln |B|-t\ell\) in nats. Subtract this from the joint entropy bound.
+
+\pp{A direction chosen before the predictor}
+For (iii) we need to rule out a predictor that succeeds on a
+small fraction of its observations. We do this before taking logs.
+Use the same \(B\) as above, assume \(j\ge8\), and take
+half-lengths \(s_1=t,\ s_2=2t,\ s_3=4t\). We have \(4t\le n\).
+Redefine \(h_i,a_i\) with the corresponding lengths.
+In Section~\ref{splice} discard coincidences in a direction as
+soon as its copy appears. With \(\rho=\exp[-t(\ln(n/t)-190)]\),
+the signed average for these lengths satisfies
+\begin{equation}\label{unequal}
+ |I|^2\le \rho^2+\sqrt{\rho^4+\sqrt{\rho^8}}\le3\rho^2 .
+\end{equation}
+
+Here are the three steps. Fix the auxiliary signs. After the
+first Cauchy--Schwarz, pairs with \(e_1=e'_1\) contribute at most
+their probability, bounded by \((4t/n)^{2t}\le\rho^2\). For a fixed noncoincident pair apply Cauchy--Schwarz
+again, keeping the translated point among the outer variables.
+The new coincidences cost at most \((8t/n)^{4t}\le\rho^4\).
+For two fixed noncoincident pairs, square the remaining average
+by Cauchy--Schwarz in the translated point. Averaging its \(Z\)-block
+now leaves the row moment~\eqref{rowmoment} of order \(16t\).
+The proof there still applies.
+The first two differences come from strings no longer than those
+for half-length \(4t\), and can be padded by equal pairs without
+changing their odd sets. The moment is at most
+\((200\sqrt{4t/n})^{16t}\le\rho^8\). Taking the square roots in
+reverse order and averaging over the signs proves~\eqref{unequal}.
+We use \(190\) as a common allowance for the logarithmic loss
+in these estimates. For the displayed row moment alone,
+\(2\ln 400\) would suffice.
+Charging all coincidences only after three squarings would lose
+the benefit of the shorter walks.
+
+As in~\eqref{meet}, using \(D\ln2\ge tj\), we obtain
+\[
+ \E_B\prod_i h_i(X)\le 2^{\Delta_B}(2\rho+2^{-D})
+ \le 3 e^t\exp[-t(j-195)].
+\]
+Here \(195\) allows for the loss \(\ln18\) in \(\ln(n/t)\).
+Let \(g_i=s_i(j/7-30)\). Since \(\sum_i s_i=7t\), the last
+expression is at most \(\tfrac14\exp(-\sum_i g_i)\).
+Hence at least three quarters of \(B\) have some \(h_i(x)\le e^{-g_i}\).
+Fix one \(i\) for which the set \(U\) of such points has
+\(|U|\ge|B|/4\), and write \(s=s_i\), \(g=g_i\).
+
+\pp{Changing the starting set or the law}
+On any nonempty \(V\subseteq U\), count only preimages starting
+in \(V\), writing \(a_V\) for the new counts. Returns can only
+decrease. Recompute \(d_i\) and the entropy with \(X\) uniform
+on \(V\) and any new conditional law. Then~\eqref{posterior} gives
+\[
+ 2d_i+H_{\rm nat}(\mathcal T_i(X)\mid Z_i)\ge g-\Delta_V\ln2 .
+\]
+Suppose each string has conditional probability at most
+\(\kappa n^{-s}\) at every start. Then the probability of a
+tagged midpoint \(m\) is at most \(\kappa a_V(m)/(|V|n^s)\).
+Counting ordered pairs of preimages gives
+\[
+ \sum_m a_V(m)^2
+ \le n^{2s}\sum_{x\in V}h_i(x)\le n^{2s}|V|e^{-g}.
+\]
+A list of average size \(L\) selects \(2^N L\) tagged points.
+Cauchy--Schwarz therefore bounds its squared success probability by
+\(L\kappa^2\exp(\Delta_V\ln2-g)\). For \(V=U\) and free draws,
+\(d_i\le s\ell\), \(\kappa=e^{s\ell}\) and \(\Delta_U\le t+2\).
+This proves both estimates in~\eqref{listhit} with
+\(J=s(j/7-33-2\ell)\).
+
+\pp{Choosing the length}
+For (ii) use \(a=2+2(\Delta+A)\ln2\) and \(j=432h\).
+If \(ae^j\le D\), then \(n\ge e^{10h}\) automatically and
+\eqref{midfree} gives
+\(2t\le t(j/12-18-3\ell)\le(\Delta_B+A)\ln2<t\).
+Hence \(D<a\exp(432h)\) whenever \(Q\le e^{-12h}\).
+Taking \(h=\max\{1,\ce{128(H-1)}\}\) proves (ii).
+
+For (iii) take \(h=\ce{1024T/n}+1\), so \(h=O(K)\).
+We can now choose \(p=\ce{\exp(cK)}\) with any sufficiently
+large absolute \(c\) to ensure \(p\ge e^{16h}\).
+Taking \(a=p(S+d+2)\) and \(j=G-\ln(20p)=G-O(K)\)
+gives \(ae^j=D/20\), leaving room for the longer walks used
+with a second coloring. Eventually \(p\le n\) and
+\(n\ge e^{10h}\). With the tested sites as supports, we have
+\(Q\le MT/n^2\le e^{-12h}\) by the slot capacity \(M\le T/p+1\).
+This proves (iii) with \(J=s(G/7-O(K))\).
 \end{proof}
 
+\pp{Allowing random choices}
+The labels above were fixed before the walks. One can also choose
+the words at random and adapt the perturbations to the chosen
+words. Appendix~\ref{randomwords} bounds the entropy of the two
+visible colors given each perturbed input. Even after crediting
+the full entropy of the random choice, the three observers
+together face a cost of \(t(G-O(K))\) nats. The probability
+estimate~\eqref{recordtail} controls their joint success.
+
+What if the observers only have to certify that a splice is
+possible? Appendix~\ref{rectangles} lets them use a different
+walk at every point of a rectangle. Even with this freedom,
+the names of the rectangles must reveal \(t(G-O(K))\) nats
+about the hidden strings. Here we can use the entire endpoint
+class, any coloring and uniform draws from the full pools.
+Proposition~\ref{agreement} goes back to the sets of fitting words.
+Even when two neighbors always share a word in each slot, their
+intersection must sometimes be tiny relative to the two sets,
+whichever pair we choose.
+
+\pp{How many slots are permitted}
+For one group per slot write \(a_j(z)\) for the number of distinct
+words selected on \(\Omega\) for slot \(j\) that match \(z\).
+Then \(A=A_0=\log\E_z\prod_{j=1}^p\max\{1,a_j(z)\}\).
+With \(h\) as in (iii), every integer \(p\) satisfying
+\[
+             e^{16h}\le p\le R_D e^{-432h}
+\]
+obeys \(A_0\ln2\ge D e^{-432h}\). Indeed use
+\(a=D e^{-432h}\), \(j=432h\) and \(\Delta+2\le a\) in
+\eqref{midfree}. It gives \(2t\le(\Delta_B+A_0)\ln2\).
+In particular, with \(p=\fl{\sqrt{R_D}}\) and \(K=o(G)\)
+we get \(A_0\ge D\exp(-O(K))\). For fixed \(\eta>0\)
+and \(0<\sigma\le1\), \(A_0\le D\exp(-\eta G^\sigma)\) implies
+\(T=\Omega_{\eta,\sigma}(NG^\sigma)\), by applying this bound
+along any sequence with \(K=o(G^\sigma)\).
 \pp{An application and its boundary}
-If every pair of vertices on every fixed input admits at most
-\(2^{O(S+1)}\) different matching test words within the slot
-budget, then \(A_0=O(p(S+1))=O(De^{-G/2})\).
-Thus \(T=\Omega(N\ln R_D)\). This includes acyclic programs in
+Take \(p=\fl{\sqrt{R_D}}\). Suppose on each input every pair of
+vertices admits at most \(\exp((S+d+2)R_D^{1/4})\) distinct
+matching test words of length at most \(\ce{T/p}\). Then
+\(A_0\ln2\le p(S+d+2)R_D^{1/4}\le De^{-G/4}\), which forces
+\(T=\Omega(N\ln R_D)\). In particular \(2^{O(S+1)}\) words
+suffice for this conclusion. This includes acyclic programs in
 which the number of consistent paths between any two vertices is
 polynomial in the graph size, as in the strong fewness condition of
 \cite[Definition~5]{ae}. Paths with the same test word contribute
@@ -1512,7 +1665,8 @@ every point of high load at the site. Set
 There is no restriction on the list sizes.
 
 \begin{theorem}[Certifying low load]\label{locality}
-Assume the hypotheses of Theorem~\ref{time}(ii). Let \(b_0\ge1\)
+Assume the hypotheses of Theorem~\ref{time}(ii) with \(N\ge5\).
+Let \(b_0\ge1\)
 be an integer and \(l\ge0\). Suppose in each pool at least
 \(31/32\) of the pairs \((x,v)\in\Omega\times W_i\) admit a
 certificate of size at most \(b_0\) for \(d_v(x)\le l\). Then
@@ -1531,16 +1685,19 @@ Indeed \(1+\Delta+p\le p(S+d+2)\), and \(Q=O(K^2/p)\) by the
 slot capacities. If \(K=o(\ln(R_D/b_0))\), both entries in
 the minimum would exceed every fixed multiple of \(K\).
 
-Now suppose \(K=o(G)\) along a sequence of graphs. Choose
-\(p=\fl{\exp(\sqrt{KG})}\) and
-\(b_0=\fl{R_D\exp(-2\sqrt{KG})}\). The same estimates put both
-entries above any fixed multiple of \(K\) eventually. In some
-pool more than \(1/32\) of the pairs therefore lack such a
-certificate. At most \(9/1024\) have \(d_v(x)>1024K\), since
-\(\sum_v d_v(x)\le T\le9Kn\). Thus on at least \(1/64\) of the
-pairs the load is low, yet certifying this on the endpoint class
-requires more than \(b_0=R_D^{1-o(1)}\) bits. This conclusion
-holds for every choice of the word orders.
+Now suppose \(K=o(G)\). Keep \(p=\ce{\exp(cK)}\) from
+Theorem~\ref{multiplicity}(iii) and take
+\(b_0=\fl{R_D\exp(-2cK)}\). As \(1+\Delta+p\le p(S+d+2)\),
+the first entry of~\eqref{guardbound} is at least \(cK-\ln2\).
+The second is at least \(cK-O(1+\ln K)\) by the bound on \(Q\).
+Choose the absolute \(c\) large enough that both exceed
+\(C(1+1024K)\). In some pool more than \(1/32\) of the pairs
+lack a short certificate. At most \(9/1024\) have
+\(d_v(x)>1024K\), since \(\sum_v d_v(x)\le T\le9Kn\).
+Thus on at least \(1/64\) of the pairs the load is low but
+certifying this requires more than \(b_0\) bits. This holds on
+the very same endpoint class as both prediction bounds, for
+every choice of the word orders.
 
 \begin{proof}
 Call the minimum \(J\) and suppose \(J/(1+l)\to\infty\).
@@ -2130,6 +2287,19 @@ Zhang~\cite{lwz}. All entropies are in bits.
 
 \subsection{A bound for a single ordered label}
 
+\pp{Segment certificates}
+Pothula~\cite{pothula} also bounds information by expected certificate
+length. His certificate at \(x\) determines the label on every
+input in the domain agreeing on those positions. For the uniform
+law on a set of distinct \(m\)-bit strings of size at least
+\(\exp((\ln2-10^{-6})m)\), the bound in bits is
+\(2\E|I(X)|+.003m/\ln2\), where \(I(X)\) is the certificate.
+The proof uses prediction errors and a triangular ordering.
+Here each certificate need only exclude later classes. We will
+apply the next bound repeatedly on conditional sources, including
+ones with very biased marginals. An additive loss proportional to
+the ambient dimension would exceed the entropy we need to retain.
+
 \begin{lemma}[Cost of ordered certificates]\label{cert}
 Let \(T\) be an ordered label of a random bit string \(X\), with classes \(Y_i\)
 and certificates \(A_i\). For any product measure \(\nu\) dominating the law
@@ -2499,20 +2669,20 @@ There is an absolute \(C\) with the following property. Suppose
 \end{lemma}
 \begin{proof}
 Take \(k\) least with \(2^k\ge16Hs_*\) and start at
-\(s_0=s_*/2^k\le1/(16H)\). Choose an absolute \(y_0\) large enough and put
+\(s_0=s_*/2^k\le1/(16H)\). Set \(y_0=2^{124}\) and put
 \[
  \xi_i=2^{-26}(2^{-i/5}+2^{-(k-i)/5}),\qquad
  y_{i+1}=4(1+8192\xi_i)y_i\quad(0\le i<k).
 \]
-The sum of the tolerances is bounded by two convergent geometric
-series. Consequently \(4^iy_0\le y_i=O(4^i)\). The first end
-of the schedule ensures \(\xi_i^4 y_i\ge2^{20}\), and the other gives
+The sum of the tolerances is less than \(2^{-21}\), so
+\(4^iy_0\le y_i\le2^{125}4^i\). The first end of the schedule
+ensures \(\xi_i^4 y_i\ge2^{20}\), and the other gives
 \[
  \sum_{i<k}32y_i/\xi_i^4
- \le O(4^k)\sum_{j\ge1}2^{-6j/5}=O((Hs_*)^2).
+ \le 2^{234}4^k\sum_{j\ge1}2^{-6j/5}<2^{244}(Hs_*)^2.
 \]
-Choose \(C\) to dominate both this width and \(y_k\) after division
-by \((Hs_*)^2\). Start at \(a=\ln\theta-C(Hs_*)^2\).
+Thus \(C=2^{244}\) covers both this width and the final height
+\(y_k\) after division by \((Hs_*)^2\). Start at \(a=\ln\theta-C(Hs_*)^2\).
 By~\eqref{initial}, \(f_{s_0}(e^a)\ge1/2\).
 Apply Lemma~\ref{doubling} successively, spending at most
 \(32y_i/\xi_i^4\) in log density at step \(i\).
@@ -2530,9 +2700,10 @@ at most
  \qquad \mathcal R_s(r)=\E[\ind_{\{L>r\}}e^{-sL}].
 \end{equation}
 Indeed the two sign tangents do not require \(A=sr\).
-Average the heavy mass first over the reports, then over the
-clocks conditional on the input, and finally over the mask. This
-gives exactly \(\mathcal R_s(r)\) after normalization.
+If \(D_v(X)\) is the set of labels marking \(v\), the expected
+number of sites \(v\in F_t\) with \(d_v(X)>r\) and
+\(J_s\cap D_v(X)=\varnothing\) is \(ut\,\mathcal R_s(r)\).
+This counts even bits we can omit because they are determined.
 
 Here is a consequence that separates the light-tail case from
 the general mean bound. Fix \(s_*>0\), \(0<\xi\le2^{-24}\)
@@ -2635,50 +2806,37 @@ If only test vertices are charged, replace paths through pure guesses by
 silent reachability to the next test or sink. Keeping the source and sink
 costs at most two extra vertices. These conversions may change path counts.
 
-\subsection{Which time bounds are formalized}\label{interval}
-The supplement proves the fixed linear deadline and exact witness
-consequences. Under the hypotheses of Theorem~\ref{time}(ii), it
-also proves, uniformly in \(D\),
+\subsection{The time bound in the supplement}\label{interval}
+For Theorem~\ref{time}(i)--(ii) one may take \(c_\star=2^{-150}\).
+Retain the graph and both counts at the same \(T\) from
+Theorem~\ref{time}(ii). For \(N\ge5,\ n=\fl{N/5}\) the formal
+proof gives the finite implication
 \[
-  T=\Omega\!\left(N\sqrt{\ln R_D}/\ln\ln R_D\right).
+ h\ge1,\quad T\le hn \qquad\Longrightarrow\qquad
+             \ln R_D<2^{288} h^2 .
 \]
-After cycle deletion caps the deadline at \(V-1\), a counter
-enforces it. Leaving few slots undisclosed requires a longer
-disclosure time in the two-color proof. The three returns of
-Theorem~\ref{time} remove the denominator by keeping that time
-constant. At the two-color rate the common-input estimate
-\eqref{familytail} is checked for all \(1\le D\le N\), with cutoff
-\(cN\sqrt{a(N)}/\ln a(N)\) for an absolute \(c>0\). The next subsection specifies
-which steps of the stronger arguments are formalized.
+To see how the rounding works, write \(u=\exp(2^{280}h^2)\).
+Under the contrary assumption \(R_D\ge u^{256}\), replace
+\eqref{scales} by \(p=\ce{u^{16}}\), \(t=\ce{D/u^{128}}\).
+We have \(16tu^{100}\le n\), \(u^{20t}\le 2^D\) and
+\(\Delta+2p+6\le t/u^2\).
+Use \(H=h\), \(s_*=\ln3\) in Lemma~\ref{gridlemma} and put
+\(\beta=1/u\). The fixed-size estimate in Section~\ref{returns}
+leaves at least \(t/(2\sqrt u)-2\ge2\beta t\) bits. Since
+\(M\sqrt p/n\le2h/u^8\), recoloring costs at most
+\(t/u^2+18ht/u^8\le\beta t\). This gives return probability
+at least \((8u)^{-2t}\) in each pool on a common quarter of
+the class. In~\eqref{splicelow} this is impossible since
+\(2^{-\Delta}u^{-18t}/4>e^{46t}u^{-25t}+u^{-20t}\).
+Taking \(h=\max\{1,\ce{T/n}\}\) gives
+\(T/n>2^{-144}\sqrt{\ln R_D}-1\) for large \(R_D\).
 
-\pp{Small samples in the two-color proof}
-For clarity, here is how that proof goes below the scale of
-Lemma~\ref{free}. Let \(j\ge2\), \(2^{18}j\le\sqrt q\), and
-take a regular quadruple in~\eqref{diff} with \(2s\le j\).
-Among \(2048j\) candidate rows at most \(8s\) have zero weight.
-Keep \(64j\le\sqrt q/4096\) others, with weights \(w_i\).
-The row mask \(f\) gives the sign
-\((-1)^{\sum_i f_i\Tr(w_i/(z_i+z))}\) on the field, with
-the same convention at poles as in~\eqref{polebias}. Two different
-masks have inner product at most \(q/128\) by~\eqref{polebias}.
-At most 128 masks are positive on more than three quarters of \(Z\).
-Indeed, if there are \(a>0\) such masks, their sum has squared norm
-at least \(a^2|Z|/4\) by Cauchy--Schwarz on \(Z\), and at most
-\(q(a+a^2/128)\) by expansion. Use \(q\le16|Z|\).
-Sample \(2048j\) columns uniformly without replacement from \(Z\).
-The expected fraction of masks positive on the entire sample is at most
-\(128\cdot2^{-64j}+(3/4)^{2048j}\le 2^{-32j}\).
-With the sampled column set \(B\) and all outside bits fixed,
-write the row coefficients as \(M_Bz_B+\alpha\). Averaging the
-row bits imposes their vanishing. Expanding the indicator and
-averaging the column bits gives
-\[
- 2^{-64j}\!\!\sum_{\omega:\omega^\top M_B=0}(-1)^{\omega\cdot\alpha}.
-\]
-This is at most the fraction of masks positive on the entire
-sample, even after multiplication by a factor in \(\{0,1\}\)
-depending on the chosen sets and the outside bits.
-
+The formal proof also derives~\eqref{familytail} at the stated
+square-root cutoff. It allows different deadlines for the graphs.
+Theorem~\ref{time}(iii) depends on the paper proof in TA.
+The checks for TA cover two final algebraic absorptions and
+the constraint on the two widths in its closing discussion.
+They do not prove the estimates on the random histories.
 \subsection{Prediction and reproduction}\label{predrepro}
 The sum of the absolute differences of joint counts is \(2^N A_T\).
 Dividing by \(2^N\) gives the advantage, with zero contribution from
@@ -2710,41 +2868,39 @@ priority, comparisons of degrees, the parity example and the use of
 BSSV and the prime number theorem in Appendix~\ref{quadratic} are
 outside this verification.
 
-Lemma~\ref{gridlemma} is checked at the stated time and density,
-including the mean-load hypothesis. Starting with the original timely walks,
-Lean chooses an endpoint class, orders its words and proves the
-residual entropy bound for every nonempty subclass and pool
-meeting the density condition. A separate dichotomy gives either
-the signed splice lower bound for one coloring or a pool with
-many bad centers on which every common bad class has small
-mean log cell size. This uses disjoint pools and \(2t\) flips with replacement. Lean checks distance, fixed-size variance,
-three Cauchy--Schwarz steps and the row moment summed over
-successive groups of independent rows.
+For Theorem~\ref{multiplicity}, the supplement proves
+\eqref{route}, the support and volume inequality, the estimate
+\(I\le2\rho\) used after~\eqref{unequal} and the finite
+bounds~\eqref{listhit}, including arbitrary further restrictions
+of the starting set and likelihood caps. The proof of
+\eqref{carry} retains one label in a coincidence and gives
+the finite \(5/34\) estimate from the same graph hypotheses.
+For randomized witnesses it proves~\eqref{randomprice} and the
+finite bounds in~\eqref{relativeprice} and~\eqref{recordtail},
+including the list consequence. The set and coloring precede
+both the law and the observers. The supplement also proves
+\eqref{boxbound} and its specialization to the full endpoint
+class. Proposition~\ref{agreement} is checked for the actual sets
+of words and the general weighted estimate for the full pools.
+For Theorem~\ref{locality} it proves~\eqref{guardbound} in exponential
+form, including the weighted change of colors, and the finite
+obstruction for the original words. It also gives a single
+slot count for all three rates and the hard sites. The sets of
+starts and the colorings for the different conclusions may differ.
+It derives the logarithmic time bound from the matching word cap,
+ranking the realized words separately in each slot. The predicates for a
+group ask for a walk within the capacity of each member on
+each required mixed input. The three predictions can be
+represented by classes of starts since only equality of tuples
+is observed. A list of tuples gives a list of their nonempty
+fibers without increasing size or losing a hit.
+Asymptotic simplifications of the finite structural
+bounds are given in the text.
 
-For a mask chosen from the input, Lean charges the choice, the
-conditional deficit and the additional literals, then compares
-the resulting cells with the actual walk cells. It also verifies
-the inversion for fixed powers below \(2/3\) given a bound with
-two logarithmic factors. Averaging the disclosure costs to exclude
-the bad alternative, reducing the signed average to the difference
-experiment, and combining the scales remain paper proofs. Neither
-TA nor the full three-color time bound is formalized.
-
-For Theorem~\ref{multiplicity}, Lean checks local reachability
-and~\eqref{route}. The two support moments and list volume give a
-coloring and the signed lower bound, counting each group once.
-For the original words in Theorem~\ref{locality}, Lean lifts
-the entropy on each light fiber to the original product mask.
-It uses nats for deficit, bits for~\eqref{light} and discards
-equality at the cutoff. Certifying \(d_v\le l\) suffices since
-\(l\le y/s_*\). Repair and the asymptotic conclusions remain
-paper proofs. In TA, Lean checks the two algebraic absorptions
-and the width obstruction of Section~47.
-
-Other checks cover
-the load calculation in~\eqref{profile}, the light-tail estimate
-\eqref{light}, the selector information inequality~\eqref{selectorbits}
-and the counting bound in~\eqref{cutcost}.
+Further checks include~\eqref{profile}, \eqref{light},
+Proposition~\ref{lightsection}, the selector information
+inequality~\eqref{selectorbits} and the counting bound
+in~\eqref{cutcost}.
 For~\eqref{exactball}, the formal proof computes the slice bias,
 sums over supports and bounds the normalization error on a
 single evaluator for all admissible radii. It derives separation
@@ -3061,116 +3217,142 @@ Section~\ref{returns} are exactly \(L\). Neither example has a
 diverging ratio of the error exponent to \(S+d+2\).
 
 \subsection{Selecting a common set of light coordinates}\label{sections}
-A cost \(P=O(K^{3/2})\) in Section~\ref{returns} would give the
-endpoint \(T=\Omega(NG^{2/3})\). Here is a sufficient condition
-that allows different inputs to prefer different coordinates.
-All degrees \(d_v(x)\) refer to the \emph{same} ordered words
-chosen after fixing the endpoints.
 
-\begin{proposition}[Information needed for a light restriction]\label{lightsection}
-Assume the hypotheses of Theorem~\ref{time}(ii) along a sequence
-with \(G=\ln R_D\to\infty\). Use \eqref{scales} and
-\(K=\max\{1,\ce{T/N}\}\). Fix \(c>0\) and \(0<\xi\le2^{-24}\).
-Let \(y\ge\max\{K,2^{20}/\xi^4\}\), \(y=o(G)\). For each pool
-\(W\) suppose that \(X\) uniform on \(\Omega\) can be coupled
-with a random \(U\subseteq W\), \(|U|\ge ne^{-cy}\), satisfying
-\[
- I(X;U)=o(te^{-32y/\xi^4}),\qquad
+We give two tests for improving the rate. The first uses
+Theorem~\ref{multiplicity}. For a purported sequence with
+\(K^{3/2}=o(G)\), take \(B\), the coloring and the lengths
+\(s_i=2^{i-1}t\) from the proof of part~(iii). Suppose that in
+every pool and on every subset of
+at least a quarter of \(B\), some list of length
+\(\exp(O(tK^{3/2}))\) succeeds with probability
+\(\exp(-O(tK^{3/2}))\) or more. Applying this to the particular
+pool and subset in~\eqref{listhit} gives a contradiction. Rare
+membership in an enormous list would cause no difficulty for
+this test. What is missing is a construction of short lists with
+this much success on the actual endpoint class.
+
+The second test lets the available sites depend on the input.
+On a suitable restriction one can even change the ordered
+certificates. Recall that \(\log\) and information costs are in
+bits except where specified.
+
+\begin{proposition}[Restrictions of an endpoint class]\label{lightsection}
+Under the assumptions of Theorem~\ref{time}(ii) let \(N\ge5\).
+Fix an endpoint class and \(r\) groups with labels satisfying
+the rule in Section~\ref{lists}. Suppose \(t\) is a positive
+integer and \(w\ge e^{352}\) satisfies
+\begin{equation}\label{fibreroom}
+ 16tw^{100}\le n,\quad w^{20t}\le 2^D,\quad
+ \Delta\le t,\quad 2r+2\le t/w.
+\end{equation}
+There are a pool \(W\) and \(A\subseteq\Omega\) with
+\(|A|\ge|\Omega|/8\) for which the following holds.
+
+Choose any \(U\subseteq W\) of size \(u\ge n/w\), fix all bits
+off \(U\) and take a nonempty \(B\subseteq A\) with these fixed
+values. Give each group a new ordered label on \(B\) determining
+its old one. Write \(m_g(x)\) for its certificate size on \(U\).
+For uniform \(x\in B\) and an independent uniform \(v\in U\),
+let \(L\) be the number of these certificates using \(v\).
+If \(0<\xi\le2^{-24},\ \xi^4 y\ge2^{20},\ e^{6y}\le w\), then
+\begin{equation}\label{fibretest}
+ \left.\begin{aligned}
+ 16(u-\log|B|)&\le t e^{-32y/\xi^4}\\
+ \Pr[L>y/\ln3]&\le e^{-16y}
+ \end{aligned}\right\}
+ \quad\Longrightarrow\quad
+ \E\sum_g m_g(x)^2>8(u/w)^2 .
+\end{equation}
+For the original ordered words, one group per slot, suppose
+also \(MT\le(n/w^2)^2\). Couple a uniform \(X\in\Omega\)
+with a set \(U\subseteq W\) of size at least \(n/w\). Then
+\begin{equation}\label{fibreinfo}
  \E\frac{|\{v\in U:d_v(X)>y/\ln3\}|}{|U|}
-     \le e^{-16y}/32 .
-\]
-Then no such sequence exists.
+   \le \frac{e^{-16y}}{32}
+ \ \Longrightarrow\
+ 16\big(\Delta+11(I(X;U)+1)\big)>t e^{-32y/\xi^4}.
+\end{equation}
 \end{proposition}
-\begin{proof}
-Fix \(A\subseteq\Omega\) of size at least \(|\Omega|/8\).
-Call a pair useful if \(X\in A\) and its displayed fraction
-is at most \(e^{-16y}\). Its probability \(q\) is at least \(3/32\).
-Write \(p_0\) for its probability under the product of the marginals.
-Binary data processing gives
-\[
- q\log(1/p_0)\le I(X;U)+h_2(q)\le I(X;U)+1 .
-\]
-Thus one \emph{fixed} set \(U\) works for at least
-\(|\Omega|2^{-11(I(X;U)+1)}\) inputs in \(A\).
-Take a largest fiber \(A'\) of these inputs outside \(U\).
-With \(u=|U|\), counting at most \(2^{N-u}\) fibers gives
-\[
- \delta=u-\log|A'|\le\Delta+11(I(X;U)+1),\qquad
- 16\delta\le te^{-32y/\xi^4}
-\]
-eventually by~\eqref{slack} with \(P=y\). The tail condition
-holds even pointwise on this fiber.
 
-Repeat the bad-pair argument on the original pool, with
-\(\gamma_0=e^{-2(c+10)yt}\) as the failure threshold.
-If bad pairs have probability at least \(1/4\), take their
-large set of centers for \(A\) and form \(A'\) as above.
-Delete fixed literals. With \(\theta=t/(2u)\) and
-\(a=\ln\theta-32y/\xi^4\), we have \(8\delta\le ue^a\).
-Equation~\eqref{light} and density monotonicity give
-\(f_{\ln3}(\theta)\ge e^{-5y}\) on this restriction.
-Since \(t/u+M\sqrt p/u+p/t=o(e^{-Cy})\) for each fixed \(C\),
-the fixed-size loss of two and the disclosure cost
-\(\delta+2p+3(t/u)M\sqrt{8p}\) leave at least \(te^{-6y}\)
-bits. Since each point still has bad probability at least \(1/8\)
-for the original test, the walk on \(U\) gives a return for
-one of those bad choices. Under the original sampling law the
-probability of that return is greater than
+\begin{proof}
+Call a disclosure bad at a point if its return probability using
+the original labels in the whole pool is below \(w^{-6t}\).
+If each pool had a bad pair with probability below \(1/4\),
+one coloring would give simultaneous returns on a quarter of
+\(\Omega\). As in~\eqref{splicelow} and~\eqref{meet} this would
+give
 \[
- (u/n)^{2t}(e^{-6y}\ln2/4)^{2t}\ge\gamma_0,
+  2^{-\Delta} w^{-18t}/4\le
+  e^{46t}w^{-25t}+2^{-D},
 \]
-by requiring all the draws to lie in \(U\). This rules out a bad
-pool. The union bound uses the same coloring for all three pools,
-even though their restrictions may differ. As \(yt=o(D)\),
-the lower bound \(\exp(-O(yt))\) contradicts the row moment.
+which contradicts~\eqref{fibreroom} since
+\((e^{46}w^{-7})^t+w^{-2t}<2^{-t}/4\). In the offending pool take
+\(A\) to consist of the points with bad probability at least
+\(1/8\). Then \(|A|\ge|\Omega|/8\). In particular \(A\) is fixed
+before choosing the restriction or new certificates.
+
+Suppose the two hypotheses of~\eqref{fibretest} hold with
+\(\E\sum_g m_g^2\le8(u/w)^2\). Write \(\delta=u-\log |B|\).
+Apply~\eqref{light} with active set \(U\), starting density
+\(\tfrac{t}{2u}e^{-32y/\xi^4}\) and time \(\ln3\).
+Monotonicity and the fixed-size comparison in Section~\ref{returns}
+give at least \(\tfrac12 te^{-5y}-2\) bits at size \(t\).
+
+Replace the disclosure by a nearest bad one for the initial
+point, charging \(m_g(x)\) for changing group \(g\). For fixed
+\(x\) the distance has variance at most \(\sum_g m_g(x)^2\)
+and vanishes with probability at least \(1/8\).
+Its mean over \(x\) and the disclosure is at most \(8u/w\).
+Make the replacement before drawing the hidden coordinates.
+The extra cost is at most
+\(\delta+2r+24t/w\) bits by Lemma~\ref{cert}.
+The remaining entropy exceeds \(te^{-5y}/4\), since
+\(\delta\le te^{-32y/\xi^4}/16\) and \(2r+2\le t/w\).
+The lazy walk in Section~\ref{returns} now gives a bad choice
+with return probability in the original pool at least
+\[
+    \left(\frac un\,\frac{e^{-5y}\ln2}{16}\right)^{2t}
+       >w^{-6t}.
+\]
+The length condition \(4t\le ue^{-5y}\ln2/4\) follows
+from~\eqref{fibreroom}. The factor for keeping every draw inside
+\(U\) accounts for the change of pool. Since equality of the new
+labels implies equality of the old ones on the section, this
+return contradicts the choice of the bad starts and proves~\eqref{fibretest}.
+
+For~\eqref{fibreinfo}, intersect \(X\in A\) with the event that
+the heavy fraction is at most \(e^{-16y}\). Markov's inequality
+gives the intersection probability \(q\ge3/32\) under the coupling.
+Writing \(q_0\) for its probability under the product of the marginals,
+binary data processing yields
+\(q\log(1/q_0)\le I(X;U)+h_2(q)\le I(X;U)+1\).
+Averaging over the second marginal, we can fix \(U\) that works on
+at least \(|\Omega|2^{-11(I(X;U)+1)}\) starts in \(A\).
+A largest fiber \(B\) of these starts outside \(U\), among at most
+\(2^{N-u}\) fibers, has \(\delta\le\Delta+11(I(X;U)+1)\).
+After deleting fixed literals from the original certificates,
+their squared sizes sum to at most \(MT\le(u/w)^2\), so the
+deficit condition in~\eqref{fibretest} must fail.
 \end{proof}
 
-\pp{A test on a single fiber}
-Here is a variant that permits merging before coloring and
-recertifying after restriction. Fix groups and labels as in
-Section~\ref{lists}, at most \(p\) in number. Retain the scales
-and the conditions on \(c,\xi,y\) in Proposition~\ref{lightsection}.
-For every pool and every \(A\subseteq\Omega\) of relative size at
-least \(1/8\), suppose we can find \(U\) of size \(u\ge ne^{-cy}\)
-in that pool and a nonempty \(B\subseteq A\) constant off \(U\).
-On \(B\) allow a new ordered label for each group determining its
-old label. For uniform \(X\in B\) let \(m_g(X)\) count the literals
-of its new certificate on \(U\), with no repeats. Let \(L\) be
-the load at an independent uniform site of \(U\). It suffices that,
-for a fixed \(\kappa>0\),
-\[
- 16(u-\log |B|)\le t e^{-32y/\xi^4},\qquad
- \Pr[L>y/\ln3]\le e^{-16y},\qquad
- \E\sum_g m_g(X)^2\le u^2 e^{-2\kappa G}.
-\]
-Under these conditions the same contradiction follows.
-
-Indeed define bad sets with the original labels. On a fiber
-selected from the bad centers, use~\eqref{light} for the new ones.
-For each fixed \(x\), measure distance to a bad disclosure by
-charging \(m_g(x)\) for changing group \(g\). The variance of
-this distance is at most \(\sum_g m_g(x)^2\), by exposing the
-independent indicators. Its probability of vanishing is at least
-\(1/8\), so its mean is at most \((8\sum_g m_g(x)^2)^{1/2}\).
-Average over \(x\) and use Cauchy--Schwarz. Choose the repair
-before drawing the hidden coordinates. The expected extra cost
-in Lemma~\ref{cert}, beyond the deficit and \(2p\) bits, is at
-most \(3\sqrt8\,t e^{-\kappa G}=o(te^{-6y})\).
-Agreement on repaired labels implies agreement on the original
-ones. This gives the same walk contradiction. The recertifications
-on different fibers need not agree. The original labels must
-stay fixed throughout, since only they identify a common coloring
-and certify the three splices.
-
-For example, a menu of \(2^b\) possible sets costs at most \(b\)
-bits, regardless of how a set is chosen. Taking \(y\) proportional
-to \(K^{3/2}\) would suffice for the endpoint, and \(y\) proportional
-to \(K\) for logarithmic growth. The mean alone gives a tail of
-order \(K/y\) by Markov's inequality.
-
+\pp{Parameters for the endpoint}
+If \(K^{3/2}=o(G)\), use~\eqref{scales}, fix admissible \(\xi\)
+and take \(y=C K^{3/2}\), \(w=e^{(6+c)y}\) with fixed \(c>0\)
+and \(C\) sufficiently large. Then~\eqref{fibreroom} holds
+for \(r\le p\), and \(MT\le(n/w^2)^2\), by~\eqref{slack}.
+It would suffice to find, in every pool and every \(A\) of
+the indicated size, a restriction satisfying the two hypotheses
+of~\eqref{fibretest} with
+\(\E\sum_g m_g^2\le u^2e^{-2\kappa G}\) for fixed \(\kappa>0\).
+For the original words a menu of \(2^b\) sets costs at most \(b\)
+bits. Equation~\eqref{fibreinfo} excludes even randomized choices
+with \(I(X;U)=o(te^{-32y/\xi^4})\) if they meet its tail bound.
+The corresponding tests at \(y=C K\) concern logarithmic growth.
+An average load bound alone gives only \(O(K/y)\) by Markov's
+inequality.
 \pp{A limitation of choosing light coordinates}
-The load and endpoint conditions by themselves cannot give the
-coupling in Proposition~\ref{lightsection}, even for a deterministic
+The load and endpoint conditions by themselves cannot give
+a coupling of low cost meeting the premise of~\eqref{fibreinfo}, even for a deterministic
 graph with the entire cube as its endpoint class. In this example
 we impose no target or error condition. Take \(K\) a growing power
 of two and \(m=K^2\), and choose \(N=5n\) with \(m\mid n\) and
@@ -3201,9 +3383,9 @@ below \(e^{-u/(8m)}\). Under any coupling meeting the size and tail
 conditions that event has probability at least \(31/32\).
 Comparing with the product law as above gives
 \[
- I(X;U)\ge \frac{31}{32}\frac{ne^{-cy}}{8m\ln2}-1\gg t ,
+ I(X;U)\ge \frac{31}{32}\frac{n}{8wm\ln2}-1\gg t ,
 \]
-since \(ne^{-cy}/(mt)=\exp(G/4-cy-\ln m+O(1))\to\infty\).
+since \(n/(wmt)=\exp(G/4-\ln w-\ln m+O(1))\to\infty\).
 Yet fixing all addresses
 first leaves \(n-n/m\) unaddressed positions free. Indeed the
 address bits of a block certify that a given unaddressed site is
@@ -3414,6 +3596,32 @@ notation. The parity correction uses the quadratic identity. We do
 not assume it for the quartic.
 
 \subsection{Layer counts and small advantage}\label{transferdetails}
+\begin{table}[htb]
+\centering
+\caption{Adaptive bit queries. Write \(R=N/S\) and
+\(\beta=1-2/c\) for the fixed parameter \(c\ge4\) of~\cite{kernel}.
+The BSSV rows give pointwise guarantees on \(N=3n-1\) bits. All
+other rows concern uniform input. Use \(S\ge1\) and \(R\to\infty\), or \(R_\delta\to\infty\)
+for advantage \(\delta\).
+Below we give the layer conversion and
+the small-advantage calculation for~\cite{kernel}.}
+\label{baselines}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Result & Hypothesis & Lower bound on \(T/N\)\\
+\midrule
+BSSV, Thm.~6.6 & \(T\ge n,\ \mathrm{err}\le c_0 n/T\) & \(\Omega(\sqrt{\log R/\log\log R})\)\\[2pt]
+BSSV, Cor.~6.7 & Fixed error \(<1/2\) & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[2pt]
+Quadratic, App.~\ref{quadratic} & Fixed advantage & \(\Omega(\sqrt{\log R}/(\log\log R)^{3/2})\)\\[2pt]
+Kernel R, Thm.~1 & Width, fixed advantage & \((\beta/8-o(1))\log R\)\\[2pt]
+Kernel R, Thm.~10 & Width, advantage \(\delta\) & \((\beta/9-o(1))\log R_\delta\)\\[2pt]
+Claude, Thm.~1.2 & Width, \(\delta>2e^{-R^{1/3}}\) & \((\log R)/1000\)\\[2pt]
+Corollary~\ref{rand} & Width, advantage \(\delta\) & \((3/50-o(1))\log R_\delta\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
 \pp{Accounting for the clock}
 The last row of Table~\ref{baselines} holds also for width \(2^S\) at each layer.
 If \(T>N\log N\) the bound is immediate. Otherwise tagging states by their layer adds
@@ -3444,6 +3652,442 @@ As \(\log(1/\delta)\le s\), the correlation is \(o(\delta)\).
 Taking each fixed \(\alpha\) first gives the asserted coefficient.
 Already \(c=5\) gives \(1/15>3/50\) on that family.
 
+\subsection{An error bound from the earlier reread count}\label{earliererrors}
+We record the precise comparison with Pothula~\cite{pothula}.
+Use his target and put \(r=2^{40}\). With soundness on every input,
+for \(N\ge2^{80}\) his first count bounds the number of inputs with
+an \(N\)-test or shorter witness by
+\(V^{r-1}\exp((\ln2-10^{-6})N)\). For \(N\ge2^{82}\) and
+\(50a\le N\), his reread count bounds the number admitting a walk
+with at most \(a\) distinct repeated addresses by
+\[
+      2^{a+1} V^{r-1}\exp((\ln2-49/10^8)N).
+\]
+The repeated set can depend on the input.
+
+For comparison with our deadline convention, let \(L\) be the
+positives accepted by \(T\) and \(E\) the number of negatives
+accepted by \(T\). We deduce the following extension of the second
+count. For integers \(0\le j\le N,\ 0\le a\le N/50\) with
+\(T+j\le N+a\), at \(N\ge2^{82}\),
+\[
+ |L|\le E\,2^{N-j}+
+ 2^{j+a+1}\big((T+1)V+j+1\big)^{r-1}\exp((\ln2-49/10^8)N).
+\]
+Indeed, first add a counter for literal tests, keeping silent edges
+within layers. Join the accepting layers to a fresh sink.
+At most \(E\) cylinders specified by the first \(j\) bits contain
+a timely negative. Pay their full cardinality. For each remaining
+cylinder prepend the \(j\) tests for its prefix. The resulting
+graph is sound on the whole cube. Each accepting walk must inspect
+every bit by parity, so at most \(a\) addresses can repeat.
+Use the reread count and sum over the clean cylinders.
+For example, \(j=\fl{N/2^{24}}\), \(a=\fl{N/2^{22}}\) give an
+exponentially small fraction of the cube for \(T\le N+\fl{N/2^{23}}\),
+\(E\le 2^{N/2^{25}}\) and \(\log V=o(N)\).
+This consequence of the earlier count illustrates why the range
+of \(K\) and the range of errors matter.
+
+\subsection{Random choice of a witness}\label{randomwords}
+Fix consecutive slots from source to sink with total capacity
+\(T\), prescribe their endpoints and give each slot a color.
+A record \(R=(R_1,R_2,R_3)\) specifies for each color the words of
+all its slots. Each component takes values in a finite alphabet
+that may include extra information. The words of one color must
+be determined by its own component.
+Write \(R_{-i}\) for the other two components.
+
+Take \(4t\le n\), \(t\ge1\). Given \(X\) uniform on a nonempty set
+\(B\), draw \(R\) and three strings \(W=(W_1,W_2,W_3)\) in their
+respective pools, with lengths \(2t,4t,8t\). Here \(W_i\)
+denotes a string in pool \(i\). Put
+\(Y_i=X+e(W_i)\). The joint law is arbitrary subject to two rules.
+The record gives a valid walk on \(X\) through the prescribed
+endpoints within the slot capacities. Each \(Y_i\) fits the words
+of both visible colors. We use the entire strings here.
+All entropies in this subsection are in nats.
+
+\begin{proposition}\label{randomlaw}
+Under the same error bound as in Theorem~\ref{time}(ii), put
+\[
+ \mathcal P=14t\ln n-H(R,W\mid X)+\tfrac12\sum_i H(R_{-i}\mid Y_i).
+\]
+Then
+\begin{equation}\label{randomprice}
+ \Delta_B\ln2+\mathcal P+\ln4\ \ge\
+       \min\{D\ln2,\ t(\ln(n/t)-190)\}.
+\end{equation}
+\end{proposition}
+
+Take \(p,t,j,m\) and the coloring and set \(B\) in the proof of
+Theorem~\ref{multiplicity}(iii), with \(j\ge8\). Draw \(R\) from
+any law \(\pi_X\) on valid records for \(X\) leaving at least \(m\)
+sites in each pool untested by its two visible colors. The original words
+give one such record per input. Sample each address independently
+and uniformly from the corresponding untested set. Write
+\(J_*=t(j-201-14\ln(n/m))=t(G-O(K))\).
+We have \(H(W\mid X,R)\ge14t\ln m\), \(\Delta_B\le t\),
+\(D\ln2\ge tj\) and \(\ln(n/t)\ge j-\ln18\). Allowing for
+\(\ln18\), the deficit and the factor four gives
+\begin{equation}\label{relativeprice}
+ \tfrac12\sum_i H(R_{-i}\mid Y_i)-H(R\mid X)\ \ge\ J_* .
+\end{equation}
+
+\pp{A probability bound}
+Let observer \(i\), seeing only \(Y_i\), assign nonnegative scores
+\(A_i(Y_i)_z\) to pairs \(z\), with sum of squares at most one.
+For every real \(u\),
+\begin{equation}\label{recordtail}
+ \Pr\left[\pi_X(R)\le e^u\prod_i A_i(Y_i)_{R_{-i}}\right]
+       \le e^{u-J_*}.
+\end{equation}
+In particular, suppose the observers give lists \(\mathcal L_i(Y_i)\).
+The probability that all three contain the correct pair and
+\(\pi_X(R)^2\prod_i|\mathcal L_i(Y_i)|\le e^{2u}\) is at most
+\(e^{u-J_*}\). Give each list entry the reciprocal square root of
+the list size and all other entries score zero. If \(R\) is uniform
+among \(M(X)\) records, for instance, all three observers succeed
+with list product at most \(M(X)^2e^{J_*}\) with probability at most
+\(e^{-J_*/2}\).
+
+\begin{proof}[Proof of Proposition~\ref{randomlaw} and~\eqref{recordtail}]
+Use arbitrary scores as above. Set an entry to zero if its pair of
+records cannot be realized in the prescribed slots or the visible
+words fail to fit the observation. This leaves every score on
+a sampled pair unchanged. For any center \(x\) and strings \(w\),
+put \(y_i=x+e(w_i)\) and
+\[
+ M(x,w)=\sum_{r_1,r_2,r_3}
+       A_1(y_1)_{r_2r_3} A_2(y_2)_{r_1r_3} A_3(y_3)_{r_1r_2}.
+\]
+We have \(0\le M\le1\), by Cauchy--Schwarz and
+\(\|A_3^{\mathsf T}A_2\|_F\le\|A_3\|_F\|A_2\|_F\).
+A positive summand supplies a word for each slot that matches two
+observations and is realizable between the fixed endpoints. The
+disjoint changes make it fit \(x\), so \(\tau(x)\le T\).
+The three observations need not come from the same draw.
+
+\pp{Uniform average}
+Average \(M\) uniformly over the cube and all strings. The sign
+\((-1)^{F(x)+b}\) can reduce this average by at most \(2^{1-D}\),
+since \(M\) vanishes off the timely inputs and is bounded by one.
+To bound the signed average by \(2\rho\), where
+\(\rho=\exp[-t(\ln(n/t)-190)]\), we use the matrix analogue of
+\eqref{unequal}. Translate the center by all three changes as in
+Section~\ref{splice} and fix the translated point. Write the
+three matrices as \(A(b,c),B(a,c),C(a,b)\) for strings \(a,b,c\),
+and the sign as \(k(a,b,c)\). In the pairing of \(A\) with
+\(C^{\mathsf T}B\), Cauchy--Schwarz removes \(A\) and
+introduces \(a'\), leaving the integrand
+\[
+ k(a,b,c)k(a',b,c)
+ \left\langle B(a,c)B(a',c)^{\mathsf T},
+               C(a,b)C(a',b)^{\mathsf T}\right\rangle_F .
+\]
+Both matrices in this inner product have norm at most one.
+With \(a,a'\) fixed, the first matrix is independent of \(b\),
+so a second application of Cauchy--Schwarz eliminates it at the
+cost of introducing \(b'\). The scalar product of the remaining
+two matrices has modulus at most one and is independent of \(c\),
+as required for the scalar row estimate. Averaging over the
+translated point and charging the first two coincidences when
+they arise gives~\eqref{unequal} and hence
+\(\E_{x,w} M(x,w)\le 2\rho+2^{1-D}\).
+
+\pp{Returning to the given law}
+Write \(q_x(r,w)\) for its joint probabilities given \(x\), and
+\(Z=\prod_i A_i(Y_i)_{R_{-i}}\). Cancelling the probabilities
+on their support gives
+\[
+ \E\frac{Z}{n^{14t}q_X(R,W)}
+ \le 2^{\Delta_B}\E_{x,w} M(x,w)
+ \le 2^{\Delta_B}(2\rho+2^{1-D}).
+\]
+For the choice \(A_i(y)_z=\sqrt{\Pr[R_{-i}=z\mid Y_i=y]}\),
+with zero entries for unobserved \(y\), the expected logarithm
+of the fraction equals \(-\mathcal P\). Applying Jensen's inequality
+and taking the larger of the two terms on the right proves~\eqref{randomprice}.
+
+For arbitrary scores, uniform sampling on the untested sites
+gives \(q_X(R,W)\le\pi_X(R)m^{-14t}\). The bound on the
+uniform average then implies
+\[
+ \E[Z/\pi_X(R)]\le(n/m)^{14t}2^{\Delta_B}(2\rho+2^{1-D})
+ \le e^{-J_*}.
+\]
+Applying Markov's inequality at the threshold \(e^{-u}\)
+proves~\eqref{recordtail}.
+\end{proof}
+
+\subsection{Keeping a label at a coincidence}\label{savedlabel}
+
+The first squaring in~\eqref{unequal} can use a return bound
+proved for a different coloring. We give the transfer estimate
+and its consequence for the actual midpoint.
+
+\pp{The estimate}
+Use a subset \(E\) of the endpoint class for all three
+membership tests. Take half-lengths \(u,v,2v\) with
+\(1\le u\le2v\le n\), allowing the first two pools to exchange
+places. Write \(\rho(s)=\exp[-s(\ln(n/s)-190)]\).
+Let \(\lambda\) be any function of the first color's tuple on \(E\).
+For \(\beta\ge0\) suppose that in the second or third pool, at its prescribed
+half-length, a full walk starting anywhere in \(E\) has probability
+at most \(\beta\) of returning to \(E\) with \(\lambda\) unchanged.
+The signed count for these three walks satisfies
+\begin{equation}\label{carry}
+                  |I|^2\le \rho(u)^2\beta+2\rho(v).
+\end{equation}
+
+In the proof of~\eqref{unequal}, use signs for the second and
+third colors only. Keep the equality for the first color inside
+the average over the first string. After the first squaring,
+fix two strings from that pool. If their changes differ, represent
+each of the two remaining equalities by its own fresh signs.
+Each sign depends on just one of the two remaining strings once
+the translated center is fixed. The next two squarings apply
+unchanged and give at most
+\(\sqrt{\rho(v)^2+\sqrt{\rho(v)^4}}\le2\rho(v)\)
+for this contribution. Here we used the row moment at
+half-length \(2v\), padding the earlier strings when needed.
+
+If the changes coincide, the two neighbors from the other
+pools must belong to \(E\) and agree on \(\lambda\). Average over the
+uniform center, undoing the common translation, and fix the
+displacement from the pool without the assumed bound. Write \(U\)
+for its translation, \(P\) for a single random flip in the pool
+with the bound and \(s\) for the latter half-length.
+For \(f\) the indicator of a cell of \(\lambda\) in \(E\), the probability
+that both points are in this cell is
+\[
+ \langle Uf,P^{2s}f\rangle=\langle UP^sf,P^sf\rangle
+              \le\|P^sf\|_2^2=\langle f,P^{2s}f\rangle
+\]
+with uniform inner products. Indeed \(P\) is self-adjoint and
+commutes with \(U\). Summing over the cells gives at most
+\(\beta |E|/2^N\). The first coincidence has probability
+at most \(\rho(u)^2\), proving~\eqref{carry}.
+
+\pp{A second choice of colors}
+Keep \(h,p,t,j\) from the proof of
+Theorem~\ref{multiplicity}(iii), so eventually \(j\ge8\),
+\(20te^j\le2D\) and \(n\ge e^{10h}\).
+Give each slot two independent uniform colors.
+There is a set \(B\) of at least half the class such that
+in every pool and for each ordered pair of colors, at least
+\(m=\ce{n/(8\cdot3^h)}\) sites at each start in \(B\) have
+only slots of that pair testing them. Indeed at least \(n/2\)
+sites per pool occur in at most \(\fl{h/2}\) slots. For each
+pair the mean count is at least \(n/(2\cdot3^h)\) and the
+variance is at most \(MT\). Here \(M=\ce{T/p}\).
+The union bound over 27 counts costs at most
+\(432\cdot 3^{2h} MT/n^2<1/2\), using \(h\ge1\),
+\(p\le n\), \(T/n\le h/1024\) and \(p\ge e^{16h}\).
+
+Use just the first coloring at half-lengths \(10t,20t,40t\).
+In the proof of~\eqref{listhit} assign the three thresholds
+\[
+       (g_1,g_2,g_3)=(2,4,4)t(j-205).
+\]
+Their sum is \(10t(j-205)\), and the product estimate
+\(3e^{10t}\exp[-10t(j-195)]\) is at most a quarter of
+\(e^{-\sum g_i}\). Thus for one index \(i\) and
+\(E\subseteq B\) of size at least \(|B|/4\), the return
+probability preserving the old visible tuple is at most
+\(e^{-g_i}\) at every start in \(E\). Restricting the destination
+to \(E\) preserves this bound.
+
+Assign color one to all the old visible slots. On every remaining
+slot use its second draw.
+Every pool retains \(m\) free sites for every color \(k\),
+by using the sites for the ordered pair \((i,k)\).
+Put \(a=t\) for \(i=1\) and \(a=2t\) otherwise. Use lengths
+\(4a,10a,20a\), exchanging the first two pools for \(i=1\).
+The previously selected pool now has its old length in position
+two or three, and \(g_i=2a(j-205)\). With the old tuple as \(\lambda\),
+\eqref{carry} gives \(|I|\le2e^{-5a(j-205)}\) since
+\(\ln(n/s)\ge j-\ln18\) at \(s=4a,10a\).
+
+We have \(\Delta_E\le t+2\le 3a\) and \(D\ln2\ge 5a(j-205)\).
+The product of the three return probabilities now has mean on
+\(E\) at most \(5e^{5a}e^{-5a(j-205)}\).
+Divide \(5a(j-215)\) proportionally among the new half-lengths,
+whose sum is \(34a\). Applying the same quarter argument on
+\(E\) and then the preimage count in Section~\ref{lists} yields
+a starting set of size at least \(|\Omega|/32\) and a half-length
+\(s\in\{4t,8t,10t,20t,40t\}\) for which~\eqref{listhit} holds with
+\[
+ J=s\left(\frac5{34}(j-215)-3-2\ln(n/m)\right)
+   =s\left(\frac{5G}{34}-O(K)\right).
+\]
+Here the last set has deficit at most \(t+4\le 3s\).
+The set, pool, length and coloring are again fixed before any
+list is proposed.
+
+\subsection{Information needed to certify a splice}\label{rectangles}
+
+A name need only certify that two sets of strings can be combined.
+It may be chosen after seeing all three strings. This gives a
+version of the discrepancy method for information lower bounds
+(compare Braverman and Weinstein~\cite{bw}). Here the names need
+not be generated by a communication protocol.
+
+Use \(B,X,W\) and the lengths \(2t,4t,8t\) of
+Appendix~\ref{randomwords}, with \(1\le t\), \(4t\le n\).
+With \(X\) uniform on \(B\), sample the strings
+and three names \(R_i\) in any finite alphabet with arbitrary
+dependence. Only the soundness condition below is required. Put
+\[
+ Z=X+\sum_i e(W_i),\qquad J_j=(Z,W_{-j}).
+\]
+For fixed \(Z=z,W_i=w_i,R_i=r\), consider the pairs \((W_j,W_k)\)
+in the support, where \(\{i,j,k\}=\{1,2,3\}\). The \emph{rectangle}
+for \(r\) is the Cartesian product of the two projections of this
+set. A null event gives the empty rectangle.
+
+A system of names is \emph{sound} if the following holds for
+every \(z,w\), including combinations that never occur together.
+If for each \(i\) the pair \(w_{-i}\) belongs to some rectangle
+at \(z,w_i\), then \(x=z+\sum_i e(w_i)\) satisfies \(\tau(x)\le T\).
+
+For example, color the slots in any way. It suffices that every
+point of a rectangle for color \(i\) can traverse each slot of
+that color within its capacity. The words may depend on the point.
+The mixed labels of Section~\ref{lists} meet this condition when
+\(B\subseteq\Omega\) and \(R_i\) specifies the labels of color \(i\).
+Indeed the two points supplying the projections differ from \(x\)
+only in pools \(j\) and \(k\), respectively. The rule permits a
+splice at \(x\).
+
+\begin{proposition}\label{internal}
+Assume the error bound in Theorem~\ref{time}(ii). For sound names,
+in nats,
+\begin{equation}\label{boxbound}
+ \begin{gathered}
+ \mathcal I=\tfrac12\sum_i\sum_{j\ne i} I(R_i;W_j\mid J_j),\\
+ \Delta_B\ln2+14t\ln n-H(W\mid X)+\mathcal I+\ln4
+   \ge \min\{D\ln2,\ t(\ln(n/t)-190)\}.
+ \end{gathered}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For \(j\ne i\) put \(a_{ij}(J_j,r)=\sqrt{\Pr[R_i=r\mid J_j]}\),
+using all zeros at a null observation. Form the affinities
+\[
+ M_i=\sum_r a_{ij}(J_j,r)a_{ik}(J_k,r),\qquad M=\prod_i M_i.
+\]
+Cauchy--Schwarz gives \(0\le M\le1\). Positive mass requires a
+common name in each pair of projections, hence timely acceptance.
+To use Appendix~\ref{randomwords}, take the matrix at \(J_j\) with
+entries \(\prod_{i\ne j}a_{ij}(J_j,r_i)\). Its Frobenius norm is at
+most one, and the contraction of the three matrices equals \(M\).
+After translation, each matrix may see \(z\) and both visible strings
+in full. The calculation there uses only the absence of \(w_j\).
+Thus the uniform mean of \(M\) is at most \(2\rho+2^{1-D}\)
+for \(\rho=\exp[-t(\ln(n/t)-190)]\).
+
+Under the sampled law let \(p\) be the conditional law of \(R_i\)
+given \(X,W\). The log-sum inequality gives
+\[
+ -2\ln M_i\le \sum_{\ell\ne i}
+      \KL\bigl(p\Vert a_{i\ell}(J_\ell,\cdot)^2\bigr).
+\]
+Since \(J_\ell,W_\ell\) determine \(X,W\), averaging gives
+\(\E[-\ln M]\le\mathcal I\). For \(q_x(w)=\Pr[W=w\mid X=x]\)
+apply Jensen to \(M/(n^{14t}q_X(W))\). Its mean is at most
+\(2^{\Delta_B}(2\rho+2^{1-D})\), proving~\eqref{boxbound}.
+\end{proof}
+
+\pp{The full endpoint class}
+Take any \(p\ge1\) and a largest class \(B=\Omega\). Put
+\(t=\ce{p(S+d+2)}\) and take \(j\ge8\) with \(pe^j\le R_D\).
+Then \(\Delta_B+2\le t\), \(te^j\le2D\), \(4t\le n\) and
+\(\ln(n/t)\ge j-\ln18\). With independent uniform strings in
+all three pools, the sampling loss vanishes and
+\(\mathcal I\ge t(j-201)\). Thus for every sound system one of the six conditional mutual
+informations is at least \(t(j-201)/3\), independently of how
+the slots are colored.
+In particular, to exclude \(K^{3/2}=o(G)\), it would suffice to
+construct such names with \(\mathcal I=O(tK^{3/2})\) for
+one \(p=\exp(O(K))\) and \(j=G-\ln p\).
+
+\subsection{Agreement of local witnesses}\label{locallists}
+
+How many words can two neighbors of the same input have in
+common? We allow the pair to vary from slot to slot and to depend
+on all three neighbors.
+
+Assume the error bound of Theorem~\ref{time}(ii). Take the slots,
+coloring and set \(B\) from the proof of Theorem~\ref{multiplicity}(iii),
+with \(j=G-\ln(20p)\ge8\). As in Appendix~\ref{randomwords},
+take strings of lengths \(2t,4t,8t\), where \(t=\ce{p(S+d+2)}\).
+There are at least \(m\) free sites per pool on \(B\), and
+\(J_*=t(j-201-14\ln(n/m))\).
+
+Let \(A_h(y)\) consist of the distinct words selected on \(\Omega\)
+for slot \(h\) that fit \(y\). With \(Y_i=X+e(W_i)\), write
+for \(\{i,a,b\}=\{1,2,3\}\)
+\[
+ q_{hi}=
+ \frac{|A_h(Y_a)\cap A_h(Y_b)|}
+      {\sqrt{|A_h(Y_a)|\,|A_h(Y_b)|}},
+\]
+with value zero if either set is empty.
+
+\begin{proposition}[Agreement after three shifts]\label{agreement}
+Draw \(X\) uniformly on \(B\) and each address of \(W_i\)
+independently and uniformly from the sites in pool \(i\) untested by
+the selected words of the other two colors at \(X\). In every slot \(h\) the pair
+specified by the original coloring shares the selected word at
+\(X\). Yet for every real~\(u\),
+\begin{equation}\label{slotprob}
+ \Pr\left[\prod_{h=1}^p\max_i q_{hi}\ge e^{-u}\right]
+ \le 3^p e^{u-J_*}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The two shifts avoid the selected word by construction.
+For the upper bound first draw \(X\) on the entire cube and use
+uniform addresses in the full pools. In the notation of
+Appendix~\ref{rectangles}, \(J_a\) determines \(Y_a\) by undoing
+the two visible strings. Give each word in the list at \(Y_a\)
+weight \(|A_h(Y_a)|^{-1/2}\), and all others zero. The inner
+product with the weights at \(Y_b\) is \(q_{hi}\). A positive
+inner product supplies a word fitting both neighbors and hence
+also \(X\), since the changes are in disjoint pools.
+
+Fix the omitted observer \(i(h)\) in each slot. As in
+Appendix~\ref{rectangles}, index each pair of observers by a tuple
+with one entry per slot assigned to that pair. Since each
+observer's matrix is the tensor product of its incident weight
+vectors, its squared Frobenius norm is the product of their
+squared norms, at most one. Contracting over the three tuples
+recovers the product of the chosen inner products. A positive
+product gives a timely walk. Thus with
+\(\rho=\exp[-t(\ln(n/t)-190)]\) the mean product is at most
+\(2\rho+2^{1-D}\).
+Conditioning on \(B\) and then drawing only from the free sets
+costs at most \(2^{\Delta_B}(n/m)^{14t}\). As
+in~\eqref{relativeprice} the resulting mean is at most \(e^{-J_*}\).
+Sum over the \(3^p\) assignments and apply Markov's inequality.
+\end{proof}
+
+In particular, setting \(u=J_*/2\) shows that, except with
+probability \(3^pe^{-J_*/2}\), some slot has
+\(q_{hi}<e^{-J_*/(2p)}\) for all three pairs. Large lists alone
+would give no such separation.
+
+The proof allows arbitrary nonnegative vectors of norm at most
+one at \(J_a,J_b\), separately for each slot and pair. A common
+positive entry need only certify reachability in that slot,
+at every point with those observations. With \(X\) uniform on
+\(\Omega\) and the full pools, the same tail bound holds with
+\(J_*\) replaced by \(t(j-201)\). This version applies to any
+\(p,j\) as at the end of Appendix~\ref{rectangles}.
+
+\clearpage
 \section{Computing the quartic}\label{formalappendix}\label{tmcheck}
 \sectionmark{Computing the quartic}
 
@@ -3551,6 +4195,11 @@ Allan Borodin, Alexander A.\ Razborov and Roman Smolensky.
 \src{https://www.cs.toronto.edu/~bor/Papers/lower-bounds-read-k-times-branching.pdf}{On lower bounds for read-\(k\)-times branching programs}.
 Computational Complexity 3, 1--18, 1993.
 
+\bibitem{bw}
+Mark Braverman and Omri Weinstein.
+\src{https://arxiv.org/abs/1112.2000}{A discrepancy lower bound for information complexity}.
+APPROX/RANDOM 2012, 459--470.
+
 \bibitem{five}
 Claude.
 \src{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000164-branching-program-time-space/branching-program-time-space.pdf}{A time--space lower bound of \(n\log(n/S)\) for Boolean branching programs}.
@@ -3636,6 +4285,11 @@ Xin Li and Yan Zhong.
 \src{https://arxiv.org/abs/2610.02407}{Non-malleable affine extractors with small error and complexity lower bounds}.
 arXiv:2610.02407, 2026.
 
+\bibitem{li}
+Yaqiao Li.
+\src{https://arxiv.org/abs/2612.50671v1}{A superpolynomial lower bound for read-\(r\) branching programs solving tree evaluation}.
+arXiv:2612.50671, 2026.
+
 \bibitem{lwz}
 Shachar Lovett, Kewen Wu and Jiapeng Zhang.
 \src{https://arxiv.org/abs/1909.10658}{Decision list compression by mild random restrictions}.
@@ -3646,6 +4300,14 @@ Cyril M\'easson, Andrea Montanari, Tom Richardson and R\"udiger Urbanke.
 \src{https://arxiv.org/abs/cs/0511039}{The generalized area theorem and some of its consequences}.
 arXiv:cs/0511039, 2005.
 \href{https://arxiv.org/pdf/cs/0511039\#page=3}{Theorem~1 and Section~III}.
+
+\bibitem{pothula}
+Abhinav Reddy Pothula.
+\src{https://github.com/abhinavrdy4/semantic-readonce-nbp-lower-bound/tree/e3fa65990f98b188499cf9ff82b5f898f859a976}{An exponential size lower bound for Boolean semantic read-once nondeterministic branching programs}.
+Lean source, 2026, commit \code{e3fa6599}.
+See the \href{https://github.com/abhinavrdy4/semantic-readonce-nbp-lower-bound/blob/e3fa65990f98b188499cf9ff82b5f898f859a976/Semantic.lean\#L1062-L1072}{certificate estimate},
+\href{https://github.com/abhinavrdy4/semantic-readonce-nbp-lower-bound/blob/e3fa65990f98b188499cf9ff82b5f898f859a976/Semantic.lean\#L3406-L3442}{short-walk count} and
+\href{https://github.com/abhinavrdy4/semantic-readonce-nbp-lower-bound/blob/e3fa65990f98b188499cf9ff82b5f898f859a976/Semantic.lean\#L3759-L3855}{reread and total-length bounds}.
 
 \bibitem{razgon}
 Igor Razgon.
@@ -3679,8 +4341,8 @@ Chengyao Xiao.
 arXiv:2612.42041v2, 2026.
 \bibitem{xh}
 Chengyao Xiao and Leyu Huang.
-\src{https://arxiv.org/abs/2612.38952v1}{An explicit exponential lower bound for Boolean semantic read-once nondeterministic branching programs}.
-arXiv:2612.38952v1, 2026.
+\src{https://arxiv.org/abs/2612.38952v2}{An explicit exponential lower bound for Boolean semantic read-once nondeterministic branching programs}.
+arXiv:2612.38952v2, 2026.
 
 \bibitem{padded}
 Karn Seth, Samuel Schlesinger and contributors to cslib-frontier.

@@ -1,18 +1,21 @@
 # Changes to the main article and its technical appendix
 
-The [earlier sources](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/a65d5f53a9f4f7c41f396113cc676e66dee4aab6) and [current article](main.tex) use the same explicit quartic and graph model. Success and error are measured at the same deadline. The unrestricted rate in Theorem 1(iii) retains its logarithmic loss.
+The [preceding release](https://github.com/Inaccessible-Aleph/short-witnesses-lean/tree/e5c0e59f1d86e285fd749f3fe699edf99b9c2bd3) and [this article](main.tex) measure success and error at the same deadline on the same explicit quartic. The general time bound retains the logarithmic loss in Theorem 1(iii). The square-root bound in Theorem 1(i)–(ii) now has a complete proof in Lean.
 
-| Passage | Main change |
+| Passage | Change |
 | --- | --- |
-| Introduction | Three levels of time bounds, their entropy inputs and the extent of machine verification. The layer and small-advantage calculations are in Appendix A.4. |
-| Section 4.4, Theorem 3 | A tradeoff between time and the number of distinct visible labels possible at the same midpoint. Conflicts between classes characterize admissible mergers. The parity construction separates uniqueness of the complete walk from local ambiguity. |
-| Section 4.5, Theorem 4 | Small certificates of low local load allow a first mask to expose a large set of light coordinates using only exterior bits. Every sufficiently fast graph must violate this condition on many pairs in some pool. |
-| Section 10.1 | The repair cost uses the second moment of the certificate sizes on the chosen fiber. Labels for the splice must be fixed before the bad sets are selected. |
-| Technical appendix, Sections 1, 10, 13, 34, 39–44 | A conditioning table and explicit integrations for selected deletions, packet patterns, length restrictions and the product of adapted tests. |
-| Technical appendix, Sections 24 and 31 | The correct logarithm of the density factor is small relative to the exponent reserve. The comparison of the flattened slope uses its actual logarithmic derivative. |
-| Technical appendix, Sections 36, 45–47 | The coupling controls adjacent starting lengths before summation. The two absorptions are separated and the width loss in the present parameter choice is quantified. |
-| Lean | The [formalization guide](FORMALIZATION.md) details 46 new indexed results. They include the signed count from grouped lists, restoration of the original product mask after restriction, and algebraic checks of the two budgets and the width tradeoff. |
+| Introduction and Appendix A.6 | The comparison credits Pothula and Xiao and Huang. It distinguishes commit dates from public priority, records the reread threshold in the revised preprint, and derives a prefix bound for short errors from Pothula’s sound count. Section 1.3 also compares Li’s leaf-query budget for tree evaluation. |
+| Section 4.4, Theorem 3 | The entropy bound uses the actual conditional distribution at a midpoint. Walks with half-lengths $t,2t,4t$ yield one set of starts and one pool simultaneously for every list predictor. The mean list length is charged over the entire cube. |
+| Section 4.5, Theorem 4 | The statement spells out $N\ge5$ so the pool normalization is defined. The Lean proof now combines repair, low-load certification and the signed return for the grouped labels. |
+| Section 9 | The proof map gives a finite inequality for the square-root rate and separates the technical appendix from the kernel checks. |
+| Section 10, Proposition 8 | One pool and a large subclass are fixed before all restrictions to light coordinates. A joint law for choosing coordinates incurs a mutual information cost. |
+| Appendix A.7, Proposition 9 | A joint law on a record triple and three perturbations receives credit for the conditional entropy of choosing them. For uniform draws on unused sites the three observers also face a common probability bound. |
+| Appendix A.8 | At a coincidence one label can still be checked. A second coloring improves the list exponent from $1/7$ to $5/34$. The slot count can be used throughout the two structural theorems. |
+| Appendix A.9, Proposition 10 | A common name certifies an entire rectangle of string pairs. Conditional mutual information bounds how well it can conceal each missing string. This estimate applies on a full largest endpoint class for every coloring. |
+| Appendix A.10, Proposition 11 | The local word lists always share an entry on the prescribed pair. With high probability the overlaps are small in product even if each slot selects the most favorable pair after seeing the three shifts. |
+| Technical appendix | The guide traces the budgets. At (AP10)–(AP11) the selected time mass is tested for each individual choice before averaging. The proof handles the thin residual mass separately. The appendix has the same 47 sections. |
+| Lean | The [formalization guide](FORMALIZATION.md) describes the 351 additional entries, the effective finite bounds and their quantifier order. |
 
-The [text comparison](evidence/comparison.json) checks 25 numbered statements and 23 proof environments of the main article. All 23 previous statement bodies remain unchanged. The proof of simultaneous returns makes its unit conversion explicit, and two proofs have been added. A comparison of text cannot certify mathematical correctness. The companion article has seven statements and seven proof environments, with the entire source unchanged.
+The [text comparison](evidence/comparison.json) checks the signed texts against the preceding commit. Of the 28 numbered statements in the main article, 22 have unchanged text, three have changed and three are new. Of the 26 proof environments, 20 are unchanged. The companion article with seven statements and seven proof environments is unchanged. These counts detect edits. Mathematical correctness requires separate review.
 
-Run `python -B -X utf8 scripts/compare_papers.py` with the baseline commit available, or supply `--baseline PATH` containing both earlier articles. Use `--anonymous PATH/main.tex` to check the unsigned article and appendix together. Use `--json` to print the comparison record.
+Run `python -B -X utf8 scripts/compare_papers.py` with the preceding commit available, or supply `--baseline PATH` containing the three previous LaTeX files. Use `--anonymous PATH/main.tex` to check the unsigned article and appendix together. Use `--json` for the comparison record.

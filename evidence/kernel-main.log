@@ -1,10 +1,70 @@
-316 modules, 7500 theorem entries, 10248 distinct constants
-91 unsafe or partial entries excluded. 29 repeated theorems.
+330 modules, 8522 theorem entries, 11566 distinct constants
+94 unsafe or partial entries excluded. 29 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 7500, visited 57241
+theorem roots 8522, visited 58632
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.SuperlinearTime.three_return_bound, independent of the two-color deadline inequalities
+PASS Branching.Program.SuperlinearTime.three_return_bound, 15 required dependencies
+PASS Branching.Program.SuperlinearTime.three_return_linear, independent of the two-color deadline inequalities
+PASS Branching.Program.SuperlinearTime.three_return_linear, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.square_fractions, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.square_family, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.square_common, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.square_power_fraction, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.square_every_path, independent of the two-color deadline inequalities
+PASS Branching.Program.SuperlinearTime.square_every_path, 1 required dependencies
+PASS Branching.Program.Witness.Graph.Partition.common_return, 5 required dependencies
+PASS Branching.Program.Family.Canonical.splice_bound, 11 required dependencies
+PASS Branching.Program.SuperlinearTime.midpoint_bound, 5 required dependencies
+PASS Branching.Program.SuperlinearTime.endpoint_posterior, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.label_entropy, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.endpoint_tradeoff, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.label_volume, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.word_posterior, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.words_necessary, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.endpoint_guards, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.label_certificates, 7 required dependencies
+PASS Branching.Program.SuperlinearTime.hard_to_recognize, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.endpoint_fibres, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.label_sections, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.joint_restriction, 7 required dependencies
+PASS Branching.Program.SuperlinearTime.graph_predictions, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.word_predictions, 16 required dependencies
+PASS Branching.Program.SuperlinearTime.graph_forecasts, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.forecast_bounds, 16 required dependencies
+PASS Branching.Program.SuperlinearTime.Forecast.list_bound, 9 required dependencies
+PASS Branching.Program.SuperlinearTime.Forecast.rarity, 7 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.graph_separation, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.class_separation, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.catalogues, 5 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.common_word, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.lists_certified, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.agreement_eq, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.class_tail, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.slot_bound, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.adaptive_bound, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.assignment_bound, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.graph_costs, 8 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.class_bound, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.internal_rate, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.internal_bound, 6 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.signed_contraction, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.lower, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.entropy_bound, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.chosen_cover, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.graph_refined_predictions, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.choose_twice, 6 required dependencies
+PASS Branching.Program.SuperlinearTime.refined_predictions, 6 required dependencies
+PASS Branching.Program.SuperlinearTime.reserved_pool, 7 required dependencies
+PASS Branching.Program.Family.Canonical.overlap_bound, 8 required dependencies
+PASS Branching.Program.SuperlinearTime.prediction_rates, 8 required dependencies
+PASS Branching.Program.SuperlinearTime.root_slots, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.volume_deadline, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.few_deadline, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.graph_records, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.record_entropy, 20 required dependencies
 PASS Branching.ThreeReturns.Walk.midpoint_mass, 3 required dependencies
 PASS Branching.Program.Witness.Graph.mixed_compatible, 1 required dependencies
 PASS Branching.Program.Witness.Graph.scarce_midpoints, 3 required dependencies

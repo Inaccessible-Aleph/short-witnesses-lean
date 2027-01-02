@@ -1,21 +1,71 @@
 # Short witnesses and state prediction
 
-The [complete index](results/main/declarations.tsv) gives the defining module and exact name for each of 476 statements in the 316-module development. Row numbers below count data rows from one. The [reading list](results/main/current.tsv) has 404 entries. The 72 [earlier results](results/main/earlier.tsv) include auxiliary two-color and column estimates reused by the present proofs. All three lists refer to the same sources and are checked in one run.
+The [complete index](results/main/declarations.tsv) gives the defining module and exact name for each of 827 declarations in the 330-module development. Row numbers below count data rows from one. The [reading list](results/main/current.tsv) has 755 entries. The 72 [earlier results](results/main/earlier.tsv) include auxiliary two-color and column estimates that remain available for comparison. All three lists refer to the same sources and are checked in one run.
 
 ## What the supplement proves
 
 | Article | Scope in Lean |
 | --- | --- |
-| Theorem 1, both targets | Full error range and common deadline at the two-color rate. The square-root rate and part (iii) have paper proofs. |
+| Theorem 1, both targets | Parts (i) and (ii) from the original graph hypotheses, at the square-root rate. Part (iii) relies on the technical appendix. |
 | Corollaries 1–2 | Fixed linear budgets, conversion to vertex counts, ordinary strong read-once, and the existential quota per coordinate. |
-| Corollary 3 | Individual and joint exceptional fractions at the two-color cutoff, including every allowed D. |
+| Corollary 3 | Individual and joint exceptional fractions at the square-root cutoff for every allowed D. The extension using part (iii) relies on the written proof. |
 | Theorem 2 and Corollaries 4–5 | Finite state advantage, asymptotic inversion, seeded prediction, weighted selection and the finite mutual information inequality. |
-| Theorem 3 | Finite tagged midpoint bound with the original deadline and the per-slot merger test. The proof includes coloring, the list count and the signed splice for arbitrary groups. The asymptotic comparison remains on paper. |
-| Theorem 4 | Exterior restriction, controlled deficit, light-tail entropy, averaging over the fibers, and the original product mask. Repair and the simultaneous return argument remain paper proofs. |
+| Theorem 3 | Actual conditional entropy, support and volume, unequal lengths, simultaneous list bound and original word applications. |
+| Theorem 4 | From the per-pool counts to the finite obstruction, including the repair step, simultaneous returns and the original word application. |
 | Proposition 6 and the subsequent formula | The graph, exact query count, per-support bias and exponentially accurate conditional volume, with one graph for every admissible radius. |
-| Section 10 | The sufficient condition for a common light restriction is a paper result. The addressing example following it is also a paper result. It imposes no target or error condition. |
+| Propositions 8 and 9 | The restriction and information inequalities for light fibers and the finite cost of a joint law on witnesses and perturbations. |
+| Proposition 10 | The information bound for rectangles that certify a splice, including the simultaneous graph application on the full endpoint class. |
+| Proposition 11 | The normalized intersections of the local word sets, with the pair selected separately in each slot after seeing the three shifts. |
 
-### Deadline and variable error budget
+### Proof of the square-root bound
+
+The entry point is [SquareRootDeadline](lean/SquareRootDeadline.lean), rows 513–515. Use the namespace `Branching.Program.SuperlinearTime`. The graph has an arbitrary finite state type with a source and a sink. `G.Short T x` asks for one compatible accepting walk with at most T tests. The error set counts inputs satisfying the same predicate and the opposite target. No premise bounds witness multiplicities, rules out cycles or controls later errors.
+
+* `three_return_budget` gives $R_D<\exp(2^{288} h^2)$ for $N\ge5$, $h\ge1$ and $T\le h\lfloor N/5\rfloor$.
+* `three_return_bound` quantifies one absolute threshold before N, D, T, the graph, the target, the space bound S and the nonempty covered set L. With $d=N-\log_2 |L|$ and $R_D=D/(S+d+2)$ above this threshold, $T\ge 2^{-149}N\sqrt{\ln R_D}$. The binder B stands for D. The type allows $0\le D\le N$. The zero case cannot meet the threshold.
+* `three_return_linear` gives $2^{-150}N\sqrt{\ln R_N}$ for at most $2^{(1-\eta)N}$ short errors. The threshold may depend on the positive real $\eta$. One can use $2^{-150}$ in both parts.
+* Rows 516–522 give fractions in the cube and among positives, the union estimate and a common hard set for finite families, and the every-path conclusion for exact polynomial-size graphs at the square-root cutoff.
+
+| Step | Index | Proof |
+| --- | --- | --- |
+| Ordered slots | 477 | `firstRanks` turns the selected least compatible words into finite ranks. Each slot may have a different order. |
+| Lemma 4 | 478–487 | [ThreePoolMoments](lean/ThreePoolMoments.lean) averages the extra cost of repairing the coloring. It compares resampling with the lazy walk, bounds the mass of short samples, excludes scarcity and obtains `Partition.common_return` and `Partition.square_return`. |
+| Signed average | 488–505 | The same file cancels signs, bounds coincidence and identifies the mixed difference of the actual quartic with the row expression. With $n=\lfloor N/5\rfloor$ and $1\le t\le n$, `splice_bound` bounds the eighth power of the signed average by $6e^{352t}(16t/n)^{2t}$. |
+| Inversion | 506–515 | [SquareRootDeadline](lean/SquareRootDeadline.lean) combines that inequality with the signed lower bound. The scale choices, integer rounding, existence of an endpoint class, exclusion of small N at large ratio and inversion are part of the proof. |
+
+The proof invokes the fixed disclosure time estimate of Section 8 and the matrix construction. It takes neither of these as a graph hypothesis. The simultaneous return argument can also use a separate entropy estimate. The analytic estimate (E16) of the technical appendix, in particular its many-step iteration, is outside the Lean development. Substituting that stronger estimate gives the written proof of Theorem 1(iii). No unconditional pure $2/3$ exponent is claimed.
+
+### Midpoints, low load and random witnesses
+
+For a direct reading of the hypotheses, start with [EndpointRestrictions](lean/EndpointRestrictions.lean). Rows 578–583 impose the exchange rule separately at each slot. Two starts from distinct pools, agreeing on the group label and lying over the same mixed input, must allow a compatible segment between the prescribed endpoints within that slot's capacity. No return probability, common coloring or list predictor is an input to this rule. `label_entropy`, `label_volume`, `label_certificates` and `label_sections` apply to any supplied partition satisfying it. Finite label values can be represented by words. Only equality of their codes is used. The ordinary word applications construct their own partition from the graph.
+
+| Article | Entries and module | What is quantified |
+| --- | --- | --- |
+| Theorem 3(i) | 523–532, [MidpointEntropy](lean/MidpointEntropy.lean) | `pairs_eq` counts all incoming strings, even strings of probability zero under the chosen law. `midpoint_entropy` uses the midpoint under that law. `endpoint_posterior` chooses a large endpoint class before the subset, coloring, labels and the three conditional laws. |
+| Theorem 3(ii) | 533–544, [MidpointEntropy](lean/MidpointEntropy.lean) | `endpoint_tradeoff` permits arbitrary supports. For a positive integer h at least 128 times the normalized mean load and normalized second moment at most $e^{-12h}$, it gives $D<(2+2\ln(V/|\Omega|))e^{432h}$, with V the sum of list volumes. `words_necessary` applies this to the original words. |
+| Theorem 4 | 545–562, [LightCoordinates](lean/LightCoordinates.lean) | Weighted variance, repair, certification and splicing give `endpoint_guards`. Set $z=2^{228}(1+l)$. If at most $1/32$ of the pairs in each pool miss the certificate bound and $Q\le e^{-z}$, then $D<e^z b_0(1+\Delta+r)$. `hard_to_recognize` gives the finite obstruction for one word per slot. |
+| Proposition 8 | 563–577, [LightFibres](lean/LightFibres.lean) | `endpoint_fibres` fixes the pool and at least an eighth of the starts before the restriction, exterior bits, new ordered labels and lightness parameters. The new labels must determine the old ones on the section. `joint_restriction` also handles every joint choice of coordinates with the uniform start and charges $11(I+1)$ bits in addition to the deficit. |
+| Theorem 3(iii) | 584–605, [TensorContraction](lean/TensorContraction.lean) and [UnequalReturns](lean/UnequalReturns.lean) | The contraction controls three square-summable arrays. The scalar case uses half-lengths $t,2t,4t$. The proof retains each coincidence term before the next squaring. `isolated_pool` selects one direction and one set of starts. |
+| List prediction | 606–616, [MidpointLists](lean/MidpointLists.lean) | `word_predictions` works for every partition meeting the size bound. `graph_predictions` obtains one. The pool, coloring and starts precede all predictors. The budget is the mean over all cube points. The success probability uses the actual midpoint law. |
+| Proposition 9 | 617–644, [RandomWitnesses](lean/RandomWitnesses.lean) | `mixed_cost` allows a joint law on a triple of records and all three strings. Every positive-mass atom must give legal segments with the specified visibility. `record_entropy` and `graph_records` specialize to independent draws from the untested sites after the record is chosen. |
+| Joint prediction | 645–664, [RandomWitnesses](lean/RandomWitnesses.lean) and [RecordPrediction](lean/RecordPrediction.lean) | `record_selection` chooses the coloring and the starts. `Forecast.rarity` uses any lawful joint law. `forecast_bounds` and `graph_forecasts` give both the likelihood and list estimates for draws from unused sites, together with the entropy estimate. |
+| Appendix A.8 | 665–699, [TensorContraction](lean/TensorContraction.lean) and [UnequalReturns](lean/UnequalReturns.lean) | `overlap_bound` keeps a label equality in the first coincidence. The translation commutes with the walk. The square of the signed mean pays the first coincidence times the return probability for this label, plus the contributions from different displacements. |
+| Second coloring | 700–719, [MidpointLists](lean/MidpointLists.lean) | `graph_refined_predictions` and `refined_predictions` use two independent colors per slot. On the second choice all old visible slots share a color. The new pool and set of starts work for every list. |
+| Theorems 3 and 4 | 720–730, [EndpointComplexity](lean/EndpointComplexity.lean) | `few_deadline` counts distinct matching words within slot capacities, and `prediction_rates` combines both list bounds, the joint prediction bound, the word volume lower bound and the low-load obstruction. |
+| Proposition 10 | 731–778, [SpliceInformation](lean/SpliceInformation.lean) | `internal_bound` allows dependent names and strings and charges the exact sampling divergence. `same_exterior`, `exchanged` and `chosen_cover` connect mixed labels to the rectangles. `graph_costs` uses the whole endpoint class and uniform draws to bound the sum and one of the six costs. |
+| Proposition 11 | 779–827, [SlotRectangles](lean/SlotRectangles.lean) | `class_tail` permits arbitrary nonnegative weights with squared norm at most one on each observation. `class_separation` and `graph_separation` restrict the draws to unused sites and compare distinct words. In the assigned pair the original word always belongs to the intersection. |
+
+For the first list estimate and the random record bounds, let $h\ge1$ be integral, $128T\le hn$, $p\ge e^{16h}$, $j\ge8$ and $pe^j\le R_D$. The proofs use $t=\lceil p(S+d+2)\rceil$ and obtain a positive m with $a=\ln(n/m)\le5h$. For the list statement there is a common set of at least a sixteenth of the endpoint class and $s\in\{t,2t,4t\}$ with conditional entropy at least $J=s(j/7-33-2a)$ nats. For list budget L the squared success is at most $Le^{-J}$. The predicate `fixedView` additionally gives a law-dependent inequality on every nonempty further subset. For the random record statement at least a quarter of the class remains. After crediting all the conditional record entropy, the remaining cost is at least $t(j-201-14a)$ nats. The same coloring and starting set work for every record law and predictor. Write $\pi_X(R)$ for the conditional probability of the sampled record and $J_*=t(j-201-14a)$. For real $u$ the chance that all three lists contain the correct pairs and that the product of their lengths times $\pi_X(R)^2$ is at most $e^{2u}$ is at most $e^{u-J_*}$. The list lengths here are evaluated on the actual perturbations.
+
+For the second coloring, use $1024T\le hn$ and $20pe^j\le R_D$. Then $\ln(n/m)\le5h$, at least a thirty-second of the class remains and $s$ is one of $4t,8t,10t,20t,40t$. The exponent in nats is $s(5(j-215)/34-3-2\ln(n/m))$. Both the entropy bound and the squared list bound hold with that exponent. The set of starts is chosen before any subsequent restriction or choice of a predictor.
+
+In the common choice of slots, put $K\ge1$ integral with $T\le KN$, $a=2^{240}K$ and $G=\ln R_D\ge4a$. Let $p=\lceil e^{2a}\rceil$ and $b_0=\lfloor R_D e^{-4a}\rfloor$. On every endpoint class of size at least $|L|/V^p$ the three estimates have rates at least $G/7-4a$, $5G/34-4a$ and $G-4a$, respectively. Here $L$ is the covered set and $V$ is the vertex count. We may choose the coloring, pool and starting set separately in each estimate. The class also has the matching charge lower bound and, in at least one pool, more than a $1/64$ fraction of pairs with load at most $1024K$ and no certificate of size $b_0$.
+
+For $p=\lfloor\sqrt{R_D}\rfloor$, `volume_deadline` gives $T\ge Nu/(2\cdot10^7)$ under $2\cdot10^7\le u\le G/2$ and the cap $A_0\ln2\le De^{-u}$ for every such class. Taking $u=G/4$ and bounding the charge by the sum of the slot bounds gives `few_deadline`. Its hypothesis is at most $\exp((S+d+2)R_D^{1/4})$ distinct matching test words within the capacity between each pair on each input. These explicit constants only specify one choice of finite witnesses.
+
+The article takes the asymptotic limits in these finite structural inequalities and gives the examples distinguishing local multiplicity from uniqueness and low load from cheap certification. These examples and the addressing construction are outside the kernel check.
+
+### Earlier two-color argument for the full error range
 
 In [WitnessCovers](lean/WitnessCovers.lean), `Branching.Program.SuperlinearTime.full_budget` quantifies one absolute real threshold before the input length, integer error exponent B, integer deadline T, finite state type, graph, target, real space allowance and set L. B is the paper's D. The assumptions are B ≤ N, at most 2^S vertices, at most 2^(N−B) distinct short negatives, nonempty L consisting of short positives, and a ratio above the threshold. With d = N − log₂ |L|, the conclusion is
 
@@ -25,7 +75,7 @@ The harmless B = 0 case cannot meet the large-ratio premise. The source vertex f
 
 The proof first applies `deadline_alternative`. The only additional branch is a regular rectangle whose expected signed mass exceeds a cutoff. In `Columns.active`, the three rational numerators leave at least 64j usable rows among 2048j candidates. `row_average` cancels by individual flips, expands the simultaneous zero tests over row masks and uses `column_mean` to remove masks failing a sampled column. The residual Boolean factor may vary with the sample and all coordinates outside the designated bits. `ordered_sum` counts each unordered sample once. `separated` applies the simple-pole bound to the difference of two masks. The resulting input to `ColumnSampling.kernel_bound` gives `sample_bound`, hence `no_excess`. The kernel check for `full_budget` requires the actual graph reduction, sampling, character sum and mask argument. The fixed-η case does not require the small-sample branch.
 
-### Three returns
+### Ingredients in the common return proof
 
 All the following names are in [WitnessCovers](lean/WitnessCovers.lean). Names beginning with `Graph` are in `Branching.Program.Witness.Graph`. The walk, coloring and moment arguments are in `Branching.ThreeReturns`.
 
@@ -47,7 +97,7 @@ For the matrix step, `rowTrace` evaluates the parity on a vector in the actual c
 
 ### From timed walks to the entropy comparison
 
-The last 32 entries in the index extend the fixed-time argument. Row numbers refer to the complete main index.
+Rows 399–430 extend the fixed-time argument. Row numbers refer to the complete main index.
 
 | Rows | Results and hypotheses |
 | --- | --- |
@@ -58,11 +108,11 @@ The last 32 entries in the index extend the fixed-time argument. Row numbers ref
 | 425 | `subcritical_exponent` is an arithmetic implication from a bound on the scale. It does not derive the scale from a program. |
 | 426–430 | `selected_subset` through `bad_disclosure` instantiate the charges for actual visible words of the partition. A scarce choice forces a strict upper bound on the adjusted entropy summed over injections into the given pool. |
 
-**Open formal steps.** It remains to average over the random coloring and compatible pool masks, bound the mean extra literal charge and exclude the scarce alternative. A complete graph proof also needs the identification of the splice sign with the quartic third difference and the final numerical comparison. The ordered-certificate estimate (E16) in the technical appendix and Proposition 8 have paper proofs only. No declaration in this library derives the larger rates of Theorem 1 from the graph.
+Rows 477–515 above combine the return estimate with the graph, the signed splice and the quartic. The separate entropy estimate (E16) of the technical appendix is a paper proof.
 
-### Tagged midpoints, local certificates and the scope of the inequalities
+### Finite counting and restriction lemmas
 
-Rows 431–476 belong to [WitnessCovers](lean/WitnessCovers.lean). The first 430 rows retain their type fingerprints. A location in the index names a mathematical argument, and may refer to only one of its steps.
+Rows 431–476 belong to [WitnessCovers](lean/WitnessCovers.lean). A location in the index names a mathematical argument, and may refer to only one of its steps.
 
 | Data rows | Meaning |
 | --- | --- |
@@ -87,7 +137,7 @@ For a fixed coloring, either the signed count reaches the stated lower bound or 
 
 $$4\cdot 3^h m \le n,\quad 64(nT+h\,9^h MT)\le hn^2,\quad 16Vr<|\Omega|m^{2t}.$$
 
-The conclusion is a signed sum at least $|\Omega|r^3/4-E n^{6t}$, where $E$ counts distinct timely errors. The costs above are computed from the chosen slot class, under the same graph hypotheses as in the paper. There is no input specifying a favorable coloring or fixing the slots of the timely walks. A single partition works for all pool embeddings of the given index type. For arbitrary nonempty groups, `endpoint_groups` pulls a code and a color back to each constituent slot. The group map is onto, so equality on the visible slots is equivalent to equality on the visible groups. The support costs and tuple counts therefore use one entry per group. Its local hypothesis tests the mixed assignment separately at each slot, for the selected perturbations and all group colorings. Both the grouped and ungrouped statements use an integer threshold $r$ on the number of successful strings. The asymptotic elimination of these parameters and the quartic upper bound for the signed average remain paper arguments.
+The conclusion is a signed sum at least $|\Omega|r^3/4-E n^{6t}$, where $E$ counts distinct timely errors. The costs above are computed from the chosen slot class, under the same graph hypotheses as in the paper. There is no input specifying a favorable coloring or fixing the slots of the timely walks. A single partition works for all pool embeddings of the given index type. For arbitrary nonempty groups, `endpoint_groups` pulls a code and a color back to each constituent slot. The group map is onto, so equality on the visible slots is equivalent to equality on the visible groups. The support costs and tuple counts therefore use one entry per group. Its local hypothesis tests the mixed assignment separately at each slot, for the selected perturbations and all group colorings. Both the grouped and ungrouped statements use an integer threshold $r$ on the number of successful strings. Rows 523–544 use conditional entropy in place of an integer threshold.
 
 **Two widths in the appendix.** `Branching.OrderedCosts.width` uses $r,b,J,L>0$, $M\ge0$, $J\le Cr^2$, $rbL,r uL\le 1$ and $J\le uM$. It proves $k^6 L^4\le C^2\max\{k^2/(bJ),M\}^4$. Here $u$ is the appendix parameter $\lambda$. The result explains one limitation of the current proof. It leaves open the entropy cost for other choices of experiment.
 
@@ -101,7 +151,7 @@ $$
 
 Here $V$ is the pool of coordinates. The proof lifts each cell by restoring all fixed bits. Averaging over the adaptive fibers removes those extra observations. Sampling with a uniform color and then thinning gives the product law even for a test that depends on the order of the surviving coordinates. The pointwise transfer uses that the entropy test itself is invariant under a permutation of coordinates. No disclosure of the first mask or of a chosen fiber appears in the conclusion.
 
-The article uses binomial truncation, repairs a random disclosure and applies three-way cancellation. This assembly, the general grouped lightness result, the parity example and the final asymptotic lower bounds still rely on paper proofs. The two new results are necessary conditions on fast graphs. The general pure exponent $2/3$ remains open.
+The light-coordinate argument uses these components in rows 545–562. The general light-fiber obstruction in rows 563–583 allows the certificates and the exterior restriction to be chosen after the pool and the large subset of starts.
 
 ### Exact early fraction
 
@@ -117,7 +167,7 @@ For n = ⌊N/5⌋, q = 2^degree(N), and (4096r)² ≤ q, the formal absolute err
 
 Theorem 1 is the same-deadline statement. Part (i) fixes η > 0 before choosing the threshold. Part (ii) chooses one absolute threshold before the graph, the target, the integer error exponent and the cutoff. Part (iii) fixes a positive exponent loss in the logarithmic factor. The bound uses only negatives accepted by T. Theorem 2 gives a finite prediction bound for total states. The prediction problem has its own proof, separate from the entropy argument for witnesses.
 
-The comparison in Sections 1.1 and 1.3 uses a separate function from [Xiao and Huang](https://arxiv.org/abs/2612.38952v1). The implication for Jukna’s length-N problem, the deduction for some (1+c)N, and the odd-parity branch with its exact completion are arguments on paper. The count of zero inputs and the zero-query advantage use their equation (4). No Lean declaration in this distribution asserts these claims about their function. The [SCPmath working paper](https://github.com/Science-Frontier-Organization/scpmath/blob/6f9c2f05a169ba9f690c067a4e722e284b3762e065a05646794332e94a127595/phase6/source/BOOLEAN_ONCE_PAPER.md) and its allowance for distinct rereads enter the comparison only. Neither main proof assumes a result from these sources.
+The [Pothula development](https://github.com/abhinavrdy4/semantic-readonce-nbp-lower-bound/blob/e3fa65990f98b188499cf9ff82b5f898f859a976/Semantic.lean) concerns a different function. Its counts enter Appendix A.6, where the paper deduces a prefix restriction bound for timely errors. The supplement neither imports that proof nor checks this comparison. The comparison in Sections 1.1 and 1.3 uses a separate function from [Xiao and Huang](https://arxiv.org/abs/2612.38952v2). The implication for Jukna’s length-N problem, the deduction for some (1+c)N, and the odd-parity branch with its exact completion are arguments on paper. The count of zero inputs and the zero-query advantage use their equation (4). No Lean declaration in this distribution asserts these claims about their function. The [SCPmath working paper](https://github.com/Science-Frontier-Organization/scpmath/blob/6f9c2f05a169ba9f690c067a4e722e284b3762e065a05646794332e94a127595/phase6/source/BOOLEAN_ONCE_PAPER.md) and its allowance for distinct rereads enter the comparison only. Neither main proof assumes a result from these sources.
 
 ### Precision in the literature comparison
 
@@ -126,7 +176,7 @@ The comparison in Sections 1.1 and 1.3 uses a separate function from [Xiao and H
 | Result | Starting assumptions | Conclusion | External input |
 | --- | --- | --- | --- |
 | §1.3, `Precision.exponent` | Fixed 0 < α < 1/9, positive coefficient γ, v = log₂(n/s), k = ⌈αv⌉ | γn 2^(−9k)/k⁷⁴ > s eventually. Taking any smaller positive coefficient gives divergence after division by s. | None |
-| §1.3, `Precision.timeBound` | βN ≤ n, W ≥ 1, W ≤ s ≤ 2W, log₂(1/δ) ≤ W, r = log₂(N/W) tends to infinity | For each a < αβ, time exceeds aNr eventually for advantage δ. In the paper W = S + log₂(2/δ) and s = ⌈W⌉. Each coefficient below β/9 is obtained by a fixed choice of α. | The implication from T ≤ αnv to the correlation estimate of [Kernel R, Theorem 10](https://doi.org/10.5281/zenodo.25227544) |
+| Appendix A.5, `Precision.timeBound` | βN ≤ n, W ≥ 1, W ≤ s ≤ 2W, log₂(1/δ) ≤ W, r = log₂(N/W) tends to infinity | For each a < αβ, time exceeds aNr eventually for advantage δ. In the paper W = S + log₂(2/δ) and s = ⌈W⌉. Each coefficient below β/9 is obtained by a fixed choice of α. | The implication from T ≤ αnv to the correlation estimate of [Kernel R, Theorem 10](https://doi.org/10.5281/zenodo.25227544) |
 | Theorem 2 and Corollary 4 | The common explicit quartic, at most 2^S total states per seed and the stated readout advantage | Finite bias bound and coefficient 3/50 for the precision-dependent limit | None from Kernel R |
 
 The width comparison, the full-input degree calculation for the other family and the priority discussion are paper arguments. Neither the other preprint's construction nor its Lean library is imported.
@@ -182,7 +232,7 @@ Entries 240–242 in [ComplementaryLabels](lean/ComplementaryLabels.lean) count 
 | Lemma 1 | `binary_rank`, `factor` | Arbitrary nonzero row multipliers before taking the trace. The ranks are over the binary field. |
 | Lemma 2 | `four_corners`, `binary_rank`, `one_record` and its callees | In the free-column step one needs both the mixed difference and the count of nonzero rows. The analytic four-input inequality alone does not supply this conclusion. |
 | Lemma 3 | `exact_degree`, `quartic_degree`, `fiber_density` | The ambient length includes padding. Both signs are addressed. |
-| Lemma 4 | See the three-return table | Components only. The older two-color masks are indexed under earlier results. |
+| Lemma 4 | Rows 478–487 and the common return proof above | The fixed-time case includes all charges, averaging and the signed application. The technical appendix supplies a stronger entropy estimate on paper. |
 | Lemma 5 | `certificate_cost`, `uniform_cost` | Restrict to positive mass and remove fixed coordinates before invoking the positive-marginal form. This does not assume all marginals in the input law are positive. |
 | Lemma 6 | `Ladder.excess`, `one_report`, `Protection.limit` | Both reports at level zero are counted. The deterministic cases use the zero cost of a frozen bit. |
 | Lemma 7 | `Protection.step`, `support`, `Window.tail_bound`, `Window.doubling` | One report law throughout a doubling, with the density reoptimized at each grid point. |
@@ -194,6 +244,10 @@ Entries 240–242 in [ComplementaryLabels](lean/ComplementaryLabels.lean) count 
 | Proposition 5 | [PrefixErrorRates](lean/PrefixErrorRates.lean), [ErrorThreshold](lean/ErrorThreshold.lean) | Row 110 treats the full sequence. Row 199 gives both directions of the threshold for each K ≥ 1 and each target. A positive liminf is expressed by the existence of a positive eventual lower bound. The Lean hypothesis permits 0 < ε ≤ 1 eventually. |
 | Proposition 6 | [UnitVectorThreshold](lean/UnitVectorThreshold.lean) | Entries 228–239. A single deterministic DAG per target works at every radius. The older bound from nine rows is separately available in [NineRowCutoff](lean/NineRowCutoff.lean). |
 | Proposition 7 | [SubcubeEntropy](lean/SubcubeEntropy.lean) and [ComplementaryLabels](lean/ComplementaryLabels.lean) | Row 204 uses an average budget, independent retention and closure under active flips. Rows 205–209 compute the realized load, both entropies, positivity and both gaps for the opposing labels. Row 210 proves the necessary local coefficient with a one-sided little-o condition. |
+| Proposition 8 | `label_sections`, `joint_restriction` | The selected coordinates may depend on the true start. Information is measured in bits. |
+| Proposition 9 | `mixed_cost`, `record_entropy`, `graph_records` | The records can be dependent. All conditional entropies in this statement are in nats. |
+| Proposition 10 | `internal_bound`, `class_bound`, `graph_costs` | Each name has its own conditional law given the input and the three strings. Their joint law is immaterial. The two projections may come from different positive-mass atoms. The condition on every cross combination uses the original deadline. |
+| Proposition 11 | `tensor_contract`, `slot_bound`, `class_tail`, `graph_separation` | A positive common entry must certify the slot on every compatible input. Words may vary inside a rectangle. The event is existential over all assignments. `key_eq` counts each distinct word once, and `common_word` uses the original coloring. |
 
 The product inequality in Appendix A.3 uses `holder` and per-coordinate multiplicities. The register, tape and direct-evaluation witnesses include `instruction`, `localTransition`, `exact_time`, `polynomial_time`, `direct_eq` and `quadratic`. The quadratic count charges field operations. The bit-time statement has a polynomial upper bound.
 
@@ -267,4 +321,4 @@ The [finite regression](results/bjs/finite_cases.json) checks all 3,035 field ve
 
 ## Reading the replay
 
-The [main report](evidence/kernel-main.log) covers the 316 modules imported by [WitnessCovers](lean/WitnessCovers.lean). Its 81 dependency checks follow the proof bodies, including elimination of the exceptional column average, the full deterministic volume formula, the lazy return and trace-matrix estimates, the finite selector inequality, and the signed bound for original and grouped lists, and the lift from light restrictions to the original mask. See the separate [companion report](evidence/kernel-bjs.log) and [combined report](evidence/kernel-all.log) for the 25 additional dependencies and the twelve graph applications. The two libraries share 13 modules. Thus the combined run reads 383 library files and one application object. The [combined index counts](evidence/summary.json) exclude those twelve applications.
+The [main report](evidence/kernel-main.log) covers the 330 modules in the import closure of [SlotRectangles](lean/SlotRectangles.lean). Its 138 dependency checks follow the proof bodies. They include the full graph bound, signed moment, fixed-time entropy, actual midpoint laws, certification, simultaneous restrictions, unequal lengths, joint witness cost, simultaneous list prediction and the information cost of certifying a splice and agreement of the local witness sets. The [companion report](evidence/kernel-bjs.log) and [combined report](evidence/kernel-all.log) include 25 additional dependencies and twelve graph applications. The two libraries share 13 modules. The combined run reads 397 library objects and one application object. The [combined index counts](evidence/summary.json) exclude the twelve applications.
