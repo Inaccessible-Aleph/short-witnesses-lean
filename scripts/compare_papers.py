@@ -88,11 +88,11 @@ def compare(file, original, revised):
     check(sha(original) == ORIGINALS[file], 'Incorrect baseline for ' + file)
     main = file == 'main.tex'
     allowed = {'multiplicity', 'lightsection', 'locality'} if main else set()
-    additions = {'randomlaw', 'internal', 'agreement'} if main else set()
+    additions = {'randomlaw', 'internal', 'agreement', 'dispersion', 'disclosure', 'collective'} if main else set()
     deleted = set()
     a, b = statements(original), statements(revised)
     check(a.keys()-b.keys() == deleted and b.keys()-a.keys() == additions, 'Statement labels')
-    check(len(b) == (28 if main else 7), 'Statement count')
+    check(len(b) == (31 if main else 7), 'Statement count')
     check({k for k in a.keys() & b.keys() if a[k][2] != b[k][2]} == allowed,
           'Unexpected statement edit')
     if main:
@@ -111,9 +111,9 @@ def compare(file, original, revised):
         records.append(dict(label=k, before=before, after=[env,n,at],
                             body_unchanged=k in a and a[k][2] == text, sha256=sha(text)))
     old, new = proofs(original), proofs(revised)
-    check(len(old) == (23 if main else 7) and len(new) == (26 if main else 7), 'Proof count')
-    pairs = list(range(1, 24)) + [None, None, None] if main else list(range(1, 8))
-    changed = {6, 18, 22, 24, 25, 26} if main else set()
+    check(len(old) == (23 if main else 7) and len(new) == (29 if main else 7), 'Proof count')
+    pairs = list(range(1, 24)) + [None] * 6 if main else list(range(1, 8))
+    changed = {6, 18, 22, 24, 25, 26, 27, 28, 29} if main else set()
     proof_data = []
     for i, (body, at) in enumerate(new, 1):
         j = pairs[i-1]
@@ -133,7 +133,9 @@ def compare(file, original, revised):
         (r'\label{simultaneous}', r'\label{polebias}', r'\label{scales}', r'\label{profile}',
          r'\label{selectorbits}', r'\label{light}', r'\label{cutcost}', r'\label{exactball}',
          r'\label{rowmoment}', r'\label{multiplicity}', r'\label{listcost}', r'\label{guardbound}',
+         r'\label{manywords}', r'\label{publicmean}', r'\label{hintcost}', r'\label{directcharge}',
          r'\label{listhit}', r'\label{fibreroom}', r'\label{fibreinfo}',
+         r'\label{rowposterior}', r'\label{rowcoverage}', r'\label{rowtest}', r'\label{oneway}', r'\label{jointlists}',
          r'\label{slotprob}', r'\label{boxbound}', r'\label{relativeprice}', r'\label{randomprice}', r'\label{earliererrors}', r'\label{route}', r'A_T\ge\delta>0', r'\label{precisiontransfer}', r'\label{near}', r'\label{lightsection}',
          r'\label{gridlemma}', r'\label{splicelow}', r'\label{cover}', r'\label{edgesurvival}',
          r'\label{neighbor}', r'\label{supportgap}', r'\label{reportedStep}', 'scripts/verify.py main --fetch')
@@ -195,7 +197,7 @@ def cli():
     if args.json:
         print(json.dumps(dict(base=BASE, documents=docs, appendix=ta), indent=2))
     else:
-        print('PASS comparison of 35 statements, 33 proof environments and both bibliographies')
+        print('PASS comparison of 37 statements, 35 proof environments and both bibliographies')
         if args.anonymous:
             print('PASS anonymous manuscript')
 

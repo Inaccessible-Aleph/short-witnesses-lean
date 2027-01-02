@@ -754,3 +754,317 @@ Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots
 Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.separation
 Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.class_separation
 Proposition 11	SlotRectangles	Branching.Program.SuperlinearTime.Rectangles.Slots.graph_separation
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fair
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.literalWeight
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.literal_weight_pos
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.literal_weight_lt
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.uniform_volume
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.uniform_charge
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.sites
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.bundle
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.bundle_eq
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.sites_eq
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.width
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.width_eq
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.bundle_mass
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.sites_bound
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.restore
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.restore_certified
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.restore_score
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.partialScore
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.restore_event
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.conditional_union
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.conditional_le
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.cell_probability
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.cell_estimate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.weightedEvent
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.specified_omissions
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.omissions
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.omission_bound
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.agreementEvent
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.agreement_event
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.smallOverlap
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.retained_product
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.small_overlap_sites
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.agreementBounds
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.class_intersections
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.graph_intersections
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.language
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.in_language
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.passage
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.otherPools
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.displaced
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.changed_site
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.unique_shift
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.visited
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.displaced_card
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.exterior
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.exterior_eq
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.complete
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.complete_mono
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.acceptedFiber
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fiberTest
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fiber_sound
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fiber_score
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.replaceByFiber
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fiber_certified
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fills
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.filled_score
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.filled_product
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.aggregate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.value_nonneg
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.aggregate_nonneg
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.aggregate_bound
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fillMass
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fiberEvent
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fill_product
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.mask_bound
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.weightedAgreement
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.mask_estimate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.conditionalAgreement
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.conditional_agreement_eq
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.selected
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.coinWeight
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.coin_weight_nonneg
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.coin_weight_sum
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.select_avoid
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.certifies
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.gives_fibers
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_price
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.uniform_price
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.visibleSites
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.visible_subset
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.visible_certificate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.mask_price
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.cheapCertificate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_event
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.confined
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.confined_event
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.localized
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.localized_certificate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.localized_event
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.few_slots
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_bound
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.dispersion_bound
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_rate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.dispersion_rate
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.fiberBounds
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.class_fibers
+Proposition 12	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.graph_fibers
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.short_lists
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.numerous
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.covered_by_lists
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.crowded
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.one_observation
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.size_at_shift
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.observation_count
+Theorem 5	WitnessIntersections	Branching.Program.SuperlinearTime.Rectangles.Slots.observation_volume
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.Rows
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.select
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.mean_product
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.mean_selected
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.distinct_entries
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.empirical_square
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.list_square
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.move_product
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.list_moment
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.allowance
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.list_collision
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.list_row_bound
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.list_corners
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.pair_estimate
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.empirical_tensor
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.Table
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.Picks
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.Tables
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.Choices
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.draws
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.collision
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.signed
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.translated
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.prefix_tables
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.mean_contraction
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.list_scale
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.listed_assignment
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.outside
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.outside_size
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.fixedRow
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.fixed_row_count
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.outside_power
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.prescribed
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.prescribed_count
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.prescribed_draw
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.prescribed_avoids
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.proposedSites
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.mask
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.masked
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.avoids
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.compatible
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.compatible_count
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.compatible_draws
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.compatible_mask
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.table_transfer
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.aggregate_estimate
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.reducibleSlots
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.fiber_transfer
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.fixed_omissions
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.redirect
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.fold_alphabet
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.Flags
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.avoid_sites
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.compressible
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.on_observations
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.even_repeats
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.omission_estimate
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.rounding
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.listed_price
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.exposure_rate
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.few_visible
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.sparse
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.sparse_rate
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.widespread
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.class_spread
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.manyWords
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.many_inputs
+Theorem 5	RandomAddressLists	Branching.Program.SuperlinearTime.PublicLists.graph_spread
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.disclosed
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.sufficient
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.localInfo
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.representative
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.representative_unique
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.reported
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.report_unit
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.report_at
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.report_origin
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.report_nn
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.triple
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.triple_sum
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.reportTest
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.test_sound
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.actual_score
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.hints_transfer
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.observed_mass
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.reported_mass
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.conditional_entropy
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.fromFree
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.free_entropy
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.actual_tail
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.concatenate
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.permitsMixing
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.mixed_sufficient
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.wordTriple
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.triple_word
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.words_mix
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.unused_avoids
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.revealed
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.opposite_fit
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.mutual_report
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.affordableSet
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.words_local
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.certified_rate
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.predicted
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.resilient
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.after_disclosure
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.spreadInformation
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.class_information
+Theorem 5	ConditionalDisclosure	Branching.Program.SuperlinearTime.PublicLists.graph_information
+§A.13	SampledRows	Branching.ThreeReturns.vector_rectangle
+§A.13	SampledRows	Branching.ThreeReturns.product_draws
+§A.13	SampledRows	Branching.ThreeReturns.filter_rows
+§A.13	SampledRows	Branching.ThreeReturns.sampled_rows
+§A.13	SampledRows	Branching.ThreeReturns.slide
+§A.13	SampledRows	Branching.ThreeReturns.slide_inv
+§A.13	SampledRows	Branching.ThreeReturns.slide_mean
+§A.13	SampledRows	Branching.ThreeReturns.boxProduct
+§A.13	SampledRows	Branching.ThreeReturns.boxProduct_flip
+§A.13	SampledRows	Branching.ThreeReturns.boxProduct_mul
+§A.13	SampledRows	Branching.ThreeReturns.avg_two
+§A.13	SampledRows	Branching.ThreeReturns.avg_four
+§A.13	SampledRows	Branching.ThreeReturns.two_messages
+§A.13	SampledRows	Branching.ThreeReturns.sampled_test
+§A.13	SampledRows	Branching.Program.Family.Pools.sampled_product
+§A.13	SampledRows	Branching.Program.Family.Pools.sampled_cancellation
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.fourth_cost
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.Draw
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.agreementWeight
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.joint
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.tested_mean
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.sparse
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.probe
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.probe_flip
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.probe_mean
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.sparse_bound
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.concatenate
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.passes
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.together
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.testedRows
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.test_rows
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.split_value
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.fits_pair
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.valid
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.message
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.message_energy
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.share
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.share_identity
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.easy
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.prediction
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.names
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.words
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.live
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.menu
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.menu_bound
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.weight
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.menu_energy
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.share_lower
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.smallMenu
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.prevalence
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.fixed_menu
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.adaptive_menu
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.avoids
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.prevalence_swap
+§A.13	PartialWitnesses	Branching.Program.SuperlinearTime.TwoShifts.one_sided
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.select_buckets
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.incident
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.incidence_bound
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.light_half
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.FreePools
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.free_pools
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.omitted_budget
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.allowed
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.survives_omissions
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.omitted_rows
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.rich
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.shortCertificate
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.combine
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.after_rich
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.stays
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.free_probability
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.retained
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.retained_lower
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.rare
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.pair_scale
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.row_tail
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.destination
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.many
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.row_sites
+Theorem 6(ii)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.collective
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.posterior
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.uncertainty
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.observed_pos
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.posterior_energy
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.entropy_of_posterior
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.TrialPoint
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.view
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.trials
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.trial_sum
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.trial_mass
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.observation
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.decodes
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.confidence
+§A.13	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.label_mass
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.midpoint_entropy
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.actual
+Theorem 6(i)	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.actual_instance
+Theorem 6	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.jointPrediction
+Theorem 6	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.class_multiplicity
+Theorem 6	CollectiveMultiplicity	Branching.Program.SuperlinearTime.TwoShifts.graph_multiplicity

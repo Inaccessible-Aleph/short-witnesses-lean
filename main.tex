@@ -229,12 +229,21 @@ words. For a suitable coloring and some direction, even a
 predictor that sees the entire midpoint needs a list of
 \(\exp((5/34-o(1))sG)\) tuples on average for constant success
 (Appendix~\ref{savedlabel}).
-Theorem~\ref{multiplicity} fixes a set of starting points before
-the predictor is chosen. For this graph, even on dividing time
-into \(\fl{\sqrt{R_D}}\) slots, some input and pair of vertices
-admit more than \(\exp((S+d+2)R_D^{1/4})\) distinct matching
-words within one slot. Uniqueness of a complete walk does
-not control this number.
+Theorem~\ref{multiplicity} fixes the possible starts before
+the predictor is chosen. A finer partition shows why it can
+be hard to predict the words. Let \(K=\max\{1,\ce{T/N}\}\).
+With \(p=R_D^{1-o(1)}\) slots, reveal the visible words in any
+\(p e^{-O(K)}\) slots up to the cutoff in Theorem~\ref{disclosure}.
+The three observers together still face at least
+\(D e^{-O(K)}\) nats of conditional entropy about the other words.
+Moreover \(2^{N-o(D)}\) inputs each admit at least
+\(\exp(\Omega(K(S+d+2)))\) local choices in
+\(R_D^{1-o(1)}\) slots simultaneously. Uniqueness of a complete
+walk does not control this number.
+In the range \(K\ln(2K)=o(G)\) a second experiment forces
+many alternatives in slots whose combined reachability requires
+a linear number of distinct row positions
+(Theorem~\ref{collective}).
 Even for randomized choice of the walk one can charge the
 uncertainty about the words after subtracting the entropy of the
 choice itself (Appendix~\ref{randomwords}).
@@ -243,8 +252,8 @@ Theorem~\ref{locality} concerns a different kind of information.
 With the prediction slots and \emph{every} order of the words, some
 pool contains a constant fraction of input--site pairs where
 only \(O(K)\) slots read the site, yet certifying this on the
-endpoint class needs \(R_D e^{-O(K)}\) bits. Here
-\(K=\max\{1,\ce{T/N}\}\). A certificate may inspect the site itself.
+endpoint class needs \(R_D e^{-O(K)}\) bits. A certificate may
+inspect the site itself.
 
 The threshold in part~(ii) is uniform in \(D\). For example,
 \(D=\fl{N^\theta}\) and \(S+d=O(\log N)\) give
@@ -1586,10 +1595,17 @@ walk at every point of a rectangle. Even with this freedom,
 the names of the rectangles must reveal \(t(G-O(K))\) nats
 about the hidden strings. Here we can use the entire endpoint
 class, any coloring and uniform draws from the full pools.
-Proposition~\ref{agreement} goes back to the sets of fitting words.
-Even when two neighbors always share a word in each slot, their
-intersection must sometimes be tiny relative to the two sets,
-whichever pair we choose.
+Propositions~\ref{agreement} and~\ref{dispersion} locate the
+difficulty in the sets of fitting words. In each slot two
+neighbors always share a word. With high probability the slots
+where even the best pair has exponentially small normalized
+intersection together test more than
+\(t\exp((G-O(K))/28)\) distinct positions. In a finer partition,
+Theorem~\ref{disclosure} obtains a lower bound of
+\(n e^{-O(K)}\) sites, even for \(D=o(N)\).
+The key is to reveal a short random list of candidates for
+every hidden address. This also bounds how much an observer
+can gain from learning the words in a small fraction of the slots.
 
 \pp{How many slots are permitted}
 For one group per slot write \(a_j(z)\) for the number of distinct
@@ -2880,8 +2896,17 @@ finite bounds in~\eqref{relativeprice} and~\eqref{recordtail},
 including the list consequence. The set and coloring precede
 both the law and the observers. The supplement also proves
 \eqref{boxbound} and its specialization to the full endpoint
-class. Proposition~\ref{agreement} is checked for the actual sets
-of words and the general weighted estimate for the full pools.
+class. For Propositions~\ref{agreement} and~\ref{dispersion}
+it proves the intersection bound for the actual sets of words,
+the estimate for arbitrary mask laws, the bounds on common certificates
+and distinct tested positions, and the ordered estimate~\eqref{directcharge}.
+For Theorem~\ref{disclosure} it proves the public-list contraction,
+the conditional entropy and posterior bounds in~\eqref{hintcost},
+the certificate estimate including repeated visits,
+and the simultaneous count~\eqref{manywords}.
+For Theorem~\ref{collective} it proves the two-message estimate,
+the conditioning bound and~\eqref{rowposterior}--\eqref{rowcoverage},
+including the choice of the omitted slots after the shifts.
 For Theorem~\ref{locality} it proves~\eqref{guardbound} in exponential
 form, including the weighted change of colors, and the finite
 obstruction for the original words. It also gives a single
@@ -4036,11 +4061,10 @@ for \(\{i,a,b\}=\{1,2,3\}\)
 with value zero if either set is empty.
 
 \begin{proposition}[Agreement after three shifts]\label{agreement}
-Draw \(X\) uniformly on \(B\) and each address of \(W_i\)
-independently and uniformly from the sites in pool \(i\) untested by
-the selected words of the other two colors at \(X\). In every slot \(h\) the pair
-specified by the original coloring shares the selected word at
-\(X\). Yet for every real~\(u\),
+Given \(X\) uniform on \(B\), draw all addresses independently,
+each uniformly from the free sites of its pool at \(X\).
+The two neighbors specified by the color of \(h\) share the
+selected word in slot \(h\). For every real~\(u\),
 \begin{equation}\label{slotprob}
  \Pr\left[\prod_{h=1}^p\max_i q_{hi}\ge e^{-u}\right]
  \le 3^p e^{u-J_*}.
@@ -4086,6 +4110,531 @@ at every point with those observations. With \(X\) uniform on
 \(\Omega\) and the full pools, the same tail bound holds with
 \(J_*\) replaced by \(t(j-201)\). This version applies to any
 \(p,j\) as at the end of Appendix~\ref{rectangles}.
+
+\subsection{Where the small intersections occur}\label{fibers}
+
+Although one difficult slot could account for a small product,
+the slots with small intersections must together test many
+\emph{distinct} positions. Even if the certifying paths may vary,
+no small common set of bits can certify all these slots.
+
+Use the distribution of Proposition~\ref{agreement}. Write
+\(q_h=\max_i q_{hi}\), \(r=J_*/t\) and let \(E\) be the set of
+positions where any \(Y_i\) differs from \(X\). Denote the three
+pools by \(P_1,P_2,P_3\). For a set of positions \(U\), put
+\(U^{(i)}=U\cap(P_a\cup P_b)\) for \(\{a,b,i\}=\{1,2,3\}\).
+We say \(U\) \emph{fills} a set of slots \(R\) at \(X\) if for
+each \(h\in R\) some \(i\) satisfies
+\[
+        \{y:y=X\text{ off }U^{(i)}\}\subseteq S_h .
+\]
+Here \(S_h\) is the set of inputs permitting passage within the
+capacity of slot \(h\) between its two prescribed endpoints.
+The pair of pools can vary with the slot. A set \(V\) certifies
+\(R\) if \(V\cap E=\varnothing\) and \(V^c\) fills \(R\).
+
+\begin{proposition}[Positions needed to certify the remaining slots]\label{dispersion}
+For every \(u\in\mathbb R\) and \(L\ge\ln2\),
+\begin{equation}\label{omitted}
+ \Pr\left[\exists R,V:\;
+ \begin{array}{c}
+  V\text{ certifies }R,\quad |V|\le t e^L,\\
+  \prod_{h\notin R}q_h\ge e^{-u}
+ \end{array}\right]\le 6^p\exp\{u+t(14L+2)-J_*\}.
+\end{equation}
+Suppose \(r\ge56\) and take \(R=\{h:q_h<e^{-J_*/(4p)}\}\).
+Except with probability \(e^{-J_*/8}\), every set certifying
+these slots has more than \(t e^{r/28}\) positions. In
+particular the selected words in \(R\) test more than this
+many distinct positions, counting each word only in the two
+pools other than its color.
+\end{proposition}
+
+\begin{proof}
+Draw a set \(U\) of positions, independently of the sample,
+from any fixed law. Write
+\[
+ \theta_R=\Pr_U[E\subseteq U,\ U\text{ fills }R\text{ at }X].
+\]
+We first show
+\begin{equation}\label{mask}
+ \Pr\left[\exists R:\theta_R\prod_{h\notin R}q_h\ge e^{-v}\right]
+       \le 6^p e^{v-J_*}.
+\end{equation}
+
+Fix \(R,U\). Keep the original tests outside \(R\).
+For \(h\in R\) and omitted observer \(i\), each of \(a,b\)
+offers its restriction to the complement of \(U^{(i)}\) with
+weight one if all completions belong to \(S_h\), and offers
+nothing otherwise. At each bit at least one observer agrees
+with \(X\). Thus a common restriction certifies passage at \(X\)
+even when \(E\not\subseteq U\).
+
+Sum the products of inner products over the \(3^p\) assignments
+of pairs. By the mean estimate in Proposition~\ref{agreement},
+the expectation is at most \(3^pe^{-J_*}\). If \(E\subseteq U\)
+and \(U\) fills \(R\), choose a maximizing pair in each slot
+outside \(R\) and a pair witnessing the filling condition in
+each slot of \(R\). In the latter slots both observers see the
+restriction of \(X\) outside \(U^{(i)}\) and hence offer that
+name. The corresponding summand equals \(\prod_{h\notin R}q_h\).
+Average over \(U\), sum over \(R\), and apply Markov's inequality
+to obtain~\eqref{mask}.
+
+Now include each position independently with probability
+\(z=e^{-L}\). If \(V\) certifies \(R\), it suffices to include
+\(E\) and miss \(V\), since \(U\subseteq V^c\) shrinks each
+fiber. Thus for \(|V|\le te^L\),
+\[
+ \theta_R\ge z^{|E|}(1-z)^{|V|}
+       \ge \exp[-t(14L+2)],
+\]
+since \(|E|\le14t\) and \(\ln(1-z)\ge-2z\) for \(z\le1/2\).
+This proves~\eqref{omitted}. For the stated \(R\), the product
+outside it is at least \(e^{-J_*/4}\). Take \(L=r/28\) and use
+\(p\le t\) and \(\ln6+2\le r/8\).
+
+Finally, for each \(h\in R\) take the positions tested by its
+selected word in the two pools other than its color. Their union
+avoids \(E\) by construction and certifies \(R\), since changes
+elsewhere in those two pools preserve that word.
+\end{proof}
+
+\pp{An alternative for ordered words}
+Fix the ordering of Section~\ref{returns} before choosing the
+coloring and \(B\), and take the first matching word in each slot.
+Let \(a_R\) count all distinct sites tested in \(R\), even outside
+the pools. For
+\(\lambda=2\ln(1+\sqrt2)\),
+\begin{equation}\label{directcharge}
+ \Pr\left[\exists R:e^{-\lambda a_R}
+                       \prod_{h\notin R}q_h\ge e^{-u}\right]
+ \le 2^p\sqrt{2^{\Delta_B}3^p e^{u-J_*}}.
+\end{equation}
+For fixed \(R\), partition \(B\) into cells \(B_z\) by the tuple
+of words in \(R\). The union of their literals certifies this
+ordered label, since later tuples fail the earlier word at the first
+difference. With \(a_z=a_R\) on the cell, the mass inequality in
+Lemma~\ref{cert} at \(\alpha=1/2\) gives
+\[
+    \sum_z\sqrt{|B_z|/2^N}\,(\sqrt2-1)^{a_z}\le1.
+\]
+Fix \(z\). In each slot of \(R\) offer the corresponding word
+of \(z\) with weight one if it fits, and nothing otherwise.
+On the cell each prescribed pair scores one.
+By~\eqref{slotprob} on \emph{all} of \(B\), the event for this \(R\)
+intersected with the cell has probability at most
+\(3^p e^{u-J_*}(\sqrt2-1)^{2a_z}\), and trivially at most
+\(|B_z|/|B|\). Sum the geometric mean over cells by the mass
+inequality, then over \(R\).
+
+\subsection{What remains hidden after revealing selected words}\label{revealed}
+
+Since a single very long word could account for most of an
+entropy lower bound, we let the observer choose a set of slots
+whose words it may see. We also count how many slots admit many
+alternatives at a \emph{single} input. Both conclusions remain
+useful when \(D/N\) tends to zero.
+
+Assume the hypotheses of Theorem~\ref{time}(ii) and write
+\(K=\max\{1,\ce{T/N}\}\), \(h_0=\ce{1024T/n}+1\).
+For a sufficiently large absolute \(C\), take
+\[
+ j\ge CK,\qquad e^j\le p\le R_D e^{-j},\qquad
+ t=\ce{D e^{-j}},\qquad z=\frac{p e^{-j}}{36(K+1)}.
+\]
+Here the number of draws is set by the error budget. In particular
+\(t\) can be much larger than \(p(S+d+2)\).
+
+Use one group per slot and the first matching words on the
+endpoint class \(\Omega\). Sample the three strings of lengths
+\(2t,4t,8t\) as in Proposition~\ref{agreement}. Let
+\(J_i=(X+\sum_a e(W_a),W_{-i})\), as in Appendix~\ref{rectangles}.
+It contains the information in \(Y_i\) and the other two strings.
+For \(R\subseteq[p]\), observer \(i\) also learns \(H_{i,R}\),
+the selected words at \(X\) in the slots of \(R\) visible to \(i\),
+those with \(c(h)\ne i\).
+
+Choose maps \(L_i:\Omega\to\mathcal U\) into a finite alphabet.
+If two points with the same \(L_i\) agree off two pools, both
+mixtures must permit passage in every slot of color \(i\).
+The tuple of selected words of that color is one such map.
+Write \(P_{i,R}\) for the conditional probability of the
+\emph{realized} \(L_{-i}\) given \(J_i,H_{i,R}\) and put
+\(A_R=\prod_i\sqrt{P_{i,R}}\). Each posterior is computed for
+its fixed \(R\).
+
+\begin{theorem}[Prediction after disclosure]\label{disclosure}
+There are a coloring \(c\) and \(B\subseteq\Omega\), \(|B|\ge|\Omega|/4\),
+with the following properties under the sampling law from \(B\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=3pt]
+\item For every choice of the names, in nats,
+\begin{equation}\label{hintcost}
+ \begin{aligned}
+ \sum_i H_{\rm nat}(L_{-i}\mid J_i,H_{i,R})&\ge tj
+       &&(|R|\le z),\\
+ \Pr[\exists R:\ |R|\le z,\ A_R\ge e^{-u}]&\le 2^p e^{u-tj/2}
+       &&(u\in\mathbb R).
+ \end{aligned}
+\end{equation}
+\item Put \(v=tj/(4p)\) and \(\epsilon=e^{-tj/8}\).
+Except with probability at most \(\epsilon\), more than \(z\)
+slots satisfy \(q_h<e^{-v}\) and these slots have no common
+certificate of size at most \(n e^{-j}/4\) in the sense of
+Appendix~\ref{fibers}.
+Let \(\mathcal Y\) be the set of inputs \(y\) with
+\(|A_h(y)|>e^v\) in more than \(z/3\) slots. Then
+\begin{equation}\label{manywords}
+  |\mathcal Y|\ \ge\ \frac{1-\epsilon}{12}\,|\Omega|\,e^{-70h_0t}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+For example, when \(G\to\infty\) and \(K=o(G)\), the choices
+\(j=CK\) and \(p=\fl{R_D e^{-j}}\) give \(z=R_D^{1-o(1)}\),
+\(v\ge j(S+d+2)/4\) and \(\epsilon=o(1)\).
+Since \(K\to\infty\) by Theorem~\ref{time}(ii),
+\(h_0t=O(KD e^{-j})=o(D)\) and \(\Delta\le d+Sp=o(D)\).
+Thus \(2^{N-o(D)}\) inputs each have
+\(\exp(\Omega(K(S+d+2)))\) different local words in
+\(R_D^{1-o(1)}\) slots at once, although other slots may still
+prevent a complete accepting walk.
+
+\begin{proof}
+The coloring argument of Section~\ref{lists} supplies \(B\)
+and at least \(m\) free sites in each pool throughout \(B\),
+where \(\ln(n/m)\le5h_0\). Indeed \(h_0=O(K)\) and
+\(p\ge e^{16h_0}\), so \(Q\le((T/n)^2+T/n)/p\le e^{-12h_0}\).
+We have \(p(S+d+2)\le D e^{-j}\), hence
+\(\Delta_B\le t\), \(t e^j\le 2D\) and \(4t\le n\).
+In particular, the coloring and \(B\) are fixed before any
+choice of names or reports.
+
+\pp{A public list for each draw}
+Independent masks as in~\eqref{mask} have to cover the actual
+displacements. To ensure coverage, give each draw a public list
+of \(k=\ce{e^j}\) independent uniform addresses from its full
+pool and choose one entry uniformly, independently across lists.
+Let \(U\) be the union of all listed positions, including the
+unchosen ones. Before conditioning, the chosen strings have the
+original full-pool law.
+
+Here is the cost of announcing the lists. In the contraction of
+Appendix~\ref{randomwords}, allow each matrix to depend on
+\(J_i\) and all lists. Assume the Frobenius norms are at most
+one, the contraction \(M\) is nonnegative, and \(M>0\)
+implies \(\tau(X)\le T\). Then
+\begin{equation}\label{publicmean}
+   \E M\le e^{-t(j-O(1))}
+\end{equation}
+for \(X\) uniform on \(B\) and the independent list experiment.
+
+To see this, first use the uniform cube and keep the sign.
+For a sign vector of mean \(\mu\), the expected square of its
+mean on a list is \(k^{-1}+(1-k^{-1})\mu^2\), according as two
+choices use the same entry or different entries. For \(s\)
+independent lists the product of these means therefore has
+second moment at most \(2^s(k^{-s}+\mu^{2s})\).
+For the first two strings, average this inequality over Walsh
+characters. Orthogonality counts coincidences of directions
+for independent selections on the \emph{same} lists.
+For the third, use the row signs in~\eqref{rowmoment} at any
+fixed pair of nonzero prefix differences. The four corners
+use the same third string. The scalar obtained by averaging the
+corners over that string is, up to sign, the product of its
+list means. The moment bounds in Appendix~\ref{randomwords}
+and \(\ln(n/t)\ge j-\ln18\) give, with
+\(\rho=\exp[-t(j-O(1))]\), respective bounds
+\(\rho^2,\rho^4,\rho^8\) for the two collision probabilities
+and the last squared mean.
+
+Since the first two bounds hold on average over public lists,
+fix the first two tables, with conditional collision probabilities
+\(d_1,d_2\), and average over the third table together with the
+translated input. After the
+first Cauchy--Schwarz step the squared mean is bounded by
+an average over two first-string selections. A collision
+costs at most one. Otherwise the remaining term \(r\) satisfies
+\(r^2\le d_2+\rho^4\) by the second step and the last row bound.
+Use \(2\rho^2 r\le r^2+\rho^4\). Averaging over the first
+two tables bounds the square of the signed mean by
+\(\E d_1+(\E d_2+2\rho^4)/(2\rho^2)\le 5\rho^2/2\).
+Removing the sign costs \(2^{1-D}\) and restricting to \(B\)
+costs \(2^{\Delta_B}\), giving~\eqref{publicmean}.
+
+\pp{Revealing information with a short certificate}
+For the moment let \(H_i\) be any reports on the support of
+the actual free-site law. At each atom \((x,w)\) suppose there
+is a set \(V\) of at most \(ne^{-j}/4\) positions missed by
+all draws. Require that any two atoms with the same \(J_i\)
+and agreeing on the union of their two sets give the same
+report \(H_i\). The sets themselves may differ.
+
+For a fixed \(J_i\) and public lists, consider supported atoms
+with this view whose displacements lie in \(U\) and whose
+sets \(V\) miss \(U\). They agree off \(U\), since they have
+the same \(Y_i\). Thus their report is unique if they exist.
+Give observer \(i\) the matrix of square roots of the posterior
+of \(L_{-i}\) under the actual law given this view and report,
+and the zero matrix if there is no such atom. No conditioning on
+the lists enters the posterior.
+
+A positive entry comes from a supported atom with the indicated
+view and report. That atom need not pass the public-list test.
+For each color \(i\), the two factors involving \(L_i\) in a
+positive summand give two such atoms with the same \(L_i\).
+Their starts differ from the tested input only in their respective
+hidden pools, so the mixing rule gives passage in every slot of
+color \(i\), as required in~\eqref{publicmean}.
+
+Condition on the chosen strings and entry indices. Since
+\(k\le 2e^j\), we have \(2k|V|\le n\). At each supported atom
+the other entries independently miss \(V\) with joint
+probability at least
+\[
+   (1-1/(2k))^{14tk}\ge 2^{-14t}
+\]
+by Bernoulli's inequality.
+On this event the summand at the true names is the product
+of the three posterior square roots. Changing the full-pool
+draws to free draws costs at most \((n/m)^{14t}\).
+By~\eqref{publicmean} the mean of the product under the
+actual law is at most \(e^{-t(j-O(1)-70h_0)}\le e^{-tj/2}\).
+
+For \(H_{i,R}\) use the positions tested by the selected
+words in \(R\), taking each word only in the two pools other
+than its color. This set avoids all draws. Its size is at most
+\(z\ce{T/p}\le ne^{-j}/4\), since \(p\le N\le9n\).
+Atoms with the same \(J_i\) agree outside pool \(i\), so agreement
+on both sets makes every disclosed word fit the other input.
+The first matching word must then be the same at both inputs. For every fixed \(R\), Jensen gives
+\[
+  \tfrac12\sum_i H_{\rm nat}(L_{-i}\mid J_i,H_{i,R})
+    =\E[-\ln A_R]\ge-\ln \E A_R\ge tj/2.
+\]
+Markov's inequality and a union over \(R\) give the second
+bound in~\eqref{hintcost}.
+
+\pp{Small intersections}
+For fixed \(R\), use the fiber tests of Appendix~\ref{fibers}
+on \(U\) in the slots of \(R\) and keep the list tests elsewhere.
+For any choice of pairs the mean satisfies~\eqref{publicmean}.
+If \(V\) certifies \(R\), \(|V|\le ne^{-j}/4\), and every draw
+misses \(V\), the same probability \(2^{-14t}\) suffices to
+make \(U\) fill \(R\). We can then recover the product outside
+\(R\) as one term in the sum over pair choices.
+
+Since a certificate need only avoid the odd supports, we first
+remove even visits under the full-pool law, before restricting to
+free draws. For each fixed \(X,R,Y_1,Y_2,Y_3\) admitting a
+certificate of the allowed size, choose one such \(V\).
+Within each pool, map the sites in \(V\) injectively into its
+complement and fix the other sites. Each moved letter occurs
+an even number of times, preserving \(Y_1,Y_2,Y_3\) and hence
+the list scores. The visible strings in \(J_i\) may change.
+One flag per draw recovers the original strings at cost \(2^{14t}\).
+
+Summing over \(R\) and pair choices, then passing to free draws,
+bounds the probability of any such certificate with product
+outside \(R\) at least \(e^{-u}\) by
+\(6^p e^{u-t(j-O(1)-70h_0)}\).
+Take \(R=\{h:q_h<e^{-v}\}\) and \(u=pv=tj/4\).
+Since \(p\le t\), the bound is at most \(\epsilon\).
+The selected visible positions would certify \(R\) if \(|R|\le z\).
+
+Finally, a shared word and \(q_h<e^{-v}\) force one list to
+have more than \(e^v\) entries. With probability at least
+\(1-\epsilon\) some \(Y_i\) therefore belongs to \(\mathcal Y\).
+For fixed strings each shift permutes the cube, and each start
+and triple have mass at most \(1/(|B|m^{14t})\). Thus
+\(1-\epsilon\le3(n/m)^{14t}|\mathcal Y|/|B|\),
+proving~\eqref{manywords}.
+\end{proof}
+
+\subsection{A linear number of row positions}\label{rowprediction}
+
+Two shifts in \(U\) leave the row block \(Y\) available to
+certify slots chosen after the shifts. For \(K\ln(2K)=o(G)\)
+the slots with many alternatives require linearly many row bits.
+
+Take a largest endpoint class \(\Omega\) with \(p\) slots of
+maximum capacity \(M=\ce{T/p}\), as in Section~\ref{returns}.
+Write \(\mathcal A_k(v)\) for the distinct words selected on
+\(\Omega\) in slot \(k\) that fit \(v\). For a set of slots \(R\) use the following conventions.
+\begin{itemize}
+\item The \emph{row cost} \(c_x(R)\) is the fewest bits of
+\(Y\) that must be fixed to their values in \(x\), with every
+other block fixed in full, to guarantee passage in every slot
+of \(R\) on all completions. The walks may vary with the
+completion. Set \(c_x(R)=\infty\) if passage fails at \(x\).
+For \(x\in\Omega\) it suffices to fix the union of
+the row positions in the selected words.
+\item Write \(x\to_R v\) if the words selected at \(x\) in
+\emph{every slot outside} \(R\) fit \(v\). No choice of words at
+\(v\) is involved. Let \(C_R(v)\) count the distinct tuples of
+these words over \(x\in\Omega\) with \(x\to_R v\).
+\end{itemize}
+In particular \(c_x(\varnothing)=0\) and row cost is subadditive.
+
+From a uniform start \(X\in\Omega\) we observe \(V=X+e(a)+e(c)\).
+Here \(a,c\) are independent strings of \(2t\) uniform draws with
+replacement from \(W_1,W_2\), respectively. Retain the trial
+if some \(R_0\) satisfies
+\[
+             c_X(R_0)\le n/256,\qquad X\to_{R_0} V.
+\]
+Conditioning on this event \(\mathcal E\) counts a pair \(X,V\)
+once for each pair of strings producing it.
+
+\begin{theorem}[Joint prediction and row cost]\label{collective}
+Assume the hypotheses of Theorem~\ref{time}(ii) with \(N\ge5\).
+Put \(K=\max\{1,\ce{T/N}\}\), \(h=18K\), \(g=1024h^2\) and \(\lambda=\ln(2g^h)\). Take
+\(j\ge\max\{4096,128\lambda\}\), \(g\le p\le R_D e^{-j}\)
+and \(t=\ce{D e^{-j}}\). Then
+\(\Pr[\mathcal E]\ge e^{-4t\lambda}\). Put
+\(\epsilon=e^{-tj/16}\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=3pt]
+\item On retained trials choose any \(R\) with \(c_X(R)\le n/128\)
+and a label \(L\) in a finite alphabet, both arbitrary functions of \(X,a,c\).
+A fixed decoder given \(V,R,L\) must recover one legal word per
+slot outside \(R\), within capacity and fitting both \(X\) and \(V\).
+If \(\pi\) is the realized posterior probability of \(L\) given
+\(V,R\) in this experiment, then
+\begin{equation}\label{rowposterior}
+ \E[\pi\mid\mathcal E]\le\epsilon,\qquad
+ H_{\rm nat}(L\mid V,R\,;\mathcal E)\ge tj/16 .
+\end{equation}
+\item Let \(I(v)=\{k:|\mathcal A_k(v)|>\exp(tj/(32p))\}\).
+Then
+\begin{equation}\label{rowcoverage}
+ \Pr[c_X(I(V))\le n/256\mid\mathcal E]\le\epsilon,\qquad
+ |\{v:M|I(v)|>n/256\}|\ge(1-\epsilon)e^{-4t\lambda}|\Omega|.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+In~\eqref{rowposterior} we condition on retention and may take
+\(R=R_0\) and \(L\) equal to the selected tuple outside \(R_0\).
+In (ii) the large lists occur at \(V\) and the certificate is
+required at \(X\), since \(V\) need not be accepted. If
+\(K\ln(2K)=o(G)\), Theorem~\ref{time}(ii) gives \(K\to\infty\).
+Take \(p=\fl{\sqrt{R_D}}\) and \(j=128\lambda\to\infty\), which
+is \(o(G)\). Then \(M\le(K+1)N/p\) and \(t\lambda+\Delta=o(D)\), so
+\(2^{N-o(D)}\) inputs each have \(\Omega(p/K)\) such slots.
+The theorem also permits \(p=g\).
+
+\begin{proof}
+Use \(\Pr_*,\E_*\) for the same independent draws with a uniform
+start on the whole cube. For a fixed \(R\), at each center
+\(v\) choose a subprobability distribution on tuples of legal
+words outside \(R\). Let \(r(x,v)\) be the mass of tuples
+fitting both points. We claim
+\begin{equation}\label{rowtest}
+  \E_*[\ind_{\{X\in\Omega,\ c_X(R)\le n/128\}}r(X,V)]
+        \le e^{-tj/7}.
+\end{equation}
+
+\pp{A separate test in the row block}
+Take \(s=\ce{4tj}\) independent uniform row positions \(J\).
+Let \(B_J(x)\) indicate passage through the slots in \(R\)
+on all assignments to the sampled positions. The test is
+invariant under flips there,
+and has mean at least \((127/128)^s\) over \(J\) when
+\(c_x(R)\le n/128\). Set \(\sigma(x)=(-1)^{F(x)+b}\) and
+\(I=\E_*[\sigma(X)B_J(X)r(X,V)]\), including the fresh sample.
+A positive product \(B_Jr\) gives a walk by the original deadline.
+Thus \(I+2^{1-D}\) bounds the left side of~\eqref{rowtest}
+times \((127/128)^s\).
+
+For fixed strings the translation \(x\mapsto v\) preserves uniform
+measure. At \(v\), form \(f_v(a),g_v(c)\) from the square roots of
+the tuple masses by zeroing entries that fail at \(v+e(a)\) and
+\(v+e(c)\), respectively. Both vectors have norm at most one.
+Since the pools are disjoint, these partial inputs have the same
+two values as \(x,v\) at each site. Thus \(r(x,v)=\langle f_v(a),g_v(c)\rangle\).
+
+Fix \(v,J\) and write \(k(a,c)=\sigma(x)B_J(x)\). By
+Cauchy--Schwarz,
+\[
+ (\E_{a,c}kr)^2\le\E_c\|\E_a k(a,c)f_v(a)\|^2
+ =\E_{a,a'}\langle f_v(a),f_v(a')\rangle\E_c k(a,c)k(a',c).
+\]
+Square again and apply Cauchy--Schwarz in \(a,a'\).
+After averaging over \(v,J\), Jensen bounds \(I^4\) by
+\(\E[k(a,c)k(a',c)k(a,c')k(a',c')]\) with independent copies.
+
+For fixed strings the four signs have product equal to the mixed
+sign of Section~\ref{splice}. Flipping row \(i\) multiplies it by
+\(\chi_i=(-1)^{m_i v_Z}\), where \(m_i\) is row \(i\) of
+the weighted trace matrix there. None of the four tests sees a sampled
+row. Averaging over each sampled flip and the identity therefore
+inserts the factor \(\prod_{\ell=1}^s\frac{1+\chi_{J_\ell}}2\) into the mean,
+also for repeated samples. This factor is nonnegative. Bound
+the remaining product by one and average over \(J\). With
+\(A=n^{-1}\sum_i\chi_i\) we obtain
+\[
+ I^4\le\E((1+A)/2)^s\le (3/4)^s+2^{4t}\E A^{4t}.
+\]
+The last step splits at \(A=1/2\). By~\eqref{rowmoment} and the
+estimate used in~\eqref{meet}, including both coincidences,
+\(\E A^{4t}\le6e^{352t}(16t/n)^{2t}\).
+Since \(t e^j\le2D\) and \(n\ge D/9\), each term is at most
+\(e^{-tj}\). Also \(D\ln2\ge tj\), so
+\(I+2^{1-D}\le 2^{1/4}e^{-tj/4}+2e^{-tj}\le e^{-3tj/16}\).
+Now \(s\le5tj\) and \(\ln(128/127)\le1/127\) give~\eqref{rowtest}.
+
+\pp{Two uses of the estimate}
+At \(v\in\Omega\) propose the selected tuple there and use zero
+mass elsewhere. Interchanging \(X,V\), valid under the full-cube
+law, gives for each fixed \(R\)
+\begin{equation}\label{oneway}
+ \Pr_*[X,V\in\Omega,\ X\to_R V,\ c_V(R)\le n/128]\le e^{-tj/7}.
+\end{equation}
+Thus the changes need only avoid the words at the start.
+Alternatively, propose uniformly from the \(C_R(v)\) joint
+tuples when nonempty. A single tuple has mass \(1/C_R(v)\).
+Summing over the \(2^p\) possibilities for \(R\) gives
+\begin{equation}\label{jointlists}
+ \Pr_*[X\in\Omega,\ \exists R:\ c_X(R)\le n/128,\ X\to_R V,\
+        C_R(V)\le e^u]\le 2^p e^{u-tj/7}.
+\end{equation}
+
+\pp{Keeping a tuple}
+Fix \(x\in\Omega\) and divide the slots as evenly as possible into
+\(g\) buckets. Since \(2T\le hn\), at least half the positions in
+either pool are read by at most \(h\) slots. For each such position
+list the buckets of these slots, padding to length \(h\). In each
+pool \(W_i\) one list occurs on a set \(E_i\) of at least \(n/(2g^h)\)
+positions. Omit all slots \(R_0\) in buckets named by either list.
+Their total capacity is at most
+\[
+      2h(p/g+1)M\le 4h(T+p)/g\le n/256
+\]
+since \(p\le N\) and \(T+p\le hn\). Drawing \(a,c\) entirely
+from \(E_1,E_2\), respectively, preserves all words outside \(R_0\).
+This has probability at least \((2g^h)^{-4t}\) at each start.
+
+\pp{Posterior and list size}
+Since \(p e^j(S+d+2)\le D\), we have
+\(\Delta\le d+Sp\le t\) and \(p\le t\).
+At \(u=tj/32\), the right side of~\eqref{jointlists} is at most
+\(\epsilon\Pr_*[X\in\Omega,\mathcal E]\) because
+\((p+\Delta)\ln2+4t\lambda+u\le (2/4096+1/16)tj<(1/7-1/16)tj\).
+For~\eqref{rowposterior}, use in~\eqref{rowtest} the tuple
+obtained by drawing a label from the actual posterior at \(v,R\),
+with zero mass at null observations. Its contribution on a retained
+trial with this \(R\) is at least \(\pi\). Sum over \(R\), then
+condition on retention. This costs at most the preceding bound
+with \(u=0\). Jensen applied to \(-\ln\pi\) gives the entropy claim.
+
+If \(c_X(I(V))\le n/256\), take \(R=R_0\cup I(V)\). Its row
+cost is at most \(n/128\) and \(X\to_R V\). Multiplying the
+individual list sizes outside \(R\) gives \(C_R(V)\le e^{tj/32}\).
+Apply~\eqref{jointlists}. Finally, the chosen words on \(I(V)\)
+at \(X\) give \(c_X(I(V))\le M|I(V)|\), and \(V\) is uniform
+under the full-cube law. This proves both estimates
+in~\eqref{rowcoverage}.
+\end{proof}
 
 \clearpage
 \section{Computing the quartic}\label{formalappendix}\label{tmcheck}

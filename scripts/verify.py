@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 LEAN = ROOT / 'lean'
 RESULTS = ROOT / 'results'
-TARGETS = {'main': ('SlotRectangles', 330, 827), 'bjs': ('BinaryExtremes', 80, 126)}
+TARGETS = {'main': (('ConditionalDisclosure', 'CollectiveMultiplicity'), 336, 1141), 'bjs': (('BinaryExtremes',), 80, 126)}
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
 
@@ -53,8 +53,8 @@ def select(scope):
     closures, claims = {}, {}
     topics = list(TARGETS) if scope == 'all' else [scope]
     for topic in topics:
-        root, count, expected = TARGETS[topic]
-        reachable, stack = set(), [root]
+        roots, count, expected = TARGETS[topic]
+        reachable, stack = set(), list(roots)
         while stack:
             m = stack.pop()
             if m in reachable:
@@ -70,7 +70,7 @@ def select(scope):
         require(len(data) == expected and all(len(r) == 3 and r[1] in reachable for r in data),
                 f'Bad declaration index for {topic}')
         if topic == 'main':
-            for name, earlier, size in (('current', False, 755), ('earlier', True, 72)):
+            for name, earlier, size in (('current', False, 1069), ('earlier', True, 72)):
                 part = [row for row in rows[1:] if row.startswith('Earlier ') == earlier]
                 view = read(RESULTS / topic / (name + '.tsv')).splitlines()
                 require(len(part) == size and view == [rows[0], *part],
@@ -80,7 +80,7 @@ def select(scope):
     names = [n for rows in claims.values() for _, _, n in rows]
     require(len(set(names)) == len(names), 'Duplicate declaration')
     if scope == 'all':
-        require(selected == files.keys() and len(selected) == 397, 'Incomplete module coverage')
+        require(selected == files.keys() and len(selected) == 403, 'Incomplete module coverage')
         require(len(names) == sum(TARGETS[t][2] for t in topics), 'Incomplete declaration coverage')
     libs = set().union(*(imports[m] for m in selected)) - selected
     require(all(i == 'Std' or i.startswith('Mathlib.') for i in libs), 'Unexpected import')
@@ -158,9 +158,9 @@ def build(args, files, graph, obj, env):
     require(done == set(files), 'Incomplete build')
 
 
-def term_probe(root, rows):
+def term_probe(roots, rows):
     pairs = ',\n    '.join('(\x60' + n + ', \x60' + m + ')' for _, m, n in rows)
-    return ('import Lean\nimport ' + root + '\n' + """
+    return ('import Lean\nimport ' + '\nimport '.join(roots) + '\n' + """
 open Lean
 set_option maxHeartbeats 0
 run_cmd do
@@ -178,10 +178,10 @@ run_cmd do
 """ + ''.join(f'#check {n}\n#print axioms {n}\n' for _, _, n in rows))
 
 
-def inspect(args, topic, rows, temp, env, root, fingerprint):
+def inspect(args, topic, rows, temp, env, roots, fingerprint):
     names = [n for _, _, n in rows]
     temp.mkdir()
-    write(temp/'Signatures.lean', term_probe(root, rows))
+    write(temp/'Signatures.lean', term_probe(roots, rows))
     text = run([args.lean, '-j2', 'Signatures.lean'], temp, env)
     lines = re.findall(r"'([^'\n]+)' (?:depends on axioms:\s*\[([^\]]*)\]|"
                        r"does not depend on any axioms)", text)
@@ -215,7 +215,7 @@ def applications(args, tmp, obj, env, libs):
     out = run([args.lean, '-j2', '-o', output, app.name], directory, lean_env(env, obj, *libs))
     require(output.is_file() and src == read(app) and not out.strip(), 'Application diagnostics')
     inspect(args, 'applications', rows, tmp/'applications', lean_env(env, target, obj, *libs),
-            'Applications', directory/'applications.sha256')
+            ('Applications',), directory/'applications.sha256')
     return target
 
 
@@ -258,7 +258,7 @@ def check_proofs(args, tmp, env, files, groups, libs, sources, obj, report):
         paths.append(applications(args, tmp, obj, env, libs))
     output = run([args.lean, '--run', 'KernelReplay.lean', args.scope, *paths],
                  ROOT/'scripts', lean_env(env, *libs))
-    chains = {'main': 138, 'bjs': 25, 'all': 163}[args.scope]
+    chains = {'main': 237, 'bjs': 25, 'all': 262}[args.scope]
     require('PASS kernel replay' in output and output.count('required dependencies') == chains,
             'Incomplete replay or dependency report')
     print(output, end='', flush=True)

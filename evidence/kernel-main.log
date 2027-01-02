@@ -1,10 +1,39 @@
-330 modules, 8522 theorem entries, 11566 distinct constants
-94 unsafe or partial entries excluded. 29 repeated theorems.
+336 modules, 8958 theorem entries, 12145 distinct constants
+95 unsafe or partial entries excluded. 29 repeated theorems.
 PASS kernel replay of safe nonpartial declarations, no project axioms
-theorem roots 8522, visited 58632
+theorem roots 8958, visited 59231
 axiom Quot.sound
 axiom Classical.choice
 axiom propext
+PASS Branching.Program.SuperlinearTime.TwoShifts.graph_multiplicity, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.class_multiplicity, 7 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.midpoint_entropy, 5 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.label_mass, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.collective, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.row_tail, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.rare, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.after_rich, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.retained_lower, 5 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.free_pools, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.light_half, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.omitted_rows, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.free_probability, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.one_sided, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.adaptive_menu, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.fixed_menu, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.prediction, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.share_identity, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.fits_pair, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.together, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.sparse_bound, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.tested_mean, 2 required dependencies
+PASS Branching.Program.Family.Pools.sampled_cancellation, 4 required dependencies
+PASS Branching.Program.Family.Pools.sampled_product, 4 required dependencies
+PASS Branching.ThreeReturns.sampled_rows, 2 required dependencies
+PASS Branching.ThreeReturns.sampled_test, 2 required dependencies
+PASS Branching.ThreeReturns.two_messages, 1 required dependencies
+PASS Branching.ThreeReturns.vector_rectangle, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.TwoShifts.fourth_cost, 1 required dependencies
 PASS Branching.Program.SuperlinearTime.three_return_bound, independent of the two-color deadline inequalities
 PASS Branching.Program.SuperlinearTime.three_return_bound, 15 required dependencies
 PASS Branching.Program.SuperlinearTime.three_return_linear, independent of the two-color deadline inequalities
@@ -36,6 +65,76 @@ PASS Branching.Program.SuperlinearTime.graph_forecasts, 4 required dependencies
 PASS Branching.Program.SuperlinearTime.forecast_bounds, 16 required dependencies
 PASS Branching.Program.SuperlinearTime.Forecast.list_bound, 9 required dependencies
 PASS Branching.Program.SuperlinearTime.Forecast.rarity, 7 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.graph_information, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.class_information, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.after_disclosure, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.words_local, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.mutual_report, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.certified_rate, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.mixed_sufficient, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.conditional_entropy, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.reported_mass, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.actual_tail, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.test_sound, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.hints_transfer, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.actual_score, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.report_at, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.graph_spread, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.many_inputs, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.class_spread, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.sparse_rate, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.exposure_rate, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.omission_estimate, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.even_repeats, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.on_observations, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.avoid_sites, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.redirect, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.fixed_omissions, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.fiber_transfer, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.table_transfer, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.compatible_count, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.prescribed_count, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.aggregate_estimate, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.listed_assignment, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.mean_contraction, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.prefix_tables, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.empirical_tensor, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.pair_estimate, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.list_corners, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.list_row_bound, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.list_collision, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.list_moment, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.list_square, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.PublicLists.empirical_square, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.one_observation, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.covered_by_lists, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.observation_volume, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.observation_count, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_rate, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.confined_event, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.localized_certificate, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.graph_fibers, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.class_fibers, 5 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.dispersion_rate, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.dispersion_bound, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.localized_event, 1 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.visible_certificate, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_bound, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_event, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.uniform_price, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.certificate_price, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.mask_estimate, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.mask_bound, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.aggregate_bound, 4 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.fiber_certified, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.fill_product, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.few_slots, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.graph_intersections, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.class_intersections, 3 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.omission_bound, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.specified_omissions, 5 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.bundle_mass, 2 required dependencies
+PASS Branching.Program.SuperlinearTime.Rectangles.Slots.restore_event, 2 required dependencies
 PASS Branching.Program.SuperlinearTime.Rectangles.Slots.graph_separation, 2 required dependencies
 PASS Branching.Program.SuperlinearTime.Rectangles.Slots.class_separation, 3 required dependencies
 PASS Branching.Program.SuperlinearTime.Rectangles.Slots.catalogues, 5 required dependencies
